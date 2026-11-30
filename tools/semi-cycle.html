@@ -269,6 +269,82 @@
           </div>
           <p class="rpt-end">모형의 계산 기준: 수요는 추세 성장 위에 충격을 더하고, 생산능력은 투자 결정 뒤 정해진 분기만큼 늦게 늘어납니다. 가격은 원가 하락 추세(정상 가격)에 직전 분기 재고 주수가 정상(6주)에서 벗어난 정도를 반영하되 정상 가격의 약 0.5~1.7배 안에서 움직입니다. 투자는 목표 생산능력(추세 × (1 + 반응 × (매출총이익률 − 기준 이익률)))에서 현재 생산능력과 이미 발주한 물량을 뺀 만큼 하며, 공정 전환·유지 투자로 추세 증설의 30%는 늘 집행합니다. 감가상각은 설비가 들어온 분기부터 5년 정액입니다. 재고는 가중평균 원가로 평가하고 가격이 원가보다 낮으면 차이만큼 평가손실을, 가격이 회복되면 쌓인 충당금 안에서 환입을 잡습니다. 고정비는 정상조업도 기준으로 배부하고, 감산으로 배부되지 않은 고정비는 저조업 비용으로 그 분기에 비용 처리합니다. 판매비·법인세·운전자본 중 재고 외 항목은 넣지 않았습니다. 실제 시장 예측이 아닌 구조 설명용 모형이며, 특정 회사의 수치와 관계없습니다.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>위의 개념 모형(<code>assets/engines/cycle.js</code>)을 시계열과 행렬로 다시 봅니다. 사이클의 길이가 무엇으로 정해지는지, 그리고 여섯 가지 가정 가운데 무엇이 결과를 가장 크게 흔드는지 숫자로 잽니다. 위 조절 막대와 관계없이 모두 기본 가정(수요 +20%, 원가 −18%, 반응 보통, 시차 5분기, 충격 +10%, 기준 이익률 35%)에서 계산했고, 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>사이클의 길이: 자기상관으로 잰 주기와 투자 시차</h3>
+          <p class="xq">모형을 80분기 굴리면 매출총이익률이 오르내립니다. 그 주기는 몇 분기이고, 투자에서 생산까지 걸리는 시차를 늘리면 얼마나 길어질까? 수요 충격은 처음 한 번뿐인데 왜 사이클이 계속될까?</p>
+          <div class="xeq">ρ(k) = Σₜ (mₜ − m̄)(mₜ₊ₖ − m̄) ÷ Σₜ (mₜ − m̄)²     m: 분기 매출총이익률(9~80분기), k: 시차
+주기 = ρ(k)가 처음 음수로 내려간 뒤 다시 만드는 첫 봉우리의 k
+주기ᵢ = a + b · Lᵢ + εᵢ,   L = 2, 3, …, 8분기    (7개 점 최소제곱)
+지속도 = 후반 7년(53~80분기) 이익률 폭 ÷ 초반 7년(9~36분기) 이익률 폭     1보다 작으면 사그라듦</div>
+          <div class="xstat" id="x-cy-e1-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>매출총이익률의 자기상관함수 (시차 5분기)</h4></div><div class="fig-b"><div class="chart" id="x-cy-acf"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>투자 시차와 사이클 주기</h4></div><div class="fig-b"><div class="chart" id="x-cy-lead"><div class="plot-host"></div></div></div></div>
+          </div>
+          <div class="fig" data-rv><div class="fig-h"><h4>투자 반응에 따른 지속도 (후반 ÷ 초반 이익률 폭)</h4></div><div class="fig-b"><div class="chart" id="x-cy-damp"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>기본 가정에서 주기는 23분기(약 5.8년)</b>입니다. 자기상관이 11~12분기에서 가장 낮고(반 주기 뒤에는 반대 국면) 23분기에서 0.65로 다시 높아지는, 거의 사인파 모양입니다.</li>
+            <li><b>시차가 1분기 늘면 주기는 약 3.4분기 길어집니다</b>(R² 0.98). 공장이 늦게 들어올수록 '이익이 좋다 → 증설 → 공급 과잉'의 한 바퀴가 길어집니다. 시차가 2분기면 11분기, 8분기면 31분기입니다.</li>
+            <li><b>사이클이 계속되는 이유는 투자 반응입니다.</b> 반응이 없거나 작으면 후반 폭이 초반의 0.22배·0.55배로 줄어 충격이 사그라들고, 보통·크게에서는 1.18배로 오히려 커집니다. 충격은 방아쇠일 뿐이고, 이익률을 보고 증설하는 행동이 사이클을 스스로 굴립니다. 수요 충격을 0으로 두면 처음부터 끝까지 흔들림이 없습니다.</li>
+            <li><b>한계:</b> 개념 모형 안의 성질이라 실제 메모리 사이클 길이를 예측하지 않습니다. 주기는 정수 분기로만 잡히고, 첫 8분기(시작 상태와 충격 구간)는 뺐습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# m: 모형의 분기 매출총이익률 배열 (assets/engines/cycle.js를 quarters=80으로 돌린 gpm, 앞 8분기 제외)
+def acf(x, max_lag):
+    d = x - x.mean()
+    return np.array([d[:-k] @ d[k:] for k in range(1, max_lag + 1)]) / (d @ d)
+
+def period(x, max_lag=40):
+    a = acf(x, max_lag)
+    neg = np.argmax(a < 0)                       # 처음 음수가 되는 위치
+    for i in range(neg + 1, len(a) - 1):
+        if a[i] > 0 and a[i] >= a[i - 1] and a[i] >= a[i + 1]:
+            return i + 1, a[i]
+
+# 페이지가 계산한 시차별 주기로 회귀
+L = np.array([2, 3, 4, 5, 6, 7, 8]); P = np.array([11, 14, 20, 23, 26, 28, 31])
+b, a = np.polyfit(L, P, 1)
+print(f"주기 ≈ {a:.1f} + {b:.2f} × 시차")</pre></details>
+
+          <h3><span class="xn">E2</span>무엇이 가장 크게 흔드나: 탄력성(야코비) 행렬과 고유분해</h3>
+          <p class="xq">여섯 가정을 각각 1%씩 바꾸면 이익률 폭, 설비투자 변동폭, 누적 잉여현금, 최대 재고 주수가 몇 %씩 바뀔까? 네 출력을 한꺼번에 가장 크게 움직이는 가정의 조합은 무엇일까?</p>
+          <div class="xeq">y = f(x),  x ∈ ℝ⁶ (가정),  y ∈ ℝ⁴ (출력)
+Jᵢⱼ = ∂yᵢ/∂xⱼ ≈ [fᵢ(x + hⱼeⱼ) − fᵢ(x − hⱼeⱼ)] ÷ 2hⱼ      중심 차분 (h = 2, 반응·시차는 한 단계 1)
+Eᵢⱼ = Jᵢⱼ · xⱼ ÷ yᵢ                                     탄력성: 가정 1% → 출력 몇 %
+EᵀE = V Σ² Vᵀ                                           첫 고유벡터 v₁ = 출력 변화 ‖E v‖를 가장 크게 만드는 가정 방향</div>
+          <div class="xstat" id="x-cy-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>탄력성 행렬 (출력 4 × 가정 6)</h4><span class="muted" style="font-size: 12px">구리색 = 가정이 오르면 출력도 오름</span></div><div class="fig-b"><div class="chart" id="x-cy-jac"><div class="plot-host"></div></div></div></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>가장 민감한 가정 조합 (EᵀE의 첫 고유벡터)</h4></div><div class="fig-b"><div class="chart" id="x-cy-v1"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>투자 반응과 기준 이익률이 가장 큰 두 손잡이입니다.</b> 투자 반응 1%는 이익률 폭 +0.75%, 설비투자 변동폭 +1.03%, 최대 재고 +0.79%로 이어집니다. 기준 이익률(이보다 높아야 증설)을 1% 올리면 이익률 폭이 −0.85%, 누적 잉여현금이 +0.96%입니다. 둘 다 '얼마나 쉽게 증설을 결정하나'를 뜻하는 가정입니다.</li>
+            <li><b>수요 증가율은 설비투자 변동폭을 줄입니다(−1.03).</b> 추세 성장이 빠르면 평소 투자가 커서 호황 때 몰리는 투자가 상대적으로 작아 보이기 때문입니다. 반대로 원가 하락률이 빠르면 변동폭이 커집니다(+0.79).</li>
+            <li><b>첫 고유값이 전체의 84%</b>라, 네 출력의 변화는 사실상 한 방향으로 요약됩니다. 그 방향(아래 막대)은 투자 반응↑·기준 이익률↓·수요 증가율↓·원가 하락률↑·시차↑·충격↑이고, 이 방향으로 움직이면 이익률 폭·설비투자 변동폭·재고는 함께 커지고 누적 잉여현금은 줄어듭니다. '사이클이 거칠어지는 방향'이 하나라는 뜻입니다.</li>
+            <li><b>한계:</b> 기본 가정 한 점에서의 기울기입니다. 모형이 비선형이라 다른 가정에서는 값이 달라지고, 투자 반응·시차는 정수 단계라 탄력성이 한 단계 차이로 잰 근사입니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# f(x): 가정 6개 → 출력 4개 [이익률 폭, 설비투자 변동폭, 누적 잉여현금, 최대 재고 주수]
+#       (assets/engines/cycle.js의 run(...).summary를 옮긴 함수)
+x0 = np.array([20, 18, 2, 5, 10, 35.0])   # 수요 증가율, 원가 하락률, 투자 반응, 시차, 충격, 기준 이익률
+h = np.array([2, 2, 1, 1, 2, 2.0])
+
+def jacobian(f, x, h):
+    cols = []
+    for j in range(len(x)):
+        e = np.zeros_like(x); e[j] = h[j]
+        cols.append((f(x + e) - f(x - e)) / (2 * h[j]))
+    return np.column_stack(cols)            # 4 × 6
+
+def sensitivity(f):
+    y0 = f(x0)
+    El = jacobian(f, x0, h) * x0[None, :] / y0[:, None]   # 탄력성
+    lam, V = np.linalg.eigh(El.T @ El)
+    lam, V = lam[::-1], V[:, ::-1]
+    return El.round(2), (lam[0] / lam.sum()).round(2), V[:, 0].round(2)</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -297,6 +373,10 @@
 <script src="../assets/fin.js"></script>
 <script src="../assets/engines/cycle.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-semi-cycle.js"></script>
 <script>
 (function () {
   "use strict";

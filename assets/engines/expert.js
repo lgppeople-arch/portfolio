@@ -5,6 +5,7 @@
    - 수치 미분: 함수의 기울기 벡터(중심 차분)
    - 변화 분해: 곱(r × m)의 변화를 중간점으로 나누기, 여러 인수 곱의 로그 변화 나누기
    - 분산 분해: y = Σ xₖ 일 때 var(y) = Σ cov(xₖ, y), 인수별 몫. 코사인 유사도 행렬
+   - 시계열: 자기상관함수(ACF)와 그 첫 봉우리로 잰 주기, 야코비 행렬(여러 출력의 기울기)
    계산은 브라우저와 Node에서 같게 돌고, assets/checks.js가 알려진 값으로 확인한다. */
 (function (root, factory) {
   const S = typeof module === "object" && module.exports ? require("../stats.js") : root.Stats;
@@ -97,6 +98,23 @@
     const nr = A.map((r) => Math.sqrt(r.reduce((s, v) => s + v * v, 0)));
     return A.map((a, i) => A.map((b, j) => a.reduce((s, v, k) => s + v * b[k], 0) / (nr[i] * nr[j])));
   }
+  /* 자기상관함수: ρ(k) = Σₜ (xₜ − x̄)(xₜ₊ₖ − x̄) ÷ Σₜ (xₜ − x̄)², k = 1..maxLag */
+  function acf(x, maxLag) {
+    const m = mean(x), d = x.reduce((s, v) => s + (v - m) * (v - m), 0);
+    return Array.from({ length: maxLag }, (_, i) => { const k = i + 1; let s = 0; for (let t = 0; t + k < x.length; t++) s += (x[t] - m) * (x[t + k] - m); return s / d; });
+  }
+  /* 주기: ACF가 처음 음수로 내려간 뒤 다시 올라 만드는 첫 봉우리의 시차. 없으면 null */
+  function acfPeriod(x, maxLag) {
+    const a = acf(x, maxLag || Math.floor(x.length / 2)), neg = a.findIndex((v) => v < 0);
+    if (neg < 0) return null;
+    for (let i = neg + 1; i < a.length - 1; i++) if (a[i] > 0 && a[i] >= a[i - 1] && a[i] >= a[i + 1]) return { lag: i + 1, r: a[i], acf: a };
+    return null;
+  }
+  /* 야코비 행렬: f: ℝⁿ → ℝᵐ, Jᵢⱼ = ∂fᵢ/∂xⱼ (중심 차분, 변수마다 간격 h[j]) */
+  function jacobian(f, x, h) {
+    const cols = x.map((_, j) => { const a = x.slice(), b = x.slice(), hj = Array.isArray(h) ? h[j] : (h || 1); a[j] += hj; b[j] -= hj; const fa = f(a), fb = f(b); return fa.map((v, i) => (v - fb[i]) / (2 * hj)); });
+    return cols[0].map((_, i) => cols.map((c) => c[i]));
+  }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, Stats: Stats };
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, Stats: Stats };
 });
