@@ -164,5 +164,17 @@
     return { vol: vol, mix: mix, rate: rate, total: R1.reduce((s, r, i) => s + r * c1[i], 0) - R0.reduce((s, r, i) => s + r * c0[i], 0) };
   }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, Stats: Stats };
+  /* 노이만 급수: x = b + A x 의 해 (I − A)⁻¹b 를 Σ Aᵐb 로 쌓는다. 부분합, 정확한 해, 스펙트럼 반지름(거듭제곱 비율) */
+  function neumann(A, b, K) {
+    const n = b.length, step = (v) => A.map((r) => r.reduce((s, a, j) => s + a * v[j], 0)), part = [];
+    let term = b.slice(), acc = b.slice(), rho = 0; part.push(acc.slice());
+    for (let k = 1; k <= (K || 20); k++) {
+      const nx = step(term), n0 = Math.hypot.apply(null, term), n1 = Math.hypot.apply(null, nx);
+      if (n0 > 0 && k > 1) rho = Math.pow(n1 / Math.hypot.apply(null, b), 1 / k);
+      term = nx; acc = acc.map((v, i) => v + term[i]); part.push(acc.slice());
+    }
+    const exact = Stats.solve(eye(n).map((r, i) => r.map((v, j) => v - A[i][j])), b);
+    return { part: part, exact: exact, rho: rho };
+  }
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, Stats: Stats };
 });
