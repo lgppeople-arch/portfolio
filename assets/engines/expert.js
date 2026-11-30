@@ -264,5 +264,19 @@
     return F * Stats.normCdf(d1) - K * Stats.normCdf(d1 - sg);
   }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, Stats: Stats };
+  /* 소볼 1차 민감도 지수(주어진 표본 추정): 입력 Xᵢ의 분위 구간마다 Y의 평균을 내어
+     Sᵢ = Var(E[Y | Xᵢ]) ÷ Var(Y) ≈ Σ (구간 몫)·(구간 평균 − 전체 평균)² ÷ Var(Y). 표본 하나(N번 계산)로 모든 입력을 본다 */
+  function sobolFirst(Xs, Y, bins) {
+    const n = Y.length, k = Xs[0].length, m = mean(Y), V = Y.reduce((s, v) => s + (v - m) * (v - m), 0) / n, B = bins || 40;
+    const S = [];
+    for (let i = 0; i < k; i++) {
+      const ix = Y.map((_, j) => j).sort((a, b) => Xs[a][i] - Xs[b][i]);
+      let v = 0;
+      for (let b = 0; b < B; b++) { const lo = Math.floor(b * n / B), hi = Math.floor((b + 1) * n / B); let s = 0; for (let j = lo; j < hi; j++) s += Y[ix[j]]; const mb = s / (hi - lo); v += (hi - lo) / n * (mb - m) * (mb - m); }
+      S.push(v / V);
+    }
+    return { S: S, V: V, mean: m };
+  }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, Stats: Stats };
 });
