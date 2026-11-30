@@ -959,6 +959,12 @@
         const flat = Cycle.run(Object.assign({}, Cycle.DEFAULTS, { shock: 0, quarters: 80 })).quarters.map((q) => q.gpm);
         add(G, "반도체 사이클 Expert E1: 투자 시차가 길수록 주기가 길고(시차 2·5·8분기), 수요 충격이 없으면 이익률이 흔들리지 않음", per.every((v) => v) && per[0] < per[1] && per[1] < per[2] && Math.max.apply(null, flat) - Math.min.apply(null, flat) < 1e-9, per.join(" · ") + "분기");
       }
+      if (PartsMap) {
+        const PM = PartsMap, Am = PM.BASES.map((b) => PM.SEGS.map((s) => b.v[s.id] / 3)), Om = XM.cosineMatrix(Am), pv = PM.score().rows.map((r) => r.profit);
+        const symOk = Om.every((r, i) => r.every((v, j) => near(v, Om[j][i], 1e-12) && v <= 1 + 1e-12 && v >= 0)), ApOk = Am.every((r) => r.reduce((a, x, j) => a + x * pv[j], 0) <= 5 * r.reduce((a, x) => a + x, 0));
+        const eq = PM.score({ b: 1, r: 0, p: 0, raw: 0 }).rows.every((r, i) => near(r.profit, PM.SEGS[i].b, 1e-12));
+        add(G, "부품 지도 Expert: 한 요인에만 가중치를 주면 수익성 = 그 요인 점수, 역량 겹침 행렬은 대칭이고 0~1, 도달 수익성 A p ≤ 5 × 도달 폭", symOk && ApOk && eq, "");
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
