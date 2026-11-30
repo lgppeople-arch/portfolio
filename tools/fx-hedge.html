@@ -220,6 +220,71 @@
         <li>은행 마진, 신용한도, 헤지회계 요건, 세금은 넣지 않았습니다. 실제 계약 조건은 거래 은행 견적으로 바꿔 넣어야 합니다.</li>
       </ul>
     </div>
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 도구는 전략별로 환율이 움직였을 때의 원화 부담을 보여 줍니다. 여기서는 헤지 비율을 정하는 기준을 분산으로 다시 계산합니다. 무산될 수 있는 인수대금에서 선물환을 얼마나 걸어야 하는지, 12개월 수출 대금에서 같은 헤지 총량을 어느 달에 두어야 하는지입니다. 입력은 위 도구의 기본값이고, 인수 거래의 종결 확률은 예시 가정입니다.</p>
+
+      <h3><span class="xn">E1</span>무산될 수 있는 인수대금: 최소분산 헤지 비율은 종결 확률이다</h3>
+      <p class="xq">서명 뒤 종결까지 6개월 사이에 거래가 무산될 수 있다면, 인수대금 전액을 선물환으로 묶는 것이 오히려 위험을 만들 수 있습니다(무산되면 필요 없는 달러를 사기로 한 계약만 남습니다). 원화 부담의 흔들림을 가장 줄이는 선물환 비율은 얼마이고, 딜 컨틴전트 선물환은 그 위에 무엇을 더할까?</p>
+      <div class="xeq">종결 여부 c ~ 베르누이(p),  종결 시점 환율 S(평균 F, 표준편차 σ_S),  c와 S는 독립
+계획 대비 원화 부담  X = N (c − h)(S − F)          (h = 선물환 비율. 종결이면 산 달러, 무산이면 선물환 정산만 남음)
+Var(X) = N² σ_S² (p − 2ph + h²)   →   dVar/dh = 0  ⇒  h* = p
+최소 분산 N² σ_S² p(1 − p),   헤지 안 함 N² σ_S² p,   100% 헤지 N² σ_S² (1 − p)</div>
+      <div class="xstat" id="x-fx-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>종결 확률별 헤지 비율과 남는 위험</h4><span class="muted" style="font-size: 12px">종결 확률 <b style="color: var(--mark-muted)">●</b> 50% <b style="color: var(--accent)">●</b> 80% <b style="color: var(--input)">●</b> 95% <b style="color: var(--neg)">●</b> 100% · 점이 최소분산 비율</span></div><div class="fig-b"><div class="chart" id="x-fx-p"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>최소분산 선물환 비율은 종결 확률과 같습니다.</b> 종결 확률이 80%면 80%를 선물환으로 묶을 때 원화 부담의 표준편차가 53억원으로 가장 작습니다. 100%를 묶으면 59억원, 헤지하지 않으면 119억원입니다. 시뮬레이션 10만 번도 같은 값을 냅니다.</li>
+        <li><b>남는 53억원은 선물환으로는 없앨 수 없는 위험입니다.</b> 거래가 될지 안 될지(√(p(1 − p)))와 환율이 겹쳐 생기는 위험이라, 종결될 때만 효력이 생기는 딜 컨틴전트 선물환만 0으로 만들 수 있습니다. 그 값은 기대 비용 8.3억원(선물환율 가산 0.5% × 종결 확률 80%)입니다. 거래 규모에 비해 원화 부담의 흔들림을 감당하기 어려운 회사라면 싼 보험입니다.</li>
+        <li><b>종결 확률이 높을수록 일반 선물환으로 충분해집니다.</b> 95%면 최소 표준편차가 29억원, 100%면 0입니다. 헤지 비율 50%에서는 종결 확률과 상관없이 표준편차가 같다(66억원)는 것도 식에서 바로 보입니다.</li>
+        <li><b>한계:</b> 종결 여부와 환율이 독립이라고 봤습니다. 환율 급등이 자금 조달을 어렵게 해 무산 확률을 높인다면 최소분산 비율은 p보다 낮아질 수 있습니다. 무산되면 프리미엄만 잃는 통화옵션은 위 도구의 비교를 참고합니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+spot, rd, rf, vol = 1400, 2.5, 3.75, 0.09                  # 위 도구 기본값
+usd, months, dcp = 150, 6, 0.5                             # 인수대금(백만 달러), 기간, 딜 컨틴전트 가산(%)
+t = months / 12; F = spot * np.exp((rd - rf) / 100 * t)
+sd_S = F * np.sqrt(np.exp(vol**2 * t) - 1); unit = usd * sd_S / 100     # 억원
+sdX = lambda p, h: unit * np.sqrt(p - 2 * p * h + h * h)                # Var = N²σ²(p − 2ph + h²)
+p = 0.8
+print(round(unit, 1), round(sdX(p, 0), 1), round(sdX(p, 1), 1), round(sdX(p, p), 1))
+rng = np.random.default_rng(4); n = 200000                              # 시뮬레이션으로 확인
+c = rng.uniform(size=n) &lt; p; S = F * np.exp(vol * np.sqrt(t) * rng.standard_normal(n) - vol**2 * t / 2)
+X = usd * (c - p) * (S - F) / 100                                       # 80% 선물환일 때 계획 대비 원화 부담
+print(round(X.std(), 1), round(usd * F * dcp / 100 / 100 * p, 1))      # 딜 컨틴전트 기대 비용</pre></details>
+
+      <h3><span class="xn">E2</span>12개월 수출 대금: 환율 경로의 공분산으로 본 헤지 배분</h3>
+      <p class="xq">위 도구는 가까운 달일수록 많이 헤지합니다(80·50·30%). 같은 헤지 총량(평균 47.5%)을 다르게 나누면 위험은 얼마나 달라지고, 환율 위험만 보면 어느 달을 헤지해야 할까? 그런데도 가까운 달을 많이 헤지하는 이유는 무엇일까?</p>
+      <div class="xeq">월 순노출 n(백만 달러),  원화 순매출 Y = Σᵢ n [hᵢ Fᵢ + (1 − hᵢ) Sᵢ]
+Sᵢ = Fᵢ exp(σWᵢ − σ²tᵢ/2)  (W는 같은 경로의 브라운 운동)   ⇒   Cov(Sᵢ, Sⱼ) = FᵢFⱼ (e^(σ² min(tᵢ, tⱼ)) − 1)
+Var(Y) = n² (1 − h)ᵀ Σ (1 − h)
+min Var(Y)   s.t.  Σ hᵢ = 12H,  0 ≤ hᵢ ≤ 1             (사영 경사하강, 파이썬은 SLSQP)</div>
+      <div class="xstat" id="x-fx-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>같은 헤지 총량의 두 배분</h4><span class="muted" style="font-size: 12px"><b style="color: var(--input)">●</b> 레이어드(본문) <b style="color: var(--neg)">●</b> 환율 위험만 본 최소분산 배분</span></div><div class="fig-b"><div class="chart" id="x-fx-alloc"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>예산 환율 미달 확률</h4><span class="muted" style="font-size: 12px">환율 경로 60,000개, 선물환율 기준 무작위 걷기</span></div><div class="fig-b"><div class="chart" id="x-fx-miss"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>같은 총량이라도 배분에 따라 표준편차가 45억원(레이어드)에서 30억원(최소분산)까지 달라집니다.</b> 환율 위험만 보면 먼 달을 헤지해야 합니다. 먼 달의 환율일수록 많이 흔들리고, 앞선 달들의 움직임을 모두 이어받아 서로 강하게 함께 움직이기 때문입니다. 최소분산 배분은 1~6개월을 비우고 7~12개월을 거의 다 헤지합니다.</li>
+        <li><b>예산 환율(1,350원) 아래로 떨어질 확률은 헤지 안 함 30%, 레이어드 19%, 평평 16%, 최소분산 9%입니다.</b></li>
+        <li><b>그런데도 가까운 달을 많이 헤지하는 데는 환율 밖의 이유가 있습니다.</b> 먼 달의 수출 물량은 예측이 틀리기 쉬워, 많이 헤지했다가 물량이 줄면 남은 선물환이 그대로 환율 투기가 됩니다. 이번 분기 손익과 현금 계획이 가까운 달에 달려 있고, 지금처럼 달러 금리가 높으면 먼 달 선물환율이 현물보다 낮다(12개월 1,383원, 현물 1,400원)는 점도 있습니다. 레이어드 비율은 환율 위험이 아니라 물량 위험과 단기 손익을 기준으로 정한 것이라고 적어 두면, 비율을 바꿀 때의 근거가 분명해집니다.</li>
+        <li><b>한계:</b> 선물환율이 미래 환율의 기댓값이라고 봤으므로 평균 순매출은 모든 배분에서 같습니다. 환율 변동성 9%가 일정하다고 봤습니다. 물량 예측 오차를 넣은 최적 배분은 그 오차의 크기와 환율과의 상관에 따라 달라집니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy·scipy)</summary><pre>import numpy as np
+from scipy.optimize import minimize
+spot, rd, rf, vol, net, budget = 1400, 2.5, 3.75, 0.09, 12 - 4, 1350    # 월 순노출 8백만 달러
+Fw = spot * np.exp((rd - rf) / 100 * np.arange(1, 13) / 12)
+tt = np.arange(1, 13) / 12
+Sig = np.outer(Fw, Fw) * (np.exp(vol**2 * np.minimum.outer(tt, tt)) - 1) * net**2 / 1e4   # 억원²
+sd = lambda h: np.sqrt((1 - h) @ Sig @ (1 - h))
+lay = np.array([0.8] * 3 + [0.5] * 3 + [0.3] * 6); H = lay.mean()
+res = minimize(lambda h: (1 - h) @ Sig @ (1 - h), np.full(12, H), method="SLSQP",
+               bounds=[(0, 1)] * 12, constraints={"type": "eq", "fun": lambda h: h.sum() - 12 * H})
+mv = res.x
+print(round(sd(np.zeros(12)), 1), round(sd(lay), 1), round(sd(np.full(12, H)), 1), round(sd(mv), 1))
+print(mv.round(2))
+rng = np.random.default_rng(1); W = np.cumsum(rng.standard_normal((200000, 12)) * np.sqrt(1 / 12), axis=1)
+S = Fw * np.exp(vol * W - vol**2 * tt / 2)                               # 같은 경로의 월별 환율
+for h in [np.zeros(12), lay, np.full(12, H), mv]:
+    Y = (net * (h * Fw + (1 - h) * S)).sum(axis=1) / 100
+    print(round((Y &lt; net * 12 * budget / 100).mean(), 3))               # 예산 미달 확률</pre></details>
+    </section>
   </div>
 </main>
 
@@ -245,6 +310,10 @@
 
 <script src="../assets/fin.js"></script>
 <script src="../assets/engines/fx.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-fx-hedge.js"></script>
 <script>
 (function () {
   "use strict";
