@@ -228,6 +228,83 @@
           </ul>
           <p class="rpt-end">예시 수치는 모두 가상입니다. 모형의 계산 기준: 매출원가에는 감가상각을 넣지 않고 따로 뺍니다. 감가상각 = 전년 말 유형자산 × 감가상각률, 이자 = 전년 말 차입금 × 이자율, 배당은 그해 순이익 × 배당성향으로 그해에 지급합니다. 매출채권·재고·매입채무는 회전일수 ÷ 365로 계산하고, 현금이 최소 보유현금보다 모자라면 차입, 남으면 차입금부터 상환합니다. ROIC = 세후 영업이익 ÷ 평균 투하자본(운전자본 + 유형자산).</p>
         </section>
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>위의 세 재무제표 모형을 두 가지로 다시 봅니다. 열두 개 동인 가운데 어느 것이 어느 결과를 얼마나 움직이나, 그리고 5년 동안 ROE가 왜 조금씩 내려가나. 계산은 모형의 기본 입력값(입력칸을 바꾸기 전 값) 기준이고, 이 페이지가 <code>assets/engines/three.js</code>로 브라우저에서 직접 돌립니다. 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>어느 입력이 어느 결과를 움직이나: 탄력성 야코비</h3>
+          <p class="xq">입력칸이 열두 개라 하나씩 바꿔 보는 것으로는 전체 그림이 잡히지 않습니다. 모든 동인을 1%씩 움직였을 때 2030년 ROE·ROIC, 5년 누적 잉여현금흐름, 5년 동안 갚은 차입금이 각각 몇 % 바뀌는지를 한 장의 행렬로 볼 수 있을까?</p>
+          <div class="xeq">x = 동인 12개(성장률, 원가율, 판관비율, 감가상각률, 설비투자, 회전일수 3개, 이자율, 세율, 배당성향, 최소 현금)
+y(x) = [ ROE₂₀₃₀,  ROIC₂₀₃₀,  Σ(영업현금흐름 − 설비투자),  차입금₂₀₂₅ − 차입금₂₀₃₀ ]
+J = ∂ ln y ÷ ∂ ln x   (4 × 12)          Jⱼᵢ = 동인 i가 1% 오를 때 결과 j가 바뀌는 %
+Jⱼᵢ ≈ [ ln yⱼ(x e^{h eᵢ}) − ln yⱼ(x e^{−h eᵢ}) ] ÷ 2h,   h = 0.0001</div>
+          <div class="xstat" id="x-fs-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>동인 → 결과 탄력성 행렬 (기본 입력값)</h4><span class="muted" style="font-size: 12px">칸 = 동인이 1% 오를 때 결과가 바뀌는 %</span></div><div class="fig-b"><div class="chart" id="x-fs-j"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>매출원가율이 압도적입니다.</b> 원가율이 1% 오르면(62% → 62.6%) 2030년 ROE가 2.2%, 누적 잉여현금흐름이 6.1%, 갚은 차입금이 7.6% 줄어듭니다. 원가율은 매출의 62%라는 큰 숫자에 곱해져 이익이라는 작은 숫자에서 빠지기 때문에 탄력성이 1보다 훨씬 큽니다. 판관비율(−0.5~−1.7)과 설비투자(−0.2~−1.9)가 그다음입니다.</li>
+            <li><b>열이 오른쪽으로 갈수록 색이 진해집니다.</b> 같은 동인이라도 비율(ROE·ROIC)보다 현금(FCF)과 차입금에 더 크게 반응합니다. 차입금 감소는 '남는 현금'이라는 차이에서 나오는 숫자라, 작은 변화가 크게 증폭됩니다.</li>
+            <li><b>성장은 현금을 만들지 않습니다.</b> 성장률은 ROE(+0.34)를 올리지만 누적 FCF에는 +0.03으로 거의 영향이 없고, 차입금 감소는 오히려 줄입니다(−0.20). 늘어난 매출만큼 매출채권·재고와 설비투자가 함께 늘기 때문입니다. 회전일수의 행(매출채권 −0.91, 재고 −0.68, 매입채무 +0.44)이 그 경로입니다.</li>
+            <li><b>배당성향은 ROE를 올리고 차입금 상환을 늦춥니다</b>(+0.15, −0.88). 배당으로 자본이 줄어 ROE의 분모가 작아지는 효과로, ROE만 보면 좋아 보이는 결정이 재무 체력에는 반대로 작용하는 예입니다. 감가상각률이 FCF를 올리는 것(+0.17)은 감가상각이 세금을 줄이는 효과입니다.</li>
+            <li><b>한계:</b> 탄력성은 기본 입력값 근처의 기울기입니다. 모형에는 '현금이 모자라면 차입, 남으면 상환'이라는 꺾이는 규칙이 있어, 차입금을 다 갚거나 새로 빌리기 시작하는 지점을 넘으면 기울기가 바뀝니다. 기본값에서는 5년 내내 상환 구간(2030년 말 차입금 42억원)이라 꺾임 밖입니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+
+D = dict(growth=8, cogs=62, sga=14, dep=9, capex=9, dso=62, dio=75, dpo=48, rate=4.8, tax=24.2, payout=30, minCash=120)
+OPEN = dict(rev=1200, cash=150, ar=200, inv=160, ppe=900, ap=110, debt=400)
+
+def run(d, years=5):                      # assets/engines/three.js와 같은 식
+    p = dict(OPEN); p["eq"] = p["cash"] + p["ar"] + p["inv"] + p["ppe"] - p["ap"] - p["debt"]
+    t, fcf, out = d["tax"] / 100, 0.0, None
+    for _ in range(years):
+        rev = p["rev"] * (1 + d["growth"] / 100); cogs = rev * d["cogs"] / 100
+        dep = p["ppe"] * d["dep"] / 100; ebit = rev - cogs - rev * d["sga"] / 100 - dep
+        ni = (ebit - p["debt"] * d["rate"] / 100) * (1 - t)
+        div = max(ni, 0) * d["payout"] / 100
+        ar, inv, ap = rev * d["dso"] / 365, cogs * d["dio"] / 365, cogs * d["dpo"] / 365
+        capex = rev * d["capex"] / 100; ppe = p["ppe"] + capex - dep
+        cfo = ni + dep - (ar - p["ar"]) - (inv - p["inv"]) + (ap - p["ap"])
+        pre = p["cash"] + cfo - capex - div
+        draw = max(d["minCash"] - pre, 0); repay = 0 if draw > 0 else min(p["debt"], max(pre - d["minCash"], 0))
+        cash, debt, eq = pre + draw - repay, p["debt"] + draw - repay, p["eq"] + ni - div
+        assets = cash + ar + inv + ppe
+        roe = ni / ((p["eq"] + eq) / 2)
+        ic, ic0 = ar + inv - ap + ppe, p["ar"] + p["inv"] - p["ap"] + p["ppe"]
+        roic = ebit * (1 - t) / ((ic + ic0) / 2)
+        fcf += cfo - capex
+        p = dict(rev=rev, cash=cash, ar=ar, inv=inv, ppe=ppe, ap=ap, debt=debt, eq=eq)
+    return np.array([roe, roic, fcf, OPEN["debt"] - debt])
+
+K, h = list(D), 1e-4
+def lny(u):
+    return np.log(run({k: D[k] * np.exp(u[i]) for i, k in enumerate(K)}))
+J = np.column_stack([(lny(h * e) - lny(-h * e)) / (2 * h) for e in np.eye(len(K))])
+print(run(D).round(4))
+for i, k in enumerate(K):
+    print(f"{k:8s}", J[:, i].round(2))</pre></details>
+
+          <h3><span class="xn">E2</span>ROE는 왜 조금씩 내려가나: 듀폰 세 인수의 로그 분해</h3>
+          <p class="xq">기본 입력값에서 순이익률과 총자산회전율은 해마다 좋아지는데, ROE는 16.7%에서 16.0%로 조금 내려갑니다. 본문의 듀폰 분해를 5년에 걸쳐 펼치면 무엇이 ROE를 끌어내리는지 정확히 나눌 수 있을까?</p>
+          <div class="xeq">ROE = (순이익 ÷ 매출) × (매출 ÷ 평균 자산) × (평균 자산 ÷ 평균 자본)
+ln ROEₜ − ln ROE₂₀₂₆ = Δ ln 순이익률 + Δ ln 총자산회전율 + Δ ln 재무레버리지      로그라 순서와 상관없이 정확히 더해짐</div>
+          <div class="xstat" id="x-fs-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>2026 → 2030 ln ROE 변화의 분해</h4></div><div class="fig-b"><div class="chart" id="x-fs-split"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>세 인수의 누적 로그 변화</h4><span class="muted" style="font-size: 12px"><b style="color: var(--accent)">●</b> 순이익률 <b style="color: var(--input)">●</b> 총자산회전율 <b style="color: var(--pos)">●</b> 재무레버리지 <b style="color: var(--mark-muted)">●</b> ln ROE</span></div><div class="fig-b"><div class="chart" id="x-fs-path"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>ROE를 끌어내리는 것은 빚을 갚는 것입니다.</b> 4년 동안 순이익률(+11.0%p)과 총자산회전율(+11.1%p)이 함께 좋아졌지만, 재무레버리지가 1.49배에서 1.15배로 줄며 −26.4%p를 빼서 ln ROE는 −4.3%p입니다. 차입금이 400억원에서 42억원으로 줄어드는 동안 자본이 쌓인 결과입니다.</li>
+            <li><b>세 인수의 선이 거의 직선입니다.</b> 해마다 순이익률과 회전율이 약 2.8%p씩 오르고 레버리지가 약 6.6%p씩 내려, ROE는 매년 조금씩 꾸준히 내려갑니다. 일회성 사건이 아니라 '번 돈으로 빚을 갚는' 정책이 만드는 구조적인 흐름입니다.</li>
+            <li><b>실무로 옮기면:</b> 사업계획에서 ROE 목표를 세울 때 수익성 개선과 재무구조 개선은 ROE를 반대 방향으로 움직입니다. ROE가 내려간 해에 순이익률과 회전율이 좋아졌다면 사업이 나빠진 것이 아니라 위험을 줄인 것이고, 보고할 때 이 분해를 함께 붙이면 오해를 막을 수 있습니다. ROIC(16.7%, 해마다 상승)는 자본 구조와 무관해 사업 자체의 개선을 더 바로 보여 줍니다.</li>
+            <li><b>한계:</b> 기본 입력값의 가상 기업 한 곳이고, 입력칸을 바꾸면 이 분해도 달라집니다(Expert 구역은 기본값으로 고정). 순이익률에는 이자 감소 효과가 섞여 있어, 레버리지가 낮아지며 이자가 줄어든 몫이 순이익률 쪽으로 일부 넘어가 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산</summary><pre>import numpy as np
+# 위 E1 코드의 run을 해마다 [순이익률, 총자산회전율, 재무레버리지]를 돌려주도록 바꾼 값(기본 입력값)
+f2026 = np.array([0.12332, 0.90919, 1.49115])
+f2030 = np.array([0.13761, 1.01591, 1.14543])
+dln = np.log(f2030) - np.log(f2026)
+print((100 * dln).round(1), (100 * dln.sum()).round(1))          # [11.0 11.1 -26.4] -4.3
+print(np.prod(f2026).round(4), np.prod(f2030).round(4))          # ROE 0.1672 → 0.1601</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -256,6 +333,10 @@
 <script src="../assets/fin.js"></script>
 <script src="../assets/engines/three.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-fsa.js"></script>
 <script>
 (function () {
   "use strict";
