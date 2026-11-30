@@ -986,6 +986,11 @@
         const lm = XM.eig(Rm).values.map((v) => Math.max(0, v)), prm = Math.pow(lm.reduce((a, b) => a + b, 0), 2) / lm.reduce((a, b) => a + b * b, 0);
         add(G, "경영권 스크리닝 Expert: 일곱 지표 고윳값 합 = 7, 참여비가 1~7 안, 업종 더미 회귀의 지분 계수 = FWL 기울기", near(lm.reduce((a, b) => a + b, 0), 7, 1e-9) && prm >= 1 && prm <= 7 && om && fm && near(om.b[1], fm.slope, 1e-9), "참여비 " + prm.toFixed(2));
       }
+      {
+        const bs = XM.bridgeShapley(10, [4, -3]), bl = Sectors && Sectors.companies.hhi ? Sectors.companies.hhi.notes.backlog : null, bt = bl ? XM.bridgeShapley(bl.open, [bl.merger, bl.new, -bl.delivered]) : null;
+        const two = 0.5 * (Math.log(14 / 10) + Math.log(11 / 7));
+        add(G, "잔고 다리 섀플리: 두 흐름이면 몫 = 두 순서의 평균, 몫의 합 = ln(B₁ ÷ B₀)(수주잔고 다리에서도)", bs && near(bs.phi[0], two, 1e-12) && near(bs.phi[0] + bs.phi[1], Math.log(11 / 10), 1e-12) && (!bl || (bt && near(bt.phi.reduce((a, b) => a + b, 0), Math.log(bl.close / bl.open), 1e-12))), bt ? "합병 몫 " + (bt.phi[0] * 100).toFixed(1) + "%p" : "");
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");

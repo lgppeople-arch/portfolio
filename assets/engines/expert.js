@@ -8,6 +8,7 @@
    - 시계열: 자기상관함수(ACF)와 그 첫 봉우리로 잰 주기, 야코비 행렬(여러 출력의 기울기)
    - 겹친 모형의 F 검정: 제약 모형 X₀ ⊂ 비제약 모형 X₁ (그레인저 인과 검정에 씀)
    - 결정계수의 섀플리 분해(설명변수마다 R² 몫, 합 = 전체 R²)와 프리시-워-러벨 잔차(부분 회귀)
+   - 잔액 다리(B₁ = B₀ + Σ fⱼ)의 로그 증가율 섀플리 분해: 흐름마다 몫, 합 = ln(B₁ ÷ B₀)
    계산은 브라우저와 Node에서 같게 돌고, assets/checks.js가 알려진 값으로 확인한다. */
 (function (root, factory) {
   const S = typeof module === "object" && module.exports ? require("../stats.js") : root.Stats;
@@ -140,5 +141,20 @@
     return { ex: rx.resid, ey: ry.resid, slope: sxy / sxx };
   }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, Stats: Stats };
+  /* 잔액 다리 B₁ = B₀ + Σ fⱼ 의 로그 증가율을 흐름 fⱼ마다 나눈다(넣는 순서를 모두 평균한 섀플리 몫).
+     g(S) = ln((B₀ + Σ_{j∈S} fⱼ) ÷ B₀), 합 = ln(B₁ ÷ B₀). 중간 잔액이 0 이하가 되는 조합이 있으면 null */
+  function bridgeShapley(b0, f) {
+    const k = f.length, fact = [1]; for (let i = 1; i <= k; i++) fact[i] = fact[i - 1] * i;
+    const g = (m) => { let s = b0; for (let j = 0; j < k; j++) if ((m >> j) & 1) s += f[j]; return s > 0 ? Math.log(s / b0) : NaN; };
+    const pc = (m) => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+    const phi = f.map(() => 0);
+    for (let j = 0; j < k; j++) for (let m = 0; m < (1 << k); m++) {
+      if ((m >> j) & 1) continue;
+      const s = pc(m); phi[j] += (fact[s] * fact[k - s - 1] / fact[k]) * (g(m | (1 << j)) - g(m));
+    }
+    const total = g((1 << k) - 1);
+    return b0 > 0 && phi.every(isFinite) && isFinite(total) ? { phi: phi, total: total, share: phi.map((v) => v / total) } : null;
+  }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, Stats: Stats };
 });
