@@ -1031,6 +1031,13 @@
         }
         add(G, "물량·믹스·비율 분해: 합 = 이익 변화, 월 손익 보고 9월 누계에서 비율 = 사업부별 공헌이익률 효과의 합, 믹스 + 비율 = 전사 공헌이익률 효과", near(mx.vol + mx.mix + mx.rate, mx.total, 1e-12) && plOk, "합 " + mx.total.toFixed(1) + plTxt);
       }
+      if (Mgmt) {
+        const sv = Mgmt.DIV.svc, u = sv.use, nu = XM.neumann([[0, u[1][0]], [u[0][1], 0]], sv.cost, 12), tt = nu.exact, ops = [2, 3, 4];
+        const sh = [0, 1].map((i) => ops.map((j) => u[i][j] / ops.reduce((s, k) => s + u[i][k], 0))), N = u[0][1] * tt[0] - u[1][0] * tt[1];
+        const rec = Mgmt.service(Mgmt.DIV, "reciprocal"), dir = Mgmt.service(Mgmt.DIV, "direct");
+        const okN = nu.part[12].every((v, i) => near(v, tt[i], 1e-6)) && near(nu.rho, Math.sqrt(u[0][1] * u[1][0]), 1e-9) && rec.every((v, j) => near(v - dir[j], N * (sh[1][j] - sh[0][j]), 1e-9));
+        add("관리회계", "관리회계 Expert E1: 노이만 급수 12항 = (I − A)⁻¹c, ρ(A) = √(u₁₂u₂₁), 상호배부 − 직접배부 = 순이전 × 분배 비율 차이", okN, "N " + N.toFixed(1) + " · A 차이 " + (rec[0] - dir[0]).toFixed(2));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
