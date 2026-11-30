@@ -1073,6 +1073,13 @@
         const okC = near(m0, 201.8, 1e-9) && near(lowOf(x1) - m0, -0.45, 1e-9) && near(lowOf(x2), m0, 1e-9) && near(lowOf(x3), m0, 1e-9) && near(tot, 1, 1e-12) && near(pn, 0.3, 1e-9) && em <= m0 && near(em, 157.595, 1e-6);
         add("13주 자금수지", "13주 자금수지 Expert: 저점 뒤 흐름(12월 매출·매출 −30%)은 최저 잔액에 영향 0, 10월 매출 1억당 −0.45, 회수 지연 243가지 상태의 확률 합 1 · 한도대출 필요 30% · E[최저] ≤ 지연 없는 경로", okC, "E[m] " + em.toFixed(2) + " · P " + pn.toFixed(3));
       }
+      if (Capital) {
+        const cx = Capital.DEFAULTS, T0 = Capital.tradeoff(cx), D0 = T0.opt.D, h = 5, MB = (D, y) => (Capital.shield(D + h, y) - Capital.shield(D - h, y)) / (2 * h), MC = (D, y) => (Capital.valueAt(D + h, y).cost - Capital.valueAt(D - h, y).cost) / (2 * h);
+        const V = (D) => Capital.valueAt(D, cx).value, VDD = (V(D0 + h) - 2 * V(D0) + V(D0 - h)) / (h * h), v = cx.rollover, dh = v * 0.01, yp = Object.assign({}, cx, { rollover: v + dh }), ym = Object.assign({}, cx, { rollover: v - dh });
+        const ift = -((MB(D0, yp) - MB(D0, ym)) - (MC(D0, yp) - MC(D0, ym))) / (2 * dh) / VDD, reopt = (Capital.tradeoff(yp).opt.D - Capital.tradeoff(ym).opt.D) / (2 * dh);
+        const cp = Capital.cashPd(cx.debt, cx);
+        add("적정 부채", "적정 부채 Expert: 최적점에서 한계 절세 = 한계 부실비용 = 세율, 음함수 정리의 dD*/d(차환 비율) = 다시 최적화한 값, t(4) 예측 부족 확률 > 정규", Math.abs(MB(D0, cx) - MC(D0, cx)) < 1e-3 && near(MB(D0, cx), cx.tax / 100, 1e-9) && Math.abs(ift / reopt - 1) < 0.02 && Stats.tCdf(cp.z, 4) > cp.pdShort && near(Stats.tCdf(cp.z, 4), 0.0790053, 1e-4), "D* " + D0.toFixed(0) + " · IFT " + ift.toFixed(2) + " · 재최적 " + reopt.toFixed(2));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
