@@ -236,42 +236,33 @@
   })();
   drawKr();
 
-  /* 구분별 2025 영업이익률 막대 + 2026 컨센서스 점 */
+  /* 칸 → 색 무리 */
   const GROUP = { "메모리·종합": "mem", "메모리": "mem", "파운드리": "fab", "팹리스": "fab", "전공정 장비": "eq", "계측·검사": "eq", "후공정 장비": "eq", "검사 부품": "pt", "공정 부품": "pt", "소재": "pt", "후공정(OSAT)": "os" };
   const GCOL = () => ({ mem: F.css("--accent"), fab: F.css("--mark-muted"), eq: F.css("--input"), pt: F.css("--pos"), os: F.css("--neg") });
-  function drawOpm() {
-    const list = cos.slice().sort((a, b) => m(b.op25, b.rev25) - m(a.op25, a.rev25)), rowH = 22, padT = 8, padB = 28;
-    const H = padT + padB + rowH * list.length, fr = F.plotFrame($("c-opm"), H, "국내 23곳 2025 영업이익률과 2026 컨센서스"), svg = fr.svg, W = fr.W, narrow = W < 560;
-    const padL = narrow ? 92 : 120, padR = 54, lo = -0.1, hi = 0.8, X = (v) => padL + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (W - padL - padR), col = GCOL(), tip = F.makeTip(fr.plot);
-    [0, 0.2, 0.4, 0.6, 0.8].forEach((t) => { F.svgEl("line", { class: "grid", x1: X(t), x2: X(t), y1: padT, y2: H - padB }, svg); F.svgText(svg, X(t), H - 10, (t * 100) + "%", { "text-anchor": "middle" }); });
-    list.forEach((c, i) => {
-      const y = padT + i * rowH, v = m(c.op25, c.rev25), v2 = m(c.op26, c.rev26), x0 = X(0);
-      F.svgText(svg, padL - 8, y + rowH / 2 + 4, c.name, { "text-anchor": "end", class: "lab" });
-      F.svgEl("rect", { x: Math.min(x0, X(v)), y: y + 5, width: Math.max(1, Math.abs(X(v) - x0)), height: rowH - 10, rx: 2, fill: col[GROUP[c.seg]] }, svg);
-      if (v2 != null) F.svgEl("circle", { cx: X(v2), cy: y + rowH / 2, r: 3.6, fill: "none", stroke: F.css("--ink"), "stroke-width": 1.5 }, svg);
-      F.svgText(svg, Math.max(X(v), X(0), X(v2 == null ? v : v2)) + 7, y + rowH / 2 + 4, pc(v), { class: "val" });
-      const hit = F.svgEl("rect", { class: "hit", x: 0, y: y, width: W, height: rowH }, svg);
-      F.wireHit(hit, fr.plot, tip, () => ({ title: c.name + " · " + c.seg, rows: [["2025 영업이익률", pc(v), col[GROUP[c.seg]]], ["2024", pc(m(c.op24, c.rev24))], ["2026 컨센서스", v2 == null ? "없음" : pc(v2)], ["2025 매출", eok(c.rev25)]] }));
-    });
-  }
-  drawOpm();
-  F.onRedraw(drawOpm);
 
   /* ---------- 규모 × 수익성 산점도: 매출(로그) × 영업이익률, 원 크기 = 영업이익(로그) ---------- */
   const TH = { rev: 5000, opm: 0.2 };   /* 무리 기준: 매출 5,000억 원, 영업이익률 20% */
   const QN = [["big", "크고 잘 버는", "매출 5,000억 원 이상 · 이익률 20% 이상"], ["niche", "작지만 잘 버는(병목형)", "매출 5,000억 원 미만 · 이익률 20% 이상"], ["volume", "크지만 박한(물량형)", "매출 5,000억 원 이상 · 이익률 20% 미만"], ["small", "작고 박한", "매출 5,000억 원 미만 · 이익률 20% 미만"]];
   const quad = (rev, opm) => (opm >= TH.opm ? (rev >= TH.rev ? "big" : "niche") : (rev >= TH.rev ? "volume" : "small"));
-  let scYear = "25", scFocus = null;
+  let scYear = "25", scFocus = null, scBig = false;   /* scBig: 삼성전자·SK하이닉스 포함 여부(기본 제외) */
+  const BIG = { "005930": 1, "000660": 1 };
   const pt = (c) => { const r = scYear === "25" ? c.rev25 : c.rev26, o = scYear === "25" ? c.op25 : c.op26; return r == null ? null : { rev: r, op: o, opm: o / r }; };
   function drawScatter() {
     const host = $("c-sc"); if (!host) return;
     const H = 430, fr = F.plotFrame(host, H, "국내 23곳 매출과 영업이익률 산점도"), svg = fr.svg, W = fr.W, narrow = W < 560;
     const padL = 44, padR = narrow ? 12 : 24, padT = 16, padB = 36, col = GCOL(), tip = F.makeTip(fr.plot);
-    const lx = (v) => Math.log10(v), x0 = lx(500), x1 = lx(1e7), y0 = -0.2, y1 = 0.85;
-    const X = (v) => padL + (lx(Math.max(500, v)) - x0) / (x1 - x0) * (W - padL - padR), Y = (v) => padT + (y1 - Math.max(y0, Math.min(y1, v))) / (y1 - y0) * (H - padT - padB);
+    const shown = cos.filter((c) => scBig || !BIG[c.code]), vals = shown.map(pt).filter(Boolean);
+    /* 축 범위는 보이는 회사에 맞춘다(두 회사를 빼면 매출 수백억~수조 원 구간이 넓게 펼쳐짐) */
+    const lx = (v) => Math.log10(v), rmin = Math.min.apply(null, vals.map((v) => v.rev)), rmax = Math.max.apply(null, vals.map((v) => v.rev));
+    const x0 = Math.min(lx(TH.rev) - 0.3, lx(rmin) - 0.15), x1 = Math.max(lx(TH.rev) + 0.3, lx(rmax) + 0.2);
+    const omin = Math.min.apply(null, vals.map((v) => v.opm)), omax = Math.max.apply(null, vals.map((v) => v.opm));
+    const y0 = Math.min(0, Math.floor((omin - 0.03) * 10) / 10), y1 = Math.max(0.3, Math.ceil((omax + 0.04) * 10) / 10);
+    const X = (v) => padL + (lx(Math.max(10, v)) - x0) / (x1 - x0) * (W - padL - padR), Y = (v) => padT + (y1 - Math.max(y0, Math.min(y1, v))) / (y1 - y0) * (H - padT - padB);
     const R = (op) => (op > 100 ? 4 + 3.2 * Math.log10(op / 100) : 3.5);
-    [[1000, "1천억"], [1e4, "1조"], [1e5, "10조"], [1e6, "100조"], [1e7, "1,000조"]].forEach((t) => { F.svgEl("line", { class: "grid", x1: X(t[0]), x2: X(t[0]), y1: padT, y2: H - padB }, svg); F.svgText(svg, X(t[0]), H - padB + 16, t[1], { "text-anchor": "middle" }); });
-    [-0.2, 0, 0.2, 0.4, 0.6, 0.8].forEach((t) => { F.svgEl("line", { class: "grid", x1: padL, x2: W - padR, y1: Y(t), y2: Y(t) }, svg); F.svgText(svg, padL - 6, Y(t) + 4, Math.round(t * 100) + "%", { "text-anchor": "end" }); });
+    const XT = [[300, "300억"], [1000, "1천억"], [3000, "3천억"], [1e4, "1조"], [3e4, "3조"], [1e5, "10조"], [1e6, "100조"], [1e7, "1,000조"]].filter((t) => lx(t[0]) >= x0 && lx(t[0]) <= x1);
+    const ys = y1 - y0 > 0.6 ? 0.2 : 0.1, YT = []; for (let t = Math.ceil(y0 / ys - 1e-9) * ys; t <= y1 + 1e-9; t += ys) YT.push(Math.round(t * 100) / 100);
+    XT.forEach((t) => { F.svgEl("line", { class: "grid", x1: X(t[0]), x2: X(t[0]), y1: padT, y2: H - padB }, svg); F.svgText(svg, X(t[0]), H - padB + 16, t[1], { "text-anchor": "middle" }); });
+    YT.forEach((t) => { F.svgEl("line", { class: "grid", x1: padL, x2: W - padR, y1: Y(t), y2: Y(t) }, svg); F.svgText(svg, padL - 6, Y(t) + 4, Math.round(t * 100) + "%", { "text-anchor": "end" }); });
     F.svgText(svg, W - padR, H - 4, "매출(로그 눈금) →", { "text-anchor": "end", class: "lab" });
     /* 무리 경계와 이름 */
     F.svgEl("line", { x1: X(TH.rev), x2: X(TH.rev), y1: padT, y2: H - padB, stroke: F.css("--ink-2"), "stroke-dasharray": "4 4", "stroke-width": 1 }, svg);
@@ -280,7 +271,7 @@
     const xv = X(TH.rev), ql = { big: [xv + 6, padT + 12, "start"], niche: [xv - 6, padT + 12, "end"], volume: [xv + 6, Y(y0) - 6, "start"], small: [xv - 6, Y(y0) - 6, "end"] }, qbox = [];
     QN.forEach((q) => { const w = q[1].length * 12; F.svgText(svg, ql[q[0]][0], ql[q[0]][1], q[1], { "text-anchor": ql[q[0]][2], class: "qlab" }); qbox.push({ x: ql[q[0]][2] === "end" ? ql[q[0]][0] - w : ql[q[0]][0], y: ql[q[0]][1] - 11, w: w, h: 14 }); });
     /* 원: 큰 것부터 그려 작은 원이 위에 오게 */
-    const pts = cos.map((c) => ({ c: c, p: pt(c) })).filter((d) => d.p).sort((a, b) => b.p.op - a.p.op), boxes = [];
+    const pts = shown.map((c) => ({ c: c, p: pt(c) })).filter((d) => d.p).sort((a, b) => b.p.op - a.p.op), boxes = [];
     pts.forEach((d) => {
       const cx = X(d.p.rev), cy = Y(d.p.opm), r = R(d.p.op), f = scFocus === d.c.name;
       F.svgEl("circle", { cx: cx, cy: cy, r: r, fill: col[GROUP[d.c.seg]], "fill-opacity": scFocus && !f ? 0.25 : 0.72, stroke: f ? F.css("--ink") : F.css("--surface"), "stroke-width": f ? 2.5 : 1 }, svg);
@@ -302,10 +293,10 @@
     });
     /* 무리별 명단 */
     const g = {}; QN.forEach((q) => { g[q[0]] = []; });
-    cos.forEach((c) => { const p = pt(c); if (p) g[quad(p.rev, p.opm)].push(c.name); });
-    const miss = cos.filter((c) => !pt(c)).map((c) => c.name);
+    shown.forEach((c) => { const p = pt(c); if (p) g[quad(p.rev, p.opm)].push(c.name); });
+    const miss = shown.filter((c) => !pt(c)).map((c) => c.name);
     $("sc-groups").innerHTML = QN.map((q) => "<div><b>" + q[1] + " <span>" + g[q[0]].length + "곳</span></b><small>" + q[2] + "</small><p>" + (g[q[0]].join(", ") || "없음") + "</p></div>").join("")
-      + (miss.length ? "<p class='muted sc-miss'>2026 컨센서스가 없어 빠진 회사: " + miss.join(", ") + "</p>" : "");
+      + "<p class='muted sc-miss'>" + (scBig ? "" : "삼성전자·SK하이닉스는 빼고 봤습니다(위 버튼으로 넣을 수 있음). ") + (miss.length ? "2026 컨센서스가 없어 빠진 회사: " + miss.join(", ") : "") + "</p>";
   }
   (function () {
     const box = $("sc-year"); if (!box) return;
@@ -314,10 +305,100 @@
       b.addEventListener("click", () => { scYear = x[0]; box.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", y === b ? "true" : "false")); drawScatter(); });
       box.appendChild(b);
     });
+    const bb = $("sc-big");
+    [[false, "삼성·하이닉스 제외"], [true, "포함"]].forEach((x, i) => {
+      const b = el("button", { type: "button", "aria-pressed": i === 0 ? "true" : "false", text: x[1] });
+      b.addEventListener("click", () => { scBig = x[0]; bb.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", y === b ? "true" : "false")); drawScatter(); });
+      bb.appendChild(b);
+    });
     const lg = $("sc-lgd");
     [["mem", "메모리"], ["fab", "파운드리·팹리스"], ["eq", "장비·계측"], ["pt", "부품·소재"], ["os", "후공정"]].forEach((x) => { const s2 = el("span"); const i2 = el("i"); i2.style.background = GCOL()[x[0]]; s2.appendChild(i2); s2.appendChild(document.createTextNode(x[1])); lg.appendChild(s2); });
   })();
-  window.SEMI_FOCUS = function (name) { scFocus = scFocus === name ? null : name; drawScatter(); $("s-size").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  window.SEMI_FOCUS = function (name) {
+    scFocus = scFocus === name ? null : name;
+    if (BIG[(cos.find((c) => c.name === name) || {}).code] && !scBig) $("sc-big").querySelectorAll("button")[1].click();
+    drawScatter(); $("s-size").scrollIntoView({ behavior: "smooth", block: "start" }); };
   drawScatter();
   F.onRedraw(drawScatter);
+
+  /* ---------- 기술 유사성 지도: 태그 자카드 유사도 → 고전적 MDS ---------- */
+  const SM = window.SimMap, TG = window.SEMI_TAGS;
+  if (SM && TG && $("c-sim")) {
+    const GN = { mfg: "제조·설계", fe: "전공정 장비", be: "후공정·테스트 장비", mat: "소재", part: "부품·소모품", osat: "후공정 위탁·설계 서비스" };
+    const GC = () => ({ mfg: F.css("--accent"), fe: F.css("--input"), be: F.css("--violet"), mat: F.css("--pos"), part: F.css("--total"), osat: F.css("--neg") });
+    let simAll = false, simSel = null, L = null, C = null;
+    function compute() {
+      C = TG.CO.filter((c) => simAll || c[1] === "kr");
+      L = SM.layout(C.map((c) => c[3]));
+      /* 축 방향을 뜻에 맞춘다: 가로 오른쪽 = 후공정, 세로 위 = 설계·소모품(아래 = 설비투자형 장비) */
+      const mean = (t, k) => { const ix = C.map((c, i) => (c[3].indexOf(t) >= 0 ? i : -1)).filter((i) => i >= 0); return ix.reduce((a, i) => a + L.X[i][k], 0) / ix.length; };
+      if (mean("back", 0) < mean("front", 0)) L.X.forEach((x) => { x[0] = -x[0]; });
+      if (mean("capex", 1) > mean("recur", 1)) L.X.forEach((x) => { x[1] = -x[1]; });
+      /* 태그가 똑같은 회사는 한 점으로 묶는다 */
+      const key = {}; L.nodes = [];
+      C.forEach((c, i) => { const k = c[3].slice().sort().join("|"); if (key[k] == null) { key[k] = L.nodes.length; L.nodes.push({ ix: [], x: L.X[i][0], y: L.X[i][1] }); } L.nodes[key[k]].ix.push(i); });
+      const sel = $("sim-sel"); sel.textContent = ""; sel.appendChild(el("option", { value: "", text: "회사를 고르세요" }));
+      C.map((c, i) => [c[0], i]).sort((a, b) => a[0].localeCompare(b[0], "ko")).forEach((x) => sel.appendChild(el("option", { value: String(x[1]), text: x[0] + (C[x[1]][1] === "kr" ? "" : " (해외)") })));
+      if (simSel != null && simSel >= C.length) simSel = null;
+      sel.value = simSel == null ? "" : String(simSel);
+    }
+    function drawSim() {
+      const H = 460, fr = F.plotFrame($("c-sim"), H, "기술 태그 유사도로 펼친 회사 지도"), svg = fr.svg, W = fr.W, pad = 26, col = GC(), tip = F.makeTip(fr.plot);
+      const xs = L.nodes.map((n) => n.x), ys = L.nodes.map((n) => n.y), mnx = Math.min.apply(null, xs), mxx = Math.max.apply(null, xs), mny = Math.min.apply(null, ys), mxy = Math.max.apply(null, ys);
+      const X = (v) => pad + 8 + (v - mnx) / (mxx - mnx || 1) * (W - 2 * pad - 16), Y = (v) => pad + (mxy - v) / (mxy - mny || 1) * (H - 2 * pad - 12);
+      F.svgEl("line", { class: "grid", x1: X(0), x2: X(0), y1: pad - 6, y2: H - pad }, svg); F.svgEl("line", { class: "grid", x1: pad, x2: W - pad, y1: Y(0), y2: Y(0) }, svg);
+      F.svgText(svg, pad, H - 6, "← 전공정·소재(반복 매출)", { class: "qlab" }); F.svgText(svg, W - pad, H - 6, "후공정·테스트·본딩 →", { "text-anchor": "end", class: "qlab" });
+      F.svgText(svg, X(0) + 6, 12, "↑ 설계·소모성 부품", { class: "qlab" }); F.svgText(svg, X(0) + 6, H - 22, "↓ 설비투자형 장비", { class: "qlab" });
+      const nodeOf = {}; L.nodes.forEach((n, k) => n.ix.forEach((i) => { nodeOf[i] = k; }));
+      /* 가장 가까운 이웃과 잇는 선(고르면 그 회사의 이웃 5곳) */
+      const lines = [];
+      if (simSel == null) C.forEach((c, i) => { const nb = SM.neighbors(L.S, i, 1)[0]; if (nb && nodeOf[i] !== nodeOf[nb[0]]) lines.push([nodeOf[i], nodeOf[nb[0]], nb[1], false]); });
+      else SM.neighbors(L.S, simSel, 5).forEach((nb) => { if (nodeOf[simSel] !== nodeOf[nb[0]]) lines.push([nodeOf[simSel], nodeOf[nb[0]], nb[1], true]); });
+      lines.forEach((l) => F.svgEl("line", { x1: X(L.nodes[l[0]].x), y1: Y(L.nodes[l[0]].y), x2: X(L.nodes[l[1]].x), y2: Y(L.nodes[l[1]].y), stroke: l[3] ? F.css("--ink") : F.css("--rule"), "stroke-width": l[3] ? 0.8 + 2.2 * l[2] : 1, "stroke-opacity": l[3] ? 0.75 : 0.9 }, svg));
+      const near = simSel == null ? null : new Set([nodeOf[simSel]].concat(SM.neighbors(L.S, simSel, 5).map((nb) => nodeOf[nb[0]])));
+      const boxes = [], ov = (b, o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y;
+      L.nodes.forEach((n, k) => { n.cx = X(n.x); n.cy = Y(n.y); n.r = 4.5 + Math.min(5, 1.6 * (n.ix.length - 1)); n.box = { x: n.cx - n.r, y: n.cy - n.r, w: 2 * n.r, h: 2 * n.r }; });
+      L.nodes.forEach((n, k) => {
+        const c0 = C[n.ix[0]], foreign = n.ix.every((i) => C[i][1] !== "kr"), dim = near && !near.has(k);
+        F.svgEl("circle", { cx: n.cx, cy: n.cy, r: n.r, fill: foreign ? F.css("--surface") : col[c0[2]], stroke: col[c0[2]], "stroke-width": foreign ? 2 : 1, "fill-opacity": dim ? 0.2 : 0.8, "stroke-opacity": dim ? 0.3 : 1 }, svg);
+      });
+      /* 이름표: 고른 회사와 이웃 먼저, 그다음 묶음이 큰 점부터 */
+      const selNode = simSel == null ? -1 : nodeOf[simSel], order = L.nodes.map((n, k) => k).sort((a, b) => (b === selNode) - (a === selNode) || (near ? near.has(b) - near.has(a) : 0) || L.nodes[b].ix.length - L.nodes[a].ix.length);
+      order.forEach((k) => {
+        const n = L.nodes[k]; if (near && !near.has(k) && W < 560) return;
+        const nm = C[n.ix[0]][0] + (n.ix.length > 1 ? " +" + (n.ix.length - 1) : ""), w = nm.replace(/[A-Z0-9+ ]/g, "").length * 11 + nm.replace(/[^A-Z0-9+ ]/g, "").length * 7 + 2, h = 13;
+        const hit = (b) => boxes.some((o) => ov(b, o)) || L.nodes.some((o) => o !== n && ov(b, o.box)) || b.x < 2 || b.x + b.w > W - 2 || b.y < 14 || b.y + b.h > H - 30;
+        const cand = [[n.cx + n.r + 3, n.cy - h / 2], [n.cx - n.r - 3 - w, n.cy - h / 2], [n.cx - w / 2, n.cy - n.r - h - 1], [n.cx - w / 2, n.cy + n.r + 1]];
+        for (let i = 0; i < cand.length; i++) { const b = { x: cand[i][0], y: cand[i][1], w: w, h: h }; if (!hit(b)) { boxes.push(b); F.svgText(svg, b.x, b.y + 10.5, nm, { class: near && near.has(k) ? "lab on" : "lab" }); break; } }
+      });
+      L.nodes.forEach((n) => {
+        const h = F.svgEl("circle", { class: "hit", cx: n.cx, cy: n.cy, r: Math.max(9, n.r + 2) }, svg);
+        h.addEventListener("click", () => { simSel = n.ix[0]; $("sim-sel").value = String(simSel); drawSim(); listSim(); });
+        F.wireHit(h, fr.plot, tip, () => {
+          const c0 = C[n.ix[0]], nb = SM.neighbors(L.S, n.ix[0], 3).filter((x) => n.ix.indexOf(x[0]) < 0);
+          return { title: n.ix.map((i) => C[i][0]).join(" · "), rows: [["무리", GN[c0[2]], col[c0[2]]], ["태그", c0[3].map((t) => TG.TAG[t]).join(", ")], ["가까운 회사", nb.map((x) => C[x[0]][0] + " " + Math.round(x[1] * 100) + "%").join(", ") || "–"]] };
+        });
+      });
+      $("sim-note").textContent = "두 축이 담는 몫: 가로 " + Math.round(L.explained[0] * 100) + "% · 세로 " + Math.round(L.explained[1] * 100) + "%(합 " + Math.round((L.explained[0] + L.explained[1]) * 100) + "%). 펼친 거리와 실제 거리의 어긋남(스트레스) " + L.stress.toFixed(2) + ". 2차원에 다 담기지 않으므로 정확한 이웃은 오른쪽 목록의 유사도로 봅니다. 속이 빈 원은 해외 회사, '+숫자'는 태그가 똑같아 한 점에 겹친 회사 수입니다.";
+    }
+    function listSim() {
+      const box = $("sim-list");
+      if (simSel == null) { box.innerHTML = "<p class='muted'>그림의 점을 누르거나 위에서 회사를 고르면 태그가 가장 많이 겹치는 회사 다섯 곳과 겹치는 태그가 나옵니다.</p>"; return; }
+      const c = C[simSel], nb = SM.neighbors(L.S, simSel, 5);
+      box.innerHTML = "<b>" + c[0] + "</b><small>" + GN[c[2]] + " · " + c[3].map((t) => TG.TAG[t]).join(", ") + "</small><ol>" + nb.map((x) => { const o = C[x[0]], com = c[3].filter((t) => o[3].indexOf(t) >= 0).map((t) => TG.TAG[t]); return "<li><b>" + o[0] + (o[1] === "kr" ? "" : " (해외)") + " <span>" + Math.round(x[1] * 100) + "%</span></b><small>겹침: " + (com.join(", ") || "없음") + "</small></li>"; }).join("") + "</ol>";
+    }
+    (function () {
+      const box = $("sim-scope");
+      [[false, "국내 70곳"], [true, "국내 + 해외 대표 22곳"]].forEach((x, i) => {
+        const b = el("button", { type: "button", "aria-pressed": i === 0 ? "true" : "false", text: x[1] });
+        b.addEventListener("click", () => { const keep = simSel == null ? null : C[simSel][0]; simAll = x[0]; box.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", y === b ? "true" : "false")); compute(); simSel = keep == null ? null : C.findIndex((c) => c[0] === keep); if (simSel < 0) simSel = null; $("sim-sel").value = simSel == null ? "" : String(simSel); drawSim(); listSim(); });
+        box.appendChild(b);
+      });
+      $("sim-sel").addEventListener("change", (e) => { simSel = e.target.value === "" ? null : +e.target.value; drawSim(); listSim(); });
+      const lg = $("sim-lgd"), gc = GC();
+      Object.keys(GN).forEach((k) => { const s2 = el("span"), i2 = el("i"); i2.style.background = gc[k]; s2.appendChild(i2); s2.appendChild(document.createTextNode(GN[k])); lg.appendChild(s2); });
+    })();
+    compute(); drawSim(); listSim();
+    F.onRedraw(drawSim);
+  }
 })();

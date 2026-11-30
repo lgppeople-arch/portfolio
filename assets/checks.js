@@ -46,7 +46,9 @@
     MemScen: require("./engines/memscen.js"),
     MnaEngine: require("./engines/mnascreen.js"),
     MemFlows: require("./data/mem-flows.js"),
-    MnaData: require("./data/mna-screen.js")
+    MnaData: require("./data/mna-screen.js"),
+    SimMap: require("./engines/simmap.js"),
+    SemiTags: require("./data/semi-tags.js")
   } : null;
   const api = factory();
   if (node) {
@@ -93,7 +95,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, SimMap, SemiTags } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -922,6 +924,25 @@
         return Math.abs(sxy / sxx - x.beta) < 1e-3 && Math.abs(sxy * sxy / (sxx * syy) - x.r2) < 1e-3 && monthOk && cumOk;
       });
       add(G, "외국인 수급: 일별 수익률 ~ 외국인 순매수 회귀의 기울기·R²를 다시 계산해 일치, 월별 외국인 + 기관 + 개인 + 기타 = 0, 월별 외국인 합 ≈ 누적", ok, "R² " + MemFlows["000660"].r2.toFixed(2) + " · " + MemFlows["005930"].r2.toFixed(2));
+    }
+
+
+    /* ---------- 반도체 기업 지도: 기술 유사성(자카드 + 고전적 MDS) ---------- */
+    if (SimMap) {
+      const M = SimMap, G = "반도체 기업 지도";
+      const j1 = M.jaccard(["a", "b", "c"], ["b", "c", "d"]), sym = M.jaccard(["a", "x"], ["x", "y", "z"]) === M.jaccard(["x", "y", "z"], ["a", "x"]);
+      add(G, "자카드 유사도 = 공통 ÷ 합집합: {a,b,c}·{b,c,d} = 0.5, 같으면 1, 겹침 없으면 0, 순서를 바꿔도 같음", near(j1, 0.5, 1e-12) && M.jaccard(["a"], ["a"]) === 1 && M.jaccard(["a"], ["b"]) === 0 && sym, j1.toFixed(2));
+      const P = [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.2]], Dq = P.map((a) => P.map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))), mq = M.mds(Dq, 2);
+      const A = [[4, 1, 0.5], [1, 3, 0.2], [0.5, 0.2, 2]], E = M.eigSym(A);
+      const eigOk = E.vectors.every((v, k) => A.every((row, i) => near(row.reduce((a, x, j) => a + x * v[j], 0), E.values[k] * v[i], 1e-9))) && E.values[0] >= E.values[1] && E.values[1] >= E.values[2];
+      add(G, "고전적 MDS: 평면 위 다섯 점의 거리만 주면 같은 배치를 되살린다(스트레스 0), 야코비 고유분해 A·v = λ·v, 두 축 설명 몫 합 = 1", M.stress(Dq, mq.X) < 1e-9 && eigOk && near(mq.explained[0] + mq.explained[1], 1, 1e-9), "스트레스 " + M.stress(Dq, mq.X).toExponential(1));
+      if (SemiTags) {
+        const C = SemiTags.CO, names = new Set(C.map((c) => c[0])), tagsOk = C.every((c) => c[3].length >= 2 && c[3].every((t) => t in SemiTags.TAG));
+        const kr = C.filter((c) => c[1] === "kr"), L1 = M.layout(kr.map((c) => c[3])), L2 = M.layout(kr.map((c) => c[3]));
+        const same = L1.X.every((x, i) => x[0] === L2.X[i][0] && x[1] === L2.X[i][1]), nb = M.neighbors(L1.S, 0, 5);
+        const nbOk = nb.length === 5 && nb.every((x, k) => x[0] !== 0 && (k === 0 || x[1] <= nb[k - 1][1]));
+        add(G, "기술 태그: 회사 이름이 겹치지 않고 모든 태그가 사전에 있음, 같은 입력이면 같은 좌표, 이웃 목록은 자기 자신 없이 유사도 내림차순", names.size === C.length && tagsOk && same && nbOk, kr.length + "곳 · 두 축 " + Math.round((L1.explained[0] + L1.explained[1]) * 100) + "%");
+      }
     }
 
     /* ---------- 제도 노트: 통합투자세액공제 ---------- */
