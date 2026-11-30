@@ -45,6 +45,7 @@ const PAGES = [
   ["tools/capex-panel.html", "capex-panel", { label: "데이터 분석" }],
   ["tools/samsung.html", "samsung", { label: "분석 리포트" }],
   ["tools/reading.html", "reading", { label: "분석 리포트" }],
+  ["tools/semi-cos.html", "semi-cos", { label: "분석 리포트" }],
   ["tools/sectors.html", "sectors", { label: "분석 리포트" }],
   ["tools/ma-case.html", "ma-case", { label: "분석 리포트" }],
   ["tools/deck.html", "deck", { label: "분석·보고 노트" }],

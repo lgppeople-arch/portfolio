@@ -21,6 +21,7 @@ const PAGES = [
   ["tools/reading.html", "05_AI_인프라_읽기_노트", "AI 인프라 읽기 노트"],
   ["tools/fsa.html", "06_재무제표_분석_프레임워크", "재무제표 분석 프레임워크"],
   ["tools/semi-cycle.html", "07_반도체_사이클과_재무", "반도체 사이클과 재무"],
+  ["tools/semi-cos.html", "07b_반도체_기업_지도", "반도체 기업 지도"],
   ["tools/parts-map.html", "07a_반도체_장비_부품_세그먼트_지도", "반도체 장비 부품 세그먼트 지도"],
   ["tools/equip-map.html", "07b_반도체_장비_세그먼트_지도", "반도체 장비 세그먼트 지도"],
   ["tools/equip-cos.html", "07c_장비사_심층_분석", "장비사 심층 분석: 해외 5곳·국내 9곳"],

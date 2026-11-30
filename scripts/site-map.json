@@ -410,6 +410,29 @@
       ]
     },
     {
+      "file": "semi-cos.html",
+      "title": "반도체 기업 지도",
+      "kind": "리포트",
+      "fields": [
+        "기업·산업 분석"
+      ],
+      "career": "",
+      "more": [
+        [
+          "equip-cos.html",
+          "장비사 심층 분석: 해외 5곳·국내 9곳"
+        ],
+        [
+          "semi-cycle.html",
+          "반도체 사이클과 재무"
+        ],
+        [
+          "mem-scenario.html",
+          "메모리 사이클 시나리오 가치평가"
+        ]
+      ]
+    },
+    {
       "file": "parts-map.html",
       "title": "반도체 장비 부품 세그먼트 지도",
       "kind": "리포트",
@@ -780,6 +803,7 @@
         "산업·분석 틀",
         [
           "semi-cycle.html",
+          "semi-cos.html",
           "parts-map.html",
           "equip-map.html",
           "trade-lead.html",
@@ -967,6 +991,10 @@
         [
           "semi-cycle.html",
           "산업 사이클"
+        ],
+        [
+          "semi-cos.html",
+          "기업 지도"
         ],
         [
           "parts-map.html",

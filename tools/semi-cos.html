@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>반도체 기업 지도 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="필라델피아 반도체지수·대만·일본·유럽·국내 대표 반도체 기업을 가치사슬 칸별로 나눠 무엇을 파는지, 이익을 좌우하는 것, 한국과의 연결을 정리하고 국내 23곳은 2024~2026 실적으로 비교한 리포트">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="반도체 기업 지도 · 이기표">
+<meta property="og:description" content="미국·대만·일본·유럽·국내 대표 반도체 기업을 가치사슬 칸별로 정리하고 국내 23곳 실적을 비교">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/semi-cos.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/semi-cos.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="누가 무엇을 팔아 반도체로 돈을 버나">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/semi-cos.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/report.css">
+<style>
+  .rpt-hero { min-height: 470px; }
+  .tw { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 14px 0 6px; }
+  table.pick { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 13px; line-height: 1.55; }
+  table.pick th, table.pick td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule-soft); }
+  table.pick thead th { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--tab); white-space: nowrap; }
+  table.pick tbody th { font-weight: 600; color: var(--ink); }
+  table.pick tbody th small { display: block; font-family: var(--f-num); font-size: 11px; font-weight: 500; color: var(--muted); }
+  table.pick td { color: var(--ink-2); }
+  table.pick td.n { text-align: right; font-family: var(--f-num); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.pick tr.grp th { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); color: var(--accent); font-size: 12px; padding: 6px 12px; }
+  #chain-tb { min-width: 980px; } #chain-tb tbody th { white-space: nowrap; } #model-tb tbody th { white-space: nowrap; }
+  #co-tb { min-width: 900px; } #co-tb tbody th { min-width: 150px; }
+  #kr-tb { min-width: 1000px; } #kr-tb tbody th { white-space: nowrap; } #kr-tb td:first-of-type { white-space: nowrap; } #kr-tb td.l { min-width: 220px; }
+  .ctl-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 12px 0 0; }
+  .seg2 { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; background: var(--surface); }
+  .seg2 button { font: inherit; font-size: 12.5px; padding: 6px 14px; border: 0; border-left: 1px solid var(--rule-soft); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg2 button:first-child { border-left: 0; }
+  .seg2 button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 700; }
+  .ctl-row .q input { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); min-width: 260px; max-width: 100%; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  ol.traps { margin: 12px 0 6px; padding-left: 22px; display: grid; gap: 8px; font-size: var(--s-2); line-height: 1.7; color: var(--ink-2); max-width: 78ch; }
+  ol.traps b { color: var(--ink); }
+  ul.refs { margin: 12px 0 6px; padding-left: 18px; display: grid; gap: 6px; font-size: var(--s-1); line-height: 1.65; color: var(--ink-2); max-width: 82ch; }
+  ul.refs a { overflow-wrap: anywhere; }
+  .takeaways > div p { margin: 0; font-size: var(--s-1); line-height: 1.7; color: var(--ink-2); }
+  @media (max-width: 420px) { .ctl-row .q input { min-width: 0; width: 100%; } .ctl-row .q { width: 100%; } }
+  svg.plot text.lab { fill: var(--ink-2); font-size: 11.5px; }
+  svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g cur"><summary>리포트</summary><div class="nav-m"><div><span class="nav-h">기업·업종 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a></div><div><span class="nav-h">산업·분석 틀</span><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html" aria-current="page">반도체 기업 지도</a><a href="parts-map.html">반도체 장비 부품 세그먼트 지도</a><a href="equip-map.html">반도체 장비 세그먼트 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="reading.html">AI 인프라 읽기 노트</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">분석·보고 노트</span><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a><a href="charts.html">차트 선택과 디자인</a><a href="deck.html">보고서·PPT 작성 원칙</a><a href="sources.html">정보 출처와 참고 자료</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
+      <details class="nav-g"><summary><span class="wide-only">실무 </span>도구</summary><div class="nav-m two"><div><span class="nav-h">경영관리</span><a href="kpi-tree.html">KPI 트리</a><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a><a href="pl-report.html">월 손익 보고</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="doa.html">위임전결 기준 점검</a></div><div><span class="nav-h">투자·M&amp;A</span><a href="capex-kit.html">설비투자 분석 키트</a><a href="post-review.html">투자 사후관리</a><a href="asset-kit.html">자산 손상·운전자본</a><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="fx-hedge.html">환리스크 헤지</a><a href="mem-scenario.html">메모리 시나리오 가치평가</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>아이디어</summary><div class="nav-m"><div><span class="nav-h">아이디어 노트</span><a href="idea-vibe.html">AI로 만드는 사내 도구</a><a href="idea-stats.html">통계로 다시 보는 경영 문제</a><a href="idea-bold.html">공격적 성장 전략</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
+      <a href="guide.html"><span class="wide-only">쉬운 </span>가이드</a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+
+<main>
+  <section class="rpt-hero" aria-label="표지">
+    <canvas id="hero-art" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 반도체 기업 지도</div>
+      <div class="rpt-tag">Industry map · 반도체 기업</div>
+      <h1>누가 무엇을 팔아<br>반도체로 돈을 버나</h1>
+      <p class="dek">증권사 반도체 업종 리포트에는 필라델피아 반도체지수 기업, 대만·일본·유럽 기업, 국내 대표 기업이 한꺼번에 나옵니다. 이 회사들을 가치사슬의 어느 칸에서 무엇을 파는지로 나누고, 이익을 좌우하는 것과 한국 기업과의 연결을 한 줄씩 적었습니다. 국내 23곳은 2024~2025 실적과 2026 컨센서스로 비교합니다.</p>
+      <div class="rpt-meta"><span>대상<b>해외 약 70곳 · 국내 23곳</b></span><span>국내 숫자<b>네이버 증권(FnGuide) 2026.11.30 조회</b></span><span>해외 설명<b>각 사 발표·공개 보도</b></span><span>작성<b>이기표</b></span></div>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    <div class="rpt-grid">
+      <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
+      <div class="rpt-body">
+
+        <section id="s-q" data-toc="요약" data-group="요약">
+          <h2>요약</h2>
+          <div class="takeaways">
+            <div><b>무엇을 파느냐로 일곱 칸</b><p>설계 도구·IP, 설계(팹리스), 위탁 생산(파운드리), 종합 반도체(IDM), 메모리, 장비, 소재·부품·후공정. 같은 '반도체'라도 칸마다 돈 버는 방식과 경기에 반응하는 순서가 다릅니다.</p></div>
+            <div><b>나라마다 맡은 칸이 다르다</b><p>미국은 설계·장비·설계 도구, 대만은 위탁 생산과 그 주변(설계 서비스·후공정·서버 조립), 한국은 메모리 두 회사와 그 공급망, 일본은 장비·소재, 유럽은 노광 장비와 전력반도체가 강합니다.</p></div>
+            <div><b>이익은 병목에 모인다</b><p>국내 23곳의 2025년 영업이익률은 HPSP 52%, 리노공업 48%, 한미반도체 44%인 반면 후공정 하나마이크론 8%, 증착 장비 원익IPS 8%입니다. 대체하기 어려운 공정을 쥔 회사가 가격을 정합니다.</p></div>
+            <div><b>두 회사와 나머지의 크기 차이</b><p>삼성전자·SK하이닉스의 2025년 영업이익 합계는 90.8조 원으로 나머지 21곳 합계(2.1조 원)의 약 43배입니다. 국내 공급망 회사들의 실적은 결국 두 고객의 투자 계획을 따라갑니다.</p></div>
+            <div><b>지수의 무게중심이 옮겨 갔다</b><p>필라델피아 반도체지수 상위 5곳(2026.6.30 기준 엔비디아 10.3%, 마이크론 8.7%, 브로드컴 7.7%, 어플라이드 5.8%, KLA 5.7%)이 38%를 차지합니다. 출범(1993) 때의 인텔 중심에서 AI 연산·메모리·장비 중심으로 바뀌었습니다.</p></div>
+            <div><b>먼저 나오는 숫자를 본다</b><p>대만 상장사는 매달 10일까지 전달 매출을 공시해 TSMC·후공정·서버 조립사의 월매출로 AI 수요를 분기 실적보다 먼저 볼 수 있습니다. 한국은 월간·열흘 단위 반도체 수출이 같은 역할을 합니다.</p></div>
+          </div>
+          <div class="callout" role="note"><b>투자 권유가 아닙니다.</b> 산업 구조를 이해하기 위한 정리입니다. 회사 설명은 공개 자료와 보도를 기준으로 했고, 국내 숫자는 네이버 증권 기업 재무 요약(FnGuide 제공)을 2026.11.30에 조회한 값입니다. 2026년 수치는 증권사 컨센서스라 바뀔 수 있습니다. 작성자와 이해관계가 있을 수 있는 회사는 기준을 넘더라도 넣지 않았습니다(이름 생략).</div>
+        </section>
+
+        <section id="s-chain" data-toc="가치사슬 한 장" data-group="지도">
+          <h2>가치사슬 한 장: 칸마다 누가 있나</h2>
+          <p>칩 한 개가 나오기까지의 순서대로 칸을 나눴습니다. 같은 회사가 여러 칸에 걸치기도 합니다(삼성전자는 메모리·파운드리·설계를 모두 합니다). 오른쪽 끝 열이 그 칸에서 돈을 버는 방식입니다.</p>
+          <div class="tw" role="region" aria-label="반도체 가치사슬과 지역별 대표 기업" tabindex="0"><table class="pick" id="chain-tb">
+            <thead><tr><th scope="col">칸</th><th scope="col">미국</th><th scope="col">대만</th><th scope="col">한국</th><th scope="col">일본 · 유럽</th><th scope="col">돈 버는 방식</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">설계 도구·IP</th><td>시놉시스, 케이던스(설계 소프트웨어), 램버스</td><td>–</td><td>–</td><td>Arm(영국 본사, 미국 상장)</td><td>라이선스·로열티. 이익률이 높고 경기에 덜 흔들림</td></tr>
+              <tr><th scope="row">설계(팹리스)</th><td>엔비디아, AMD, 퀄컴, 브로드컴, 마벨, 모놀리식파워</td><td>미디어텍, 노바텍, 리얼텍, 에이스피드</td><td>LX세미콘(삼성 시스템LSI는 사업부)</td><td>–</td><td>칩을 설계해 팔고 생산은 맡김. 매출총이익률과 재고가 핵심</td></tr>
+              <tr><th scope="row">설계 서비스(ASIC)</th><td>브로드컴·마벨(빅테크 맞춤형 칩)</td><td>알칩, GUC</td><td>삼성 파운드리 협력 디자인하우스</td><td>–</td><td>빅테크 자체 칩의 설계·양산 대행. 프로젝트 수주가 매출로</td></tr>
+              <tr><th scope="row">위탁 생산(파운드리)</th><td>인텔 파운드리, 글로벌파운드리스</td><td>TSMC, UMC, VIS, PSMC</td><td>삼성전자 파운드리, DB하이텍</td><td>라피더스(일본, 2027 양산 목표)</td><td>가동률과 공정 세대가 이익을 결정. 설비투자가 큼</td></tr>
+              <tr><th scope="row">종합 반도체(IDM, 비메모리)</th><td>인텔, TI, ADI, 마이크로칩, 온세미</td><td>–</td><td>–</td><td>인피니언, ST, NXP, 르네사스, 소니(이미지센서)</td><td>설계와 생산을 함께. 아날로그·전력은 제품 수명이 길고 고객이 분산</td></tr>
+              <tr><th scope="row">메모리</th><td>마이크론, 샌디스크</td><td>난야, 윈본드, 매크로닉스</td><td>삼성전자, SK하이닉스</td><td>키옥시아(중국 CXMT·YMTC는 비상장)</td><td>표준품이라 가격(수급)이 이익을 좌우. 가장 경기에 민감</td></tr>
+              <tr><th scope="row">장비</th><td>어플라이드, 램리서치, KLA, 테라다인</td><td>–</td><td>한미반도체, 원익IPS, 주성, 테스, 유진테크, HPSP, 이오테크닉스, 파크시스템스, 테크윙, 넥스틴</td><td>ASML, ASMI, BESI / 도쿄일렉트론, 어드밴테스트, 레이저텍, 디스코, 스크린, 고쿠사이</td><td>고객 설비투자를 따라감. 수주잔고와 설치 기반 서비스 매출</td></tr>
+              <tr><th scope="row">소재·부품</th><td>엔테그리스</td><td>글로벌웨이퍼스, 유니마이크론(기판)</td><td>솔브레인, 동진쎄미켐, 한솔케미칼, 에스앤에스텍, 티씨케이, 하나머티리얼즈, 리노공업, ISC</td><td>신에츠화학, 섬코, 도쿄오카, 이비덴(기판)</td><td>웨이퍼 투입량(가동률)을 따라가는 소모품. 장비보다 덜 흔들림</td></tr>
+              <tr><th scope="row">후공정(조립·테스트)</th><td>앰코</td><td>ASE, PTI, KYEC</td><td>하나마이크론</td><td>–</td><td>물량 장사라 이익률이 낮지만, HBM·CoWoS 같은 첨단 패키징이 부가가치를 올림</td></tr>
+              <tr><th scope="row">수요처(참고)</th><td>마이크로소프트·구글·아마존·메타(하이퍼스케일러), 애플</td><td>콴타, 위윈, 폭스콘(서버 조립)</td><td>삼성 DX(스마트폰·가전)</td><td>–</td><td>반도체 회사는 아니지만 설비투자 계획과 서버 출하가 수요의 출발점</td></tr>
+            </tbody></table></div>
+        </section>
+
+        <section id="s-model" data-toc="칸마다 볼 지표">
+          <h2>칸마다 이익을 좌우하는 것과 리포트에서 볼 지표</h2>
+          <p>업종 리포트의 표에는 회사마다 같은 열(시가총액, PER, 수익률)이 나오지만, 같은 숫자의 뜻이 칸마다 다릅니다. 칸별로 무엇을 먼저 봐야 하는지 정리했습니다.</p>
+          <div class="tw" role="region" aria-label="사업 모델별 체크포인트" tabindex="0"><table class="pick" id="model-tb">
+            <thead><tr><th scope="col">칸</th><th scope="col">이익을 좌우하는 것</th><th scope="col">경기에서의 위치</th><th scope="col">먼저 볼 지표</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">팹리스</th><td>신제품 주기, 고객 집중, 생산 단가</td><td>수요와 같이 움직이고, 고객 재고 조정 때 먼저 빠짐</td><td>매출총이익률, 재고일수, 데이터센터 매출 비중</td></tr>
+              <tr><th scope="row">파운드리</th><td>가동률, 선단 공정 비중, 가격</td><td>고객 재고 사이클을 한두 분기 늦게 따라감</td><td>가동률, 공정별 매출 비중, 설비투자 지침</td></tr>
+              <tr><th scope="row">메모리</th><td>가격(수급), 원가 절감 속도, HBM 비중</td><td>가장 먼저, 가장 크게 움직임. 이익 고점에 PER이 가장 낮음</td><td>D램·낸드 계약가와 현물가, 재고 주수, 업계 비트 공급 증가율</td></tr>
+              <tr><th scope="row">아날로그·전력·MCU</th><td>가동률, 제품 구성, 유통 재고</td><td>산업·차량 경기를 따라 길고 완만하게</td><td>재고일수, 수주 ÷ 출하(B/B), 차량·산업 비중</td></tr>
+              <tr><th scope="row">장비</th><td>고객 설비투자, 점유율, 서비스 매출</td><td>고객 이익 뒤 1~2분기(수주는 먼저 움직임)</td><td>수주·잔고, 중국 비중, 서비스 매출 비중</td></tr>
+              <tr><th scope="row">소재·부품</th><td>웨이퍼 투입량, 공정 단계 수, 국산화</td><td>가동률을 따라가며 장비보다 덜 흔들림</td><td>고객 가동률, 신규 공정 채택, 교체 주기</td></tr>
+              <tr><th scope="row">후공정</th><td>물량, 첨단 패키징 비중</td><td>출하와 같이</td><td>가동률, 첨단 패키징(HBM·CoWoS) 매출</td></tr>
+            </tbody></table></div>
+          <p class="muted" style="font-size:13px">장비·소재가 고객 투자를 어떻게 따라가는지는 <a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a>과 <a href="equip-cos.html">장비사 심층 분석</a>, 메모리 가격이 이익으로 이어지는 경로는 <a href="mem-scenario.html">메모리 시나리오 가치평가</a>에 있습니다.</p>
+        </section>
+
+        <section id="s-global" data-toc="해외 기업 한 줄씩" data-group="기업">
+          <h2>해외 기업 한 줄씩: 미국·대만·일본·유럽</h2>
+          <p>미국 상장 기업은 필라델피아 반도체지수(SOX)에 자주 들어가는 회사를 중심으로 골랐습니다. 지수는 미국에 상장된 반도체 회사 30곳으로 짜고, 대만 TSMC와 네덜란드 ASML은 미국 예탁증서로 들어갑니다. 구성은 정기 변경 때 바뀌므로 정확한 목록은 나스닥의 지수 자료로 확인해야 합니다. 이름이나 제품으로 찾아볼 수 있습니다.</p>
+          <div class="ctl-row">
+            <div class="seg2" id="co-reg" role="group" aria-label="지역 고르기"></div>
+            <label class="q"><span class="sr">회사·제품 찾기</span><input type="search" id="co-q" placeholder="회사·제품 찾기 (예: HBM, 테스트, 차량)" autocomplete="off"></label>
+            <span class="muted" id="co-n" aria-live="polite"></span>
+          </div>
+          <div class="tw" role="region" aria-label="해외 반도체 기업" tabindex="0"><table class="pick" id="co-tb"></table></div>
+        </section>
+
+        <section id="s-kr" data-toc="국내 23곳 숫자">
+          <h2>국내 23곳: 2024~2025 실적과 2026 컨센서스</h2>
+          <p>메모리 두 회사, 파운드리·팹리스, 전공정·후공정 장비, 계측·검사, 검사·공정 부품, 소재, 후공정까지 칸마다 대표 상장사를 골랐습니다. 2026년 값은 증권사 컨센서스이고, PER은 조회 시점(2026.11.30) 주가를 2026 컨센서스 주당순이익으로 나눈 값입니다. 컨센서스가 없는 회사는 비웠습니다.</p>
+          <div class="ctl-row"><div class="seg2" id="kr-sort" role="group" aria-label="정렬"></div></div>
+          <div class="tw" role="region" aria-label="국내 반도체 기업 23곳 실적" tabindex="0"><table class="pick" id="kr-tb"></table></div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>2025 영업이익률(막대)과 2026 컨센서스(점)</h4><span class="muted" style="font-size: 12px">색: 메모리 · 파운드리·팹리스 · 장비 · 부품·소재 · 후공정</span></div>
+            <div class="fig-b"><div class="chart" id="c-opm"><div class="plot-host"></div></div></div>
+            <div class="fig-s">삼성전자의 13.1%는 스마트폰·가전·디스플레이를 포함한 회사 전체 이익률입니다. 넥스틴은 2025년 적자(−1.8%)라 막대가 왼쪽으로 짧게 나옵니다.</div>
+          </div>
+        </section>
+
+        <section id="s-ins" data-toc="인사이트" data-group="해석">
+          <h2>인사이트: 표에서 읽히는 것</h2>
+          <div class="notecards">
+            <div class="notecard"><span class="n">병목</span><b>대체하기 어려운 공정을 쥔 회사가 가격을 정한다</b><p>HPSP(고압 수소 어닐링, 52%), 리노공업(검사 핀·소켓, 48%), 한미반도체(HBM용 TC 본더, 44%)는 장비·부품인데도 메모리 회사 못지않은 이익률입니다. 반대로 경쟁사가 많은 증착 장비(원익IPS 8%)와 물량 중심 후공정(하나마이크론 8%)은 매출이 커도 이익률이 낮습니다. 해외도 같습니다. EUV 노광(ASML), 코터·디벨로퍼(도쿄일렉트론), 검사·계측(KLA)처럼 독점에 가까운 칸이 높은 이익률을 냅니다.</p><p class="q">고객이 두 번째 공급사를 키우고 있는지(HBM 본더, 소켓)가 이익률의 지속성을 가릅니다.</p></div>
+            <div class="notecard"><span class="n">두 개의 업황</span><b>AI·메모리와 나머지는 따로 움직인다</b><p>2026 컨센서스 영업이익률은 SK하이닉스 78%, 삼성전자 53%인데, 디스플레이 구동칩 LX세미콘은 2025년 매출이 12% 줄고 이익률이 6.6%였습니다. 스마트폰·TV·PC 같은 소비자 기기와 차량·산업용 칩은 메모리 호황의 혜택을 받지 못하고, 오히려 메모리 값이 오르면 기기 원가가 올라 수요가 줄 수 있습니다.</p><p class="q">'반도체 업황'을 말할 때 어느 칸의 업황인지 먼저 정합니다.</p></div>
+            <div class="notecard"><span class="n">고객 집중</span><b>국내 공급망은 두 고객의 투자 계획을 따른다</b><p>두 메모리 회사의 2025년 영업이익 합계(90.8조 원)는 나머지 21곳 합계(2.1조 원)의 약 43배입니다. 장비·소재·부품 회사의 매출은 삼성·하이닉스가 어느 공장에 어떤 공정을 늘리느냐에 따라 갈립니다. 같은 전공정 장비라도 2026 컨센서스 매출 증가가 유진테크 +43%, 테스 +38%, 원익IPS +29%인 반면 주성엔지니어링은 0%입니다.</p><p class="q">공급사는 '어느 고객의 어느 라인'에 들어가 있는지가 업황보다 중요합니다. 삼성의 HBM 점유율 확대처럼 고객 간 점유율이 바뀌면 수혜 공급사도 바뀝니다.</p></div>
+            <div class="notecard"><span class="n">밸류에이션</span><b>같은 PER도 칸마다 뜻이 다르다</b><p>2026 컨센서스 PER은 SK하이닉스 3.1배, 삼성전자 3.9배인데 리노공업 22.5배, ISC 31.7배, 한미반도체 58.4배입니다. 메모리는 이익이 고점일 때 PER이 가장 낮게 나오고(시장이 이익이 줄 것으로 봄), 소켓·부품은 이익이 덜 흔들려 높은 배수를 받습니다. 메모리를 PER 숫자만으로 '싸다'고 보면 사이클의 위치를 놓칩니다.</p><p class="q">메모리는 PBR과 사이클 평균 이익, 장비는 수주잔고, 부품은 고객 가동률과 함께 봅니다.</p></div>
+            <div class="notecard"><span class="n">지수</span><b>SOX의 무게가 AI 공급망으로 옮겨 갔다</b><p>2026.6.30 나스닥 비중 자료 기준 상위 5곳은 엔비디아(10.34%)·마이크론(8.65%)·브로드컴(7.69%)·어플라이드(5.84%)·KLA(5.71%)입니다. 상위 3곳은 12%·10%·8%, 나머지는 4%로 비중 상한이 있어(2024.4 방법론) 시가총액 순위와 다를 수 있습니다. 메모리 회사(마이크론)가 2위에 올라 있다는 점이 이번 사이클을 보여 줍니다.</p><p class="q">SOX가 오르내린 다음 날 국내 반도체주가 따라 움직이는 일이 많지만, 어느 칸이 지수를 움직였는지(연산·메모리·장비)를 나눠 봐야 국내 영향이 보입니다.</p></div>
+            <div class="notecard"><span class="n">선행 신호</span><b>대만 월매출과 한국 수출이 분기 실적보다 먼저 나온다</b><p>대만 상장사는 매달 10일까지 전달 매출을 공시합니다. TSMC(첨단 공정·패키징), ASE·KYEC(후공정·테스트), 에이스피드(서버 관리칩), 콴타·위윈(AI 서버 조립)의 월매출은 엔비디아·빅테크 실적 전에 AI 수요를 보여 줍니다. 난야의 월매출과 범용 D램 현물가는 메모리 값의 온도계입니다. 한국은 월간·열흘 단위 반도체 수출이 같은 역할을 합니다.</p><p class="q">분기 실적 발표를 기다리지 말고, 매달 나오는 숫자로 가정을 먼저 고칩니다.</p></div>
+            <div class="notecard"><span class="n">구조 변화</span><b>설계와 생산의 경계가 다시 바뀌고 있다</b><p>빅테크가 칩을 직접 설계하면서(구글 TPU, 아마존 Trainium, MS Maia) 브로드컴·마벨·미디어텍·알칩·GUC 같은 설계 대행이 커졌습니다. UBS는 HBM 수요에서 엔비디아 비중이 2026년 60%에서 2027년 41%로, 구글은 18%에서 30%로 바뀐다고 봤습니다. 메모리 고객이 늘어나면 특정 고객 의존도가 줄고 공급사 간 점유율도 바뀝니다.</p><p class="q">엔비디아 밖 수요(구글·아마존·AMD)를 누가 더 가져가는지가 HBM 공급사의 다음 변수입니다.</p></div>
+            <div class="notecard"><span class="n">지정학</span><b>같은 칸이라도 중국과 관세 노출이 다르다</b><p>해외 장비사는 중국 매출 비중이 커서 수출통제에 민감하고, 미국은 해외 데이터센터를 통한 중국의 첨단 칩 원격 이용까지 막았습니다(2026.11). 중국 CXMT·YMTC는 비상장이라 지수에 없지만, 범용 D램·낸드 공급을 늘려 가격에 영향을 줍니다.</p><p class="q">국내 소재·부품은 중국 공장(삼성 시안, 하이닉스 우시·다롄)의 장비 반입 허가 여부도 함께 봅니다.</p></div>
+          </div>
+        </section>
+
+        <section id="s-read" data-toc="업종 리포트 읽는 법">
+          <h2>업종 리포트 읽는 법</h2>
+          <ol class="traps">
+            <li><b>표의 기준일과 통화를 먼저 본다.</b> 해외 기업 비교표는 주가 기준일, 회계연도(마이크론·엔비디아는 결산월이 다름), 달러·원화 환산이 섞여 있습니다. 이익 증가율이 '회계연도'인지 '달력 연도'인지 확인합니다.</li>
+            <li><b>수준보다 변화의 방향을 본다.</b> 컨센서스 PER보다 최근 1~3개월 이익 추정치가 오르는지 내리는지(EPS 수정률)가 주가와 더 자주 같이 움직입니다.</li>
+            <li><b>칸마다 다른 지표를 쓴다.</b> 메모리는 가격·재고, 장비는 수주, 파운드리는 가동률, 팹리스는 매출총이익률과 재고, 부품·소재는 고객 가동률입니다(위 표).</li>
+            <li><b>미국 지수와 한국 종목을 칸으로 연결한다.</b> 엔비디아·브로드컴 실적 → HBM(하이닉스·삼성·마이크론) → 후공정 장비·소켓(한미반도체·리노공업·ISC), ASML·AMAT·램리서치 수주 → 국내 전공정 장비·부품처럼 경로를 정해 둡니다.</li>
+            <li><b>지수 밖의 회사를 빠뜨리지 않는다.</b> CXMT·YMTC(중국 비상장), SK실트론(비상장), 빅테크(설계하지만 반도체 회사로 분류되지 않음)는 지수에 없지만 수급과 가격에 큰 영향을 줍니다.</li>
+          </ol>
+        </section>
+
+        <section id="s-src" data-toc="출처·한계" data-group="출처">
+          <h2>출처와 한계</h2>
+          <ul class="refs">
+            <li>국내 숫자: 네이버 증권 기업 재무 요약(FnGuide 제공) 연간, 2026.11.30 조회. 정리 과정과 원표는 저장소 examples/semicos/에 있습니다. 2027년 3월 사업보고서 뒤 DART 원문 숫자로 바꿀 예정입니다.</li>
+            <li>SOX 비중·방법론: <a href="https://www.disruptionbanking.com/2026/08/31/what-is-the-philadelphia-semiconductor-index-and-who-still-moves-it/" rel="noopener">Disruption Banking(2026.8.31, 나스닥 6.30 비중 자료 인용)</a>, <a href="https://indexes.nasdaqomx.com/Index/Overview/SOX" rel="noopener">나스닥 SOX 개요</a></li>
+            <li>해외 기업 숫자: 마이크론 2026 회계연도 3분기 실적, 브로드컴 2026 회계연도 2분기 실적 발표, 마벨 2027 회계연도 2분기 자료, 인텔 2026년 2분기 실적(위 기사 인용), Mercury Research 2Q26 서버 CPU 점유율</li>
+            <li>HBM 고객 구성: <a href="https://kr.investing.com/news/stock-market-news/article-1943201" rel="noopener">UBS 2027 HBM 전망(Investing.com)</a>, <a href="https://zdnet.co.kr/view/?no=20260327105032" rel="noopener">ZDNet(하이닉스·삼성 HBM 출하)</a></li>
+            <li>수출통제: <a href="https://www.newspim.com/news/view/20261127000037" rel="noopener">뉴스핌(2026.11.27, CNBC 인용)</a></li>
+          </ul>
+          <ul class="refs">
+            <li>회사 설명은 한 줄로 줄인 것이라 사업부 구성의 일부만 담았습니다. 해외 기업의 지수 편입 여부는 시점마다 다릅니다.</li>
+            <li>국내 23곳은 칸마다 대표 상장사를 고른 것이며 순위나 추천이 아닙니다. 비상장사(SK실트론 등)와 작성자와 이해관계가 있을 수 있는 회사는 넣지 않았습니다(이름 생략).</li>
+            <li>컨센서스는 참여 증권사 수와 시점에 따라 바뀌고, PER은 조회 시점 주가에 따라 매일 달라집니다.</li>
+          </ul>
+          <p class="rpt-end">교육용 정리이며 투자 권유가 아닙니다. 공개 정보만 썼고 작성자가 속한 회사의 내부 정보나 전망이 들어 있지 않습니다. 자료 확인 2026.11.30.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-read">공시로 기업 읽기</a> <b>5</b> / 11</span>
+        <ol class="fsteps"><li><a href="fsa.html">읽는 틀</a></li><li><a href="samsung.html">한 회사 깊게</a></li><li><a href="sectors.html">업종 넓게</a></li><li><a href="semi-cycle.html">산업 사이클</a></li><li class="cur" aria-current="step"><span>기업 지도</span></li><li><a href="parts-map.html">부품 산업 지도</a></li><li><a href="equip-map.html">장비 산업 지도</a></li><li><a href="equip-cos.html">장비사 비교</a></li><li><a href="trade-lead.html">산업 데이터</a></li><li><a href="reading.html">산업 전망</a></li><li><a href="mem-scenario.html">시나리오 가치</a></li></ol>
+        <div class="fnav"><a class="fprev" href="semi-cycle.html"><small>← 이전 단계</small>반도체 사이클과 재무</a><a class="fnext" href="parts-map.html"><small>다음 단계 →</small>반도체 장비 부품 세그먼트 지도</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a></li><li><a href="semi-cycle.html">반도체 사이클과 재무</a></li><li><a href="mem-scenario.html">메모리 사이클 시나리오 가치평가</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.11.30</span><span>다른 리포트: <a href="equip-cos.html">장비사 심층 분석</a> · <a href="semi-cycle.html">반도체 사이클</a></span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+<script src="../assets/report.js"></script>
+<script src="../assets/data/semi-kr.js"></script>
+<script src="../assets/semi-cos.js"></script>
+<script>
+(function () {
+  "use strict";
+  Report.flows(document.getElementById("hero-art"), {
+    area: { span: 0.44, max: 600, min: 1000, within: ".rpt-hero .wrap" },
+    nodes: [{ x: 0.10, y: 0.30, label: "설계", ly: -30 }, { x: 0.50, y: 0.14, label: "제조", ly: -26 }, { x: 0.92, y: 0.38, label: "장비·소재", ly: -30 }, { x: 0.72, y: 0.84, label: "후공정" }, { x: 0.22, y: 0.80, label: "수요" }],
+    links: [
+      { from: 0, to: 1, bend: -0.14, c: 0, n: 22 }, { from: 2, to: 1, bend: 0.14, c: 1, n: 22 }, { from: 1, to: 3, bend: -0.14, c: 2, n: 22 },
+      { from: 3, to: 4, bend: -0.14, c: 0, n: 22 }, { from: 4, to: 0, bend: -0.14, c: 1, n: 22 }
+    ]
+  });
+  Report.toc("#toc", ".rpt-body > section");
+  Report.reveal("[data-rv]");
+})();
+</script>
+</body>
+</html>
