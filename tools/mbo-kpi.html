@@ -216,6 +216,88 @@
         <li>설계 점검: 가중치 합, 지표 수, 하한·목표·도전 순서, 전년 실적보다 쉬운 목표, 너무 작거나 쏠린 가중치, 조직이 통제하기 어려운 지표를 봅니다. 점수 구간과 등급 기준은 회사마다 다르므로 예시입니다.</li>
       </ul>
     </div>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 도구의 두 계산을 한 걸음 더 갑니다. 평가자 보정이 점수의 어느 부분을 지우는지 분산으로 나누고, KPI 구간 점수가 조직에게 어느 지표를 움직이라고 신호를 주는지 기울기로 잽니다. 숫자는 입력을 바꾸기 전 기본값(세 조직)과 예시 48개 팀 기준이고, 이 페이지가 <code>assets/engines/mbo.js</code>로 계산하는 값과 같은 데이터를 씁니다.</p>
+
+      <h3><span class="xn">E1</span>평가자 보정은 무엇을 지우나: 본부 차이와 평가자 차이</h3>
+      <p class="xq">보정은 평가자마다 점수를 z점수로 바꿔 평균과 산포를 맞춥니다. 그런데 이 예시에서 평가자 A는 영업본부, D는 연구소만 평가합니다. 보정이 지우는 차이 가운데 '평가자 탓'이라고 데이터로 확인할 수 있는 몫은 얼마일까?</p>
+      <div class="xeq">점수 yᵢ = μ + 본부 효과 + 평가자 효과 + eᵢ
+제약 모형: y ~ 본부 더미(2개),   비제약: y ~ 평가자 더미(3개)        (평가자는 본부 안에 겹쳐 있음: A=영업, B·C=생산, D=연구소)
+F = ((SSE제약 − SSE비제약) ÷ 1) ÷ (SSE비제약 ÷ (n − 4))                 (본부를 통제한 평가자 효과 = 생산본부 안 B 대 C)
+보정 점수 = 전체 평균 + 전체 표준편차 × (y − 평가자 평균) ÷ 평가자 표준편차     (늘림 배수 = 전체 sd ÷ 평가자 sd)</div>
+      <div class="xstat" id="x-mb-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>점수 분산을 나누면</h4><span class="muted" style="font-size: 12px">보정은 위 두 줄(본부 + 평가자)을 모두 지운다</span></div><div class="fig-b"><div class="chart" id="x-mb-var"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>보정 전후 등급 이동</h4><span class="muted" style="font-size: 12px">대각선 = 등급이 그대로인 팀</span></div><div class="fig-b"><div class="chart" id="x-mb-move"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>보정이 지우는 30% 가운데 평가자 탓으로 확인되는 것은 5.7%뿐입니다.</b> 점수 분산의 24.2%는 본부 차이이고, 같은 본부 안에서 평가자가 갈리는 생산본부(B 100.3점 대 C 106.0점)의 차이가 5.7%입니다. 그마저 본부를 통제한 F 검정의 p값이 0.065로 5% 기준에 못 미칩니다. 영업본부가 정말 잘했는지 A가 후했는지는 이 데이터로 구분할 수 없는데, 보정은 둘을 모두 평가자 탓으로 보고 지웁니다.</li>
+        <li><b>산포가 좁은 평가자의 점수는 크게 늘어납니다.</b> C의 표준편차는 1.9점이라 보정에서 4.4배로 늘어나, 102.9~110.5점이던 C의 팀들이 88.1~121.7점으로 퍼집니다. C가 평가한 12개 팀 중 5개, 산포가 넓은 D의 12개 팀 중 9개의 등급이 바뀝니다. 작은 점수 차이가 정말 성과 차이인지 잡음인지와 상관없이 같은 배수로 늘어납니다.</li>
+        <li><b>48개 팀 중 21개 팀의 등급이 바뀌지만, 대부분 한 칸입니다.</b> 이동 행렬에서 두 칸을 움직인 팀은 A → C 한 팀뿐이고 나머지는 모두 이웃 등급으로 옮겼습니다. 인센티브 30억원 중 1.70억원(5.7%)이 팀 사이에서 옮겨 갑니다.</li>
+        <li><b>한계:</b> 평가자 효과를 본부와 떼어 내려면 한 팀을 두 평가자가 함께 보거나 평가자를 본부 사이에 섞어야 합니다. 완전 보정 대신 평가자 평균을 전체 평균 쪽으로 일부만 당기는 축소 보정(예: 표본 수에 비례한 가중)이 실무에서 더 흔합니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+y = np.array([97.6,109.8,103.6,115.3,112.3,104.1,108.8,107.8,109.8,96.2,98.8,114.2,
+              99.2,96.6,96.9,108.1,108.5,93.7,100.5,88.8,98.2,97.4,117.4,98.2,
+              105.7,107.9,105.4,105.6,102.9,106.8,103.9,104.9,110.5,106.4,106.9,105.6,
+              84.3,88.3,99.8,95.5,95.5,100.2,120,79.4,102.1,96.1,82.6,98.1])
+rater = np.repeat(list("ABCD"), 12); div = np.array(["영업"] * 12 + ["생산"] * 24 + ["연구소"] * 12)
+def sse(groups):
+    X = np.column_stack([np.ones(len(y))] + [(groups == g).astype(float) for g in np.unique(groups)[1:]])
+    e = y - X @ np.linalg.lstsq(X, y, rcond=None)[0]; return e @ e, X.shape[1]
+sst = ((y - y.mean())**2).sum(); s0, _ = sse(div); s1, k1 = sse(rater)
+F = (s0 - s1) / (s1 / (len(y) - k1))
+print(round(sst), round(1 - s0 / sst, 3), round((s0 - s1) / sst, 3), round(F, 2))
+grade = lambda v: np.select([v >= 110, v >= 100, v >= 90, v >= 80], list("SABC"), "D")
+m, s = y.mean(), y.std(ddof=1)
+adj = y.copy()
+for r in "ABCD":
+    k = rater == r; adj[k] = m + s * (y[k] - y[k].mean()) / y[k].std(ddof=1)
+g0, g1 = grade(y), grade(adj)
+print((g0 != g1).sum(), {r: int(((g0 != g1) & (rater == r)).sum()) for r in "ABCD"}, round(s / y[rater == "C"].std(ddof=1), 2))</pre></details>
+
+      <h3><span class="xn">E2</span>점수 구조가 가리키는 지표: 구간 점수의 기울기</h3>
+      <p class="xq">KPI 점수는 하한~목표, 목표~도전 구간에서 직선이라 총점은 실적의 조각별 선형 함수입니다. 각 조직이 같은 크기만큼 나아질 때 총점이 가장 많이 오르는 지표는 무엇이고, 지표 하나만으로 다음 등급에 닿을 수 있을까?</p>
+      <div class="xeq">점수ᵢ(a) = 60 + 40 (a − 하한) ÷ (목표 − 하한)     (하한 ≤ a &lt; 목표)
+         = 100 + 20 (a − 목표) ÷ (도전 − 목표)    (목표 ≤ a &lt; 도전),  하한 미만 0, 도전 이상 120
+총점 = Σ wᵢ 점수ᵢ ÷ Σ w,     ∂총점 ÷ ∂aᵢ = wᵢ ÷ Σw × (지금 구간의 기울기)          (조각별 선형의 야코비)
+같은 노력의 값 = ∂총점 ÷ ∂aᵢ × 0.1 |목표 − 하한|,   다음 등급까지 거리 = min Δ  s.t. 총점(aᵢ + Δ) ≥ 다음 등급 하한</div>
+      <div class="xstat" id="x-mb-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>같은 노력(하한~목표 폭의 10%)이 올리는 총점</h4><span class="muted" style="font-size: 12px">0 = 이미 상한이거나 더 좋아질 수 없는 지표</span></div><div class="fig-b"><div class="chart" id="x-mb-grad"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>기울기는 통제하기 어려운 지표를 가리킵니다.</b> 생산본부에서 가장 큰 값은 제조 원가율(1.40점), 연구소에서 둘째로 큰 값은 신제품 매출(1.20점)인데, 둘 다 위 점검에서 '조직이 통제하기 어려운 지표'로 표시된 것입니다. 목표에 못 미친 지표는 하한~목표 구간(40점)에 있어 기울기가 목표 위(20점)보다 두 배 가파르고, 가중치도 커서 그렇습니다.</li>
+        <li><b>등급을 올리는 길도 같은 지표에 있습니다.</b> 생산본부(93.3점, B)가 A에 닿으려면 지표 하나로는 원가율 1.5%p 개선(72.2% → 70.7%)이나 가동률 6.6%p 상승(80.0% → 86.6%)이 필요하고, 나머지 두 지표는 상한까지 가도 모자랍니다. 연구소(85.8점, C)는 개발 과제 1건(4 → 5건)이면 B가 되고, 그 밖에는 신제품 매출 21억원이 필요합니다. 영업본부(101.1점, A)는 어느 지표 하나로도 S(110점)에 닿지 않습니다.</li>
+        <li><b>안전사고 지표는 기울기가 0입니다.</b> 목표와 도전 목표가 모두 0건이라 사고가 없으면 100점에서 멈춥니다. 더 좋아질 수 없는 지표에 20% 가중치를 두면 그 몫은 '지키는' 지표가 되고 동기 부여 신호는 나머지 지표로 몰립니다.</li>
+        <li><b>한계:</b> 지표 하나만 움직인다고 봤고, 지표 사이의 상충(가동률을 올리면 원가율이 좋아지는 식)은 넣지 않았습니다. 등급 배수가 계단이라 인센티브는 총점이 경계를 넘을 때만 바뀝니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>def score(a, th, tg, st, down=False):
+    s = -1 if down else 1; a, th, tg, st = s * a, s * th, s * tg, s * st
+    if a < th: return 0.0
+    if a < tg: return 60 + 40 * (a - th) / (tg - th)
+    if st == tg: return 100.0
+    return 100 + 20 * (a - tg) / (st - tg) if a < st else 120.0
+orgs = {"영업본부": [("매출액", 40, 2700, 3000, 3300, 3080, 0), ("신규 고객 매출 비중", 20, 8, 12, 15, 10.5, 0),
+                    ("매출채권 회전일수", 20, 75, 65, 58, 63, 1), ("핵심 고객 만족도", 20, 80, 85, 90, 86, 0)],
+        "생산본부": [("제조 원가율", 35, 74, 71, 69, 72.2, 1), ("설비 가동률", 25, 75, 82, 88, 80, 0),
+                    ("납기 준수율", 20, 92, 96, 98.5, 97.1, 0), ("중대 안전사고", 20, 2, 0, 0, 0, 1)],
+        "연구소": [("신제품 개발 과제 완료", 40, 3, 5, 6, 4, 0), ("신제품 매출", 30, 120, 180, 230, 150, 0),
+                  ("특허 출원", 15, 8, 12, 15, 13, 0), ("개발비 예산 준수율", 15, 90, 100, 100, 98, 0)]}
+total = lambda ks, acts: sum(w * score(a, th, tg, st, dn) for (_, w, th, tg, st, _, dn), a in zip(ks, acts)) / sum(k[1] for k in ks)
+for org, ks in orgs.items():
+    acts = [k[5] for k in ks]; T = total(ks, acts); nxt = next((g for g in (80, 90, 100, 110) if g > T), None)
+    print(org, round(T, 2), nxt)
+    for i, (name, w, th, tg, st, a, dn) in enumerate(ks):
+        s = -1 if dn else 1; step = 0.1 * abs(tg - th)
+        up = acts[:]; up[i] = a + s * step; gain = total(ks, up) - T
+        top = acts[:]; top[i] = st; need = None
+        if nxt and total(ks, top) >= nxt:
+            lo, hi = 0.0, abs(st - a)
+            for _ in range(60):
+                mid = (lo + hi) / 2; z = acts[:]; z[i] = a + s * mid
+                lo, hi = (lo, mid) if total(ks, z) >= nxt else (mid, hi)
+            need = round(hi, 2)
+        print("  ", name, round(gain, 2), need)</pre></details>
+    </section>
   </div>
 </main>
 
@@ -520,5 +602,8 @@
   F.onRedraw(() => { buildGrades(); render(); });
 })();
 </script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-mbo-kpi.js"></script>
 </body>
 </html>
