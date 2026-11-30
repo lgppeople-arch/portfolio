@@ -6,6 +6,7 @@
    - 변화 분해: 곱(r × m)의 변화를 중간점으로 나누기, 여러 인수 곱의 로그 변화 나누기
    - 분산 분해: y = Σ xₖ 일 때 var(y) = Σ cov(xₖ, y), 인수별 몫. 코사인 유사도 행렬
    - 시계열: 자기상관함수(ACF)와 그 첫 봉우리로 잰 주기, 야코비 행렬(여러 출력의 기울기)
+   - 겹친 모형의 F 검정: 제약 모형 X₀ ⊂ 비제약 모형 X₁ (그레인저 인과 검정에 씀)
    계산은 브라우저와 Node에서 같게 돌고, assets/checks.js가 알려진 값으로 확인한다. */
 (function (root, factory) {
   const S = typeof module === "object" && module.exports ? require("../stats.js") : root.Stats;
@@ -115,6 +116,14 @@
     const cols = x.map((_, j) => { const a = x.slice(), b = x.slice(), hj = Array.isArray(h) ? h[j] : (h || 1); a[j] += hj; b[j] -= hj; const fa = f(a), fb = f(b); return fa.map((v, i) => (v - fb[i]) / (2 * hj)); });
     return cols[0].map((_, i) => cols.map((c) => c[i]));
   }
+  /* 겹친 회귀의 F 검정: X1의 앞 열들이 X0(같은 순서)이고 뒤에 q개를 더했을 때, 더한 계수가 모두 0인가.
+     F = [(SSE₀ − SSE₁) ÷ q] ÷ [SSE₁ ÷ (n − k₁)],  k₁ = 절편 포함 비제약 모형 계수 수 */
+  function nestedF(X0, X1, y) {
+    const r0 = Stats.mlr(X0, y), r1 = Stats.mlr(X1, y); if (!r0 || !r1) return null;
+    const n = y.length, k1 = X1[0].length + 1, q = X1[0].length - X0[0].length, m = mean(y), sst = y.reduce((s, v) => s + (v - m) * (v - m), 0);
+    const sse0 = (1 - r0.r2) * sst, sse1 = (1 - r1.r2) * sst, F = ((sse0 - sse1) / q) / (sse1 / (n - k1));
+    return { F: F, df1: q, df2: n - k1, p: Stats.fSf(F, q, n - k1), r2r: r0.r2, r2u: r1.r2, n: n, fit: r1 };
+  }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, Stats: Stats };
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, Stats: Stats };
 });

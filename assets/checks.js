@@ -972,6 +972,9 @@
         const okEx = ex.every((r) => r.every((v) => v >= 1 - 1e-12 && v <= 5 + 1e-12)), okW = br.every((b, j) => near(wv[j], b.main + 0.5 * b.part, 1e-12));
         add(G, "장비 지도 Expert: 업체별 참여 합 Bᵀ1 = 주력 수 + 0.5 × 참여 수(coBreadth와 일치), 참여 가중 평균 점수는 1~5 안", okEx && okW && wv.every((v) => v > 0), "");
       }
+      const xa = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], xb = [2, 1, 4, 3, 6, 5, 8, 7, 10, 9], ye = xa.map((v, i) => 1 + 0.5 * v + 2 * xb[i] + [0.1, -0.2, 0.05, 0.3, -0.1, 0.2, -0.3, 0.1, 0, -0.15][i]);
+      const nf = XM.nestedF(xa.map((v) => [v]), xa.map((v, i) => [v, xb[i]]), ye);
+      add(G, "겹친 회귀 F 검정: F = [(R²₁ − R²₀) ÷ q] ÷ [(1 − R²₁) ÷ (n − k₁)], 실제로 쓰인 변수를 더하면 p값이 아주 작음", nf && near(nf.F, ((nf.r2u - nf.r2r) / 1) / ((1 - nf.r2u) / (10 - 3)), 1e-9) && nf.p < 0.001 && nf.df1 === 1 && nf.df2 === 7, nf ? "F " + nf.F.toFixed(0) : "");
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
