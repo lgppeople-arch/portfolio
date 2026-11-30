@@ -4,6 +4,7 @@
    - 고유분해(야코비)와 주성분분석: R = V Λ Vᵀ, 점수 = Z V, 적재값 = V √Λ
    - 수치 미분: 함수의 기울기 벡터(중심 차분)
    - 변화 분해: 곱(r × m)의 변화를 중간점으로 나누기, 여러 인수 곱의 로그 변화 나누기
+   - 분산 분해: y = Σ xₖ 일 때 var(y) = Σ cov(xₖ, y), 인수별 몫. 코사인 유사도 행렬
    계산은 브라우저와 Node에서 같게 돌고, assets/checks.js가 알려진 값으로 확인한다. */
 (function (root, factory) {
   const S = typeof module === "object" && module.exports ? require("../stats.js") : root.Stats;
@@ -86,6 +87,16 @@
     const d = f0.map((v, k) => Math.log(f1[k] / v)), tot = d.reduce((s, v) => s + v, 0);
     return { dln: d, total: tot, share: d.map((v) => v / tot) };
   }
+  /* 합으로 된 변수의 분산 분해: y = Σₖ xₖ 이면 var(y) = Σₖ cov(xₖ, y) = 1ᵀ C 1. share = C 1 ÷ 1ᵀ C 1 (음수 가능, 합 1) */
+  function varShare(X) {
+    const C = covMatrix(X), rows = C.map((r) => r.reduce((s, v) => s + v, 0)), tot = rows.reduce((s, v) => s + v, 0);
+    return { C: C, cov: rows, total: tot, share: rows.map((v) => v / tot) };
+  }
+  /* 행 벡터끼리 코사인 유사도 행렬: Sᵢⱼ = aᵢ·aⱼ ÷ (‖aᵢ‖ ‖aⱼ‖) */
+  function cosineMatrix(A) {
+    const nr = A.map((r) => Math.sqrt(r.reduce((s, v) => s + v * v, 0)));
+    return A.map((a, i) => A.map((b, j) => a.reduce((s, v, k) => s + v * b[k], 0) / (nr[i] * nr[j])));
+  }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, Stats: Stats };
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, Stats: Stats };
 });

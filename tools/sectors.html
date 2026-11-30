@@ -419,6 +419,85 @@
           <ul class="srcs" id="srcs"></ul>
           <p class="rpt-end">자료: 각 사 2025 사업보고서와 2026 반기보고서, 전자공시시스템(dart.fss.or.kr). 쪽수는 각 공시 PDF 아래쪽의 쪽 번호입니다. 투자 권유가 아니라 재무제표를 읽는 방법을 보이기 위한 분석입니다.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>위 리포트의 자산 구성 막대와 ROE 분해를 벡터와 분산으로 다시 썼습니다. '업종이 재무제표의 생김새를 정한다'는 말을 숫자 하나로 잴 수 있는지, 그리고 ROE 차이를 세 인수 가운데 무엇이 만드는지 봅니다. 그림의 숫자는 이 페이지가 공시 숫자(<code>assets/data/sectors.js</code>)로 브라우저에서 직접 계산한 값이고, 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>재무상태표의 생김새를 벡터로: 코사인 유사도와 주성분</h3>
+          <p class="xq">2025년 말 자산 구성 막대 7개를 회사마다 길이 1의 비율 벡터로 보면, 어느 회사끼리 닮았고 그 차이는 몇 개의 축으로 요약될까?</p>
+          <div class="xeq">aᵢ ∈ ℝ⁷,  Σⱼ aᵢⱼ = 1      회사 i의 자산 구성: 현금·단기금융, 매출채권·계약자산, 재고, 유형·무형, 금융업채권·리스, 투자자산, 기타
+A = [a₁ … a₇]ᵀ                 7 × 7 행렬 (행 = 회사)
+Sᵢⱼ = aᵢᵀ aⱼ ÷ (‖aᵢ‖ ‖aⱼ‖)        코사인 유사도: 1이면 같은 생김새, 0이면 겹치는 자산이 없음
+C = Acᵀ Ac ÷ (n − 1) = V Λ Vᵀ     Ac = A − 1 μᵀ, 비율이라 단위가 같아 공분산 주성분을 씀
+점수 = Ac V,  설명 몫 = λₖ ÷ Σλ</div>
+          <div class="xstat" id="x-sc-e1-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>자산 구성 코사인 유사도 (2025년 말)</h4></div><div class="fig-b"><div class="chart" id="x-sc-cos"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>자산 구성 주성분 바이플롯</h4><span class="muted" style="font-size: 12px">화살표 이름은 적재값이 큰 4개만</span></div><div class="fig-b"><div class="chart" id="x-sc-bi"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>세 무리로 갈립니다.</b> 리노공업·한미반도체·LG엔솔·HD현대중공업은 서로 0.53~0.90으로 '운영 자산형'이고, ㈜LG와 NAVER는 0.94로 '지분 보유형'입니다. 현대차는 누구와도 0.34를 넘지 않습니다. 자산의 절반이 금융 자회사의 할부채권·리스 차량이라 제조업 무리에도, 지주 무리에도 들지 않습니다.</li>
+            <li><b>PC1(53%)은 '투자자산' 대 '유형·무형자산'</b>으로, ㈜LG·NAVER가 오른쪽, 제조 4곳이 왼쪽에 모입니다. <b>PC2(24%)는 '금융업채권·리스' 대 '현금·단기금융'</b>으로, 현대차가 위 끝, 현금이 자산의 58%인 리노공업이 아래 끝입니다. 두 축이 합쳐 77%를 설명해, 본문의 막대 7개를 평면 하나로 거의 옮길 수 있습니다.</li>
+            <li><b>NAVER가 리노공업과도 0.51로 꽤 닮은 것</b>은 현금·단기금융이 22%라서입니다. 코사인 유사도는 큰 항목에 끌리므로, 작은 항목(재고 등)의 차이는 잘 드러나지 않습니다.</li>
+            <li><b>한계:</b> 7곳, 한 시점(2025년 말)의 비율입니다. 비율 자료는 합이 1이라 항목끼리 자동으로 음의 관계가 생기므로(구성 자료의 제약), 엄밀히는 로그 비율 변환(CLR)을 쓰지만 0인 칸이 많아 여기서는 원래 비율을 썼습니다. 리노공업만 별도 재무제표입니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+names = ["리노공업", "한미반도체", "LG엔솔", "현대차", "HD현대중", "㈜LG", "NAVER"]
+# 2025년 말 자산 ÷ 자산총계: 현금·단기금융, 매출채권·계약자산, 재고, 유형·무형, 금융업채권·리스, 투자자산, 기타
+A = np.array([
+    [0.575, 0.067, 0.020, 0.290, 0.000, 0.030, 0.019],
+    [0.342, 0.077, 0.185, 0.321, 0.000, 0.026, 0.049],
+    [0.057, 0.064, 0.065, 0.631, 0.000, 0.021, 0.162],
+    [0.066, 0.023, 0.056, 0.157, 0.510, 0.103, 0.084],
+    [0.137, 0.262, 0.077, 0.342, 0.000, 0.013, 0.170],
+    [0.099, 0.050, 0.002, 0.052, 0.000, 0.731, 0.067],
+    [0.218, 0.041, 0.000, 0.171, 0.000, 0.515, 0.054]])
+U = A / np.linalg.norm(A, axis=1, keepdims=True)
+S = U @ U.T                                   # 코사인 유사도 행렬
+Ac = A - A.mean(axis=0)
+lam, V = np.linalg.eigh(Ac.T @ Ac / (len(A) - 1))
+lam, V = lam[::-1], V[:, ::-1]
+print(S.round(2)); print((lam / lam.sum())[:3].round(3)); print((Ac @ V[:, :2]).round(3))</pre></details>
+
+          <h3><span class="xn">E2</span>ROE 차이는 어느 인수에서 오나: 로그 분산 분해</h3>
+          <p class="xq">본문은 '같은 ROE도 엔진이 다르다'고 했습니다. 7곳의 ROE가 서로 다른 정도(분산)를 순이익률, 총자산회전율, 자산 ÷ 자본이 각각 몇 %씩 만들까?</p>
+          <div class="xeq">ln ROEᵢ = ln mᵢ + ln tᵢ + ln lᵢ             회사 i의 세 인수 로그의 합
+L = [ln m  ln t  ln l]  (n × 3),  C = cov(L)    3 × 3 공분산 행렬
+var(ln ROE) = 1ᵀ C 1 = Σₖ cov(ln fₖ, ln ROE)   분산이 인수별 공분산의 합으로 정확히 나뉨
+인수 k의 몫 = (C 1)ₖ ÷ 1ᵀ C 1                  합은 1, 다른 인수와 반대로 움직이면 음수가 될 수 있음</div>
+          <div class="xstat" id="x-sc-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>ln 인수끼리 상관 (LG엔솔 제외 6곳)</h4></div><div class="fig-b"><div class="chart" id="x-sc-corr"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>ROE 차이에서 인수별 몫</h4></div><div class="fig-b"><div class="chart" id="x-sc-share"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>7곳을 다 넣으면 순이익률이 93%입니다.</b> 그러나 이것은 LG엔솔 한 곳 때문입니다. 순이익률이 0.3%라 로그로 −5.7이 되어 분산 2.50의 대부분을 혼자 만듭니다. 로그 분해는 0에 가까운 값에 아주 민감합니다.</li>
+            <li><b>LG엔솔을 빼면 순이익률 52%, 총자산회전율 50%, 자산 ÷ 자본 −2%</b>입니다. ROE 차이를 만드는 것은 이익률과 회전율이 반반이고, 레버리지는 오히려 차이를 조금 줄입니다.</li>
+            <li><b>이유는 왼쪽 그림의 −0.86</b>입니다. 레버리지가 높은 현대차(2.89배)·HD현대중공업(2.80배)은 순이익률이 낮고(5.6%·8.1%), 레버리지가 낮은 리노공업(1.08배)·한미반도체(1.18배)는 순이익률이 높습니다(40.8%·37.1%). 레버리지는 ROE 격차를 벌리는 게 아니라 낮은 이익률을 메우는 쪽으로 움직였습니다. 본문에서 본 대로 그 레버리지의 내용(금융 차입금 대 선수금)도 업종마다 다릅니다.</li>
+            <li><b>한계:</b> 6~7곳, 한 해의 단면이라 '업종 일반'으로 넓히기 어렵습니다. 자본은 비지배지분을 포함한 기말 값이고, 몫은 로그 척도에서의 몫입니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 2025년: [순이익률, 총자산회전율, 자산 ÷ 자본], 순이익·자본은 비지배지분 포함, 자산·자본은 기말
+f = np.array([
+    [0.4079, 0.4704, 1.0830],   # 리노공업
+    [0.3711, 0.7090, 1.1782],   # 한미반도체
+    [0.0032, 0.3771, 2.2900],   # LG에너지솔루션
+    [0.0556, 0.5050, 2.8895],   # 현대차
+    [0.0805, 0.6720, 2.8007],   # HD현대중공업
+    [0.1379, 0.2134, 1.1203],   # ㈜LG
+    [0.1511, 0.2929, 1.4190]])  # NAVER
+
+def var_share(f):
+    L = np.log(f)
+    C = np.cov(L, rowvar=False)          # 3 × 3
+    contrib = C.sum(axis=1)              # cov(ln fₖ, ln ROE)
+    return contrib.sum(), contrib / contrib.sum(), np.corrcoef(L, rowvar=False)
+
+for label, rows in [("7곳", f), ("LG엔솔 제외", np.delete(f, 2, axis=0))]:
+    v, share, R = var_share(rows)
+    print(label, round(v, 2), share.round(2), R[0, 2].round(2))</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -448,6 +527,10 @@
 <script src="../assets/data/sectors.js"></script>
 <script src="../assets/checks.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-sectors.js"></script>
 <script>
 (function () {
   "use strict";
