@@ -1038,6 +1038,14 @@
         const okN = nu.part[12].every((v, i) => near(v, tt[i], 1e-6)) && near(nu.rho, Math.sqrt(u[0][1] * u[1][0]), 1e-9) && rec.every((v, j) => near(v - dir[j], N * (sh[1][j] - sh[0][j]), 1e-9));
         add("관리회계", "관리회계 Expert E1: 노이만 급수 12항 = (I − A)⁻¹c, ρ(A) = √(u₁₂u₂₁), 상호배부 − 직접배부 = 순이전 × 분배 비율 차이", okN, "N " + N.toFixed(1) + " · A 차이 " + (rec[0] - dir[0]).toFixed(2));
       }
+      if (Costs) {
+        const cr = Costs.sample(), cx = cr.map((r) => r.vol), cy = cr.map((r) => r.cost), inf = XM.influence(cx.map((v) => [v]), cy), ols = Stats.linreg(cx, cy), mx = Stats.mean(cx), sx = cx.reduce((s, v) => s + (v - mx) * (v - mx), 0);
+        const okH = inf.h.every((h, i) => near(h, 1 / cx.length + (cx[i] - mx) * (cx[i] - mx) / sx, 1e-9)) && near(inf.h.reduce((s, v) => s + v, 0), 2, 1e-9) && near(inf.b[1], ols.b, 1e-9);
+        const i0 = 5, lo = Stats.linreg(cx.filter((_, j) => j !== i0), cy.filter((_, j) => j !== i0)), fitAll = cx.map((v) => ols.a + ols.b * v), fitLoo = cx.map((v) => lo.a + lo.b * v);
+        const cookDirect = fitAll.reduce((s, v, j) => s + (v - fitLoo[j]) * (v - fitLoo[j]), 0) / (2 * inf.s2);
+        const s0 = XM.shewhartArl(0, 3), e0 = XM.ewmaArl(0.2, 3, 0), e1 = XM.ewmaArl(0.2, 3, 1);
+        add("원가·불량", "원가·불량 Expert: 지렛값 = 1/n + (x − x̄)²/Sxx(합 = 2), 쿡의 거리 = 한 달 뺀 적합값 이동 ÷ (p s²), 슈하트 ARL₀ 370.4, EWMA(0.2, 3) ARL₀ ≈ 559 · ARL(1σ) ≈ 10.8", okH && near(inf.cook[i0], cookDirect, 1e-9) && near(s0, 370.398, 1e-2) && Math.abs(e0 - 559.4) < 1 && Math.abs(e1 - 10.84) < 0.05, "D₅ " + inf.cook[i0].toFixed(4) + " · ARL " + e0.toFixed(1) + " · " + e1.toFixed(2));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
