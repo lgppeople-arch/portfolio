@@ -297,6 +297,84 @@
           </ul>
           <p class="rpt-end">교육용 정리이며 투자 권유가 아닙니다. 공개 정보만 썼고 작성자가 속한 회사의 내부 정보나 전망이 들어 있지 않습니다. 자료 확인 2026.11.30.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>위 그림들을 만든 계산을 행렬과 벡터로 다시 쓰고, 한 걸음 더 나간 분석을 붙였습니다. 수식은 그대로 따라 계산할 수 있게 적었고, 각 분석 끝에 같은 결과를 내는 Python 코드를 접어 두었습니다. 그림의 숫자는 이 페이지가 브라우저에서 직접 계산한 값입니다.</p>
+
+          <h3><span class="xn">E1</span>유사성 지도의 두 축은 무엇인가: 태그 행렬의 주성분분석</h3>
+          <p class="xq">유사성 지도는 자카드 거리로 펼쳤는데, 그 축이 실제로 어떤 태그 조합을 뜻하는지 숫자로 확인할 수 있을까?</p>
+          <div class="xeq">X  : 회사 × 태그 행렬(있으면 1, 없으면 0)
+Xc = X − 1 μᵀ                 열(태그)마다 평균을 뺀다
+C  = Xcᵀ Xc ÷ (n − 1)         태그 × 태그 공분산 행렬(대칭)
+C  = V Λ Vᵀ                   고유분해: V의 열 = 주성분 방향, Λ = 그 방향의 분산
+점수 = Xc V                    회사마다 주성분 좌표
+설명 몫 = λₖ ÷ Σλ</div>
+          <div class="xstat" id="x-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>주성분별 설명 몫(스크리 그림)</h4></div><div class="fig-b"><div class="chart" id="x-scree"><div class="plot-host"></div></div></div></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>PC1 방향을 만드는 태그</h4></div><div class="fig-b"><div class="chart" id="x-pc1"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>PC2 방향을 만드는 태그</h4></div><div class="fig-b"><div class="chart" id="x-pc2"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>PC1은 '반복 매출·전공정' 대 '후공정·설비투자·테스트'</b>입니다. 유사성 지도의 가로축과 상관이 −0.99라 사실상 같은 축입니다. 0/1 태그에서는 자카드 거리로 펼친 그림(다차원척도법)과 공분산 주성분이 거의 같은 구조를 잡는다는 뜻입니다.</li>
+            <li><b>PC2는 '설비투자 연동·전공정' 대 '반복 매출·소모성 부품·테스트'</b>로, 지도의 세로축(상관 약 −0.93)입니다. 부호가 반대인 것은 고유벡터의 방향(±)이 임의라서이고 뜻은 같습니다.</li>
+            <li><b>두 축이 합쳐 약 37%</b>만 설명합니다. 세 번째 이후 주성분(메모리 대 로직 고객, 디스플레이 연관 등)도 무시하기 어려워, 2차원 지도에서 가까워 보이는 두 회사가 실제로는 다를 수 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# tags_by_company: {"원익IPS": ["dep", "heat", "front", ...], ...}  (assets/data/semi-tags.js)
+names = list(tags_by_company)
+vocab = sorted({t for ts in tags_by_company.values() for t in ts})
+X = np.array([[1.0 if t in tags_by_company[n] else 0.0 for t in vocab] for n in names])
+
+Xc = X - X.mean(axis=0)                 # 열 평균 제거
+C = Xc.T @ Xc / (len(X) - 1)            # 공분산 행렬
+lam, V = np.linalg.eigh(C)              # 대칭 행렬 고유분해(오름차순)
+order = lam.argsort()[::-1]
+lam, V = lam[order], V[:, order]
+explained = lam / lam.sum()
+scores = Xc @ V[:, :2]                  # 회사 좌표(PC1, PC2)
+top_pc1 = sorted(zip(vocab, V[:, 0]), key=lambda t: -abs(t[1]))[:8]
+print(explained[:5].round(3), top_pc1)</pre></details>
+
+          <h3><span class="xn">E2</span>이익률은 무엇으로 설명되나: 다중회귀와 잔차</h3>
+          <p class="xq">규모(매출), 사업 모델(반복 매출 여부), HBM 노출, 후공정 여부만 알면 국내 소부장의 이익률을 맞힐 수 있을까? 맞히지 못하는 부분은 무엇인가?</p>
+          <div class="xeq">y = X β + ε                    y: 2025 영업이익률(21곳, 삼성·하이닉스 제외)
+X = [1, log10 매출, 반복 매출, HBM, 후공정]   (21 × 5, 뒤 세 열은 0/1 더미)
+β̂ = (XᵀX)⁻¹ Xᵀ y               최소제곱 추정
+σ̂² = ‖y − Xβ̂‖² ÷ (n − k)       잔차 분산
+se(β̂ⱼ) = √(σ̂² [(XᵀX)⁻¹]ⱼⱼ)      95% 구간 = β̂ⱼ ± t₀.₉₇₅,ₙ₋ₖ · se
+VIFⱼ = 1 ÷ (1 − Rⱼ²)            설명변수끼리 겹침(Rⱼ²: xⱼ를 나머지로 회귀한 결정계수)</div>
+          <div class="xstat" id="x-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>회귀계수와 95% 신뢰구간</h4><span class="muted" style="font-size: 12px">회색 = 0을 포함(유의하지 않음)</span></div><div class="fig-b"><div class="chart" id="x-coef"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>잔차: 모형이 설명하지 못한 이익률</h4></div><div class="fig-b"><div class="chart" id="x-resid"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>네 변수로는 이익률이 거의 설명되지 않습니다.</b> R²가 0.17이고 조정 R²는 음수이며, 모든 계수의 95% 구간이 0을 지납니다. 변수끼리 겹침(VIF)은 1.5 아래라 문제는 다중공선성이 아니라 설명력 자체입니다.</li>
+            <li><b>잔차가 '병목 프리미엄'입니다.</b> HPSP(+36%p), 한미반도체·리노공업(약 +18%p)은 규모·사업 모델로 예상되는 이익률을 크게 웃돕니다. 대체 공급사가 거의 없는 공정(고압 수소 어닐링, HBM용 TC 본더, 검사용 핀)이라는 태그 밖 요인이 가격을 정한다는 해석과 맞습니다.</li>
+            <li><b>반대쪽(넥스틴 −20%p, 테크윙 −18%p, 하나마이크론 −12%p)</b>은 고객 투자 공백이나 물량 중심 구조가 같은 범주 평균보다 이익률을 끌어내린 경우입니다.</li>
+            <li>표본이 21곳이라 계수 하나하나보다 '설명되지 않는다'는 결론과 잔차의 순서를 읽는 것이 맞습니다. 점유율·고객 수·제품 단가 같은 변수를 더하면 설명력이 오를 수 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# rows: [(이름, 2025 매출(억), 2025 영업이익, 반복매출 0/1, HBM 0/1, 후공정 0/1), ...]
+y = np.array([op / rev for _, rev, op, *_ in rows])
+X = np.column_stack([np.ones(len(rows)),
+                     [np.log10(r[1]) for r in rows],
+                     [r[3] for r in rows], [r[4] for r in rows], [r[5] for r in rows]])
+XtX_inv = np.linalg.inv(X.T @ X)
+beta = XtX_inv @ X.T @ y
+resid = y - X @ beta
+n, k = X.shape
+s2 = resid @ resid / (n - k)
+se = np.sqrt(s2 * np.diag(XtX_inv))
+r2 = 1 - resid @ resid / ((y - y.mean()) @ (y - y.mean()))
+from scipy import stats
+q = stats.t.ppf(0.975, n - k)
+print(beta.round(3), (beta - q * se).round(3), (beta + q * se).round(3), round(r2, 3))
+print(sorted(zip([r[0] for r in rows], resid.round(3)), key=lambda t: -t[1]))</pre></details>
+        </section>
+
       </div>
     </div>
   </div>
@@ -327,7 +405,11 @@
 <script src="../assets/data/semi-kr.js"></script>
 <script src="../assets/data/semi-tags.js"></script>
 <script src="../assets/engines/simmap.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
 <script src="../assets/semi-cos.js"></script>
+<script src="../assets/expert-semi.js"></script>
 <script>
 (function () {
   "use strict";

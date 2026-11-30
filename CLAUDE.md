@@ -6,7 +6,7 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 250개)
+node assets/checks.js           # 계산 엔진 검산 (현재 253개)
 node scripts/check-site.js      # 사이트 구성 검사 (현재 26개)
 ```
 
@@ -16,6 +16,16 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 26개)
 2. `scripts/make-og.js`와 `scripts/export-pdf.js`의 목록에 넣고, 미리보기 이미지 `assets/og/<이름>.png`를 만든다.
 3. 계산이 있으면 엔진은 `assets/engines/`에 UMD로 두고, `assets/checks.js`와 `tools/checks.html`에 검산을 단다.
 4. `README.md` 표와 `scripts/profile.html`의 개수 문구를 맞춘다.
+
+## Expert 구역(리포트 맨 아래의 고급 분석, 2026-11-30 시작)
+
+- 각 리포트·분석의 맨 아래(출처 구역 뒤)에 `<section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">`를 둔다.
+- 분석마다 질문(`.xq`) → 수식(`.xeq`, 행렬 표기) → 숫자 요약(`.xstat`) → 그림 → 해석(`.xread`, 한계 포함) → 같은 계산의 Python 코드(`details.xcode`) 순서로 쓴다.
+- 계산은 `assets/engines/expert.js`(ExpertMath: 표준화·상관행렬·고유분해·주성분·기울기·회귀·VIF, 회귀는 `assets/stats.js` 사용), 그림은 `assets/expert.js`(Expert: heatmap·coefPlot·scatter·biplot·bars), 페이지별 스크립트는 `assets/expert-<이름>.js`.
+- 스타일은 `assets/report.css`의 Expert 블록. 페이지에 `stats.js` → `engines/expert.js` → `expert.js` 순서로 싣는다.
+- 해석 문구는 그림을 렌더링해 실제 모양을 확인한 뒤 쓴다(확인 없이 쓴 해석이 틀린 적이 있음).
+- 넣은 곳: semi-cos(태그 주성분, 이익률 회귀·잔차), mem-scenario(상관·촐레스키·고유값, 기울기 벡터와 선형 근사), equip-cos(지표 상관·주성분 바이플롯, 영업 레버리지 회귀).
+- 남은 곳: samsung, sectors, semi-cycle, parts-map, equip-map, trade-lead, capex-panel, mna-screen, ma-case, reading, fsa와 도구 페이지.
 
 ## 최근 변경: 메모리 사이클 시나리오 가치평가 v2.3 (2026-11-27)
 

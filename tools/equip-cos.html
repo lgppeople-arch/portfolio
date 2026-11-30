@@ -25,6 +25,7 @@
   .facts li b { color: var(--ink); }
   .facts li small { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; }
   #cmp-tb { min-width: 900px; } #cmp-tb td { white-space: nowrap; font-variant-numeric: tabular-nums; } #co-tb td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } #aud-tb { min-width: 860px; } #aud-tb td:not(:last-child), #aud-tb th { white-space: nowrap; } #aud-tb td:nth-child(4), #aud-tb td:nth-child(5) { text-align: right; font-variant-numeric: tabular-nums; } #kr-tb { min-width: 1000px; } #kr-tb td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tlgd { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); } .tlgd i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 </style>
 <title>장비사 심층 분석: 해외 5곳·국내 9곳 · 이기표</title>
 <meta name="robots" content="noindex, nofollow">
@@ -236,6 +237,63 @@
           <ol class="traps" id="lim-list"></ol>
           <p class="rpt-end">각사 공시 숫자를 옮겨 비교한 것이며, 특정 회사와의 거래 관계나 내부 자료를 담지 않습니다. 전망·목표주가를 담지 않으며 투자 권유가 아닙니다. 기준일 2026.11.23.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>해외 5곳의 회사·연도 25개 관측치(전년이 있는 해)를 행렬로 놓고, 지표끼리의 관계를 상관행렬과 주성분으로, 매출이 이익률을 얼마나 끌어올리는지를 회귀로 쟀습니다. 그림의 숫자는 이 페이지의 공시 자료로 브라우저에서 직접 계산한 값입니다.</p>
+
+          <h3><span class="xn">E1</span>여섯 개 지표는 사실 몇 개의 축인가: 상관행렬과 주성분</h3>
+          <p class="xq">성장률, 이익률, 연구개발 비중, 현금창출, 설비투자를 따로 보지만, 서로 겹치는 정보는 얼마이고 회사들은 어느 방향으로 움직여 왔나?</p>
+          <div class="xeq">X : 25 × 6 (회사·연도 × 지표),  Z = (X − 평균) ÷ 표준편차   단위가 달라 표준화
+R = Zᵀ Z ÷ (n − 1)          상관행렬
+R = V Λ Vᵀ                  고유분해
+점수 = Z V(:, 1:2)           회사·연도 좌표(점)
+적재값 = V √Λ                지표와 주성분의 상관(화살표)</div>
+          <div class="xstat" id="x-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>지표 상관행렬</h4></div><div class="fig-b"><div class="chart" id="x-eq-corr"><div class="plot-host"></div></div></div></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>주성분 바이플롯: 회사별 궤적(선)과 지표 방향(화살표)</h4></div><div class="tlgd" id="x-eq-lgd" style="padding: 6px 18px 0"></div><div class="fig-b"><div class="chart" id="x-eq-bi"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>영업이익률과 매출총이익률의 상관이 0.90</b>입니다. 두 지표는 거의 같은 정보라, 비교표에서 둘 다 순위를 매기면 같은 점수를 두 번 주는 셈입니다.</li>
+            <li><b>PC1(약 44%)은 '수익성' 축</b>(영업이익률·매출총이익률·현금창출이 같은 방향), <b>PC2(약 28%)는 '투자 강도' 축</b>(R&D·설비투자 비중이 위, 성장률이 아래)입니다. 두 축으로 여섯 지표 정보의 약 72%가 담깁니다.</li>
+            <li><b>궤적을 보면 회사마다 자리가 따로 있습니다.</b> 같은 회사의 연도들은 서로 가깝게 모이고, 업황(2023 하락, 2024~25 회복)은 그 자리 안에서의 이동으로 나타납니다. 회사 간 차이가 연도 간 차이보다 크다는 뜻이라, 회사를 섞어 한 번에 회귀하면 회사 고유의 차이를 놓칠 수 있습니다(E2에서 고정효과로 확인).</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# rows: 회사·연도마다 [매출 증가율, 영업이익률, 매출총이익률, R&D/매출, OCF/매출, 설비투자/매출]
+X = np.array(rows)
+Z = (X - X.mean(0)) / X.std(0, ddof=1)
+R = Z.T @ Z / (len(Z) - 1)                 # = np.corrcoef(X, rowvar=False)
+lam, V = np.linalg.eigh(R); o = lam.argsort()[::-1]; lam, V = lam[o], V[:, o]
+scores = Z @ V[:, :2]                      # 점(회사·연도)
+loadings = V[:, :2] * np.sqrt(lam[:2])     # 화살표(지표)
+print((lam / lam.sum()).round(2), loadings.round(2))</pre></details>
+
+          <h3><span class="xn">E2</span>매출이 10% 늘면 이익률은 몇 %p 오르나: 영업 레버리지 회귀</h3>
+          <p class="xq">장비사는 고정비(연구개발·인력)가 커서 매출이 늘면 이익률이 더 크게 오른다고 합니다. 그 크기를 숫자로 재면?</p>
+          <div class="xeq">ΔOPMᵢₜ = a + b · gᵢₜ + εᵢₜ          gᵢₜ: 매출 증가율, ΔOPM: 영업이익률 변화(%p)
+ΔOPMᵢₜ = aᵢ + b · gᵢₜ + εᵢₜ          회사 고정효과: 회사마다 절편 aᵢ(더미 4개)
+b̂ = (XᵀX)⁻¹ Xᵀ y,  95% 구간 = b̂ ± t₀.₉₇₅ · se(b̂)
+해석: 매출 증가율 10%p → 영업이익률 약 10·b̂ %p 변화</div>
+          <div class="xstat" id="x-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>매출 증가율 대 영업이익률 변화</h4><span class="muted" style="font-size: 12px">선 = 공통 회귀선</span></div><div class="fig-b"><div class="chart" id="x-eq-lev"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>회사별 기울기(관측치 5개씩, 참고)</h4></div><div class="fig-b"><div class="chart" id="x-eq-per"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>매출이 10% 늘면 영업이익률이 약 1.7%p 오릅니다</b>(공통 기울기 0.17, 95% 구간 0.12~0.23, R² 0.63). 반대로 매출이 20% 줄면 이익률이 3%p 넘게 빠지는 대칭 관계입니다.</li>
+            <li><b>회사 고정효과를 넣어도 기울기가 거의 같습니다</b>(약 0.18). 회사마다 평균 수준은 달라도, 매출 변화가 이익률로 번지는 정도는 비슷하다는 뜻입니다.</li>
+            <li>회사별 기울기는 관측치가 5개씩이라 흔들림이 큽니다. 순위를 매기기보다 공통 기울기 근처에 모이는지 정도로 봅니다. 국내 장비사에 같은 식을 적용하면 고객 투자 공백기의 이익률 하락 폭을 미리 가늠할 수 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# obs: [(회사, 매출 증가율, 영업이익률 변화), ...]
+g = np.array([o[1] for o in obs]); y = np.array([o[2] for o in obs])
+X = np.column_stack([np.ones_like(g), g])
+b, *_ = np.linalg.lstsq(X, y, rcond=None)           # 공통 기울기
+cos = sorted({o[0] for o in obs})
+Xfe = np.column_stack([g] + [[1.0 if o[0] == c else 0.0 for o in obs] for c in cos])  # 회사 더미(절편 대신)
+bfe, *_ = np.linalg.lstsq(Xfe, y, rcond=None)
+print(b.round(3), bfe[0].round(3))</pre></details>
+        </section>
+
       </div>
     </div>
   </div>
@@ -266,6 +324,10 @@
 <script src="../assets/data/equip-kr.js"></script>
 <script src="../assets/engines/equipcos.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
 <script src="../assets/equip-cos.js"></script>
+<script src="../assets/expert-equip.js"></script>
 </body>
 </html>

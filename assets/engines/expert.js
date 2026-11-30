@@ -1,0 +1,79 @@
+/* Expert 구역 공용 계산: 행렬·벡터·선형대수. 회귀(다중회귀·t값)와 역행렬·촐레스키는 assets/stats.js(Stats)를 쓴다.
+   - 행렬 기본: 전치, 곱, 항등행렬, 대각
+   - 표준화와 상관행렬: Z = (X − 평균) ÷ 표준편차, R = ZᵀZ ÷ (n − 1)
+   - 고유분해(야코비)와 주성분분석: R = V Λ Vᵀ, 점수 = Z V, 적재값 = V √Λ
+   - 수치 미분: 함수의 기울기 벡터(중심 차분)
+   계산은 브라우저와 Node에서 같게 돌고, assets/checks.js가 알려진 값으로 확인한다. */
+(function (root, factory) {
+  const S = typeof module === "object" && module.exports ? require("../stats.js") : root.Stats;
+  const api = factory(S);
+  if (typeof module === "object" && module.exports) module.exports = api; else root.ExpertMath = api;
+})(typeof self !== "undefined" ? self : this, function (Stats) {
+  "use strict";
+  const T = (A) => A[0].map((_, j) => A.map((r) => r[j]));
+  const mul = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0)));
+  const eye = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => (i === j ? 1 : 0)));
+  const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+  const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) * (v - m), 0) / (a.length - 1)); };
+
+  /* 열마다 표준화. 분산이 0인 열은 0으로 둔다 */
+  function standardize(X) {
+    const cols = T(X), mu = cols.map(mean), s = cols.map(sd);
+    return { Z: X.map((r) => r.map((v, j) => (s[j] > 0 ? (v - mu[j]) / s[j] : 0))), mu: mu, sd: s };
+  }
+  function corrMatrix(X) { const Z = standardize(X).Z, n = X.length; return mul(T(Z), Z).map((r) => r.map((v) => v / (n - 1))); }
+  function covMatrix(X) { const cols = T(X), mu = cols.map(mean), C = X.map((r) => r.map((v, j) => v - mu[j])), n = X.length; return mul(T(C), C).map((r) => r.map((v) => v / (n - 1))); }
+
+  /* 대칭 행렬 고유분해(야코비 회전). 고유값 큰 순서, vectors[k]는 k번째 고유벡터(길이 1) */
+  function eig(M) {
+    const n = M.length, A = M.map((r) => r.slice()), V = eye(n);
+    for (let sweep = 0; sweep < 100; sweep++) {
+      let off = 0;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j];
+      if (off < 1e-22) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(A[p][q]) < 1e-15) continue;
+        const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a - s * b; A[k][q] = s * a + c * b; }
+        for (let k = 0; k < n; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a - s * b; A[q][k] = s * a + c * b; }
+        for (let k = 0; k < n; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a - s * b; V[k][q] = s * a + c * b; }
+      }
+    }
+    const idx = A.map((_, i) => i).sort((a, b) => A[b][b] - A[a][a]);
+    return { values: idx.map((i) => A[i][i]), vectors: idx.map((i) => { const v = V.map((r) => r[i]); const big = v.reduce((m, x) => (Math.abs(x) > Math.abs(m) ? x : m), 0); return big < 0 ? v.map((x) => -x) : v; }) };
+  }
+
+  /* 주성분분석. scale=true면 상관행렬(단위가 다른 지표), false면 공분산 */
+  function pca(X, opt) {
+    opt = opt || {};
+    const scale = opt.scale !== false, st = standardize(X), cols = T(X), mu = cols.map(mean);
+    const Z = scale ? st.Z : X.map((r) => r.map((v, j) => v - mu[j]));
+    const C = scale ? corrMatrix(X) : covMatrix(X), E = eig(C), tot = E.values.reduce((s, v) => s + Math.max(0, v), 0);
+    const k = opt.k || Math.min(3, C.length);
+    const W = E.vectors.slice(0, k);                       /* k × p */
+    const scores = Z.map((r) => W.map((w) => r.reduce((s, v, j) => s + v * w[j], 0)));
+    const loadings = W.map((w, i) => w.map((x) => x * Math.sqrt(Math.max(0, E.values[i]))));   /* 변수와 주성분의 상관(scale=true일 때) */
+    return { values: E.values, explained: E.values.map((v) => Math.max(0, v) / tot), vectors: W, scores: scores, loadings: loadings, C: C };
+  }
+
+  /* 기울기 벡터(중심 차분): f: 배열 → 숫자 */
+  function gradient(f, x, h) {
+    h = h || 1;
+    return x.map((_, i) => { const a = x.slice(), b = x.slice(); a[i] += h; b[i] -= h; return (f(a) - f(b)) / (2 * h); });
+  }
+
+  /* 다중회귀(Stats.mlr)에 이름과 95% 신뢰구간을 붙인다. X는 행마다 설명변수(절편 제외) */
+  function ols(X, y, names) {
+    const r = Stats.mlr(X, y); if (!r) return null;
+    const q = Stats.tInv(0.975, r.df);
+    r.names = ["절편"].concat(names || []);
+    r.lo = r.b.map((b, i) => b - q * r.se[i]); r.hi = r.b.map((b, i) => b + q * r.se[i]);
+    return r;
+  }
+  /* 분산팽창계수: 설명변수끼리 얼마나 겹치나(10 넘으면 계수 해석이 불안정) */
+  function vif(X) {
+    return X[0].map((_, j) => { const y = X.map((r) => r[j]), Xo = X.map((r) => r.filter((__, k) => k !== j)); const r = Stats.mlr(Xo, y); return r ? 1 / Math.max(1e-12, 1 - r.r2) : Infinity; });
+  }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, Stats: Stats };
+});

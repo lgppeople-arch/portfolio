@@ -48,7 +48,8 @@
     MemFlows: require("./data/mem-flows.js"),
     MnaData: require("./data/mna-screen.js"),
     SimMap: require("./engines/simmap.js"),
-    SemiTags: require("./data/semi-tags.js")
+    SemiTags: require("./data/semi-tags.js"),
+    ExpertMath: require("./engines/expert.js")
   } : null;
   const api = factory();
   if (node) {
@@ -95,7 +96,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, SimMap, SemiTags } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, SimMap, SemiTags, ExpertMath } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -926,6 +927,24 @@
       add(G, "외국인 수급: 일별 수익률 ~ 외국인 순매수 회귀의 기울기·R²를 다시 계산해 일치, 월별 외국인 + 기관 + 개인 + 기타 = 0, 월별 외국인 합 ≈ 누적", ok, "R² " + MemFlows["000660"].r2.toFixed(2) + " · " + MemFlows["005930"].r2.toFixed(2));
     }
 
+
+
+    /* ---------- Expert 구역 공용 계산(행렬·주성분·회귀) ---------- */
+    if (ExpertMath && Stats) {
+      const XM = ExpertMath, G = "Expert 공용 계산";
+      const A = [[2, 1, 0.5], [1, 3, 0.2], [0.5, 0.2, 1.5], [1.2, 0.7, 2.2], [0.3, 2.5, 0.9], [1.8, 1.1, 0.4]];
+      const st = XM.standardize(A), zc = XM.T(st.Z), R = XM.corrMatrix(A);
+      const zOk = zc.every((c) => Math.abs(XM.mean(c)) < 1e-12 && near(XM.sd(c), 1, 1e-12)), rOk = near(R[0][1], Stats.corr(A.map((r) => r[0]), A.map((r) => r[1])), 1e-12) && R.every((row, i) => near(row[i], 1, 1e-12));
+      const Ev = XM.eig(R), recon = XM.mul(XM.mul(XM.T(Ev.vectors), Ev.values.map((v, i) => Ev.values.map((_, j) => (i === j ? v : 0)))), Ev.vectors);
+      add(G, "표준화하면 열 평균 0·표준편차 1, 상관행렬 = 쌍별 상관, 고유분해 V Λ Vᵀ로 상관행렬을 되살림", zOk && rOk && R.every((row, i) => row.every((v, j) => near(v, recon[i][j], 1e-10))), "λ " + Ev.values.map((v) => v.toFixed(2)).join(" · "));
+      const P = XM.pca(A, { k: 3 }), varOk = [0, 1, 2].every((k) => near(XM.sd(P.scores.map((s) => s[k])) ** 2, P.values[k], 1e-9));
+      const orth = Math.abs(P.vectors[0].reduce((a, v, j) => a + v * P.vectors[1][j], 0)) < 1e-10;
+      add(G, "주성분: 설명 몫 합 1, 점수의 분산 = 고유값, 주성분 방향끼리 직교", near(P.explained.reduce((a, b) => a + b, 0), 1, 1e-12) && varOk && orth, P.explained.map((v) => (v * 100).toFixed(0) + "%").join(" · "));
+      const q = (x) => 3 * x[0] * x[0] - 2 * x[0] * x[1] + 5 * x[1] + 7, g = XM.gradient(q, [1, 2], 0.5);
+      const ys = A.map((r) => 1 + 2 * r[0] - r[1] + 0.5 * r[2]), o = XM.ols(A, ys, ["a", "b", "c"]), m = Stats.mlr(A, ys);
+      const orthX = [[1, 1], [1, -1], [-1, 1], [-1, -1]], vf = XM.vif(orthX);
+      add(G, "중심 차분 기울기가 2차식의 해석 미분과 같음, 오차 없는 자료의 회귀는 계수를 정확히 되찾고 Stats.mlr와 같음, 직교한 설명변수의 VIF = 1", near(g[0], 6 * 1 - 2 * 2, 1e-12) && near(g[1], -2 * 1 + 5, 1e-12) && [1, 2, -1, 0.5].every((b, i) => near(o.b[i], b, 1e-9) && near(m.b[i], o.b[i], 1e-12)) && vf.every((v) => near(v, 1, 1e-9)), "");
+    }
 
     /* ---------- 반도체 기업 지도: 기술 유사성(자카드 + 고전적 MDS) ---------- */
     if (SimMap) {
