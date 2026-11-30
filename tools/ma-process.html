@@ -597,6 +597,67 @@
     </section>
 
     <p class="note-end">일반적인 절차를 요약한 참고 자료입니다. 거래 구조, 대상 국가, 상장 여부에 따라 순서와 요건이 달라지고, 법률·세무 판단은 전문가 검토가 필요합니다. 제 경력 표시는 이력서에 적은 업무만 반영했고, 비밀유지 의무가 있는 거래는 표시하지 않았습니다.</p>
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 절차의 원칙 가운데 두 가지를 숫자로 봅니다. '상한 가격은 협상 전에 정합니다'(경쟁입찰의 승자의 저주)와 '위험을 나눠 지기'(언아웃)입니다. 이 페이지는 절차 안내라 자료가 없으므로, 추정 오차와 매수인·매도인의 실적 전망은 예시 가정으로 두었습니다.</p>
+
+      <h3><span class="xn">E1</span>경쟁입찰의 승자의 저주: 이긴다는 사실이 알려 주는 것</h3>
+      <p class="xq">다섯 곳이 같은 회사를 각자 가치평가하면, 모두 평균적으로는 맞게 추정해도 가장 높게 추정한 곳이 이깁니다. 이긴 쪽은 평균 얼마나 비싸게 사고, 상한 가격은 내 추정에서 얼마나 낮춰 잡아야 할까?</p>
+      <div class="xeq">추정치 ln sᵢ = ln V + σ εᵢ,   εᵢ ~ N(0, 1) 독립,  i = 1…n          (모두 평균적으로는 맞게 추정)
+이긴 쪽 = 가장 높게 본 쪽:  E[ln s₍ₙ₎ − ln V] = σ · eₙ,   eₙ = E[max(ε₁…εₙ)] = ∫ x · n φ(x) Φ(x)ⁿ⁻¹ dx
+이긴다는 조건을 넣은 추정(V에 대한 사전정보가 없을 때):  E[ln V | sᵢ = s, i가 이김] = ln s − σ · eₙ
+⇒ 상한 가격 = 내 추정 × e^(−σ eₙ)            (e₂ = 0.56, e₅ = 1.16, e₁₀ = 1.54)</div>
+      <div class="xstat" id="x-mp-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>입찰자 수와 추정 오차에 따른 승자의 저주</h4><span class="muted" style="font-size: 12px"><b style="color: var(--input)">●</b> σ 10% <b style="color: var(--accent)">●</b> σ 15%(점: 시뮬레이션) <b style="color: var(--neg)">●</b> σ 20% <b style="color: var(--mark-muted)">●</b> σ 30%</span></div><div class="fig-b"><div class="chart" id="x-mp-wc"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>입찰자가 많을수록 이긴 쪽의 과대추정이 커집니다.</b> 추정 오차 σ 15%에서 두 곳이면 8.5%, 다섯 곳이면 17.4%, 열 곳이면 23.1%(로그 기준)를 평균적으로 비싸게 씁니다. 각자는 편향 없이 추정했는데도 '가장 높게 본 쪽'만 골라내는 과정이 편향을 만듭니다. 시뮬레이션 4만 번이 식과 같은 값을 냅니다.</li>
+        <li><b>상한 가격은 '이겼을 때의 가치'로 정해야 합니다.</b> 다섯 곳 경쟁에 σ 15%라면 내 추정의 84%(e^−0.174)가 상한이고, 그렇게 쓰면 이긴 뒤 평균 과지불이 0이 됩니다. 한 곳과만 협상하는 수의계약이라면 깎을 필요가 없습니다. 원칙 '상한 가격은 협상 전에 정합니다'의 숫자 근거입니다.</li>
+        <li><b>깎는 폭은 추정 오차에 정비례하고, 입찰자 수에는 느리게 늡니다.</b> 다섯 곳에서 σ가 15%에서 30%로 커지면 깎는 폭도 로그로 두 배(17.4% → 34.9%)가 되지만, 입찰자가 다섯 곳에서 열 곳으로 늘면 1.3배입니다. 실사로 추정 오차를 줄이면 상한 가격을 올릴 근거가 생깁니다.</li>
+        <li><b>한계:</b> 모든 입찰자가 같은 가치(공통가치)를 추정한다고 봤습니다. 우리만 얻는 시너지처럼 입찰자마다 다른 가치(사적가치)는 이 저주를 받지 않으므로, 단독가치 부분에만 이 조정을 적용합니다. 다른 입찰자도 깎아 쓴다는 전략적 고려(경매 균형)와 가치에 대한 사전정보는 넣지 않았습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre>import numpy as np
+from scipy.integrate import quad
+from scipy.stats import norm
+def e_max(n):                                   # n개 표준정규 최댓값의 기댓값
+    return quad(lambda x: x * n * norm.pdf(x) * norm.cdf(x) ** (n - 1), -10, 10)[0]
+for n in [2, 5, 10]: print(n, round(e_max(n), 4))
+sg, n = 0.15, 5                                 # 가정: 추정 오차(로그 표준편차) 15%, 입찰자 5곳
+rng = np.random.default_rng(5)
+eps = rng.standard_normal((200000, n))          # ln sᵢ − ln V = σ εᵢ, 가장 높게 본 쪽이 이김
+over = sg * eps.max(axis=1)                     # 추정대로 써낼 때 이긴 쪽의 로그 과지불
+print(round(over.mean(), 4), round(sg * e_max(n), 4))
+cap = np.exp(-sg * e_max(n))                    # 상한 = 내 추정 × e^(−σ eₙ)
+print(round(cap, 3), round((over - sg * e_max(n)).mean(), 5))   # 깎아 쓰면 이긴 뒤 평균 과지불 ≈ 0</pre></details>
+
+      <h3><span class="xn">E2</span>언아웃으로 가격 차이 메우기: 기대가 다른 두 사람에게 콜옵션의 값</h3>
+      <p class="xq">매도인은 2년차 EBITDA를 120억원, 매수인은 100억원으로 봅니다. 배수 8배면 가격 차이가 165억원입니다. 성과에 따라 추가 대금을 주는 언아웃은 이 차이를 얼마나 메울 수 있고, 기준 EBITDA(행사가격)는 어디에 두는 것이 효율적일까?</p>
+      <div class="xeq">2년차 EBITDA X ~ 로그정규(σ 25%),  중앙값 매수인 100억 · 매도인 120억          (예시 가정)
+언아웃 = k · (X − K)⁺             (K = 기준 EBITDA, k = EBITDA 1억 초과당 지급)
+E[(X − K)⁺] = F Φ(d₁) − K Φ(d₂),   d₁ = (ln(F/K) + σ²/2) ÷ σ,   d₂ = d₁ − σ        (F = 각자가 보는 E[X])
+선지급을 매수인 기대 비용만큼 낮추면  메우는 차이 = k · (E매도인[(X − K)⁺] − E매수인[(X − K)⁺])
+차이를 다 메우는 매수인 기대 비용 = 가격 차이 ÷ (E매도인[(X − K)⁺] ÷ E매수인[(X − K)⁺] − 1)</div>
+      <div class="xstat" id="x-mp-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>행사가격별로 가격 차이를 메우는 데 드는 비용</h4><span class="muted" style="font-size: 12px"><b style="color: var(--accent)">●</b> 매수인 기대 비용(라벨: EBITDA 1억 초과당 지급) <b style="color: var(--mark-muted)">●</b> 가격 차이</span></div><div class="fig-b"><div class="chart" id="x-mp-eo"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>언아웃은 두 사람이 같은 숫자를 다르게 평가하기 때문에 가치를 만듭니다.</b> 8배 × (EBITDA − 100억)⁺ 언아웃은 매수인이 보기에는 기대 비용 94억원이지만 매도인이 보기에는 215억원입니다. 그래서 선지급을 94억원 낮추고 이 언아웃을 붙이면 가격 차이 165억원의 73%(120억원)가 메워집니다.</li>
+        <li><b>행사가격을 높일수록 효율이 좋아집니다.</b> 차이를 다 메우는 데 매수인이 지는 기대 비용은 행사가격 0(대금 전부를 실적에 연동)이면 825억원, 100억원이면 129억원, 140억원이면 53억원입니다. 높은 목표는 매도인의 낙관 아래에서만 값이 커지는 '외가격' 옵션이기 때문입니다.</li>
+        <li><b>대신 지급이 가팔라집니다.</b> 행사가격 100억원에서 차이를 다 메우려면 EBITDA 1억원 초과마다 11억원을, 140억원에서는 33억원을 줘야 합니다. 지급이 가파를수록 매도인이 종결 뒤 EBITDA를 끌어올리려는 유인(비용 이연, 투자 축소)과 정산 분쟁이 커지므로, 보통 상한과 EBITDA 정의를 함께 정합니다.</li>
+        <li><b>한계:</b> 할인과 위험 프리미엄을 넣지 않았습니다. 매도인은 언아웃을 받을 때까지 기다려야 하고 매수인의 신용위험도 지므로, 실제로는 매도인이 보는 값이 이보다 작습니다. σ 25%와 두 중앙값은 예시 가정입니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre>from math import log, exp
+from scipy.stats import norm
+sg, M = 0.25, 8                                  # 가정: 2년차 EBITDA 로그 표준편차 25%, 배수 8배
+Fb, Fs = 100 * exp(sg**2 / 2), 120 * exp(sg**2 / 2)   # 매수인·매도인이 보는 E[X](중앙값 100억·120억)
+gap = M * (Fs - Fb)
+def call(F, K):                                  # E[(X − K)⁺], X 로그정규
+    if K &lt;= 0: return F - K
+    d1 = (log(F / K) + sg**2 / 2) / sg; return F * norm.cdf(d1) - K * norm.cdf(d1 - sg)
+b, s = call(Fb, 100), call(Fs, 100)              # 8배 × (EBITDA − 100억)⁺
+print(round(gap, 1), round(M * b, 1), round(M * s, 1), round(M * (s - b), 1))
+for K in [0, 100, 140]:                          # 차이를 다 메우는 매수인 기대 비용, 1억 초과당 지급
+    b, s = call(Fb, K), call(Fs, K)
+    print(K, round(gap / (s / b - 1), 1), round(M * (Fs - Fb) / (s - b), 1))</pre></details>
+    </section>
   </div>
 </main>
 
@@ -620,6 +681,11 @@
   <div class="wrap wide"><span class="upd">페이지 수정 2026.11.30</span><span>M&amp;A 실무 요약은 <a href="../index.html#ma-practice">홈의 업무 사례</a>에도 있습니다.</span><a href="../index.html">← 홈으로</a></div>
 </footer>
 
+<script src="../assets/fin.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-ma-process.js"></script>
 <script>
 (function () {
   "use strict";
