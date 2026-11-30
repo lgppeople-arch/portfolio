@@ -7,6 +7,7 @@
    - 분산 분해: y = Σ xₖ 일 때 var(y) = Σ cov(xₖ, y), 인수별 몫. 코사인 유사도 행렬
    - 시계열: 자기상관함수(ACF)와 그 첫 봉우리로 잰 주기, 야코비 행렬(여러 출력의 기울기)
    - 겹친 모형의 F 검정: 제약 모형 X₀ ⊂ 비제약 모형 X₁ (그레인저 인과 검정에 씀)
+   - 결정계수의 섀플리 분해(설명변수마다 R² 몫, 합 = 전체 R²)와 프리시-워-러벨 잔차(부분 회귀)
    계산은 브라우저와 Node에서 같게 돌고, assets/checks.js가 알려진 값으로 확인한다. */
 (function (root, factory) {
   const S = typeof module === "object" && module.exports ? require("../stats.js") : root.Stats;
@@ -124,6 +125,20 @@
     const sse0 = (1 - r0.r2) * sst, sse1 = (1 - r1.r2) * sst, F = ((sse0 - sse1) / q) / (sse1 / (n - k1));
     return { F: F, df1: q, df2: n - k1, p: Stats.fSf(F, q, n - k1), r2r: r0.r2, r2u: r1.r2, n: n, fit: r1 };
   }
+  /* R²의 섀플리 분해: 변수 j의 몫 = 모든 부분집합 S(j 제외)에 대해 [R²(S ∪ j) − R²(S)]의 가중 평균,
+     가중치 |S|!(p − |S| − 1)! ÷ p!. 몫의 합 = 전체 R². 변수 수 p가 작을 때(2ᵖ번 회귀)만 쓴다 */
+  function shapleyR2(X, y) {
+    const p = X[0].length, memo = {}, fact = (n) => (n <= 1 ? 1 : n * fact(n - 1)), m = mean(y), sst = y.reduce((s, v) => s + (v - m) * (v - m), 0);
+    const r2 = (mask) => { if (mask === 0) return 0; if (memo[mask] != null) return memo[mask]; const cols = []; for (let j = 0; j < p; j++) if (mask & (1 << j)) cols.push(j); const r = Stats.mlr(X.map((row) => cols.map((j) => row[j])), y); return (memo[mask] = r ? 1 - r.sse / sst : 0); };
+    const phi = Array.from({ length: p }, (_, j) => { let s = 0; for (let mask = 0; mask < (1 << p); mask++) { if (mask & (1 << j)) continue; let k = 0; for (let q = 0; q < p; q++) if (mask & (1 << q)) k++; s += fact(k) * fact(p - k - 1) / fact(p) * (r2(mask | (1 << j)) - r2(mask)); } return s; });
+    return { share: phi, total: r2((1 << p) - 1) };
+  }
+  /* 프리시-워-러벨: x와 y를 통제변수 W로 각각 회귀한 잔차. 잔차끼리 기울기 = 전체 회귀에서 x의 계수 */
+  function fwl(x, y, W) {
+    const rx = Stats.mlr(W, x), ry = Stats.mlr(W, y); if (!rx || !ry) return null;
+    let sxy = 0, sxx = 0; rx.resid.forEach((v, i) => { sxy += v * ry.resid[i]; sxx += v * v; });
+    return { ex: rx.resid, ey: ry.resid, slope: sxy / sxx };
+  }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, Stats: Stats };
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, Stats: Stats };
 });
