@@ -239,6 +239,86 @@ def bridge(p, a):
         <li>추정: 기준월 다음 3개월에 계획 × 달성률을 계정별로 적용합니다. 누계 달성률은 1월부터 기준월까지, 최근 3개월은 최근 석 달의 실적 ÷ 계획입니다. 그 뒤 달은 계획을 씁니다. 연간 전망 = 누계 실적 + 3개월 추정 + 남은 계획.</li>
       </ul>
     </div>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 보고서의 두 가지 계산을 한 걸음 더 갑니다. 전사 차이 분해가 사업부 분해를 더한 것과 왜 다른지 정확히 나누고, 세 가지 추정 방식 가운데 이 데이터에서 실제로 어느 것이 잘 맞았는지 지난달들로 시험합니다. 계산은 예시 데이터(9월 누계) 기준이고, 이 페이지가 <code>assets/engines/pl.js</code>로 브라우저에서 직접 계산합니다. 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+      <h3><span class="xn">E1</span>전사 분해와 사업부 합은 왜 다른가: 물량·믹스·비율 분해</h3>
+      <p class="xq">계산 기준에 '전사로 보면 사업부 구성(믹스) 변화가 섞인다'고 적었습니다. 그 믹스 효과는 얼마이고, 전사 분해의 '매출 증감'과 '공헌이익률 변화' 가운데 어디에 숨어 있을까?</p>
+      <div class="xeq">CM = Σₛ Rₛ cₛ       (s = 사업부, R = 매출, c = 공헌이익률, w = R ÷ ΣR, c̄ = 가중 평균 공헌이익률)
+물량   = (ΣR₁ − ΣR₀) · c̄₀
+믹스   = ΣR₁ · Σₛ (w₁ₛ − w₀ₛ) c₀ₛ                  계획 공헌이익률로 잰 매출 구성 변화
+비율   = Σₛ R₁ₛ (c₁ₛ − c₀ₛ)                        = 사업부별 '공헌이익률 변화'의 합
+물량 + 믹스 + 비율 = CM₁ − CM₀                      (0 = 계획, 1 = 실적)</div>
+      <div class="xstat" id="x-pl-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>9월 누계 공헌이익 차이의 세 가지 분해</h4><span class="muted" style="font-size: 12px">세 묶음 모두 합 = 공헌이익 차이 −33.8억원</span></div><div class="fig-b"><div class="chart" id="x-pl-mix"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>믹스는 +4.9억원으로 이익을 도왔습니다.</b> 공헌이익률이 높은 1사업부(계획 62%)의 매출 비중이 60.0%에서 63.2%로 커지고, 낮은 2사업부(55%)가 줄었기 때문입니다.</li>
+        <li><b>전사 분해에서 믹스는 '공헌이익률 변화'에 숨어 있습니다.</b> 전사 공헌이익률 변화 −20.0억원은 사업부들의 실제 공헌이익률 악화(−24.9억원)에 믹스 개선(+4.9억원)이 더해진 값입니다. 그래서 전사 표만 보면 원가율 문제가 실제보다 5억원 작아 보입니다.</li>
+        <li><b>사업부 합에서는 믹스가 '매출 증감'에 숨어 있습니다.</b> 사업부별 매출 증감의 합(−8.9억원)은 전사 매출 증감(−13.8억원)보다 4.9억원 덜 나쁜데, 사업부마다 자기 공헌이익률로 매출 차이를 재기 때문입니다. 보고서에는 물량·믹스·비율 세 줄로 따로 적으면 두 표의 숫자가 왜 다른지 질문이 나오지 않습니다.</li>
+        <li><b>한계:</b> 재료비만 변동비로 본 공헌이익 기준입니다. 믹스 효과는 계획 공헌이익률로 재므로, 어느 해의 이익률로 재느냐(계획 또는 실적)에 따라 믹스와 비율 사이에서 몫이 조금 옮겨 갑니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(pandas 없이 숫자만)</summary><pre># 9월 누계(억원): 사업부별 계획·실적 매출과 공헌이익률 — 위 '같은 계산을 Python(pandas)으로' 코드의 pnl 결과와 같음
+R0, M0 = [1335.0, 890.0], [507.3, 400.5]              # 계획 매출, 계획 재료비
+R1, M1 = [1391.5, 810.2], [549.5, 368.8]              # 실적 매출, 실적 재료비
+c0 = [(r - m) / r for r, m in zip(R0, M0)]            # 공헌이익률
+c1 = [(r - m) / r for r, m in zip(R1, M1)]
+T0, T1 = sum(R0), sum(R1)
+cbar = sum(r * c for r, c in zip(R0, c0)) / T0
+vol = (T1 - T0) * cbar
+mix = sum((r1 - r0 / T0 * T1) * c for r0, r1, c in zip(R0, R1, c0))
+rate = sum(r1 * (b - a) for r1, a, b in zip(R1, c0, c1))
+print(round(vol, 1), round(mix, 1), round(rate, 1), round(vol + mix + rate, 1))
+print(round(sum(r * c for r, c in zip(R1, c1)) - sum(r * c for r, c in zip(R0, c0)), 1))</pre></details>
+
+      <h3><span class="xn">E2</span>어느 추정 방식이 잘 맞았나: 이동 원점 백테스트</h3>
+      <p class="xq">'추정 방식'은 계획 유지, 누계 달성률, 최근 3개월 중에 고릅니다. 9월까지의 실적으로, 3월부터 8월까지 매달 그때까지의 정보만 써서 다음 석 달을 추정했다면 어느 방식의 오차가 가장 작았을까?</p>
+      <div class="xeq">기준월 t = 3, 4, …, 8,  추정 대상 t + h (h = 1~3, 9월까지)
+오차 e = 추정 영업이익(방식, t, h) − 실적 영업이익(t + h)
+MAE = 평균 |e|,   편향 = 평균 e (양수 = 추정이 실적보다 높음)</div>
+      <div class="xstat" id="x-pl-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>추정 방식별 평균 절대 오차</h4><span class="muted" style="font-size: 12px">월 영업이익 기준, 범위마다 오차 15개</span></div><div class="fig-b"><div class="chart" id="x-pl-bt"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>계획을 그대로 쓰는 것이 가장 나빴습니다.</b> 전사 MAE가 3.63억원이고 편향도 +3.63억원이라, 계획 유지 추정은 매달 빠짐없이 실적보다 높았습니다. 달성률을 반영한 두 방식은 1.05~1.07억원으로 오차가 3분의 1 아래입니다.</li>
+        <li><b>사업부마다 나은 방식이 다릅니다.</b> 매출이 꾸준히 계획을 넘는 1사업부는 누계 달성률(1.02억원)이, 매출이 갈수록 계획에서 멀어지는 2사업부는 최근 3개월(0.96억원)이 가장 잘 맞습니다. 추세가 있는 사업부에서는 오래된 달을 섞는 누계가 늦게 따라가기 때문입니다.</li>
+        <li><b>실무로 옮기면:</b> 추정 방식을 전사에 하나로 정하기보다, 이런 백테스트를 분기마다 돌려 사업부별로 오차가 가장 작았던 방식을 쓰고, 그 오차(MAE)를 추정치 옆에 '±' 범위로 함께 보고하면 됩니다.</li>
+        <li><b>한계:</b> 기준월이 여섯 개, 오차가 범위마다 15개뿐이고 서로 겹치는 기간이라 차이가 작을 때(전사 1.05 대 1.07)는 우열을 말하기 어렵습니다. 예시 데이터는 사업부별 추세를 일부러 넣은 가상 자료입니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산</summary><pre>import math
+r1 = lambda v: math.floor(v * 10 + 0.5) / 10          # 자바스크립트 Math.round와 같은 반올림
+SEASON = [0.92, 0.90, 1.00, 1.00, 1.02, 1.04, 1.00, 0.98, 1.04, 1.04, 1.02, 1.04]
+P = {"1사업부": dict(sales=150, mat=.38, lab=22, ovh=20, sga=14, sAct=[1.02, 1.05, 1.03, 1.06, 1.04, 1.05, 1.03, 1.06, 1.04], matAct=.395, labAct=22.6, ovhAct=19.4, sgaAct=14.3),
+     "2사업부": dict(sales=100, mat=.45, lab=15, ovh=13, sga=10, sAct=[.95, .93, .92, .90, .92, .91, .90, .89, .88], matAct=.455, labAct=14.8, ovhAct=12.6, sgaAct=9.7)}
+A = ["rev", "mat", "lab", "ovh", "sga"]
+
+def months(bu):                                        # assets/engines/pl.js의 sample(2026년)과 같은 숫자
+    p, out = P[bu], []
+    for m in range(9):
+        rev = r1(p["sales"] * SEASON[m]); ra = r1(rev * p["sAct"][m])
+        out.append(({"rev": rev, "mat": r1(rev * p["mat"]), "lab": p["lab"], "ovh": p["ovh"], "sga": p["sga"]},
+                    {"rev": ra, "mat": r1(ra * p["matAct"]), "lab": p["labAct"], "ovh": p["ovhAct"], "sga": p["sgaAct"]}))
+    return out
+
+def scope(name):
+    if name != "전사": return months(name)
+    a, b = months("1사업부"), months("2사업부")
+    return [({k: x[0][k] + y[0][k] for k in A}, {k: x[1][k] + y[1][k] for k in A}) for x, y in zip(a, b)]
+
+op = lambda v: v["rev"] - v["mat"] - v["lab"] - v["ovh"] - v["sga"]
+def forecast(mo, t, method, h):
+    plan = mo[t + h][0]
+    if method == "plan": return op(plan)
+    lo = 0 if method == "ytd" else max(0, t - 3)
+    k = {a: sum(m[1][a] for m in mo[lo:t]) / sum(m[0][a] for m in mo[lo:t]) for a in A}
+    return op({a: plan[a] * k[a] for a in A})
+
+for sc in ["전사", "1사업부", "2사업부"]:
+    mo = scope(sc)
+    for m in ["plan", "ytd", "trend3"]:
+        e = [forecast(mo, t, m, h) - op(mo[t + h][1]) for t in range(3, 9) for h in range(3) if t + h < 9]
+        print(sc, m, round(sum(map(abs, e)) / len(e), 2), round(sum(e) / len(e), 2))</pre></details>
+    </section>
   </div>
 </main>
 
@@ -540,5 +620,8 @@ def bridge(p, a):
   F.onRedraw(render);
 })();
 </script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-pl-report.js"></script>
 </body>
 </html>

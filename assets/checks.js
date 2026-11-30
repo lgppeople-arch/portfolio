@@ -1018,6 +1018,19 @@
         const l30 = blp(30), dualV = l30.lam * (30 - bmc) + bmv + bc.reduce((s, e) => s + Math.max(0, e.ce - l30.lam * e.it.cost), 0);
         add(G, "비용예산 Expert E1: 모든 한도에서 정수 최적 ≤ LP 완화, 30억에서 쌍대 목적값 = LP 최적(강한 쌍대성)", bA.frontier.every((f) => f.v === null || f.v <= blp(f.b).v + 1e-9) && near(dualV, l30.v, 1e-9), "LP " + l30.v.toFixed(3) + " · λ " + l30.lam.toFixed(3));
       }
+      {
+        const R0 = [100, 50], c0 = [0.6, 0.4], R1 = [120, 40], c1 = [0.55, 0.45], mx = XM.mixSplit(R0, c0, R1, c1);
+        let plOk = true, plTxt = "";
+        if (Pl) {
+          const pr = Pl.sample(), su = (mo, side) => { const o = { rev: 0, mat: 0, lab: 0, ovh: 0, sga: 0 }; for (let i = 0; i < 9; i++) Object.keys(o).forEach((k) => { o[k] += mo[i][side][k]; }); return o; };
+          const pd = Pl.BUS.map((b) => { const mo = Pl.cube(pr, b); return { p: Pl.derive(su(mo, "plan")), a: Pl.derive(su(mo, "act")) }; });
+          const pm = XM.mixSplit(pd.map((d) => d.p.rev), pd.map((d) => d.p.cmr), pd.map((d) => d.a.rev), pd.map((d) => d.a.cmr));
+          const co = Pl.cube(pr, "전사"), cb = Pl.bridge(su(co, "plan"), su(co, "act")), rateSum = pd.reduce((s, d) => s + Pl.bridge(d.p, d.a).items[1].v, 0);
+          plOk = near(pm.vol + pm.mix + pm.rate, pm.total, 1e-9) && near(pm.rate, rateSum, 1e-9) && near(pm.mix + pm.rate, cb.items[1].v, 1e-9) && near(pm.vol, cb.items[0].v, 1e-9);
+          plTxt = " · 손익 보고 믹스 " + pm.mix.toFixed(1);
+        }
+        add(G, "물량·믹스·비율 분해: 합 = 이익 변화, 월 손익 보고 9월 누계에서 비율 = 사업부별 공헌이익률 효과의 합, 믹스 + 비율 = 전사 공헌이익률 효과", near(mx.vol + mx.mix + mx.rate, mx.total, 1e-12) && plOk, "합 " + mx.total.toFixed(1) + plTxt);
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
