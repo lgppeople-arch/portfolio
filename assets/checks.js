@@ -1080,6 +1080,13 @@
         const cp = Capital.cashPd(cx.debt, cx);
         add("적정 부채", "적정 부채 Expert: 최적점에서 한계 절세 = 한계 부실비용 = 세율, 음함수 정리의 dD*/d(차환 비율) = 다시 최적화한 값, t(4) 예측 부족 확률 > 정규", Math.abs(MB(D0, cx) - MC(D0, cx)) < 1e-3 && near(MB(D0, cx), cx.tax / 100, 1e-9) && Math.abs(ift / reopt - 1) < 0.02 && Stats.tCdf(cp.z, 4) > cp.pdShort && near(Stats.tCdf(cp.z, 4), 0.0790053, 1e-4), "D* " + D0.toFixed(0) + " · IFT " + ift.toFixed(2) + " · 재최적 " + reopt.toFixed(2));
       }
+      {
+        const mu = Math.log(0.3), sg = 1.6, rg = Stats.rng(11), xs = Array.from({ length: 40000 }, () => Math.exp(mu + sg * rg.normal())), tot = xs.reduce((a, b) => a + b, 0);
+        const ls = XM.lognormShare(mu, sg, 10), simC = xs.filter((v) => v <= 10).length / xs.length, simV = xs.filter((v) => v <= 10).reduce((a, b) => a + b, 0) / tot;
+        const ev = XM.envelopeCuts([0.001, 0.005, 0.02, 0.2], [0.03, 0.025, 0.02, 0.018]), skip = XM.envelopeCuts([0.001, 0.015, 0.02, 0.2], [0.03, 0.025, 0.02, 0.018]);
+        const okD = Math.abs(ls.count - simC) < 0.01 && Math.abs(ls.value - simV) < 0.03 && ev.cuts.every((v, i) => near(v, [0.8, 3, 90][i], 1e-9)) && skip.lines.join() === "0,2,3" && near(skip.cuts[0], 1.9, 1e-9);
+        add("위임전결", "위임전결 Expert: 로그정규 건수 몫 Φ(z)·금액 몫 Φ(z − σ) = 표본 4만 건, 아래 포락선 바뀌는 점 Δc ÷ Δr = 0.8·3·90, 비용 대비 효과가 작은 단계는 빠짐", okD, "금액 몫 " + ls.value.toFixed(3) + " · 표본 " + simV.toFixed(3));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
