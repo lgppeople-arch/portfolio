@@ -222,6 +222,81 @@ python3 examples/dart/analyze.py                   # 결과 JSON과 화면용 �
           </ul>
           <p class="rpt-end">이 분석은 공개 공시 자료로 업종 전체의 평균적 경향을 본 것이며 특정 회사의 평가나 내부 자료를 담지 않습니다. 개별 투자안의 판단을 대신하지 않으며 투자 권유가 아닙니다.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>본문 Q2의 회귀를 행렬로 다시 보고, 두 가지를 더 묻습니다. 통제변수를 넣은 '투자율 계수'는 그림으로 어떻게 생겼나, 그리고 3년 뒤 ROA 변화를 설명하는 힘 가운데 투자율 몫은 얼마인가. 본문은 해마다 따로 추정해 평균했지만(파마-맥베스), 여기서는 연도 × 업종 평균을 뺀 2,744개 관측치를 한데 모아 계산했습니다. 숫자는 이 페이지가 <code>assets/data/capex-panel.js</code>로 브라우저에서 직접 계산한 값이고, 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>통제한 뒤의 투자율 효과를 눈으로: 프리시-워-러벨 부분 회귀</h3>
+          <p class="xq">"올해 ROA, 규모, 매출 증가율을 통제하면 투자율 계수는 −0.011"이라는 숫자를 그림 하나로 볼 수 있을까? 그 기울기는 일부 극단값이 만든 것일까?</p>
+          <div class="xeq">y = Δ ROA(3년),  x = 투자율,  W = [올해 ROA, 규모, 매출 증가율]   (모두 연도 × 업종 평균을 뺌)
+y = β x + W γ + ε                     전체 회귀
+M_W = I − W (WᵀW)⁻¹ Wᵀ                 W로 설명되는 부분을 지우는 사영 행렬
+x̃ = M_W x,  ỹ = M_W y                  걸러 낸 투자율과 걸러 낸 ROA 변화
+β̂ = (x̃ᵀ ỹ) ÷ (x̃ᵀ x̃)                   프리시-워-러벨 정리: 전체 회귀의 β̂와 정확히 같음
+VIFⱼ = 1 ÷ (1 − Rⱼ²)</div>
+          <div class="xstat" id="x-cp-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>부분 회귀 그림: 걸러 낸 투자율 20개 구간별 평균</h4><span class="muted" style="font-size: 12px">선 = 전체 회귀의 투자율 기울기</span></div><div class="fig-b"><div class="chart" id="x-cp-fwl"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>전체 회귀의 투자율 계수와 잔차끼리의 기울기가 −0.0110으로 같습니다.</b> 통제한 뒤의 계수는 '다른 변수로 설명되지 않는 투자율'과 '다른 변수로 설명되지 않는 ROA 변화'의 단순 기울기라는 뜻이고, 그 모양이 위 그림입니다.</li>
+            <li><b>기울기는 작고, 구간 평균은 그 주위에 넓게 흩어져 있습니다.</b> 투자율을 10%p 더 늘린 회사의 3년 뒤 ROA 변화가 약 0.11%p 낮은 정도인데, 구간 평균은 −0.7~+0.7%p 사이를 오갑니다. 오른쪽 끝 구간들(걸러 낸 투자율 +7%p 이상)이 0 아래에 있는 것이 기울기를 음수로 만들고, 투자를 크게 줄인 맨 왼쪽 구간도 0 아래입니다.</li>
+            <li><b>VIF가 모두 1.2 아래</b>라 통제변수끼리 거의 겹치지 않습니다. 투자율 계수가 작은 것은 다른 변수와 설명력을 나눠 가져서가 아니라 원래 작기 때문입니다.</li>
+            <li><b>한계:</b> 같은 회사가 여러 해 들어가고 3년 구간이 겹쳐, 한데 모은 회귀의 표준오차는 실제보다 작게 나옵니다. 그래서 유의성은 본문의 파마-맥베스·뉴이-웨스트 t값(−2.28)으로 판단하고, 여기서는 계수의 크기와 모양만 봅니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# Z: 연도 × 업종 평균을 뺀 표 (열: droa, inv, roa0, size, g0) — assets/engines/capexpanel.js의 prep 후 처리와 같음
+y, x = Z[:, 0], Z[:, 1]
+W = Z[:, 2:5]
+
+def resid(A, b):
+    A1 = np.column_stack([np.ones(len(A)), A])
+    return b - A1 @ np.linalg.lstsq(A1, b, rcond=None)[0]
+
+full = np.linalg.lstsq(np.column_stack([np.ones(len(y)), x, W]), y, rcond=None)[0]
+xt, yt = resid(W, x), resid(W, y)
+print(full[1], (xt @ yt) / (xt @ xt))          # 둘이 같다(FWL)
+
+order = np.argsort(xt)
+bins = np.array_split(order, 20)
+print([(xt[b].mean() * 100, yt[b].mean() * 100) for b in bins])</pre></details>
+
+          <h3><span class="xn">E2</span>ROA 변화를 설명하는 힘의 몇 %가 투자율인가: R²의 섀플리 분해</h3>
+          <p class="xq">네 변수로 3년 뒤 ROA 변화의 25%를 설명합니다. 그 25% 가운데 투자율의 몫은 얼마일까? 변수를 넣는 순서에 따라 몫이 달라지지 않게 나눌 수 있을까?</p>
+          <div class="xeq">R²(S) = 변수 집합 S만으로 회귀한 결정계수,  p = 4
+φⱼ = Σ_{S ⊆ 나머지} [ |S|! (p − |S| − 1)! ÷ p! ] · [ R²(S ∪ {j}) − R²(S) ]
+Σⱼ φⱼ = R²(전체)                        넣는 순서를 모두 평균한 몫(16번 회귀)
+부분 R²(투자율) = [SSE(투자율 뺀 모형) − SSE(전체)] ÷ SSE(투자율 뺀 모형)</div>
+          <div class="xstat" id="x-cp-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>결정계수의 섀플리 분해 (3년 뒤 ROA 변화)</h4></div><div class="fig-b"><div class="chart" id="x-cp-sh"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>설명력의 94%가 '올해 ROA'(평균 회귀)입니다.</b> 전체 R² 25.4% 가운데 23.8%p가 올해 ROA 몫이고, 매출 증가율 1.0%p, 규모 0.4%p 순입니다.</li>
+            <li><b>투자율 몫은 0.26%p로 설명력의 1%</b>이고, 다른 세 변수를 이미 넣은 뒤 투자율이 더하는 설명력(부분 R²)은 0.05%입니다. 본문 Q2에서 계수가 통계적으로 0이 아니어도, Q3에서 예측이 거의 나아지지 않았던 이유가 이 숫자입니다.</li>
+            <li><b>실무로 옮기면:</b> 투자 심의에서 '투자를 많이 한 회사가 3년 뒤 더 벌었다/덜 벌었다'는 업계 평균 이야기는 개별 회사의 3년 뒤를 가르는 데 거의 정보를 주지 않습니다. 본문 '실무에서 쓰는 법'의 '업종 평균의 경향일 뿐 개별 안건의 답이 아니다'를 숫자로 보인 것이고, 사전 확률(기준선)로만 쓰는 이유입니다.</li>
+            <li><b>한계:</b> 섀플리 몫은 변수끼리 상관이 낮을 때(여기서는 VIF 1.2 아래) 해석이 안정적입니다. 선형 모형 안의 몫이라, 비선형 효과나 업종별로 다른 효과는 담지 않습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+from itertools import combinations
+from math import factorial
+
+X = Z[:, 1:5]            # 투자율, 올해 ROA, 규모, 매출 증가율
+y = Z[:, 0]
+
+def r2(cols):
+    if not cols: return 0.0
+    A = np.column_stack([np.ones(len(y)), X[:, cols]])
+    e = y - A @ np.linalg.lstsq(A, y, rcond=None)[0]
+    return 1 - e @ e / ((y - y.mean()) @ (y - y.mean()))
+
+p = X.shape[1]
+phi = np.zeros(p)
+for j in range(p):
+    rest = [k for k in range(p) if k != j]
+    for size in range(p):
+        for S in combinations(rest, size):
+            w = factorial(size) * factorial(p - size - 1) / factorial(p)
+            phi[j] += w * (r2(list(S) + [j]) - r2(list(S)))
+print(phi.round(4), phi.sum().round(4), r2(list(range(p))).round(4))</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -251,6 +326,10 @@ python3 examples/dart/analyze.py                   # 결과 JSON과 화면용 �
 <script src="../assets/data/capex-panel.js"></script>
 <script src="../assets/engines/capexpanel.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-capex-panel.js"></script>
 <script src="../assets/capex-panel.js"></script>
 </body>
 </html>
