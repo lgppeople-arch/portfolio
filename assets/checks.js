@@ -1065,6 +1065,14 @@
         const ix = (nm) => kc.findIndex((c) => c[0] === nm), okT = CC.every((r, i) => near(r[i], 1, 1e-12) && r.every((v, j) => near(v, CC[j][i], 1e-12))) && pr === 268 && CC[ix("리노공업")][ix("ISC")] >= 0.8 && CC[ix("티씨케이")][ix("한미반도체")] < 0.8 && toy.comps.length === 2 && toy.b1 === 0;
         add("반도체 기업 지도", "반도체 기업 지도 Expert E3: Mapper 공동 소속 행렬은 대각 1·대칭, 72번 중 80% 이상 같은 덩어리 268쌍, 떨어진 두 무리 예시는 덩어리 2개·고리 0", okT, "안정 쌍 " + pr);
       }
+      if (Cash) {
+        const cx = () => { const x = JSON.parse(JSON.stringify(Cash.DEFAULTS)); x.rcf.auto = false; return x; }, lowOf = (x) => Math.min.apply(null, Cash.forecast(x).daily.map((d) => d.cash));
+        const m0 = lowOf(cx()), x1 = cx(); x1.sales["2026-10"] += 1; const x2 = cx(); x2.sales["2026-12"] += 1; const x3 = cx(); x3.stress.salesDrop = 30;
+        const SK = Object.keys(Cash.DEFAULTS.sales), PD = [0.7, 0.25, 0.05]; let pn = 0, em = 0, tot = 0;
+        (function rec(i, del, p) { if (i === SK.length) { const x = cx(); x.mc = { mult: {}, delay: del }; const m = lowOf(x); tot += p; em += p * m; if (m < x.minCash) pn += p; return; } for (let d = 0; d < 3; d++) { const nd = Object.assign({}, del); nd[SK[i]] = d; rec(i + 1, nd, p * PD[d]); } })(0, {}, 1);
+        const okC = near(m0, 201.8, 1e-9) && near(lowOf(x1) - m0, -0.45, 1e-9) && near(lowOf(x2), m0, 1e-9) && near(lowOf(x3), m0, 1e-9) && near(tot, 1, 1e-12) && near(pn, 0.3, 1e-9) && em <= m0 && near(em, 157.595, 1e-6);
+        add("13주 자금수지", "13주 자금수지 Expert: 저점 뒤 흐름(12월 매출·매출 −30%)은 최저 잔액에 영향 0, 10월 매출 1억당 −0.45, 회수 지연 243가지 상태의 확률 합 1 · 한도대출 필요 30% · E[최저] ≤ 지연 없는 경로", okC, "E[m] " + em.toFixed(2) + " · P " + pn.toFixed(3));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
