@@ -56,7 +56,8 @@
 
   function drawCos() {
     const q = ($("co-q").value || "").trim().toLowerCase(), r = document.querySelector("#co-reg [aria-pressed='true']").dataset.r;
-    const rows = COS.filter((c) => (r === "all" || c[0] === r) && (!q || c.slice(1).join(" ").toLowerCase().indexOf(q) >= 0));
+    const nameOnly = $("co-q").dataset.name === "1";
+    const rows = COS.filter((c) => (r === "all" || c[0] === r) && (!q || (nameOnly ? c[2] : c.slice(1).join(" ")).toLowerCase().indexOf(q) >= 0));
     let h = "<thead><tr><th scope='col'>회사 · 코드</th><th scope='col'>무엇을 파나</th><th scope='col'>이익을 좌우하는 것</th><th scope='col'>한국과의 연결</th></tr></thead><tbody>", g = "";
     rows.forEach((c) => {
       const key = c[0] + c[1];
@@ -74,9 +75,68 @@
       b.addEventListener("click", () => { box.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", y === b ? "true" : "false")); drawCos(); });
       box.appendChild(b);
     });
-    $("co-q").addEventListener("input", drawCos);
+    $("co-q").addEventListener("input", () => { $("co-q").dataset.name = ""; drawCos(); });
   })();
   drawCos();
+
+  /* ---------- 기술·분야 지도: 공정 흐름 순서의 칸 × 나라별 회사 ---------- */
+  /* [칸, 설명, [[회사, 나라, 찾을 말]...]] 찾을 말이 없으면 회사 이름으로 찾는다 */
+  const TECH = [
+    ["설계 도구·설계 자산", "EDA 소프트웨어, CPU 설계 자산, 메모리 인터페이스", [["시놉시스·케이던스", "us", "시놉시스"], ["램버스", "us"], ["Arm", "eu"]]],
+    ["연산·통신 칩(팹리스)", "GPU·AI 가속기, 모바일 AP, 네트워크·구동칩", [["엔비디아", "us"], ["AMD", "us"], ["브로드컴", "us"], ["마벨", "us"], ["퀄컴", "us"], ["미디어텍", "tw"], ["노바텍·리얼텍", "tw", "노바텍"], ["에이스피드", "tw"], ["LX세미콘", "kr"]]],
+    ["설계 대행(ASIC)", "빅테크 맞춤형 칩", [["브로드컴", "us"], ["마벨", "us"], ["알칩·GUC", "tw", "알칩"], ["미디어텍", "tw"]]],
+    ["아날로그·전력·차량", "전력관리·MCU·센서·SiC", [["TI", "us", "텍사스"], ["ADI", "us", "아날로그디바이스"], ["마이크로칩", "us"], ["NXP", "us"], ["온세미", "us"], ["모놀리식파워", "us"], ["인피니언·ST", "eu", "인피니언"], ["르네사스", "jp", "르네사스"], ["DB하이텍", "kr"]]],
+    ["파운드리", "위탁 생산(첨단·성숙 공정)", [["TSMC", "tw"], ["UMC", "tw"], ["VIS·PSMC", "tw", "뱅가드"], ["인텔", "us"], ["글로벌파운드리스", "us"], ["삼성전자", "kr"], ["DB하이텍", "kr"]]],
+    ["메모리", "D램·HBM·낸드", [["삼성전자", "kr"], ["SK하이닉스", "kr"], ["마이크론", "us"], ["샌디스크", "us"], ["난야·윈본드", "tw", "난야"], ["키옥시아", "jp", "키옥시아"]]],
+    ["노광·마스크", "EUV 노광, 감광 공정, 마스크와 그 검사", [["ASML", "eu"], ["도쿄일렉트론", "jp"], ["레이저텍", "jp", "레이저텍"], ["에스앤에스텍", "kr"]]],
+    ["증착", "CVD·ALD·PECVD·에피", [["어플라이드", "us", "어플라이드"], ["램리서치", "us"], ["ASMI", "eu", "ASM 인터내셔널"], ["도쿄일렉트론", "jp"], ["고쿠사이", "jp", "고쿠사이"], ["원익IPS", "kr"], ["주성엔지니어링", "kr"], ["유진테크", "kr"], ["테스", "kr"]]],
+    ["식각·세정·열처리", "식각, 세정, 어닐링", [["램리서치", "us"], ["어플라이드", "us", "어플라이드"], ["도쿄일렉트론", "jp"], ["스크린", "jp", "스크린"], ["테스", "kr"], ["HPSP", "kr"]]],
+    ["계측·검사", "패턴·결함 검사, 원자현미경", [["KLA", "us"], ["레이저텍", "jp", "레이저텍"], ["파크시스템스", "kr"], ["넥스틴", "kr"]]],
+    ["테스트", "테스트 장비·소켓·핸들러·테스트 하우스", [["테라다인", "us"], ["어드밴테스트", "jp"], ["KYEC", "tw", "KYEC"], ["리노공업", "kr"], ["ISC", "kr"], ["테크윙", "kr"]]],
+    ["패키징·본딩·절단", "HBM 적층 본딩, 웨이퍼 절단·연삭, 후공정 위탁", [["한미반도체", "kr"], ["이오테크닉스", "kr"], ["하나마이크론", "kr"], ["BESI", "eu", "BESI"], ["디스코", "jp", "디스코"], ["ASE·PTI", "tw", "ASE"], ["앰코", "us"]]],
+    ["소재·부품", "웨이퍼, 감광액, 공정 화학, 소모성 부품, 기판", [["신에츠·섬코", "jp", "신에츠"], ["도쿄오카", "jp", "도쿄오카"], ["글로벌웨이퍼스", "tw", "글로벌웨이퍼스"], ["엔테그리스", "us"], ["솔브레인", "kr"], ["동진쎄미켐", "kr"], ["한솔케미칼", "kr"], ["티씨케이", "kr"], ["하나머티리얼즈", "kr"]]]
+  ];
+  const REG = [["us", "미국", "--input"], ["tw", "대만", "--pos"], ["kr", "한국", "--accent"], ["jp", "일본", "--violet"], ["eu", "유럽", "--total"]];
+  const REGN = {}; REG.forEach((r) => { REGN[r[0]] = r[1]; });
+  let techReg = "all";
+  function drawTech() {
+    const host = $("tech-map"); if (!host) return;
+    host.textContent = "";
+    TECH.forEach((t) => {
+      const card = el("div", { class: "tcard" }), cnt = {};
+      t[2].forEach((c) => { cnt[c[1]] = (cnt[c[1]] || 0) + 1; });
+      card.appendChild(el("b", { text: t[0] }));
+      card.appendChild(el("span", { class: "td", text: t[1] }));
+      const bar = el("div", { class: "tbar", role: "img", "aria-label": t[0] + " 나라별 회사 수: " + REG.filter((r) => cnt[r[0]]).map((r) => r[1] + " " + cnt[r[0]]).join(", ") });
+      REG.forEach((r) => { if (cnt[r[0]]) { const seg = el("i", { title: r[1] + " " + cnt[r[0]] }); seg.style.flex = cnt[r[0]]; seg.style.background = "var(" + r[2] + ")"; if (techReg !== "all" && techReg !== r[0]) seg.style.opacity = 0.18; bar.appendChild(seg); } });
+      card.appendChild(bar);
+      const chips = el("div", { class: "tchips" });
+      t[2].forEach((c) => {
+        const on = techReg === "all" || techReg === c[1];
+        const b = el("button", { type: "button", class: "tchip r-" + c[1] + (on ? "" : " dim"), "aria-label": c[0] + "(" + REGN[c[1]] + ") 설명으로 이동" }, [c[0], el("small", { text: REGN[c[1]] })]);
+        b.addEventListener("click", () => goCo(c[0], c[1], c[2]));
+        chips.appendChild(b);
+      });
+      card.appendChild(chips);
+      host.appendChild(card);
+    });
+  }
+  function goCo(name, reg, q) {
+    if (reg === "kr") { if (window.SEMI_FOCUS) window.SEMI_FOCUS(name); return; }
+    $("co-q").value = q || name; $("co-q").dataset.name = "1";
+    document.querySelectorAll("#co-reg button").forEach((y) => y.setAttribute("aria-pressed", y.dataset.r === "all" ? "true" : "false"));
+    drawCos();
+    $("s-global").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  (function () {
+    const box = $("tech-reg"); if (!box) return;
+    [["all", "전체"]].concat(REG.map((r) => [r[0], r[1]])).forEach((x, i) => {
+      const b = el("button", { type: "button", "data-r": x[0], "aria-pressed": i === 0 ? "true" : "false", text: x[1] });
+      b.addEventListener("click", () => { techReg = x[0]; box.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", y === b ? "true" : "false")); drawTech(); });
+      box.appendChild(b);
+    });
+  })();
+  drawTech();
 
   /* ---------- 국내 23곳 ---------- */
   if (!D) return;
@@ -129,4 +189,68 @@
   }
   drawOpm();
   F.onRedraw(drawOpm);
+
+  /* ---------- 규모 × 수익성 산점도: 매출(로그) × 영업이익률, 원 크기 = 영업이익(로그) ---------- */
+  const TH = { rev: 5000, opm: 0.2 };   /* 무리 기준: 매출 5,000억 원, 영업이익률 20% */
+  const QN = [["big", "크고 잘 버는", "매출 5,000억 원 이상 · 이익률 20% 이상"], ["niche", "작지만 잘 버는(병목형)", "매출 5,000억 원 미만 · 이익률 20% 이상"], ["volume", "크지만 박한(물량형)", "매출 5,000억 원 이상 · 이익률 20% 미만"], ["small", "작고 박한", "매출 5,000억 원 미만 · 이익률 20% 미만"]];
+  const quad = (rev, opm) => (opm >= TH.opm ? (rev >= TH.rev ? "big" : "niche") : (rev >= TH.rev ? "volume" : "small"));
+  let scYear = "25", scFocus = null;
+  const pt = (c) => { const r = scYear === "25" ? c.rev25 : c.rev26, o = scYear === "25" ? c.op25 : c.op26; return r == null ? null : { rev: r, op: o, opm: o / r }; };
+  function drawScatter() {
+    const host = $("c-sc"); if (!host) return;
+    const H = 430, fr = F.plotFrame(host, H, "국내 23곳 매출과 영업이익률 산점도"), svg = fr.svg, W = fr.W, narrow = W < 560;
+    const padL = 44, padR = narrow ? 12 : 24, padT = 16, padB = 36, col = GCOL(), tip = F.makeTip(fr.plot);
+    const lx = (v) => Math.log10(v), x0 = lx(500), x1 = lx(1e7), y0 = -0.2, y1 = 0.85;
+    const X = (v) => padL + (lx(Math.max(500, v)) - x0) / (x1 - x0) * (W - padL - padR), Y = (v) => padT + (y1 - Math.max(y0, Math.min(y1, v))) / (y1 - y0) * (H - padT - padB);
+    const R = (op) => (op > 100 ? 4 + 3.2 * Math.log10(op / 100) : 3.5);
+    [[1000, "1천억"], [1e4, "1조"], [1e5, "10조"], [1e6, "100조"], [1e7, "1,000조"]].forEach((t) => { F.svgEl("line", { class: "grid", x1: X(t[0]), x2: X(t[0]), y1: padT, y2: H - padB }, svg); F.svgText(svg, X(t[0]), H - padB + 16, t[1], { "text-anchor": "middle" }); });
+    [-0.2, 0, 0.2, 0.4, 0.6, 0.8].forEach((t) => { F.svgEl("line", { class: "grid", x1: padL, x2: W - padR, y1: Y(t), y2: Y(t) }, svg); F.svgText(svg, padL - 6, Y(t) + 4, Math.round(t * 100) + "%", { "text-anchor": "end" }); });
+    F.svgText(svg, W - padR, H - 4, "매출(로그 눈금) →", { "text-anchor": "end", class: "lab" });
+    /* 무리 경계와 이름 */
+    F.svgEl("line", { x1: X(TH.rev), x2: X(TH.rev), y1: padT, y2: H - padB, stroke: F.css("--ink-2"), "stroke-dasharray": "4 4", "stroke-width": 1 }, svg);
+    F.svgEl("line", { x1: padL, x2: W - padR, y1: Y(TH.opm), y2: Y(TH.opm), stroke: F.css("--ink-2"), "stroke-dasharray": "4 4", "stroke-width": 1 }, svg);
+    /* 무리 이름은 세로 점선 양옆 위·아래 끝에(점이 드문 곳) */
+    const xv = X(TH.rev), ql = { big: [xv + 6, padT + 12, "start"], niche: [xv - 6, padT + 12, "end"], volume: [xv + 6, Y(y0) - 6, "start"], small: [xv - 6, Y(y0) - 6, "end"] }, qbox = [];
+    QN.forEach((q) => { const w = q[1].length * 12; F.svgText(svg, ql[q[0]][0], ql[q[0]][1], q[1], { "text-anchor": ql[q[0]][2], class: "qlab" }); qbox.push({ x: ql[q[0]][2] === "end" ? ql[q[0]][0] - w : ql[q[0]][0], y: ql[q[0]][1] - 11, w: w, h: 14 }); });
+    /* 원: 큰 것부터 그려 작은 원이 위에 오게 */
+    const pts = cos.map((c) => ({ c: c, p: pt(c) })).filter((d) => d.p).sort((a, b) => b.p.op - a.p.op), boxes = [];
+    pts.forEach((d) => {
+      const cx = X(d.p.rev), cy = Y(d.p.opm), r = R(d.p.op), f = scFocus === d.c.name;
+      F.svgEl("circle", { cx: cx, cy: cy, r: r, fill: col[GROUP[d.c.seg]], "fill-opacity": scFocus && !f ? 0.25 : 0.72, stroke: f ? F.css("--ink") : F.css("--surface"), "stroke-width": f ? 2.5 : 1 }, svg);
+      d.cx = cx; d.cy = cy; d.r = r;
+    });
+    /* 이름표: 오른쪽 → 왼쪽 → 위 → 아래 순서로 겹치지 않는 자리를 찾고, 없으면 생략(마우스를 올리면 보임) */
+    qbox.forEach((q) => boxes.push(q));
+    const fw = 11.5, ov = (b, o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y;
+    pts.forEach((d) => { d.box = { x: d.cx - d.r, y: d.cy - d.r, w: 2 * d.r, h: 2 * d.r }; });
+    pts.slice().sort((a, b) => (b.c.name === scFocus) - (a.c.name === scFocus) || b.p.op - a.p.op).forEach((d) => {
+      const w = d.c.name.replace(/[A-Z0-9]/g, "").length * fw + d.c.name.replace(/[^A-Z0-9]/g, "").length * 7.5 + 2, h = 13;
+      const hit = (b) => boxes.some((o) => ov(b, o)) || pts.some((o) => o !== d && ov(b, o.box)) || b.x < padL || b.x + b.w > W - padR || b.y < padT || b.y + b.h > H - padB;
+      const cand = [[d.cx + d.r + 3, d.cy - h / 2, "start"], [d.cx - d.r - 3 - w, d.cy - h / 2, "start"], [d.cx - w / 2, d.cy - d.r - h - 1, "start"], [d.cx - w / 2, d.cy + d.r + 1, "start"]];
+      for (let i = 0; i < cand.length; i++) { const b = { x: cand[i][0], y: cand[i][1], w: w, h: h }; if (!hit(b)) { boxes.push(b); F.svgText(svg, b.x, b.y + 10.5, d.c.name, { class: d.c.name === scFocus ? "lab on" : "lab" }); break; } }
+    });
+    pts.slice().reverse().forEach((d) => {
+      const h = F.svgEl("circle", { class: "hit", cx: d.cx, cy: d.cy, r: Math.max(8, d.r) }, svg);
+      F.wireHit(h, fr.plot, tip, () => ({ title: d.c.name + " · " + d.c.seg, rows: [[(scYear === "25" ? "2025" : "2026 컨센서스") + " 영업이익률", pc(d.p.opm), col[GROUP[d.c.seg]]], ["매출", eok(d.p.rev)], ["영업이익", eok(d.p.op)], ["무리", QN.find((q) => q[0] === quad(d.p.rev, d.p.opm))[1]]] }));
+    });
+    /* 무리별 명단 */
+    const g = {}; QN.forEach((q) => { g[q[0]] = []; });
+    cos.forEach((c) => { const p = pt(c); if (p) g[quad(p.rev, p.opm)].push(c.name); });
+    const miss = cos.filter((c) => !pt(c)).map((c) => c.name);
+    $("sc-groups").innerHTML = QN.map((q) => "<div><b>" + q[1] + " <span>" + g[q[0]].length + "곳</span></b><small>" + q[2] + "</small><p>" + (g[q[0]].join(", ") || "없음") + "</p></div>").join("")
+      + (miss.length ? "<p class='muted sc-miss'>2026 컨센서스가 없어 빠진 회사: " + miss.join(", ") + "</p>" : "");
+  }
+  (function () {
+    const box = $("sc-year"); if (!box) return;
+    [["25", "2025 실적"], ["26", "2026 컨센서스"]].forEach((x, i) => {
+      const b = el("button", { type: "button", "aria-pressed": i === 0 ? "true" : "false", text: x[1] });
+      b.addEventListener("click", () => { scYear = x[0]; box.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", y === b ? "true" : "false")); drawScatter(); });
+      box.appendChild(b);
+    });
+    const lg = $("sc-lgd");
+    [["mem", "메모리"], ["fab", "파운드리·팹리스"], ["eq", "장비·계측"], ["pt", "부품·소재"], ["os", "후공정"]].forEach((x) => { const s2 = el("span"); const i2 = el("i"); i2.style.background = GCOL()[x[0]]; s2.appendChild(i2); s2.appendChild(document.createTextNode(x[1])); lg.appendChild(s2); });
+  })();
+  window.SEMI_FOCUS = function (name) { scFocus = scFocus === name ? null : name; drawScatter(); $("s-size").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  drawScatter();
+  F.onRedraw(drawScatter);
 })();

@@ -54,6 +54,30 @@
   ul.refs a { overflow-wrap: anywhere; }
   .takeaways > div p { margin: 0; font-size: var(--s-1); line-height: 1.7; color: var(--ink-2); }
   @media (max-width: 420px) { .ctl-row .q input { min-width: 0; width: 100%; } .ctl-row .q { width: 100%; } }
+  .tech-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 12px 0 8px; }
+  .tcard { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .tcard > b { font-size: var(--s-2); color: var(--ink); }
+  .tcard .td { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .tbar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 1px; background: var(--rule-soft); }
+  .tbar i { display: block; height: 100%; }
+  .tchips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tchip { font: inherit; font-size: 12px; line-height: 1.3; padding: 4px 8px 4px 7px; border: 1px solid var(--rule); border-left-width: 4px; border-radius: 4px; background: var(--paper); color: var(--ink); cursor: pointer; display: inline-flex; gap: 4px; align-items: baseline; }
+  .tchip small { font-size: 10px; color: var(--muted); }
+  .tchip:hover { background: var(--tab); }
+  .tchip.dim { opacity: 0.35; }
+  .r-us { border-left-color: var(--input) !important; } .r-tw { border-left-color: var(--pos) !important; } .r-kr { border-left-color: var(--accent) !important; } .r-jp { border-left-color: var(--violet) !important; } .r-eu { border-left-color: var(--total) !important; }
+  .tlgd { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); }
+  .tlgd i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border-left: 10px solid; }
+  #sc-lgd i { border-left: 0; border-radius: 50%; }
+  .sc-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0 6px; }
+  @media (max-width: 860px) { .sc-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 460px) { .sc-groups { grid-template-columns: minmax(0, 1fr); } }
+  .sc-groups > div { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 12px; display: grid; gap: 3px; align-content: start; }
+  .sc-groups b { font-size: 13.5px; color: var(--ink); } .sc-groups b span { color: var(--accent); font-family: var(--f-num); }
+  .sc-groups small { font-size: 11.5px; color: var(--muted); } .sc-groups p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+  .sc-groups .sc-miss { grid-column: 1 / -1; font-size: 12px; margin: 0; }
+  svg.plot text.qlab { fill: var(--muted); font-size: 12px; font-weight: 600; }
+  svg.plot text.lab.on { fill: var(--ink); font-weight: 700; }
   svg.plot text.lab { fill: var(--ink-2); font-size: 11.5px; }
   svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
 </style>
@@ -125,6 +149,14 @@
             </tbody></table></div>
         </section>
 
+        <section id="s-tech" data-toc="기술·분야 지도">
+          <h2>기술·분야 지도: 어느 나라가 어느 칸에 강한가</h2>
+          <p>설계에서 소재까지 공정 흐름 순서로 칸을 나누고, 칸마다 대표 회사를 나라별 색으로 놓았습니다. 칸 위의 막대는 나라별 회사 수입니다. 한 회사가 여러 칸에 걸치면 여러 번 나옵니다(삼성전자는 파운드리·메모리, 램리서치는 증착·식각). 회사를 누르면 아래 설명이나 국내 산점도로 이동합니다.</p>
+          <div class="ctl-row"><div class="seg2" id="tech-reg" role="group" aria-label="나라 강조"></div><span class="tlgd" aria-hidden="true"><span><i class="r-us"></i>미국</span><span><i class="r-tw"></i>대만</span><span><i class="r-kr"></i>한국</span><span><i class="r-jp"></i>일본</span><span><i class="r-eu"></i>유럽</span></span></div>
+          <div class="tech-map" id="tech-map"></div>
+          <p class="muted" style="font-size:13px">읽는 법: 미국은 설계·장비·아날로그에 고르게 있고, 대만은 파운드리·설계 대행·후공정에 몰려 있습니다. 한국은 메모리와 그 주변 장비(증착·테스트·본딩)와 소재·부품에 몰려 있고, 노광·검사의 핵심 장비는 유럽·일본·미국이 쥐고 있습니다. 국내 회사가 많은 칸이 곧 국산화가 진행된 칸이고, 없는 칸(노광, 설계 도구, 첨단 검사)이 해외 의존이 큰 칸입니다.</p>
+        </section>
+
         <section id="s-model" data-toc="칸마다 볼 지표">
           <h2>칸마다 이익을 좌우하는 것과 리포트에서 볼 지표</h2>
           <p>업종 리포트의 표에는 회사마다 같은 열(시가총액, PER, 수익률)이 나오지만, 같은 숫자의 뜻이 칸마다 다릅니다. 칸별로 무엇을 먼저 봐야 하는지 정리했습니다.</p>
@@ -151,6 +183,17 @@
             <span class="muted" id="co-n" aria-live="polite"></span>
           </div>
           <div class="tw" role="region" aria-label="해외 반도체 기업" tabindex="0"><table class="pick" id="co-tb"></table></div>
+        </section>
+
+        <section id="s-size" data-toc="규모 × 수익성">
+          <h2>규모 × 수익성: 국내 23곳을 네 무리로</h2>
+          <p>가로는 매출(로그 눈금), 세로는 영업이익률, 원 크기는 영업이익(로그), 색은 칸입니다. 점선은 매출 5,000억 원과 영업이익률 20%입니다. 2026 컨센서스로 바꾸면 메모리 두 회사가 오른쪽 위로 크게 움직이고, 장비·부품은 거의 제자리인 것이 보입니다. 원에 마우스를 올리면 숫자가 나옵니다.</p>
+          <div class="ctl-row"><div class="seg2" id="sc-year" role="group" aria-label="연도"></div><span class="tlgd" id="sc-lgd" aria-hidden="true"></span></div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>매출과 영업이익률</h4><span class="muted" style="font-size: 12px">네이버 증권(FnGuide), 2026.11.30 조회</span></div>
+            <div class="fig-b"><div class="chart" id="c-sc"><div class="plot-host"></div></div></div>
+          </div>
+          <div class="sc-groups" id="sc-groups" aria-live="polite"></div>
         </section>
 
         <section id="s-kr" data-toc="국내 23곳 숫자">
