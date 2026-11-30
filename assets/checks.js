@@ -1004,6 +1004,13 @@
         const ksh = KpiTree.shapley(KL, "roic"), gm = XM.jacobian((x) => [kf(x)], kP.map((p, i) => (p + kA[i]) / 2), kP.map((v) => Math.abs(v) * 1e-5))[0], tm = gm.reduce((s, g, i) => s + g * (kA[i] - kP[i]), 0);
         add(G, "KPI 트리 Expert E1: 중간점 기울기 × 변화의 합이 샤플리 총차이(실적 ROIC − 계획 ROIC)와 0.01%p 안에서 같다", Math.abs(tm - ksh.total) < 0.01 && near(ksh.total, kf(kA) - kf(kP), 1e-9), tm.toFixed(3) + " / " + ksh.total.toFixed(3));
       }
+      if (PlanRisk) {
+        const px = PlanRisk.DEFAULTS, PK = PlanRisk.KEYS, sg = PK.map((k) => px.drivers[k].sd / 100);
+        const pop = (z) => { const v = {}; PK.forEach((k, j) => { v[k] = px.drivers[k].plan * Math.exp(sg[j] * z[j] - sg[j] * sg[j] / 2); }); return PlanRisk.pnl(v, px).op; };
+        const pg = XM.gradient(pop, PK.map(() => 0), 1e-4), pRg = px.corr.map((r) => r.reduce((s, v, j) => s + v * pg[j], 0)), pV = pg.reduce((s, v, i) => s + v * pRg[i], 0);
+        const pc = pg.map((v, i) => v * pRg[i] / pV), ps = PlanRisk.simulate(px);
+        add(G, "사업계획 달성 확률 Expert E1: 델타 방법 오일러 기여의 합 = 1, 시뮬레이션 회귀 기여와 2%p 안, √gᵀRg가 시뮬레이션 표준편차와 2% 안", near(pc.reduce((a, b) => a + b, 0), 1, 1e-12) && pc.every((v, i) => Math.abs(v - ps.contrib[i].share) < 0.02) && Math.abs(Math.sqrt(pV) / ps.sd - 1) < 0.02, Math.sqrt(pV).toFixed(1) + " / " + ps.sd.toFixed(1));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
