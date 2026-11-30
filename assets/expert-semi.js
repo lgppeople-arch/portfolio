@@ -1,4 +1,5 @@
-/* 반도체 기업 지도 Expert 구역: E1 태그 행렬 주성분분석(유사성 지도의 축), E2 이익률 다중회귀와 잔차(병목 프리미엄) */
+/* 반도체 기업 지도 Expert 구역: E1 태그 행렬 주성분분석(유사성 지도의 축), E2 이익률 다중회귀와 잔차(병목 프리미엄),
+   E3 위상 자료 분석(Mapper): 렌즈·구간·거리를 바꿔 72번 그려도 같은 덩어리에 남는 회사 묶음과 무작위 태그 대비 검정 */
 (function () {
   "use strict";
   const F = window.Fin, E = window.ExpertMath, X = window.Expert, T = window.SEMI_TAGS, K = window.SEMI_KR, SM = window.SimMap;
@@ -33,6 +34,39 @@
     X.bars($("x-resid"), res, { label: "잔차: 실제 이익률 − 모형 예측", f: (v) => (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + "%p" });
   }
   if (R) $("x-e2-stat").innerHTML = "<span>회사 <b>" + R.n + "</b>곳 · 설명변수 <b>" + (R.k - 1) + "</b>개</span><span>R² <b>" + R.r2.toFixed(2) + "</b> · 조정 R² <b>" + R.adjR2.toFixed(2) + "</b></span><span>잔차 표준편차 <b>" + (R.sigma * 100).toFixed(1) + "%p</b></span><span>VIF 최대 <b>" + Math.max.apply(null, vif).toFixed(2) + "</b></span>";
-  function draw() { drawE1(); drawE2(); }
+  /* ---------- E3: 위상 자료 분석(Mapper). 자카드 거리, 렌즈 3개 × 설정 24개 = 72번 그려 같은 덩어리에 남는 비율 ---------- */
+  const DJ = E.jaccard(M), MD = E.mds(DJ, 2), ecc = DJ.map((r) => E.mean(r));
+  const LENS = [MD.X.map((x) => x[0]), MD.X.map((x) => x[1]), ecc], GRID = [];
+  [6, 8, 10, 12].forEach((n) => [0.3, 0.5].forEach((g) => [0.45, 0.5, 0.55].forEach((e) => GRID.push({ n: n, g: g, eps: e }))));
+  const CC = E.mapperConsensus(DJ, LENS, GRID), TH = 0.8;
+  const pairs = (Cm) => { let k = 0; for (let i = 0; i < Cm.length; i++) for (let j = i + 1; j < Cm.length; j++) if (Cm[i][j] >= TH) k++; return k; };
+  const real = pairs(CC), rng = E.Stats.rng(2026), nulls = [];
+  for (let t = 0; t < 5; t++) {   /* 태그 열마다 회사 순서를 섞어 태그 수는 그대로 두고 조합만 깨뜨린 자료 */
+    const cols = tags.map((_, j) => { const v = M.map((r) => r[j]); for (let i = v.length - 1; i > 0; i--) { const k = Math.floor(rng.u() * (i + 1)), x = v[i]; v[i] = v[k]; v[k] = x; } return v; });
+    const Mn = M.map((_, i) => cols.map((c) => c[i])), Dn = E.jaccard(Mn), Mdn = E.mds(Dn, 2);
+    nulls.push(pairs(E.mapperConsensus(Dn, [Mdn.X.map((x) => x[0]), Mdn.X.map((x) => x[1]), Dn.map((r) => E.mean(r))], GRID)));
+  }
+  const seen = new Set(), GROUPS = [];
+  C.forEach((_, i) => { if (seen.has(i)) return; const st = [i], g = []; seen.add(i); while (st.length) { const a = st.pop(); g.push(a); C.forEach((__, j) => { if (!seen.has(j) && CC[a][j] >= TH) { seen.add(j); st.push(j); } }); } if (g.length >= 2) GROUPS.push(g); });
+  GROUPS.sort((a, b) => b.length - a.length);
+  const GN = { mfg: "제조·설계", fe: "전공정 장비", be: "후공정·테스트 장비", mat: "소재", part: "부품·소모품", osat: "후공정 위탁·설계 서비스" };
+  const GC = () => ({ mfg: F.css("--accent"), fe: F.css("--input"), be: F.css("--violet"), mat: F.css("--pos"), part: F.css("--total"), osat: F.css("--neg") });
+  const common = (g) => tags.filter((t, j) => g.filter((i) => M[i][j]).length >= 0.8 * g.length).map((t) => T.TAG[t]);
+  const inGroup = new Set([].concat.apply([], GROUPS));
+  const REP = E.mapper(DJ, LENS[0], { n: 10, g: 0.4, eps: 0.5 });
+  function drawE3() {
+    const col = GC(), dom = (v) => { const cnt = {}; v.members.forEach((i) => { cnt[C[i][2]] = (cnt[C[i][2]] || 0) + 1; }); return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; };
+    const pos = REP.nodes.map((v) => [E.mean(v.members.map((i) => LENS[0][i])), E.mean(v.members.map((i) => LENS[1][i]))]);
+    X.scatter($("x-tda"), REP.nodes.map((v, k) => ({ x: pos[k][0], y: pos[k][1], r: 3 + 2.2 * Math.sqrt(v.members.length), color: col[dom(v)], label: v.members.length >= 4 ? C[v.members[0]][0] + (v.members.length > 1 ? " 외 " + (v.members.length - 1) : "") : "", title: GN[dom(v)] + " 중심 · " + v.members.length + "곳", rows: [["회사", v.members.map((i) => C[i][0]).join(", ")]] })),
+      { paths: REP.edges.map((e) => ({ pts: [pos[e[0]], pos[e[1]]], color: F.css("--ink-2") })), xName: "렌즈: 다차원척도 1축", yName: "꼭짓점 회사들의 2축 평균", fx: (v) => v.toFixed(1), fy: (v) => v.toFixed(1), label: "Mapper 그래프(렌즈 1축, 구간 10개, 겹침 40%, 거리 0.5)", H: 360 });
+    X.bars($("x-tda-null"), [["실제 태그", real]].concat(nulls.map((v, i) => ["섞은 태그 " + (i + 1), v])), { label: "72번 중 80% 이상 같은 덩어리에 든 회사 쌍", f: (v) => v.toFixed(0) });
+  }
+  $("x-e3-stat").innerHTML = "<span>회사 <b>" + C.length + "</b>곳 · 렌즈 3개 × 설정 " + GRID.length + "개 = <b>" + (LENS.length * GRID.length) + "</b>번</span><span>80% 이상 같은 덩어리에 남은 쌍 <b>" + real + "</b> · 섞은 태그 <b>" + Math.min.apply(null, nulls) + "~" + Math.max.apply(null, nulls) + "</b>(전체 " + (C.length * (C.length - 1) / 2).toLocaleString() + "쌍)</span><span>안정 묶음 <b>" + GROUPS.length + "</b>개에 <b>" + inGroup.size + "</b>곳 · 대표 그래프 꼭짓점 " + REP.nodes.length + " · 변 " + REP.edges.length + " · 고리 " + REP.b1 + "</span>";
+  $("x-tda-groups").innerHTML = "<div class=\"tw\"><table class=\"pick\"><thead><tr><th>안정 묶음</th><th>무리(작성자 분류)</th><th>회사</th><th>80% 이상이 가진 태그</th></tr></thead><tbody>" + GROUPS.map((g, k) => {
+    const cnt = {}; g.forEach((i) => { cnt[C[i][2]] = (cnt[C[i][2]] || 0) + 1; });
+    let lo = 1; g.forEach((i) => g.forEach((j) => { if (i < j) lo = Math.min(lo, CC[i][j]); }));
+    return "<tr><td>" + (k + 1) + " · " + g.length + "곳<br><small class=\"muted\">최소 공동 소속 " + (lo * 100).toFixed(0) + "%</small></td><td>" + Object.keys(cnt).map((q) => GN[q] + " " + cnt[q]).join(", ") + "</td><td>" + g.map((i) => C[i][0]).join(", ") + "</td><td>" + common(g).join(", ") + "</td></tr>";
+  }).join("") + "</tbody></table></div>";
+  function draw() { drawE1(); drawE2(); drawE3(); }
   draw(); F.onRedraw(draw);
 })();

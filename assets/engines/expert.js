@@ -195,5 +195,44 @@
     const arl = Stats.solve(Q, Array(m).fill(1));
     return arl[Math.floor(m / 2)];
   }
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, Stats: Stats };
+  /* 위상 자료 분석 Mapper. D: 거리 행렬, f: 렌즈(점마다 실수 하나).
+     렌즈 범위를 n개 구간(겹침 g)으로 덮고, 구간마다 거리 eps 이하로 이어지는 점들(단일 연결 군집)을 꼭짓점 하나로 만든다.
+     같은 점을 공유하는 꼭짓점끼리 변으로 잇는다. 반환: nodes[{bin, members}], edges[[i, j]], comps(꼭짓점 묶음), b1 = 변 − 꼭짓점 + 덩어리 수(고리 수) */
+  function mapper(D, f, o) {
+    o = o || {}; const n = o.n || 10, g = o.g == null ? 0.4 : o.g, eps = o.eps, N = f.length;
+    const lo = Math.min.apply(null, f), hi = Math.max.apply(null, f), L = (hi - lo) / (n - (n - 1) * g), st = L * (1 - g), nodes = [];
+    const uf = (m) => { const p = Array.from({ length: m }, (_, i) => i), fd = (x) => { while (p[x] !== x) { p[x] = p[p[x]]; x = p[x]; } return x; }; return { fd: fd, un: (a, b) => { p[fd(a)] = fd(b); } }; };
+    for (let i = 0; i < n; i++) {
+      const a = lo + i * st, b = a + L, idx = [];
+      for (let k = 0; k < N; k++) if (f[k] >= a - 1e-12 && f[k] <= b + 1e-12) idx.push(k);
+      if (!idx.length) continue;
+      const U = uf(idx.length);
+      for (let p = 0; p < idx.length; p++) for (let q = p + 1; q < idx.length; q++) if (D[idx[p]][idx[q]] <= eps) U.un(p, q);
+      const by = {}; idx.forEach((k, p) => { const r = U.fd(p); (by[r] = by[r] || []).push(k); });
+      Object.keys(by).forEach((r) => nodes.push({ bin: i, members: by[r] }));
+    }
+    const edges = [], U = uf(nodes.length), sets = nodes.map((v) => new Set(v.members));
+    for (let p = 0; p < nodes.length; p++) for (let q = p + 1; q < nodes.length; q++) if (nodes[q].members.some((k) => sets[p].has(k))) { edges.push([p, q]); U.un(p, q); }
+    const cm = {}; nodes.forEach((_, v) => { const r = U.fd(v); (cm[r] = cm[r] || []).push(v); });
+    const comps = Object.values(cm);
+    return { nodes: nodes, edges: edges, comps: comps, b1: edges.length - nodes.length + comps.length };
+  }
+  /* 여러 렌즈 × 설정에서 두 점이 같은 덩어리에 든 비율(공동 소속 행렬) */
+  function mapperConsensus(D, lenses, grid) {
+    const N = D.length, C = Array.from({ length: N }, () => new Array(N).fill(0)); let k = 0;
+    lenses.forEach((f) => grid.forEach((o) => {
+      const M = mapper(D, f, o);
+      M.comps.forEach((c) => { const m = Array.from(new Set([].concat.apply([], c.map((v) => M.nodes[v].members)))); m.forEach((i) => m.forEach((j) => { C[i][j]++; })); });
+      k++;
+    }));
+    return C.map((r) => r.map((v) => v / k));
+  }
+  /* 고전적 다차원척도법: B = −½ J D² J 의 고유분해, 좌표 = 고유벡터 × √고윳값 */
+  function mds(D, k) {
+    const N = D.length, D2 = D.map((r) => r.map((v) => v * v)), rm = D2.map((r) => r.reduce((s, v) => s + v, 0) / N), gm = rm.reduce((s, v) => s + v, 0) / N;
+    const B = D2.map((r, i) => r.map((v, j) => -0.5 * (v - rm[i] - rm[j] + gm))), G = eig(B);
+    return { X: Array.from({ length: N }, (_, i) => G.vectors.slice(0, k || 2).map((v, j) => v[i] * Math.sqrt(Math.max(0, G.values[j])))), values: G.values };
+  }
+  const jaccard = (A) => A.map((a) => A.map((b) => { let u = 0, c = 0; a.forEach((v, j) => { if (v || b[j]) u++; if (v && b[j]) c++; }); return u ? 1 - c / u : 0; }));
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, Stats: Stats };
 });
