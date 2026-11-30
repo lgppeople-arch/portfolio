@@ -599,6 +599,11 @@
       const w = Asset.WC, wc = Asset.wc(w), ic1 = w.ic - wc.release;
       add("자산 손상·운전자본", "할인율·영구성장률이 함께 나빠질 때의 거리 < 할인율만의 거리, 경계 기울기(음함수 정리) = 수치로 그린 경계의 기울기, FCF = IC(ROIC − g)에서 외부 조달 차이 = g × 풀린 현금", J < be - p.r && Math.abs(at(p.gT) - slNum) < 1e-4 && near((ic1 - w.ic) * w.growth / 100, -wc.release * w.growth / 100, 1e-9), "함께 " + J.toFixed(2) + "%p · 할인율만 " + (be - p.r).toFixed(2) + "%p · 경계 기울기 " + slNum.toFixed(3));
     }
+    if (ExpertMath && Stats) {
+      const XM = ExpertMath, e2 = XM.expMaxNormal(2), e3 = XM.expMaxNormal(3), sg = 0.25, F = 100 * Math.exp(sg * sg / 2), mu = Math.log(F) - sg * sg / 2;
+      let num = 0; const h = 0.0005; for (let z = -9; z <= 9; z += h) num += Math.max(Math.exp(mu + sg * z) - 120, 0) * Stats.normPdf(z) * h;
+      add("M&A 절차", "정규 최댓값의 기댓값 e₂ = 1/√π, e₃ = 3/(2√π), 로그정규 콜의 닫힌 식 = 수치 적분", near(e2, 1 / Math.sqrt(Math.PI), 1e-6) && near(e3, 1.5 / Math.sqrt(Math.PI), 1e-6) && near(XM.lognormCall(F, sg, 120), num, 1e-4), "e₂ " + e2.toFixed(6) + " · e₃ " + e3.toFixed(6) + " · 콜 " + num.toFixed(4));
+    }
     /* ---------- 설비투자 확률 분석 ---------- */
     if (CapexMc && Stats) {
       const p = clone(CapexMc.P0), base = CapexMc.project(p, {}).npv;
