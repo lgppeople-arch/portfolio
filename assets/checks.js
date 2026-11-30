@@ -590,6 +590,15 @@
       const back = nv(Object.assign({}, a, { fUtil: p.util, fCr: p.cr, fUvc: p.uvc, fFixed: p.fixed })), uNeed = a.fUtil + (plan - nv(a)) / (nv(Object.assign({}, a, { fUtil: a.fUtil + 1 })) - nv(a));
       add("투자 사후관리", "숨은 신뢰도 w로 가동률을 되살리면 재추정과 같은 NPV, 정상 가동률은 NPV에 선형이라 기울기로 푼 회복 가동률에서 승인 NPV", near(nv(Object.assign({}, a, { fUtil: p.util * Math.exp(w * yb) })), nv(a), 1e-9) && near(nv(Object.assign({}, a, { fUtil: uNeed })), plan, 1e-9) && near((back - plan) + (nv(a) - back), nv(a) - plan, 1e-12), "w " + w.toFixed(3) + " · 회복 가동률 " + uNeed.toFixed(2) + "%");
     }
+    if (Asset) {
+      const p = Asset.IMP, C = Asset.impairment(p).carrying, V = (o) => Asset.viu(Object.assign({}, p, o)).value, h = 1e-4;
+      const solve = (f, lo, hi) => { for (let i = 0; i < 90; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+      const J = solve((x) => V({ r: p.r + x, gT: p.gT - x }) - C, 0, 10), be = Asset.impairment(p).beR;
+      const rb = (g) => solve((r) => V({ r: r, gT: g }) - C, g + 0.3, 60), dg = 0.01, slNum = (rb(p.gT + dg) - rb(p.gT - dg)) / (2 * dg);
+      const at = (g) => { const r = rb(g), vr = (V({ r: r + h, gT: g }) - V({ r: r - h, gT: g })) / (2 * h), vg = (V({ r: r, gT: g + h }) - V({ r: r, gT: g - h })) / (2 * h); return -vg / vr; };
+      const w = Asset.WC, wc = Asset.wc(w), ic1 = w.ic - wc.release;
+      add("자산 손상·운전자본", "할인율·영구성장률이 함께 나빠질 때의 거리 < 할인율만의 거리, 경계 기울기(음함수 정리) = 수치로 그린 경계의 기울기, FCF = IC(ROIC − g)에서 외부 조달 차이 = g × 풀린 현금", J < be - p.r && Math.abs(at(p.gT) - slNum) < 1e-4 && near((ic1 - w.ic) * w.growth / 100, -wc.release * w.growth / 100, 1e-9), "함께 " + J.toFixed(2) + "%p · 할인율만 " + (be - p.r).toFixed(2) + "%p · 경계 기울기 " + slNum.toFixed(3));
+    }
     /* ---------- 설비투자 확률 분석 ---------- */
     if (CapexMc && Stats) {
       const p = clone(CapexMc.P0), base = CapexMc.project(p, {}).npv;
