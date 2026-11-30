@@ -618,6 +618,15 @@
       const dBe = leak, buyBe = (1 - V / n.nav) / (1 - C / ((1 - dBe) * n.nav));
       add("지주사 NAV", "자회사 지분 매각 엔진의 세후 현금 = V − t(V − B), 자사주 매입 후 주당 NAV = 닫힌 식, 할인율 = 누수율이면 주당 NAV 불변", near(C, V - h.tax / 100 * (V - L.subs[i].book), 1e-9) && near(sl.after.nav, n.nav - (V - C), 1e-9) && near(buy / n.perShare, ratio, 1e-12) && near(buyBe, 1, 1e-12), "누수율 " + (leak * 100).toFixed(2) + "% · 매입 후 " + Math.round(buy).toLocaleString() + "원");
     }
+    if (Fx && Stats) {
+      const m = Fx.DEFAULTS.mkt, d = Fx.DEFAULTS.deal, s = Fx.dealSetup(m, d), t = d.months / 12, sg = m.vol / 100, p = 0.8, N = d.usd;
+      const varS = s.F * s.F * (Math.exp(sg * sg * t) - 1), V = (h) => N * N * varS * (p - 2 * p * h + h * h) / 1e4;
+      /* 엔진의 종결·무산 부담으로 직접 계산한 분산(환율 분포는 수치 적분) */
+      const at = (h, ST) => { const y = Fx.dealAt(m, Object.assign({}, d, { ratio: h * 100 }), ST); return { c: y.close.fwd - Fx.eok(N, s.F), f: y.fail.fwd }; };
+      const varEng = (h) => { let e1 = 0, e2 = 0; const dz = 0.001; for (let z = -8; z <= 8; z += dz) { const ST = s.F * Math.exp(sg * Math.sqrt(t) * z - sg * sg * t / 2), w = Stats.normPdf(z) * dz, a = at(h, ST); e1 += w * (p * a.c + (1 - p) * a.f); e2 += w * (p * a.c * a.c + (1 - p) * a.f * a.f); } return e2 - e1 * e1; };
+      const hs = [0, 0.5, 0.8, 1], ok = hs.every((h) => Math.abs(varEng(h) - V(h)) < 1e-3 * V(0));
+      add("환리스크 헤지", "무산 가능한 인수대금: 엔진의 종결·무산 부담으로 잰 분산 = N²σ²(p − 2ph + h²), 최소분산 비율 h* = p", ok && V(p) < V(p - 0.05) && V(p) < V(p + 0.05), "p 0.8 · 표준편차 " + Math.sqrt(V(p)).toFixed(1) + "억");
+    }
     /* ---------- 설비투자 확률 분석 ---------- */
     if (CapexMc && Stats) {
       const p = clone(CapexMc.P0), base = CapexMc.project(p, {}).npv;
