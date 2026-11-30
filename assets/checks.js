@@ -999,6 +999,11 @@
         const ty = Three.run(Three.DEFAULTS).years, fz = (y) => [y.r.margin, y.r.turnover, y.r.leverage], ls = XM.logSplit(fz(ty[0]), fz(ty[ty.length - 1]));
         add(G, "세 재무제표 Expert E2: 해마다 ROE = 순이익률 × 총자산회전율 × 재무레버리지, 로그 분해의 합 = ln(ROE₂₀₃₀ ÷ ROE₂₀₂₆)", ty.every((y) => near(y.r.roe, y.r.margin * y.r.turnover * y.r.leverage, 1e-12)) && near(ls.dln.reduce((a, b) => a + b, 0), Math.log(ty[ty.length - 1].r.roe / ty[0].r.roe), 1e-12), (ls.total * 100).toFixed(1) + "%p");
       }
+      if (KpiTree) {
+        const KL = KpiTree.LEAVES, KK = KpiTree.KEYS, kP = KK.map((k) => KL[k].plan), kA = KK.map((k) => KL[k].act), kf = (x) => { const v = {}; KK.forEach((k, i) => { v[k] = x[i]; }); return KpiTree.calc(v).roic; };
+        const ksh = KpiTree.shapley(KL, "roic"), gm = XM.jacobian((x) => [kf(x)], kP.map((p, i) => (p + kA[i]) / 2), kP.map((v) => Math.abs(v) * 1e-5))[0], tm = gm.reduce((s, g, i) => s + g * (kA[i] - kP[i]), 0);
+        add(G, "KPI 트리 Expert E1: 중간점 기울기 × 변화의 합이 샤플리 총차이(실적 ROIC − 계획 ROIC)와 0.01%p 안에서 같다", Math.abs(tm - ksh.total) < 0.01 && near(ksh.total, kf(kA) - kf(kP), 1e-9), tm.toFixed(3) + " / " + ksh.total.toFixed(3));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");

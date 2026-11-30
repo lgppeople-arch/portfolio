@@ -256,6 +256,80 @@
         <li><b>시차별 상관</b>: 가상 월별 자료 36개월에 OEE가 2개월 뒤 매출총이익률을 움직이도록 심어 두고, k = 0~6개월 시차마다 피어슨 상관을 구했습니다. ±2/√n은 서로 무관한 잡음일 때의 대략적인 경계입니다. 두 지표가 각자 앞뒤 달과 닮는 성질(자기상관)이 있으면 이웃 시차의 상관도 높게 나오고 이 경계도 느슨해지므로, 가장 높은 시차와 그 근거를 함께 봅니다.</li>
       </ul>
     </div>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 'ROIC 차이는 어디서 왔나'의 샤플리 값을 미분으로 다시 봅니다. 2ⁿ개 조합을 다 계산하지 않고 기울기만으로도 같은 답에 닿을 수 있나, 그리고 지표끼리 서로 얼마나 얽혀 있나. 계산은 입력표의 예시값(되돌리기 버튼의 값) 기준이고, 이 페이지가 <code>assets/engines/kpitree.js</code>로 브라우저에서 직접 계산합니다. 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+      <h3><span class="xn">E1</span>샤플리 값은 기울기로 얼마나 근사되나</h3>
+      <p class="xq">샤플리 값은 바뀐 지표가 12개면 4,096개 조합의 ROIC를 계산합니다. 지표가 30개로 늘면 10억 개라 불가능합니다. 대신 ROIC의 기울기(편미분)에 각 지표의 변화량을 곱하면 어떨까? 기울기를 계획 시점에서 재는 것과 계획·실적의 중간점에서 재는 것은 얼마나 다를까?</p>
+      <div class="xeq">x = 말단 지표 13개,  Δx = x_실적 − x_계획,  f(x) = ROIC(%)
+1차 근사(계획):    φᵢ ≈ ∂f/∂xᵢ (x_계획) · Δxᵢ
+1차 근사(중간점):  φᵢ ≈ ∂f/∂xᵢ ((x_계획 + x_실적) ÷ 2) · Δxᵢ         중심 차분, hᵢ = 10⁻⁵ |xᵢ|
+샤플리:            φᵢ = Σ_S [ |S|! (n − |S| − 1)! ÷ n! ] · [ f(S ∪ {i}) − f(S) ],   Σ φᵢ = f(x_실적) − f(x_계획)</div>
+      <div class="xstat" id="x-kt-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>샤플리 값 대 기울기 × 변화</h4><span class="muted" style="font-size: 12px"><b style="color: var(--mark-muted)">●</b> 계획 시점 기울기 <b style="color: var(--accent)">●</b> 중간점 기울기 · 선 = 45°</span></div><div class="fig-b"><div class="chart" id="x-kt-sc"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>중간점에서 잰 기울기는 샤플리 값과 거의 같습니다.</b> 지표별 오차가 0.001%p 아래이고, 합계도 −2.394%p로 총차이(−2.395%p)와 소수 셋째 자리까지 맞습니다. 점들이 45° 선 위에 겹쳐 있는 이유입니다.</li>
+        <li><b>계획 시점의 기울기는 체계적으로 부풀립니다.</b> 합계가 −2.513%p로 총차이보다 0.12%p 크고, 판매량(−1.13 대 −1.09), 유형자산·운전자본 일수처럼 투하자본(분모)에 들어가는 지표에서 차이가 큽니다. 실적에서는 ROIC가 이미 낮아져 같은 변화의 효과가 작아지는데, 계획 시점 기울기는 그것을 모르기 때문입니다.</li>
+        <li><b>실무로 옮기면:</b> 지표가 많아 샤플리 값을 다 계산할 수 없는 트리라도, 계획과 실적의 중간점에서 기울기를 재 변화량을 곱하면 공정한 분해에 거의 닿습니다. 계산은 지표 수의 두 배(중심 차분)면 됩니다.</li>
+        <li><b>한계:</b> 중간점 근사가 이렇게 잘 맞는 것은 ROIC가 이 범위에서 매끄럽고, 지표 변화가 몇 % 수준으로 작기 때문입니다. 변화가 크거나, 한 지표가 0을 지나거나 꺾이는 규칙(상한·하한)이 있는 트리에서는 오차가 커집니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+from itertools import combinations
+from math import factorial
+
+K = ["q", "p", "mat", "yld", "fconv", "vconv", "fsga", "vsga", "tax", "dso", "dio", "dpo", "ppe"]
+P = np.array([1200, 9000, 3300, 95, 180, 1100, 120, 4.0, 22, 60, 45, 40, 1100.0])     # 계획
+A = np.array([1150, 9150, 3450, 93.5, 176, 1120, 124, 4.3, 22, 66, 52, 38, 1130.0])   # 실적
+
+def roic(x):                                    # assets/engines/kpitree.js의 calc와 같은 식
+    q, p, mat, yld, fconv, vconv, fsga, vsga, tax, dso, dio, dpo, ppe = x
+    u = q * 1e4
+    rev, matc = u * p / 1e8, u * mat / (yld / 100) / 1e8
+    cogs = matc + fconv + u * vconv / 1e8
+    op = rev - cogs - (fsga + rev * vsga / 100)
+    ic = rev * dso / 365 + cogs * dio / 365 - matc * dpo / 365 + ppe
+    return op * (1 - tax / 100) / ic * 100
+
+def grad(x):
+    h = np.abs(x) * 1e-5
+    return np.array([(roic(x + h[i] * e) - roic(x - h[i] * e)) / (2 * h[i]) for i, e in enumerate(np.eye(len(x)))])
+
+D = A - P
+pl = [i for i in range(len(K)) if D[i] != 0]
+def v(S):
+    x = P.copy(); x[list(S)] = A[list(S)]; return roic(x)
+n = len(pl)
+phi = {i: sum(factorial(len(S)) * factorial(n - len(S) - 1) / factorial(n) * (v(S + (i,)) - v(S))
+              for s in range(n) for S in combinations([j for j in pl if j != i], s)) for i in pl}
+tP, tM = grad(P) * D, grad((P + A) / 2) * D
+for i in pl:
+    print(f"{K[i]:6s} {phi[i]:7.3f} {tP[i]:7.3f} {tM[i]:7.3f}")
+print(round(roic(A) - roic(P), 3), tP.sum().round(3), tM.sum().round(3))</pre></details>
+
+      <h3><span class="xn">E2</span>지표끼리 얼마나 얽혀 있나: 상호작용 행렬</h3>
+      <p class="xq">판매량이 줄었는데 개당 재료비도 올랐다면, 두 변화가 함께 일어난 효과는 각각의 효과를 더한 것과 다릅니다. 이 '함께 바뀐 몫'은 얼마나 크고, 샤플리 값은 그것을 어떻게 나눠 가질까?</p>
+      <div class="xeq">Iᵢⱼ = f(i, j) − f(i) − f(j) + f(∅)       i와 j만 실적으로 바꿨을 때의 상호작용 (f(∅) = 계획 ROIC)
+주효과 mᵢ = f(i) − f(∅)
+φᵢ ≈ mᵢ + ½ Σⱼ Iᵢⱼ                       2차까지의 근사: 쌍마다 상호작용을 반씩 나눠 가짐</div>
+      <div class="xstat" id="x-kt-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>말단 지표 상호작용 행렬 Iᵢⱼ</h4><span class="muted" style="font-size: 12px">단위 bp(0.01%p), 바뀐 지표 12개</span></div><div class="fig-b"><div class="chart" id="x-kt-int"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>상호작용은 작습니다.</b> 가장 큰 쌍이 판매량 × 개당 재료비 4.0bp(0.04%p)이고, 대부분의 칸이 1bp 아래입니다. 총차이 −2.39%p에 비하면 주효과가 거의 전부라, 순서를 바꿔 가며 계산하는 순차 대입법도 이 예에서는 결과가 크게 갈리지 않습니다.</li>
+        <li><b>판매량과 유형자산의 행이 가장 진합니다.</b> 판매량은 매출, 재료비, 가공비, 운전자본에 모두 곱해지는 지표라, 판매량이 줄면 단가 인상(−3.3bp)이나 재료비 상승(+4.0bp)의 금액 효과가 함께 작아집니다. 유형자산은 ROIC의 분모라, 분자(이익)를 바꾸는 모든 지표와 조금씩 얽힙니다.</li>
+        <li><b>주효과 + 상호작용 절반이 샤플리 값과 0.12bp 안에서 맞습니다.</b> 세 지표 이상이 함께 얽힌 고차 효과는 무시할 만하다는 뜻이고, 샤플리 값이 '함께 바뀐 몫을 공평하게 반씩' 나누는 규칙이라는 것을 숫자로 보여 줍니다.</li>
+        <li><b>한계:</b> 예시값의 변화가 작아(대부분 몇 %) 상호작용이 작게 나왔습니다. 판매량이 30% 줄어드는 식의 큰 충격이면 상호작용과 고차 효과가 커져, E1의 중간점 근사와 이 2차 근사의 오차도 함께 커집니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산</summary><pre># 위 E1 코드의 roic, P, A, pl, v, phi를 그대로 씀
+f0 = roic(P)
+main = {i: v((i,)) - f0 for i in pl}
+I = {(i, j): v((i, j)) - v((i,)) - v((j,)) + f0 for i in pl for j in pl if i != j}
+best = max(((i, j) for i in pl for j in pl if i < j), key=lambda ij: abs(I[ij]))
+print(K[best[0]], K[best[1]], round(I[best] * 100, 1), "bp")
+appr = {i: main[i] + 0.5 * sum(I[(i, j)] for j in pl if j != i) for i in pl}
+print(max(abs(appr[i] - phi[i]) for i in pl) * 100, "bp")</pre></details>
+    </section>
   </div>
 </main>
 
@@ -604,5 +678,9 @@
 })();
 </script>
 <script src="../assets/bsc.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-kpi-tree.js"></script>
 </body>
 </html>
