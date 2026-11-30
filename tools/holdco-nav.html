@@ -193,6 +193,64 @@
         <li>매각 시나리오: 매각가 = 매각 지분가치 × (1 + 프리미엄). 양도차익(매각가 − 매각분 장부가)에 법인세를 매기고, 남은 현금으로 차입을 갚거나 현금으로 둡니다. 어느 쪽이든 순차입금은 같이 줄어 NAV는 같고, 자산총액과 부채비율이 달라집니다. 지분을 전부 팔면 자회사 목록에서 빠집니다.</li>
       </ul>
     </div>
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 도구는 자회사 지분가치를 더해 NAV와 지주사 할인율을 냅니다. 여기서는 할인율을 두 방향에서 다시 봅니다. 시장이 상장 자회사 지분 밖의 자산에 매기는 값(스텁)과, 할인이 클 때 자회사 지분을 팔아 자사주를 사는 것이 주주에게 이로운 조건입니다. 실제 숫자로 보기 위해 위 도구의 ㈜LG 2025년 말 공시값 프리셋을 씁니다(출처는 프리셋 설명).</p>
+
+      <h3><span class="xn">E1</span>스텁 가치: 시장이 상장 지분 밖의 자산에 매기는 값</h3>
+      <p class="xq">㈜LG의 할인율 42%는 NAV 전체에 대한 숫자입니다. 그런데 NAV의 80%는 매일 시장에서 값이 매겨지는 상장 자회사 지분입니다. 시가총액에서 그 지분의 시가를 빼면, 나머지 자산(기타 투자자산, 순현금, 로열티)에 시장은 얼마를 매기고 있을까?</p>
+      <div class="xeq">NAV = Σ 지분율ᵢ × 시가총액ᵢ + 기타 투자자산 + 로열티 가치 − 순차입금
+스텁 = 지주사 시가총액 − Σ 지분율ᵢ × 시가총액ᵢ                (시장이 나머지 전부에 매기는 값)
+나머지를 장부대로 인정할 때 상장 지분에 매긴 할인   d상장 = 1 − (시가총액 − 나머지) ÷ Σ 지분율ᵢ × 시가총액ᵢ
+스텁 &lt; 0  ⇔  1 − d &lt; 상장 지분 ÷ NAV               (d = 지주사 할인율)</div>
+      <div class="xstat" id="x-hn-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>NAV의 구성과 시가총액</h4><span class="muted" style="font-size: 12px">㈜LG 2025년 말 공시값 프리셋, 억원</span></div><div class="fig-b"><div class="chart" id="x-hn-stub"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>스텁이 −4조 8,910억원입니다.</b> ㈜LG의 시가총액(12조 4,475억원)은 보유한 상장 자회사 지분의 시가(17조 3,385억원)보다도 28% 낮습니다. 순현금 1조 3,474억원과 기타 투자자산 2조 5,531억원, 로열티 사업을 얹어 주고도 남는 할인입니다.</li>
+        <li><b>나머지 자산을 장부대로 인정하면 시장은 상장 지분에 52.8%의 할인을 매기는 셈입니다.</b> 같은 지분을 직접 사면 시가 그대로인데 지주사를 거치면 절반 가까이 깎입니다. 이유로는 배당이 지주사를 거치며 생기는 세금, 지배주주와 소액주주의 이해 차이, 지분을 팔 일이 없다는 기대가 흔히 꼽힙니다.</li>
+        <li><b>할인율이 상장 지분 비중보다 크면 스텁은 음수가 됩니다.</b> ㈜LG는 1 − 0.424 = 0.576이 상장 지분 비중 0.803보다 작습니다. 가상 예시도 스텁이 −3,340억원입니다.</li>
+        <li><b>한계:</b> 기타 투자자산은 장부가로 넣었고(LG씨엔에스는 상장사지만 연말 시가가 사업보고서에 없어 장부가), 주가는 12월 평균입니다. 스텁은 상장 자회사 주가가 움직이면 크게 흔들리므로 한 시점의 값으로만 읽습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산</summary><pre># ㈜LG 2025년 말 공시값(별도, 억원): 상장 자회사 (지분율 %, 100% 시가총액, 장부가)
+subs = {"LG화학": (34.95, 235056.4, 19212.08), "LG전자": (35.26, 149690.7, 30046.23),
+        "LG유플러스": (38.25, 63275.7, 12520.52), "LG생활건강": (34.74, 39552.6, 1416.08),
+        "HS애드": (35.78, 1419.7, 394.96)}
+other = 7587.89 + 478.40 + 10546.05 + 6918.47          # 기타 투자자산(장부)
+net_debt = 9.56 - 2483.12 - 11000                       # 음수 = 순현금
+royalty = (3490.40 - 2878.57) * (1 - 0.264) * 8         # 로열티 순수익 × 세후 × 8배
+shares, treasury, price = 15422.1585, 302.9581, 82329   # 만 주, 원
+listed = sum(s / 100 * m for s, m, _ in subs.values())
+nav = listed + other + royalty - net_debt
+mcap = price * (shares - treasury) / 1e4                 # 억원
+rest = other + royalty - net_debt
+print(round(listed), round(nav), round(mcap), round(1 - mcap / nav, 4))
+print("스텁", round(mcap - listed), "상장 지분 할인", round(1 - (mcap - rest) / listed, 4))</pre></details>
+
+      <h3><span class="xn">E2</span>할인된 지주사가 자회사 지분을 팔면: 양도세 누수율과 할인율의 손익분기</h3>
+      <p class="xq">할인율이 크면 '자회사 지분을 팔아 주주에게 돌려주라'는 요구가 나옵니다. 지분을 팔면 시가와 장부가의 차이에 법인세를 내야 합니다. 세금으로 새는 몫과 할인율 가운데 무엇이 커야 파는 쪽이 주당 NAV를 늘릴까?</p>
+      <div class="xeq">지분 시가 V, 장부가 B, 세율 t:  세후 현금 C = V − t (V − B),   누수율 ℓ = 1 − C ÷ V = t (1 − B ÷ V)
+현금 보유:      주당 NAV × (1 − (V − C) ÷ NAV)                              (늘 줄어듦)
+자사주 매입:    주당 NAV × (1 − V ÷ NAV) ÷ (1 − C ÷ ((1 − d) × NAV))          (주가 = (1 − d) × 주당 NAV)
+⇒ 자사주 매입이 주당 NAV를 늘릴 조건:  C ÷ V &gt; 1 − d   ⇔   d &gt; ℓ</div>
+      <div class="xstat" id="x-hn-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>자회사별 양도세 누수율</h4><span class="muted" style="font-size: 12px">지분 전부를 시가에 팔 때, 법인세율 26.4%</span></div><div class="fig-b"><div class="chart" id="x-hn-leak"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>매각 후 자사주 매입과 현금 보유의 주당 NAV</h4><span class="muted" style="font-size: 12px"><b style="color: var(--accent)">●</b> 매각 대금으로 자사주 매입 <b style="color: var(--neg)">●</b> 현금으로 보유</span></div><div class="fig-b"><div class="chart" id="x-hn-buy"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>다섯 자회사의 누수율은 5.9%(HS애드)~23.7%(LG생활건강)입니다.</b> 누수율은 세율 × (1 − 장부/시가)라, 오래전에 싸게 산 지분일수록 팔 때 많이 샙니다. 장부가가 시가의 10%뿐인 LG생활건강이 가장 높고, 장부가가 시가에 가까운 LG전자(57%)와 HS애드(78%)는 낮습니다.</li>
+        <li><b>지금 할인율 42.4%는 다섯 곳의 누수율보다 모두 높습니다.</b> 누수율이 가장 높은 LG생활건강 지분을 다 팔아도, 세후 현금 1조 487억원으로 자사주 1,274만 주를 사면 주당 NAV가 2.3% 늘어납니다. 같은 현금을 지주사 안에 쌓아 두면 1.5% 줄어듭니다. 무엇을 파느냐보다 판 돈을 어디에 쓰느냐가 결과를 가릅니다.</li>
+        <li><b>한계:</b> 지분 매각은 지주회사 요건(자회사 지분율 하한)과 지배력, 그룹 전략과 함께 판단할 일입니다. 1,274만 주는 유통 주식의 8%라 사는 동안 주가가 오르고, 배당으로 돌려주면 주주 단계의 배당소득세가 또 샙니다. 웃돈을 받고 파는 경우에는 식의 V를 매각가로 바꿉니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산</summary><pre># 위 블록의 subs, nav, mcap, shares, treasury, price를 먼저 실행해 둔다
+t, d = 0.264, 1 - mcap / nav
+for name, (s, m, book) in subs.items():                  # 누수율 ℓ = t(1 − B/V) = 손익분기 할인율
+    V = s / 100 * m; print(name, round(t * (1 - book / V), 4))
+s, m, book = subs["LG생활건강"]; V = s / 100 * m; C = V - t * (V - book)
+n_out = shares - treasury; ps = nav * 1e4 / n_out         # 주당 NAV(원)
+keep = (nav - (V - C)) * 1e4 / n_out                      # 현금 보유
+bought = C * 1e4 / price                                  # 자사주 매입(만 주)
+buy = (nav - V) * 1e4 / (n_out - bought)                  # 매각 대금으로 자사주 매입
+print(round(C), round(ps), round(keep), round(buy), round(bought, 1), round(d, 4))</pre></details>
+    </section>
   </div>
 </main>
 
@@ -218,6 +276,10 @@
 
 <script src="../assets/fin.js"></script>
 <script src="../assets/engines/holdco.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-holdco-nav.js"></script>
 <script>
 (function () {
   "use strict";

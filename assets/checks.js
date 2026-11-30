@@ -611,6 +611,13 @@
       const flat = [0.01, 0.02, 0.03].every((g) => near(MA.terminal(y, pr, r, "gordon", g, 7), last.nopat * (1 + g) / r, 1e-9));
       add("M&A 가치평가", "소볼 1차 지수: Y = X₁ + 2X₂(균등)이면 1/5 · 4/5, 영구가치는 RONIC = WACC일 때 NOPAT(N+1) ÷ WACC(재투자가 성장의 가치를 정확히 상쇄)", Math.abs(so.S[0] - 0.2) < 0.01 && Math.abs(so.S[1] - 0.8) < 0.01 && flat, "S " + so.S.map((v) => v.toFixed(3)).join(" · "));
     }
+    if (Holdco) {
+      const L = Holdco.PRESETS.lg, h = L.holdco, n = Holdco.nav(h, L.subs), out = h.shares - h.treasury, i = 3, V = n.parts[i].value;
+      const sl = Holdco.sale(h, L.subs, { idx: i, part: 100, premium: 0, repay: false }), C = sl.cash, d = n.discount, leak = 1 - C / V;
+      const buy = (n.nav - V) / (out - C * 1e4 / h.price) * 1e4, ratio = (1 - V / n.nav) / (1 - C / ((1 - d) * n.nav));
+      const dBe = leak, buyBe = (1 - V / n.nav) / (1 - C / ((1 - dBe) * n.nav));
+      add("지주사 NAV", "자회사 지분 매각 엔진의 세후 현금 = V − t(V − B), 자사주 매입 후 주당 NAV = 닫힌 식, 할인율 = 누수율이면 주당 NAV 불변", near(C, V - h.tax / 100 * (V - L.subs[i].book), 1e-9) && near(sl.after.nav, n.nav - (V - C), 1e-9) && near(buy / n.perShare, ratio, 1e-12) && near(buyBe, 1, 1e-12), "누수율 " + (leak * 100).toFixed(2) + "% · 매입 후 " + Math.round(buy).toLocaleString() + "원");
+    }
     /* ---------- 설비투자 확률 분석 ---------- */
     if (CapexMc && Stats) {
       const p = clone(CapexMc.P0), base = CapexMc.project(p, {}).npv;
