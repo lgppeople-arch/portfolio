@@ -85,10 +85,41 @@
     };
   }
 
+  /* 일괄 투자의 기대 NPV(닫힌 식): NPV는 (판매단가 × 판매량), 판매량, 고정비, 투자비에 대해 선형이므로
+     기댓값을 그대로 넣으면 된다. 판매량 천장 min(1, b·ku)의 기댓값은 로그정규의 콜옵션 식
+     E[min(1, bX)] = bm − [bm Φ(d₁) − Φ(d₂)], d₁ = (ln bm + σ²/2) ÷ σ, d₂ = d₁ − σ(m = E[X]).
+     판매단가와 곱한 항은 측도를 바꾸면 ln ku의 평균이 ρσᵤσₐ만큼 옮겨 가므로 m = e^(ρσᵤσₐ) */
+  function capMean(b, sg, m) {
+    if (sg <= 0) return Math.min(1, b * m);
+    const d1 = (Math.log(b * m) + sg * sg / 2) / sg, d2 = d1 - sg;
+    return b * m - (b * m * Stats.normCdf(d1) - Stats.normCdf(d2));
+  }
+  function unitsNpv(p, UR, UC, kf, kc) {
+    const N = Math.round(p.years), r = p.rate / 100, tax = p.tax / 100, cap = p.capex * kc, fcf = [-cap];
+    let wcPrev = 0;
+    for (let t = 1; t <= N; t++) {
+      const asp = p.asp * Math.pow(1 - p.cr / 100, t - 1), rev = UR[t - 1] * asp / 100, vc = UC[t - 1] * p.uvc / 100, dep = t <= p.taxlife ? cap / p.taxlife : 0;
+      const ebit = rev - vc - p.fixed * kf - dep, wc = rev * p.wc / 100, dwc = wc - wcPrev; wcPrev = wc;
+      let f = ebit - ebit * tax + dep - cap * p.maint / 100 - dwc;
+      if (t === N) { const book = Math.max(cap - cap / p.taxlife * Math.min(N, p.taxlife), 0), salv = cap * p.salvage / 100; f += salv - (salv - book) * tax + wc; }
+      fcf.push(f);
+    }
+    return fcf.reduce((s, c, i) => s + c / Math.pow(1 + r, i), 0);
+  }
+  /* parts: 기본 → 투자비 평균 초과 → 판매량 천장 → 수요·단가 상관을 차례로 더한 기대 NPV */
+  function expectedNpv(p, u) {
+    u = Object.assign({}, UNC, u || {});
+    const N = Math.round(p.years), su = u.sdU / 100, sa = u.sdA / 100, m = Math.exp(Math.max(-0.99, Math.min(0.99, u.rho)) * su * sa), kc = 1 + (u.capexLo + u.capexHi) / 300;
+    const b = (t) => (t === 1 ? p.ramp1 : t === 2 ? p.ramp2 : p.util) / 100;
+    const U = (sg, mm) => Array.from({ length: N }, (_, i) => p.capa * capMean(b(i + 1), sg, mm));
+    const base = unitsNpv(p, U(0, 1), U(0, 1), 1, 1), capex = unitsNpv(p, U(0, 1), U(0, 1), 1, kc), cap = unitsNpv(p, U(su, 1), U(su, 1), 1, kc), all = unitsNpv(p, U(su, m), U(su, 1), 1, kc);
+    return { value: all, base: base, parts: { capex: capex - base, cap: cap - capex, corr: all - cap } };
+  }
+
   /* 불확실성이 클수록 단계 투자의 가치가 커지는가: 수요 변동성별 기대 NPV */
   function sweep(p, u, st, sds) {
     return (sds || [0, 5, 10, 15, 20, 25, 30]).map((sd) => { const s = simulate(p, Object.assign({}, u, { sdU: sd, n: 1200 }), st); return { sd: sd, full: s.full.mean, staged: s.staged.mean, option: s.option, pLossFull: s.full.pLoss, pLossStaged: s.staged.pLoss }; });
   }
 
-  return { P0, UNC, STAGE, project, irr, staged, simulate, sweep };
+  return { P0, UNC, STAGE, project, irr, staged, simulate, sweep, expectedNpv, capMean };
 });

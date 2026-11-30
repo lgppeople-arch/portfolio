@@ -343,6 +343,110 @@
           </ul>
         </div>
       </div>
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 확률 분석은 3,000번 시뮬레이션으로 기대 NPV와 단계 투자의 옵션가치를 냅니다. 여기서는 그 두 숫자가 어디서 나오는지를 식으로 나눕니다. 한 번에 짓는 투자의 기대 NPV는 시뮬레이션 없이 닫힌 식으로 정확히 구할 수 있고, 단계 투자의 옵션가치는 '나눠 짓는 비용'과 '정보의 가치'로 갈라집니다. 입력은 투자 타당성과 확률 분석의 예시값이며, 위에서 바꾼 값은 반영하지 않습니다.</p>
+
+      <h3><span class="xn">E1</span>기대 NPV는 왜 기본 가정 NPV보다 낮은가: 판매량 천장과 콜옵션 식</h3>
+      <p class="xq">기본 가정 NPV는 41.7억원인데 확률 분석의 기대 NPV는 그보다 낮습니다. 차이의 얼마가 투자비 초과에서, 얼마가 '수요가 설비보다 커도 팔 수 없다'는 판매량 천장에서 올까? 그리고 시뮬레이션 없이 정확한 값을 낼 수 있을까?</p>
+      <div class="xeq">판매량ₜ = CAPA · min(1, bₜ kᵤ)          (bₜ = 계획 가동률, kᵤ = 수요 계수, 로그정규 평균 1·σᵤ)
+min(1, b kᵤ) = b kᵤ − (b kᵤ − 1)⁺               → 판매량 천장 = 수요에 대한 콜옵션 매도
+E[(bX − 1)⁺] = bm Φ(d₁) − Φ(d₂),   d₁ = (ln bm + σ²/2) ÷ σ,   d₂ = d₁ − σ   (m = E[X], 블랙-숄즈와 같은 식)
+NPV는 (kₐ × 판매량), 판매량, 고정비 계수, 투자비 계수에 선형  ⇒  E[NPV] = NPV(각 항의 기댓값)
+E[kₐ · min(1, b kᵤ)]: 판매단가 kₐ로 측도를 바꾸면 ln kᵤ의 평균이 ρσᵤσₐ만큼 옮겨 가  m = e^(ρσᵤσₐ)</div>
+      <div class="xstat" id="x-cx-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>기본 가정 NPV에서 기대 NPV까지</h4><span class="muted" style="font-size: 12px">일괄 투자, 확률 분석 기본값</span></div><div class="fig-b"><div class="chart" id="x-cx-wf"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>수요 불확실성에 따른 기대 NPV</h4><span class="muted" style="font-size: 12px"><b style="color: var(--accent)">●</b> 닫힌 식(선)과 시뮬레이션(점) <b style="color: var(--mark-muted)">●</b> 판매량 천장이 없다면 <b style="color: var(--input)">●</b> 기본 가정 NPV</span></div><div class="fig-b"><div class="chart" id="x-cx-sd"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>차이 18.4억원 중 17.8억원은 투자비 초과에서 옵니다.</b> 투자비를 −5%~+25%의 삼각분포로 두면 평균이 +6.7%(20억원)이고, 투자비가 1억원 늘 때 NPV는 0.89억원 줄어듭니다(감가상각 절세와 잔존가치가 일부를 돌려줌). 수요가 흔들리는 것보다 투자비가 예산을 넘는 쪽으로 기운 것이 기대 NPV를 더 많이 깎습니다.</li>
+        <li><b>판매량 천장은 수요에 대한 콜옵션을 판 것과 같습니다.</b> 수요가 계획보다 낮으면 손실을 다 떠안지만, 설비보다 높으면 팔지 못해 이익이 잘립니다. 잘린 몫이 블랙-숄즈 식의 콜옵션 값이라 수요 σ 15%에서 −4.3억원, 20%에서 −9.9억원, 30%에서 −24.1억원으로 σ보다 빠르게 커집니다. 수요와 판매단가가 함께 움직이는 상관(ρ 0.5)은 +3.7억원을 돌려줍니다.</li>
+        <li><b>그래서 기대 NPV는 수요 σ 약 8.5%까지 조금 오르다가 내려가고, 34%를 넘으면 마이너스가 됩니다.</b> 판매량 천장이 없다면(회색 선) σ가 커질수록 오히려 좋아 보입니다. 시뮬레이션 10,000번의 점은 모든 σ에서 닫힌 식 선과 표준오차 1배 안에서 맞습니다. 본문 3,000번의 26.2억원은 닫힌 식 23.3억원보다 표준오차(2.0억원)의 1.5배 높게 나온 표본 잡음입니다.</li>
+        <li><b>한계:</b> 닫힌 식은 NPV가 판매량 천장 말고는 선형일 때만 성립합니다. 초기 적자의 법인세를 회사 전체 이익과 상계한다는 위 계산 기준도 그 조건의 일부입니다. 수요 계수 하나가 10년 내내 유지된다고 본 것도 모형의 가정이며, 해마다 새로 흔들리면 천장의 비용은 해마다 따로 계산해야 합니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre>from math import log, exp
+from scipy.stats import norm
+p = dict(capex=300, years=10, taxlife=8, maint=1.5, salvage=10, capa=200, util=85, ramp1=50, ramp2=75,
+         asp=130, cr=2, uvc=58, fixed=34, wc=15, tax=24.2, rate=8)          # 위 도구의 예시값
+sdU, sdA, rho, cLo, cHi = 0.15, 0.06, 0.5, -5, 25                          # 확률 분석 기본값
+def cap_mean(b, s, m):            # E[min(1, b·X)], X 로그정규(평균 m, 로그 표준편차 s): 콜옵션 식
+    if s == 0: return min(1, b * m)
+    d1 = (log(b * m) + s * s / 2) / s; return b * m - (b * m * norm.cdf(d1) - norm.cdf(d1 - s))
+def npv(UR, UC, kc):              # UR = E[단가 계수 × 판매량], UC = E[판매량]을 넣은 일괄 투자 NPV
+    N, r, tx, cap = p["years"], p["rate"] / 100, p["tax"] / 100, p["capex"] * kc
+    f, wp = [-cap], 0
+    for t in range(1, N + 1):
+        asp = p["asp"] * (1 - p["cr"] / 100) ** (t - 1); rev = UR[t - 1] * asp / 100
+        dep = cap / p["taxlife"] if t &lt;= p["taxlife"] else 0
+        ebit = rev - UC[t - 1] * p["uvc"] / 100 - p["fixed"] - dep; wc = rev * p["wc"] / 100
+        x = ebit * (1 - tx) + dep - cap * p["maint"] / 100 - (wc - wp); wp = wc
+        if t == N:
+            book = max(cap - cap / p["taxlife"] * min(N, p["taxlife"]), 0); sv = cap * p["salvage"] / 100
+            x += sv - (sv - book) * tx + wc
+        f.append(x)
+    return sum(c / (1 + r) ** i for i, c in enumerate(f))
+b = [p["ramp1"] / 100, p["ramp2"] / 100] + [p["util"] / 100] * (p["years"] - 2)
+U = lambda s, m: [p["capa"] * cap_mean(bt, s, m) for bt in b]
+kc, m = 1 + (cLo + cHi) / 300, exp(rho * sdU * sdA)          # 삼각분포 평균, 판매단가로 측도를 바꾼 수요 평균
+base, c1 = npv(U(0, 1), U(0, 1), 1), npv(U(0, 1), U(0, 1), kc)
+c2, c3 = npv(U(sdU, 1), U(sdU, 1), kc), npv(U(sdU, m), U(sdU, 1), kc)
+print(round(base, 2), round(c1 - base, 2), round(c2 - c1, 2), round(c3 - c2, 2), round(c3, 2))</pre></details>
+
+      <h3><span class="xn">E2</span>단계 투자의 옵션가치는 어디서 오나: 나눠 짓는 비용과 정보의 가치</h3>
+      <p class="xq">나눠 지으면 기대 NPV가 12억원쯤 커집니다. 그런데 나눠 짓는 데는 공용 설비 선투자와 2단계 추가비용이 듭니다. 이득은 정확히 무엇에서 나오고, 2년차에 수요를 얼마나 정확히 알아야 이득이 남을까?</p>
+      <div class="xeq">관측 수요 k̂ᵤ = kᵤ · e^(σₒε − σₒ²/2),   2단계 결정 d = 1(V늘 지음(k̂) > V안 지음(k̂))
+옵션가치 = E[V_d] − E[V일괄]
+        = [max(E[V늘 지음], E[V안 지음]) − E[V일괄]]   ← 정보 없이 나눠 짓는 비용
+        + [E[V_d] − max(E[V늘 지음], E[V안 지음])]     ← 정보의 가치
+관측이 설명하는 수요 변동(로그 기준)  R² = σᵤ² ÷ (σᵤ² + σₒ²)
+같은 난수 경로에서 정책만 바꿔 짝지은 차이로 비교(표준오차 0.1~0.7억원)</div>
+      <div class="xstat" id="x-cx-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>관측 정확도에 따른 단계 투자의 옵션가치</h4><span class="muted" style="font-size: 12px"><b style="color: var(--accent)">●</b> 관측한 수요로 2단계를 정할 때 <b style="color: var(--neg)">●</b> 관측 없이 2단계를 늘 지을 때 · 같은 경로 10,000개</span></div><div class="fig-b"><div class="chart" id="x-cx-info"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>정보 없이 나눠 지으면 손해입니다.</b> 2년차에 무엇을 보든 2단계를 늘 지으면 한 번에 짓기보다 기대 NPV가 7.9억원 낮고, 아예 짓지 않으면 9.9억원 낮습니다. 공용 설비를 먼저 지어 CAPA 60%에 투자비 70%가 들고, 2단계는 20%가 더 들며, 2년 동안 CAPA가 묶이기 때문입니다. 그런데도 옵션가치가 +12.7억원인 것은 2년차 수요를 보고 고르는 정보의 가치(+20.6억원)가 이 비용을 덮기 때문입니다.</li>
+        <li><b>관측이 꽤 부정확해도 이득이 남습니다.</b> 관측 오차 σ가 0%면 +13.7억원, 10%면 +10.4억원, 20%면 +5.4억원이고 약 38%에서 이득이 사라집니다. 그때 관측은 실제 수요 변동의 13%(15² ÷ (15² + 38²))만 설명합니다. 그보다 부정확하면 잘못된 신호로 짓거나 못 지어 한 번에 짓는 편이 낫습니다.</li>
+        <li><b>2단계를 짓는 선은 관측 수요가 계획의 97.8% 이상일 때입니다</b>(다른 가정은 기본값). 2단계 결정은 행사가격이 '계획 수요의 97.8%'인 수요 콜옵션이라, 계획보다 조금 낮게 관측돼도 2단계의 증분 NPV는 플러스입니다. 투자심의에서는 이 선을 2년차 점검 기준으로 미리 정해 두면 됩니다.</li>
+        <li><b>한계:</b> 수요가 2년차에 한 번 드러나고 이후 바뀌지 않는다고 봤습니다. 수요가 해마다 새로 흔들리면 2년차 관측의 가치는 줄고, 결정을 더 늦추는 선택(최적 정지)의 가치가 생깁니다. 결정 시점을 바꿔 가며 보는 계산은 여기서 다루지 않았습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+p = dict(capex=300, years=10, taxlife=8, maint=1.5, salvage=10, capa=200, util=85, ramp1=50, ramp2=75,
+         asp=130, cr=2, uvc=58, fixed=34, wc=15, tax=24.2, rate=8)
+st = dict(share1=60, capex1=70, fixed1=85, prem2=20, year=2)               # 단계 투자 기본값
+def npv(ku, ka, kv, kf, kc, stage=None, expand=False):                     # 위 도구의 현금흐름(경로별 벡터)
+    N, r, tx = p["years"], p["rate"] / 100, p["tax"] / 100
+    c1 = max(st["share1"], st["capex1"]) / 100 if stage else 1
+    tr = [(0, p["capex"] * kc * c1)]
+    if stage and expand: tr.append((st["year"], p["capex"] * kc * (1 - c1) * (1 + st["prem2"] / 100)))
+    v, wp = -tr[0][1], 0
+    for t in range(1, N + 1):
+        full = (not stage) or (expand and t &gt; st["year"]); sh = 1 if full else st["share1"] / 100
+        bu = [p["ramp1"], p["ramp2"]][t - 1] if t &lt;= 2 else p["util"]
+        units = p["capa"] * np.minimum(sh, bu / 100 * ku)
+        rev = units * p["asp"] * ka * (1 - p["cr"] / 100) ** (t - 1) / 100
+        fx = p["fixed"] * kf * (1 if full else st["fixed1"] / 100)
+        dep = sum(a / p["taxlife"] for (s, a) in tr if s &lt; t &lt;= s + p["taxlife"])
+        inp = sum(a for (s, a) in tr if s &lt; t); spend = sum(a for (s, a) in tr if s == t)
+        ebit = rev - units * p["uvc"] * kv / 100 - fx - dep; wc = rev * p["wc"] / 100
+        f = ebit * (1 - tx) + dep - inp * p["maint"] / 100 - (wc - wp) - spend; wp = wc
+        if t == N:
+            for (s, a) in tr:
+                book = np.maximum(a - a / p["taxlife"] * min(N - s, p["taxlife"]), 0); sv = a * p["salvage"] / 100
+                f = f + sv - (sv - book) * tx
+            f = f + wc
+        v = v + f / (1 + r) ** t
+    return v
+rng, n = np.random.default_rng(2024), 200000
+ln = lambda s, z: np.exp(s * z - s * s / 2)
+z1 = rng.standard_normal(n); z2 = 0.5 * z1 + np.sqrt(0.75) * rng.standard_normal(n)
+k = (ln(0.15, z1), ln(0.06, z2), ln(0.05, rng.standard_normal(n)), ln(0.05, rng.standard_normal(n)),
+     1 + rng.triangular(-5, 0, 25, n) / 100)
+zo = rng.standard_normal(n)
+full = npv(*k); yes = npv(*k, stage=True, expand=True); no = npv(*k, stage=True, expand=False)
+print("기대 NPV", full.mean().round(1), "| 늘 2단계", (yes - full).mean().round(1), "| 2단계 안 함", (no - full).mean().round(1))
+for o in [0, 5, 10, 20, 40, 80]:                                           # 관측 오차 σ(%)별 옵션가치
+    ko = (k[0] * ln(o / 100, zo),) + k[1:]
+    go = npv(*ko, stage=True, expand=True) &gt; npv(*ko, stage=True, expand=False)
+    print(o, (np.where(go, yes, no) - full).mean().round(1))</pre></details>
+    </section>
     </div>
   </section>
 </main>
@@ -1142,6 +1246,9 @@
 })();
 </script>
 <script src="../assets/surface3d.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-capex-kit.js"></script>
 <script>
 /* NPV 3D 곡면: 정상 가동률 × 판매단가 격자의 NPV를 확률 분석과 같은 엔진(capexmc.js)으로 계산 */
 (function () {
