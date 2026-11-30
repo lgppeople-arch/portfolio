@@ -245,6 +245,99 @@
           <ul class="checks-list" id="checks-list"></ul>
           <p class="rpt-end">자료: 삼성전자 사업보고서(제57기, 2026년 3월 10일 공시), 삼성전자 반기보고서(제58기 반기, 2026년 8월 14일 공시), 전자공시시스템(dart.fss.or.kr). 쪽수는 각 공시 PDF 아래쪽에 표시된 쪽 번호입니다. 2026년 상반기를 1년으로 환산한 값은 단순히 두 배 한 것이며 전망이 아닙니다. 시가총액은 반기보고서의 6월 30일 보통주 종가와 우선주 6월 평균 주가로 계산한 근사치입니다. 이 리포트는 공시 분석 연습과 포트폴리오를 위해 만든 것으로 투자 권유가 아니며, 회사의 공식 견해와 관계없습니다.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>위 리포트의 부문 이익, 비용 구조, DuPont 분해를 벡터와 회귀로 다시 썼습니다. 수식은 그대로 따라 계산할 수 있게 적었고, 각 분석 끝에 같은 결과를 내는 Python 코드를 접어 두었습니다. 그림의 숫자는 이 페이지가 공시 숫자(<code>assets/data/samsung.js</code>)로 브라우저에서 직접 계산한 값입니다.</p>
+
+          <h3><span class="xn">E1</span>84.8조원은 어디서 왔나: 부문 이익 변화의 중간점 분해</h3>
+          <p class="xq">2025년 2분기 4.7조원이던 영업이익이 1년 뒤 89.5조원이 됐습니다. 이 변화 가운데 얼마가 '매출이 커져서'이고 얼마가 '같은 매출에서 더 많이 남겨서'일까?</p>
+          <div class="xeq">r, m ∈ ℝ⁴              부문별 매출 벡터와 영업이익률 벡터 (DX, DS, SDC, 하만)
+OP = rᵀ m = Σₛ rₛ mₛ      영업이익 = 매출과 이익률의 내적 (부문 간 내부거래 조정의 영업이익은 0)
+Δ(rₛ mₛ) = Δrₛ · m̄ₛ + r̄ₛ · Δmₛ     m̄ = (m₀ + m₁) ÷ 2, r̄ = (r₀ + r₁) ÷ 2  (교차항 없이 정확히 맞음)
+ΔOP = Δrᵀ m̄  +  r̄ᵀ Δm
+      매출 효과    이익률 효과</div>
+          <div class="xstat" id="x-ss-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>부문별 영업이익 변화의 분해 (2025년 2분기 → 2026년 2분기, 조원)</h4></div><div class="fig-b"><div class="chart" id="x-ss-split"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>DS 한 부문이 전사 변화의 105%입니다.</b> 매출 효과 +35.5조원, 이익률 효과 +53.4조원으로 이익률 쪽이 더 큽니다. 같은 매출에서 남는 몫이 1.3%에서 69.9%로 뛴 것이 매출이 4.6배 된 것보다 이익에 더 크게 작용했습니다.</li>
+            <li><b>DX는 매출 효과가 거의 0인데 이익률 효과가 −4.3조원입니다.</b> 매출은 4.5조원 늘었지만 이익률이 7.6%에서 −1.7%로 내려갔습니다. 본문에서 본 '메모리 가격 상승이 스마트폰·TV에는 원가 부담'이 숫자로 이렇게 찍힙니다. SDC와 하만은 양쪽 모두 ±0.1조원 수준입니다.</li>
+            <li><b>한계:</b> 메모리는 가격이 오르면 매출과 이익률이 함께 오릅니다. 그래서 이 분해의 '매출 효과'에도 가격 효과가 섞여 있고, 판매량과 가격을 나누려면 공시에 없는 출하량 자료가 필요합니다. 중간점 분해는 순서에 따라 답이 달라지지 않는 대신, 두 효과를 나누는 하나의 약속일 뿐 인과를 뜻하지 않습니다. 부문 합과 전사 숫자의 차이 0.02조원은 반올림입니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 2025년 2분기, 2026년 2분기 부문 매출·영업이익 (조원, 반기보고서 127쪽)
+seg = ["DX", "DS", "SDC", "Harman"]
+r0 = np.array([43.570, 27.875, 6.380, 3.830]); op0 = np.array([3.326, 0.350, 0.473, 0.484])
+r1 = np.array([48.022, 127.516, 7.485, 4.568]); op1 = np.array([-0.819, 89.196, 0.681, 0.415])
+m0, m1 = op0 / r0, op1 / r1
+scale = (r1 - r0) * (m0 + m1) / 2          # 매출 효과
+rate = (r0 + r1) / 2 * (m1 - m0)            # 이익률 효과
+assert np.allclose(scale + rate, op1 - op0)  # 교차항 없이 정확히 맞음
+print(dict(zip(seg, scale.round(2))), dict(zip(seg, rate.round(2))), (scale + rate).sum().round(2))</pre></details>
+
+          <h3><span class="xn">E2</span>비용은 매출을 얼마나 따라왔나: 고정비·변동비 회귀와 구조 변화</h3>
+          <p class="xq">분기 매출이 65조원에서 171조원으로 늘 때 비용(매출 − 영업이익)은 얼마나 늘었나? 그 기울기로 손익분기점과 영업 레버리지를 말할 수 있을까?</p>
+          <div class="xeq">cₜ = F + v · rₜ + εₜ          c: 분기 비용 = 매출 − 영업이익, r: 분기 매출 (조원)
+[c₁ … c₇]ᵀ = X [F v]ᵀ + ε,   X = [1  r]  (7 × 2)
+[F̂ v̂]ᵀ = (XᵀX)⁻¹ Xᵀ c          F̂: 매출과 무관한 분기 비용, v̂: 매출 1조원당 비용
+손익분기 매출 = F̂ ÷ (1 − v̂)     영업 레버리지 = (1 − v̂) · r ÷ OP  (매출 1% → 영업이익 몇 %)
+점 7개: 2023·2024 분기 평균, 2025년 1·2분기, 2025년 하반기 분기 평균, 2026년 1·2분기</div>
+          <div class="xstat" id="x-ss-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>분기 매출과 비용</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>7개 점 전체 회귀</span><span><i class="key-line" style="background: var(--input)"></i>2026년을 뺀 5개 점 회귀</span></div></div><div class="fig-b"><div class="chart" id="x-ss-cost"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>2025년까지의 점(파랑)은 매출 1조원당 비용 0.43조원의 가파른 선 위에 있습니다.</b> 이 선을 2026년 2분기 매출 171.5조원까지 늘리면 비용이 약 110조원이어야 하는데 실제는 82.0조원으로, 약 28조원 아래에 있습니다.</li>
+            <li><b>2026년 두 점(구리색)이 기울기를 0.14로 눕힙니다.</b> 매출 증가가 출하량이 아니라 가격에서 왔기 때문에, 더 많이 만들 때 드는 원가가 따라 늘지 않았습니다. 그래서 7개 점 전체의 '변동비율 0.14'는 원가 구조라기보다 가격 급등이 만든 모양이고, 여기서 나온 손익분기 매출 68조원/분기도 가격이 내려가면 맞지 않습니다.</li>
+            <li><b>영업 레버리지 1.64는 정점 근처의 값입니다.</b> 이익률 52%에서는 매출 1% 변화가 영업이익 약 1.6% 변화로 이어지는 정도지만, 이익이 작던 2025년 2분기에는 같은 계산이 훨씬 큰 값이 됩니다. 사이클 아래쪽에서 이익이 크게 흔들리는 이유입니다.</li>
+            <li><b>한계:</b> 점이 7개뿐이고 연평균·반기평균·분기 값을 섞었습니다. 비용에는 이익에 연동된 성과급(상반기 급여 2배)과 주식보상이 들어 있어 '고정비'도 호황에 함께 늘었습니다. 구조 변화(2026년 전후)가 뚜렷해 하나의 직선으로 비용 구조를 말하기는 어렵습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 분기 환산 매출·영업이익 (조원): 연간 ÷ 4, 1분기 = 상반기 − 2분기, 하반기 ÷ 2
+rev = np.array([258.935/4, 300.871/4, 153.707-74.566, 74.566, (333.606-153.707)/2, 305.373-171.499, 171.499])
+op  = np.array([  6.567/4,  32.726/4,  11.361- 4.676,  4.676, ( 43.601- 11.361)/2, 146.725- 89.492,  89.492])
+cost = rev - op
+
+def fit(r, c):
+    X = np.column_stack([np.ones(len(r)), r])
+    b = np.linalg.solve(X.T @ X, X.T @ c)
+    e = c - X @ b
+    return b, 1 - e @ e / ((c - c.mean()) @ (c - c.mean()))
+
+(F, v), r2 = fit(rev, cost)
+(F0, v0), _ = fit(rev[:5], cost[:5])        # 2026년 제외
+print(f"v={v:.2f} F={F:.1f} R2={r2:.2f} | 2026 제외 v={v0:.2f} F={F0:.1f}")
+print("손익분기", F / (1 - v), "영업 레버리지(2Q26)", (1 - v) * rev[-1] / op[-1])
+print("2025까지의 선으로 본 2Q26 비용", F0 + v0 * rev[-1], "실제", cost[-1])</pre></details>
+
+          <h3><span class="xn">E3</span>ROE를 끌어올린 것: DuPont 세 인수의 로그 분해</h3>
+          <p class="xq">본문의 DuPont 그림은 세 인수를 나란히 보여 줍니다. ROE 변화 가운데 이익률, 회전율, 레버리지가 각각 몇 %를 설명하는지 한 숫자로 나눌 수 있을까?</p>
+          <div class="xeq">ROE = (NI ÷ 매출) × (매출 ÷ 평균 자산) × (평균 자산 ÷ 평균 자본) = m · t · l
+ln ROE = ln m + ln t + ln l                       곱을 로그로 바꾸면 합이 된다
+Δln ROE = Δln m + Δln t + Δln l                  기간 사이 변화도 정확히 더해진다
+인수 k의 몫 = Δln fₖ ÷ Δln ROE                  (2026년은 상반기 순이익·매출 ×2)</div>
+          <div class="xstat" id="x-ss-e3-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>ROE 로그 변화의 인수별 몫</h4><span class="muted" style="font-size: 12px">0.1 ≈ 10.5% 증가</span></div><div class="fig-b"><div class="chart" id="x-ss-roe"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>2024 → 2025년에는 순이익률이 거의 전부(93%)입니다.</b> 회전율은 약간 내려갔고(−0.005), 레버리지는 조금 올랐습니다.</li>
+            <li><b>2025 → 2026년(상반기 ×2)에는 Δln ROE가 1.47, ROE로는 약 4.3배</b>이고 순이익률이 72%, 총자산회전율이 27%, 재무레버리지가 1%를 설명합니다. 본문 그림의 '레버리지가 아니라 이익률'을 숫자로 확인한 것이고, 덧붙여 매출이 자산보다 빨리 늘어 회전율도 4분의 1 이상을 보탰다는 점이 보입니다.</li>
+            <li><b>한계:</b> 로그 분해는 세 인수의 변화가 작을 때 비율 변화와 거의 같지만, 이번처럼 크게 변하면 '몫'은 로그 척도에서의 몫입니다. 상반기 ×2 환산은 정점을 1년으로 늘린 값이라 2026년 ROE가 그대로 유지된다는 뜻이 아닙니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 조원. 2026은 상반기 순이익·매출 ×2, 자산·자본은 기초·기말 평균
+ni  = {"2024": 34.451, "2025": 45.207, "2026": 118.850 * 2}
+rev = {"2024": 300.871, "2025": 333.606, "2026": 305.373 * 2}
+ta  = {"2023": 455.906, "2024": 514.532, "2025": 566.942, "2026": 759.481}
+te  = {"2023": 363.678, "2024": 402.192, "2025": 436.320, "2026": 579.310}
+prev = {"2024": "2023", "2025": "2024", "2026": "2025"}
+
+def factors(y):
+    aA, aE = (ta[prev[y]] + ta[y]) / 2, (te[prev[y]] + te[y]) / 2
+    return np.array([ni[y] / rev[y], rev[y] / aA, aA / aE])   # m, t, l
+
+for a, b in [("2024", "2025"), ("2025", "2026")]:
+    d = np.log(factors(b) / factors(a))
+    print(a, "→", b, "ROE", factors(a).prod().round(3), "→", factors(b).prod().round(3),
+          "Δln", d.round(3), "몫", (d / d.sum()).round(2))</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -274,6 +367,10 @@
 <script src="../assets/data/samsung.js"></script>
 <script src="../assets/checks.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-samsung.js"></script>
 <script>
 (function () {
   "use strict";
