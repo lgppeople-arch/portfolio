@@ -991,6 +991,10 @@
         const two = 0.5 * (Math.log(14 / 10) + Math.log(11 / 7));
         add(G, "잔고 다리 섀플리: 두 흐름이면 몫 = 두 순서의 평균, 몫의 합 = ln(B₁ ÷ B₀)(수주잔고 다리에서도)", bs && near(bs.phi[0], two, 1e-12) && near(bs.phi[0] + bs.phi[1], Math.log(11 / 10), 1e-12) && (!bl || (bt && near(bt.phi.reduce((a, b) => a + b, 0), Math.log(bl.close / bl.open), 1e-12))), bt ? "합병 몫 " + (bt.phi[0] * 100).toFixed(1) + "%p" : "");
       }
+      {
+        const b0 = [150, 0.5, 0.5, 100], lnG = (u) => { const p = b0.map((v, i) => v * Math.exp(u[i])); return Math.log(p[0] / p[1] / (1 - p[2]) - p[3]); }, el = XM.gradient(lnG, [0, 0, 0, 0], 1e-5), Rr = 600, Gg = 500;
+        add(G, "읽기 노트 Expert: 필요 매출 R = C ÷ s ÷ (1 − m)의 간극 탄력성(수치 기울기) = [R/G, −R/G, (R/G)·m/(1−m), −A/G]", [Rr / Gg, -Rr / Gg, Rr / Gg, -100 / Gg].every((v, i) => near(el[i], v, 1e-6)), el.map((v) => v.toFixed(2)).join(" · "));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");

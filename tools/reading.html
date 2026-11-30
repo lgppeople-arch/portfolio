@@ -255,6 +255,75 @@
           </ul>
           <p class="rpt-end">요약과 인사이트는 원문을 읽고 제 말로 다시 쓴 것이며, 원문 문장을 옮기지 않았습니다. SemiAnalysis 글은 일부가 유료라 공개된 부분과 공개 요약을 기준으로 정리했습니다. 숫자는 각 원문 또는 원문을 인용한 공개 자료 기준이고, 전력 비교 그래프의 GW 환산은 제가 계산했습니다. 각 저자의 견해이며 이 사이트의 투자 의견이 아닙니다.</p>
         </section>
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>글에 적힌 숫자 몇 개만으로도 계산해 볼 것이 있습니다. 전력 전망을 같은 로그 눈금에 놓아 '얼마나 빨리 크는가'로 비교하고, 세쿼이아의 6,000억 달러 계산이 어느 가정에 얼마나 기대는지 기울기로 잽니다. 숫자는 위 글별 노트에 적힌 값만 썼고, 이 페이지가 브라우저에서 직접 계산합니다. 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>전망마다 얼마나 빨리 크나: 로그 선형 경로와 두 배 기간</h3>
+          <p class="xq">IEA, SemiAnalysis, Aschenbrenner는 서로 다른 대상(세계 소비, IT 용량, 단일 클러스터)을 말하지만, 연 증가율로 바꾸면 한 줄에 놓고 비교할 수 있습니다. 각 전망은 1년에 몇 %씩 크는 경로이고, 단일 클러스터가 세계 데이터센터 전체에 견줄 만해지는 것은 언제일까?</p>
+          <div class="xeq">ln Pₛ(t) = aₛ + gₛ t                              전망 s의 로그 선형 경로 (P: 평균 전력 GW, TWh ÷ 8.76)
+gₛ = [ ln Pₛ(t₁) − ln Pₛ(t₀) ] ÷ (t₁ − t₀)            연 증가율(로그),  두 배 기간 = ln 2 ÷ gₛ
+클러스터 ÷ 세계(t) = exp[ (a_c − a_IEA) + (g_c − g_IEA) t ]  두 경로의 비율도 로그 선형</div>
+          <div class="xstat" id="x-rd-e1-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>전력 전망의 로그 경로</h4><span class="muted" style="font-size: 12px"><b style="color: var(--mark-muted)">●</b> 세계 데이터센터(IEA) <b style="color: var(--input)">●</b> IT 용량(SemiAnalysis) <b style="color: var(--accent)">●</b> 단일 클러스터(Aschenbrenner) <b style="color: var(--pos)">●</b> 단일 캠퍼스(Epoch). 세로 막대 = 범위</span></div><div class="fig-b"><div class="chart" id="x-rd-path"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>구간별 연 증가율과 두 배 기간</h4><span class="muted" style="font-size: 12px">괄호 = 두 배 걸리는 햇수</span></div><div class="fig-b"><div class="chart" id="x-rd-g"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>세 전망의 속도는 자릿수가 다릅니다.</b> IEA의 세계 데이터센터는 연 13.7%(두 배 5.1년), SemiAnalysis의 IT 용량은 22.4%(3.1년), Aschenbrenner의 단일 클러스터는 115%(0.6년)입니다. 로그 눈금에서 기울기가 곧 증가율이라, 클러스터 선만 홀로 가파릅니다.</li>
+            <li><b>SemiAnalysis의 두 숫자는 글의 서술과 맞습니다.</b> 49GW → 96GW를 3년으로 나누면 연 22.4%로, 글이 말한 '연 12~15%에서 25% 수준으로'의 상단에 가깝습니다.</li>
+            <li><b>단일 클러스터 ÷ 세계 데이터센터는 2026년 1.6%, 2028년 12%, 2030년 93%입니다.</b> 상단 시나리오가 맞으려면 2030년에는 클러스터 하나가 IEA 기준 전망의 세계 데이터센터 전력과 맞먹어야 한다는 뜻으로, 본문 '같은 단위로 놓고 본 전력 전망'의 관찰을 경로로 확인한 것입니다.</li>
+            <li><b>IEA 경로는 꺾입니다.</b> 2030년 뒤 기준 시나리오(1,200TWh)까지는 연 4.8%로, 앞 6년의 3분의 1 속도입니다. 2035년 범위(700~1,700TWh)는 그 꺾임 자체가 불확실하다는 뜻입니다.</li>
+            <li><b>한계:</b> 대상이 서로 다른 숫자(소비량 평균 전력, 설비 용량, 단일 클러스터)를 같은 눈금에 놓은 비교라 정확한 비율이 아니라 규모 감각입니다. 두세 점을 잇는 경로라 중간 연도의 값은 보간입니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산</summary><pre>from math import exp, log as ln
+
+H = 8.76                                     # TWh ÷ 8,760시간 → 평균 GW
+iea = [(2024, 415 / H), (2030, 945 / H), (2035, 1200 / H)]
+sa = [(2023, 49), (2026, 96)]
+la = [(2022, 0.01), (2026, 1), (2028, 10), (2030, 100)]
+
+g = lambda p, q: (ln(q[1]) - ln(p[1])) / (q[0] - p[0])
+rates = {"IEA 24→30": g(*iea[:2]), "IEA 30→35": g(*iea[1:]), "SA 23→26": g(*sa), "LA 26→30": g(la[1], la[3])}
+for k, v in rates.items():
+    print(k, round(100 * v, 1), "%/년, 두 배", round(ln(2) / v, 1), "년")
+
+P_iea = lambda t: iea[0][1] * exp(rates["IEA 24→30"] * (t - 2024))
+print([(t, round(100 * p / P_iea(t), 1)) for t, p in la[1:]])</pre></details>
+
+          <h3><span class="xn">E2</span>6,000억 달러 질문은 어느 가정에 기대나: 필요 매출의 탄력성</h3>
+          <p class="xq">세쿼이아의 계산은 엔비디아 데이터센터 매출 C에 2(GPU는 총비용의 절반)와 2(최종 사용자 마진 50%)를 곱합니다. 두 '2'가 조금만 달라도 필요 매출은 얼마나 바뀔까? 그리고 AI 매출이 늘면 간극은 얼마나 빨리 줄어들까?</p>
+          <div class="xeq">R = C ÷ s ÷ (1 − m)        C = $150B(연환산),  s = GPU의 총비용 비중 0.5,  m = 최종 사용자 마진 0.5
+G = R − A                   A = 이미 있는 AI 매출(간극 약 $500B에서 역산한 $100B)
+εθ = ∂ ln G ÷ ∂ ln θ  =  [ R ÷ G,  −R ÷ G,  (R ÷ G) · m ÷ (1 − m),  −A ÷ G ]   θ = (C, s, m, A), 기울기는 중심 차분</div>
+          <div class="xstat" id="x-rd-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>GPU 비중 × 마진별 필요 매출(기준 대비 %)</h4></div><div class="fig-b"><div class="chart" id="x-rd-grid"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>간극 G의 탄력성</h4><span class="muted" style="font-size: 12px">가정이 1% 바뀌면 간극이 몇 % 바뀌나</span></div><div class="fig-b"><div class="chart" id="x-rd-el"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>두 '2'를 30~70% 사이에서 바꾸면 필요 매출은 $306B에서 $1,667B까지 다섯 배 넘게 벌어집니다.</b> 격자의 오른쪽 위(GPU 비중이 크고 마진이 낮음)가 가장 작고, 왼쪽 아래(GPU 비중이 작고 마진이 높음)가 가장 큽니다. 6,000억이라는 한 숫자보다 이 폭이 질문의 실체입니다.</li>
+            <li><b>간극은 C, s, m에 각각 1.2배로 반응하고, AI 매출 A에는 −0.2로만 반응합니다.</b> AI 매출이 10% 늘어도 간극은 2%밖에 줄지 않지만, 엔비디아 매출이 10% 늘면 간극이 12% 커집니다. 공급자 매출이 계속 크는 동안에는 간극이 저절로 닫히지 않는 구조입니다.</li>
+            <li><b>재무기획의 회수 분석과 같은 틀입니다.</b> 필요 매출 = 투자 ÷ (설비 비중) ÷ (1 − 목표 마진)이고, 탄력성이 1보다 큰 이유는 간극이 두 큰 숫자의 차이이기 때문입니다. 투자심의에서도 '필요 매출'보다 '간극'을 보고할 때 가정 민감도가 커진다는 점을 함께 적어야 합니다.</li>
+            <li><b>한계:</b> C = $150B와 A = $100B는 글의 6,000억·5,000억에서 거꾸로 구한 값이고, 30~70% 격자는 민감도를 보이기 위한 예시 범위입니다. 칩의 감가상각 기간(몇 년에 나눠 회수하나)은 이 식에 없어, 연간 매출과 누적 투자를 직접 비교하는 데는 한계가 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+
+base = dict(C=150.0, s=0.5, m=0.5, A=100.0)      # 십억 달러
+R = lambda p: p["C"] / p["s"] / (1 - p["m"])
+
+def ln_gap(u):
+    p = {k: base[k] * np.exp(u[i]) for i, k in enumerate(base)}
+    return np.log(R(p) - p["A"])
+
+h = 1e-5
+el = [(ln_gap(np.eye(4)[i] * h) - ln_gap(-np.eye(4)[i] * h)) / (2 * h) for i in range(4)]
+print(R(base), np.round(el, 2))                  # 600, [1.2, -1.2, 1.2, -0.2]
+
+v = [0.3, 0.4, 0.5, 0.6, 0.7]
+grid = np.array([[R(dict(base, s=s, m=m)) / R(base) - 1 for s in v] for m in v]) * 100
+print(grid.round(0))</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -282,6 +351,10 @@
 
 <script src="../assets/fin.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-reading.js"></script>
 <script>
 (function () {
   "use strict";
