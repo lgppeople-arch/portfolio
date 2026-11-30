@@ -88,16 +88,18 @@
     ["아날로그·전력·차량", "전력관리·MCU·센서·SiC", [["TI", "us", "텍사스"], ["ADI", "us", "아날로그디바이스"], ["마이크로칩", "us"], ["NXP", "us"], ["온세미", "us"], ["모놀리식파워", "us"], ["인피니언·ST", "eu", "인피니언"], ["르네사스", "jp", "르네사스"], ["DB하이텍", "kr"]]],
     ["파운드리", "위탁 생산(첨단·성숙 공정)", [["TSMC", "tw"], ["UMC", "tw"], ["VIS·PSMC", "tw", "뱅가드"], ["인텔", "us"], ["글로벌파운드리스", "us"], ["삼성전자", "kr"], ["DB하이텍", "kr"]]],
     ["메모리", "D램·HBM·낸드", [["삼성전자", "kr"], ["SK하이닉스", "kr"], ["마이크론", "us"], ["샌디스크", "us"], ["난야·윈본드", "tw", "난야"], ["키옥시아", "jp", "키옥시아"]]],
-    ["노광·마스크", "EUV 노광, 감광 공정, 마스크와 그 검사", [["ASML", "eu"], ["도쿄일렉트론", "jp"], ["레이저텍", "jp", "레이저텍"], ["에스앤에스텍", "kr"]]],
+    ["노광·마스크", "EUV 노광, 감광 공정, 마스크와 그 검사", [["ASML", "eu"], ["도쿄일렉트론", "jp"], ["레이저텍", "jp", "레이저텍"], ["에스앤에스텍", "kr"], ["에프에스티", "kr"]]],
     ["증착", "CVD·ALD·PECVD·에피", [["어플라이드", "us", "어플라이드"], ["램리서치", "us"], ["ASMI", "eu", "ASM 인터내셔널"], ["도쿄일렉트론", "jp"], ["고쿠사이", "jp", "고쿠사이"], ["원익IPS", "kr"], ["주성엔지니어링", "kr"], ["유진테크", "kr"], ["테스", "kr"]]],
-    ["식각·세정·열처리", "식각, 세정, 어닐링", [["램리서치", "us"], ["어플라이드", "us", "어플라이드"], ["도쿄일렉트론", "jp"], ["스크린", "jp", "스크린"], ["테스", "kr"], ["HPSP", "kr"]]],
+    ["식각·세정·CMP·열처리", "식각, 세정, 평탄화(CMP), 어닐링", [["램리서치", "us"], ["어플라이드", "us", "어플라이드"], ["도쿄일렉트론", "jp"], ["스크린", "jp", "스크린"], ["테스", "kr"], ["HPSP", "kr"], ["케이씨텍", "kr"]]],
     ["계측·검사", "패턴·결함 검사, 원자현미경", [["KLA", "us"], ["레이저텍", "jp", "레이저텍"], ["파크시스템스", "kr"], ["넥스틴", "kr"]]],
-    ["테스트", "테스트 장비·소켓·핸들러·테스트 하우스", [["테라다인", "us"], ["어드밴테스트", "jp"], ["KYEC", "tw", "KYEC"], ["리노공업", "kr"], ["ISC", "kr"], ["테크윙", "kr"]]],
+    ["테스트", "테스트 장비·소켓·핸들러·테스트 하우스", [["테라다인", "us"], ["어드밴테스트", "jp"], ["KYEC", "tw", "KYEC"], ["리노공업", "kr"], ["ISC", "kr"], ["테크윙", "kr"], ["와이씨", "kr"]]],
     ["패키징·본딩·절단", "HBM 적층 본딩, 웨이퍼 절단·연삭, 후공정 위탁", [["한미반도체", "kr"], ["이오테크닉스", "kr"], ["하나마이크론", "kr"], ["BESI", "eu", "BESI"], ["디스코", "jp", "디스코"], ["ASE·PTI", "tw", "ASE"], ["앰코", "us"]]],
-    ["소재·부품", "웨이퍼, 감광액, 공정 화학, 소모성 부품, 기판", [["신에츠·섬코", "jp", "신에츠"], ["도쿄오카", "jp", "도쿄오카"], ["글로벌웨이퍼스", "tw", "글로벌웨이퍼스"], ["엔테그리스", "us"], ["솔브레인", "kr"], ["동진쎄미켐", "kr"], ["한솔케미칼", "kr"], ["티씨케이", "kr"], ["하나머티리얼즈", "kr"]]]
+    ["소재·부품", "웨이퍼, 감광액, 공정 화학·전구체, 소모성 부품, 진공펌프·플라즈마 전원, 기판", [["신에츠·섬코", "jp", "신에츠"], ["도쿄오카", "jp", "도쿄오카"], ["글로벌웨이퍼스", "tw", "글로벌웨이퍼스"], ["엔테그리스", "us"], ["솔브레인", "kr"], ["동진쎄미켐", "kr"], ["한솔케미칼", "kr"], ["디엔에프", "kr"], ["티씨케이", "kr"], ["하나머티리얼즈", "kr"], ["엘오티베큠", "kr"], ["뉴파워프라즈마", "kr"]]]
   ];
   const REG = [["us", "미국", "--input"], ["tw", "대만", "--pos"], ["kr", "한국", "--accent"], ["jp", "일본", "--violet"], ["eu", "유럽", "--total"]];
   const REGN = {}; REG.forEach((r) => { REGN[r[0]] = r[1]; });
+  /* 삼성전자가 지분을 가진 회사(2024 사업보고서 타법인출자 현황을 정리한 IB토마토 2025.4.9 기사) → 칩에 표시 */
+  const SEC_STAKE = { "솔브레인": 1, "동진쎄미켐": 1, "에스앤에스텍": 1, "원익IPS": 1, "케이씨텍": 1, "엘오티베큠": 1, "뉴파워프라즈마": 1, "와이씨": 1, "디엔에프": 1, "에프에스티": 1 };
   let techReg = "all";
   function drawTech() {
     const host = $("tech-map"); if (!host) return;
@@ -113,7 +115,8 @@
       const chips = el("div", { class: "tchips" });
       t[2].forEach((c) => {
         const on = techReg === "all" || techReg === c[1];
-        const b = el("button", { type: "button", class: "tchip r-" + c[1] + (on ? "" : " dim"), "aria-label": c[0] + "(" + REGN[c[1]] + ") 설명으로 이동" }, [c[0], el("small", { text: REGN[c[1]] })]);
+        const st = SEC_STAKE[c[0]] ? " · 삼성 지분" : "";
+        const b = el("button", { type: "button", class: "tchip r-" + c[1] + (on ? "" : " dim") + (st ? " stake" : ""), "aria-label": c[0] + "(" + REGN[c[1]] + st + ") 설명으로 이동" }, [c[0], el("small", { text: REGN[c[1]] + st })]);
         b.addEventListener("click", () => goCo(c[0], c[1], c[2]));
         chips.appendChild(b);
       });
@@ -122,7 +125,14 @@
     });
   }
   function goCo(name, reg, q) {
-    if (reg === "kr") { if (window.SEMI_FOCUS) window.SEMI_FOCUS(name); return; }
+    if (reg === "kr") {
+      const inKr = D && D.cos.some((x) => x.name === name);
+      if (inKr && window.SEMI_FOCUS) { window.SEMI_FOCUS(name); return; }
+      const row = document.querySelector("#stake-tb tr[data-co='" + name + "']");
+      document.querySelectorAll("#stake-tb tr.on").forEach((r) => r.classList.remove("on"));
+      if (row) { row.classList.add("on"); row.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      return;
+    }
     $("co-q").value = q || name; $("co-q").dataset.name = "1";
     document.querySelectorAll("#co-reg button").forEach((y) => y.setAttribute("aria-pressed", y.dataset.r === "all" ? "true" : "false"));
     drawCos();

@@ -65,6 +65,8 @@
   .tchip small { font-size: 10px; color: var(--muted); }
   .tchip:hover { background: var(--tab); }
   .tchip.dim { opacity: 0.35; }
+  .tchip.stake { box-shadow: inset 0 -2px 0 var(--accent); }
+  #stake-tb { min-width: 760px; } #stake-tb tbody th { white-space: nowrap; } #stake-tb tr.on th, #stake-tb tr.on td { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
   .r-us { border-left-color: var(--input) !important; } .r-tw { border-left-color: var(--pos) !important; } .r-kr { border-left-color: var(--accent) !important; } .r-jp { border-left-color: var(--violet) !important; } .r-eu { border-left-color: var(--total) !important; }
   .tlgd { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); }
   .tlgd i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border-left: 10px solid; }
@@ -208,6 +210,30 @@
           </div>
         </section>
 
+        <section id="s-stake" data-toc="고객이 지분을 넣은 공급사">
+          <h2>고객이 지분을 넣은 공급사: 삼성전자의 소부장 지분</h2>
+          <p>삼성전자는 2017년부터 국내 소재·부품·장비 협력사에 직접 지분을 넣어 왔고, 일본의 수출 규제(2019.7) 뒤인 2020년 하반기에 집중했습니다. 대부분 5~12%로 경영권에는 닿지 않는 대신, 공급을 안정시키고 공정 로드맵을 함께 가져가는 '전략 파트너' 수준입니다(뉴스스페이스 2026.6.12). 아래 지분율은 삼성전자 2024 사업보고서의 타법인출자 현황을 정리한 보도 기준이고, 투자 금액은 각 회사의 유상증자 공시·보도 기준입니다. 위 기술·분야 지도의 칩에도 '삼성 지분'을 표시했고, 칩을 누르면 이 표의 해당 행으로 옵니다.</p>
+          <div class="tw" role="region" aria-label="삼성전자가 지분을 가진 국내 반도체 상장사" tabindex="0"><table class="pick" id="stake-tb">
+            <thead><tr><th scope="col">회사</th><th scope="col">칸 · 제품</th><th scope="col">투자 시점 · 규모(공시·보도)</th><th scope="col">삼성 지분(2024 말)</th></tr></thead>
+            <tbody>
+              <tr data-co="와이씨"><th scope="row">와이씨<small>옛 와이아이케이</small></th><td>메모리 웨이퍼 테스트 장비</td><td class="n">2020.7 · 473억 원</td><td class="n">11.7%</td></tr>
+              <tr data-co="에스앤에스텍"><th scope="row">에스앤에스텍</th><td>블랭크 마스크(EUV용 포함)</td><td class="n">2020.7 · 659억 원</td><td class="n">8.0%</td></tr>
+              <tr data-co="엘오티베큠"><th scope="row">엘오티베큠</th><td>건식 진공펌프</td><td class="n">2020.11 · 190억 원(증자 뒤 8%)</td><td class="n">7%</td></tr>
+              <tr data-co="솔브레인"><th scope="row">솔브레인</th><td>식각액 등 공정 화학</td><td class="n">2017(보도, 공시 금액 확인 필요)</td><td class="n">5.6%</td></tr>
+              <tr data-co="케이씨텍"><th scope="row">케이씨텍</th><td>CMP·세정 장비, 연마제</td><td class="n">2020.11 · 207억 원</td><td class="n">5% 미만</td></tr>
+              <tr data-co="뉴파워프라즈마"><th scope="row">뉴파워프라즈마</th><td>플라즈마 전원(RF)</td><td class="n">2020.11 · 약 127억 원</td><td class="n">5% 미만</td></tr>
+              <tr data-co="동진쎄미켐"><th scope="row">동진쎄미켐</th><td>감광액(포토레지스트)</td><td class="n">2017.10 · 251억 원(사모 증자)</td><td class="n">5% 미만</td></tr>
+              <tr data-co="원익IPS"><th scope="row">원익IPS<small>원익홀딩스도 5% 미만</small></th><td>증착 장비</td><td class="n">2016 말 9%(보도)</td><td class="n">5% 미만</td></tr>
+              <tr data-co="디엔에프"><th scope="row">디엔에프<small>2026 솔브레인 종속회사 편입</small></th><td>박막 전구체</td><td class="n">–</td><td class="n">5% 미만</td></tr>
+              <tr data-co="에프에스티"><th scope="row">에프에스티</th><td>펠리클(마스크 보호막)·칠러</td><td class="n">–</td><td class="n">5% 미만</td></tr>
+            </tbody></table></div>
+          <div class="notecards">
+            <div class="notecard"><span class="n">읽는 법</span><b>지분은 '이 공정은 국내에서 꼭 확보한다'는 표시</b><p>투자처를 공정 순서로 놓으면 소재(감광액·식각액·전구체) → 마스크·펠리클 → 증착 → CMP·세정 → 진공·플라즈마 → 테스트까지 대부분의 단계에 하나씩 있습니다. 2017년 소재(감광액·식각액)에서 시작해, 수출 규제(2019) 뒤 2020년 7월 EUV 마스크·메모리 테스트, 11월 CMP 장비와 장비 핵심 부품(진공펌프·플라즈마 전원)으로 넓혔습니다.</p><p class="q">공급사 입장에선 안정적 물량과 로드맵 공유를 얻는 대신 한 고객 의존이 더 짙어질 수 있습니다. 다른 고객(하이닉스·해외) 매출 비중을 함께 봅니다.</p></div>
+            <div class="notecard"><span class="n">재무</span><b>고객의 지분은 고객의 재무제표에도 잡힌다</b><p>삼성전자는 이런 전략적 지분을 공정가치로 평가하고, 평가손익은 주로 순이익이 아닌 기타포괄손익(자본)으로 잡습니다. 메모리 불황기였던 2024년에는 투자한 반도체 기업 주가가 줄줄이 내려 약 1,600억 원의 평가손실이 났다고 보도됐습니다(IB토마토 2025.4.9). 반대로 2026년 호황에서는 평가이익이 쌓입니다.</p><p class="q">공급사 주가는 고객의 투자 계획과 같이 움직이므로, 고객 입장에서는 업황에 대한 이중 노출이 됩니다.</p></div>
+          </div>
+          <p class="muted" style="font-size:13px">기사(뉴스스페이스)가 함께 꼽은 SFA는 위 보도의 2024 말 목록에서 확인되지 않아 넣지 않았습니다. 동진쎄미켐의 2017년 투자는 기사에 480억~500억 원으로 나오지만 공시 요약은 251억 원이라 공시 값을 적었습니다. 지분율 '5% 미만'은 사업보고서가 세부를 따로 밝히지 않은 경우입니다. 작성자와 이해관계가 있을 수 있는 회사는 목록에 있더라도 넣지 않았습니다(이름 생략). 정확한 값은 DART의 삼성전자 사업보고서(타법인출자 현황)와 각 회사 증자 공시로 확인해야 합니다.</p>
+        </section>
+
         <section id="s-ins" data-toc="인사이트" data-group="해석">
           <h2>인사이트: 표에서 읽히는 것</h2>
           <div class="notecards">
@@ -241,6 +267,7 @@
             <li>해외 기업 숫자: 마이크론 2026 회계연도 3분기 실적, 브로드컴 2026 회계연도 2분기 실적 발표, 마벨 2027 회계연도 2분기 자료, 인텔 2026년 2분기 실적(위 기사 인용), Mercury Research 2Q26 서버 CPU 점유율</li>
             <li>HBM 고객 구성: <a href="https://kr.investing.com/news/stock-market-news/article-1943201" rel="noopener">UBS 2027 HBM 전망(Investing.com)</a>, <a href="https://zdnet.co.kr/view/?no=20260327105032" rel="noopener">ZDNet(하이닉스·삼성 HBM 출하)</a></li>
             <li>수출통제: <a href="https://www.newspim.com/news/view/20261127000037" rel="noopener">뉴스핌(2026.11.27, CNBC 인용)</a></li>
+            <li>삼성전자 소부장 지분: <a href="https://www.newsspace.kr/news/article.html?no=14304" rel="noopener">뉴스스페이스(2026.6.12)</a>, <a href="https://ibtomato.com/View.aspx?no=14712&amp;type=1" rel="noopener">IB토마토(2025.4.9, 2024 사업보고서 타법인출자 현황)</a>, <a href="https://www.fnnews.com/news/202011021344290118" rel="noopener">파이낸셜뉴스(2020.11.2)</a>, <a href="https://m.ceoscoredaily.com/page/view/2017032415532777187" rel="noopener">CEO스코어데일리(2017, 원익 지분)</a>, 동진쎄미켐·뉴파워프라즈마 증자 공시 요약(MarketScreener)</li>
           </ul>
           <ul class="refs">
             <li>회사 설명은 한 줄로 줄인 것이라 사업부 구성의 일부만 담았습니다. 해외 기업의 지수 편입 여부는 시점마다 다릅니다.</li>
