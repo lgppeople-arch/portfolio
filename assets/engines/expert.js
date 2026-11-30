@@ -176,5 +176,24 @@
     const exact = Stats.solve(eye(n).map((r, i) => r.map((v, j) => v - A[i][j])), b);
     return { part: part, exact: exact, rho: rho };
   }
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, Stats: Stats };
+  /* 영향점: 지렛값 hᵢ = xᵢᵀ(XᵀX)⁻¹xᵢ (절편 포함), 쿡의 거리 Dᵢ = eᵢ² hᵢ ÷ (p s² (1 − hᵢ)²) */
+  function influence(X, y) {
+    const Z = X.map((r) => [1].concat(r)), p = Z[0].length, n = Z.length, inv = Stats.inverse(mul(T(Z), Z));
+    const b = inv.map((r) => r.reduce((s, v, j) => s + v * Z.reduce((t, z, i) => t + z[j] * y[i], 0), 0));
+    const e = Z.map((z, i) => y[i] - z.reduce((s, v, j) => s + v * b[j], 0)), s2 = e.reduce((s, v) => s + v * v, 0) / (n - p);
+    const h = Z.map((z) => z.reduce((s, v, j) => s + v * inv[j].reduce((t, w, k) => t + w * z[k], 0), 0));
+    return { b: b, e: e, h: h, cook: e.map((v, i) => v * v * h[i] / (p * s2 * Math.pow(1 - h[i], 2))), p: p, n: n, s2: s2 };
+  }
+  /* 관리도 평균 런 길이(ARL). 슈하트: 1 ÷ P(|z + δ| > L). EWMA(정상 상태 한계 ±L√(λ/(2−λ))): 브룩-에번스 마르코프 연쇄, 상태 m개 */
+  const shewhartArl = (delta, L) => 1 / (Stats.normCdf(-L - delta) + 1 - Stats.normCdf(L - delta));
+  function ewmaArl(lam, L, delta, m) {
+    m = m || 151; const h = L * Math.sqrt(lam / (2 - lam)), w = 2 * h / m, c = (i) => -h + (i + 0.5) * w;
+    const Q = Array.from({ length: m }, (_, i) => Array.from({ length: m }, (__, j) => {
+      const lo = (c(j) - w / 2 - (1 - lam) * c(i)) / lam - delta, hi = (c(j) + w / 2 - (1 - lam) * c(i)) / lam - delta;
+      return (i === j ? 1 : 0) - (Stats.normCdf(hi) - Stats.normCdf(lo));
+    }));
+    const arl = Stats.solve(Q, Array(m).fill(1));
+    return arl[Math.floor(m / 2)];
+  }
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, Stats: Stats };
 });
