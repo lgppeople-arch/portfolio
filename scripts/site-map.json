@@ -1,5 +1,5 @@
 {
-  "_": "사이트 지도. 메뉴, 도구·리포트 모음, 읽는 경로, 페이지 하단 '이어서 볼 것', 404 제안 목록이 모두 이 파일에서 만들어진다(python3 scripts/build-site.py). career는 홈에 이미 공개한 경력 문구만 쓴다. 근거가 없으면 비워 둔다.",
+  "_": "사이트 지도. 메뉴, 도구·리포트 모음, 읽는 경로, 페이지 하단 '이어서 볼 것', 404 제안 목록이 모두 이 파일에서 만들어진다(python3 scripts/build-site.py). career는 홈에 이미 공개한 경력 문구만 쓴다. 근거가 없으면 비워 둔다. 순서는 중요도 순(star = 모음의 '먼저 볼 것' 6개), research = 아직 기초 단계인 연구과제(메뉴 '연구과제'와 카드 표시).",
   "pages": [
     {
       "file": "capex-kit.html",
@@ -9,7 +9,6 @@
         "투자·M&A",
         "통계·확률"
       ],
-      "star": true,
       "career": "공장 확장·부지 인수 투자안의 NPV·IRR·회수기간과 민감도 분석, 투자심의 자료 작성",
       "more": [
         [
@@ -24,7 +23,8 @@
           "capex-panel.html",
           "투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)"
         ]
-      ]
+      ],
+      "star": true
     },
     {
       "file": "samsung.html",
@@ -34,7 +34,6 @@
       "fields": [
         "기업·산업 분석"
       ],
-      "star": true,
       "career": "중국 상장 경쟁사의 투자설명서 원문을 사업구조·원가구조·설비투자·고객·재무지표로 분석해 분기마다 보고",
       "more": [
         [
@@ -45,297 +44,8 @@
           "fsa.html",
           "재무제표 분석 프레임워크"
         ]
-      ]
-    },
-    {
-      "file": "stats-notes.html",
-      "title": "통계 기법과 활용",
-      "kind": "노트",
-      "fields": [
-        "통계·확률",
-        "보고·시각화"
       ],
-      "star": true,
-      "career": "데이터분석준전문가(ADsP) 취득, R 사용 경험. 통계 기초를 검산과 민감도 분석에 활용",
-      "more": [
-        [
-          "plan-risk.html",
-          "사업계획 달성 확률"
-        ],
-        [
-          "cost-stats.html",
-          "원가 행태·불량 관리도"
-        ]
-      ]
-    },
-    {
-      "file": "kpi-tree.html",
-      "title": "KPI 트리(ROIC 가치동인)",
-      "nav": "KPI 트리",
-      "kind": "도구",
-      "fields": [
-        "경영관리"
-      ],
-      "career": "조직별 KPI 설정, 부서 인터뷰로 목표 타당성 점검, 중간·최종 평가와 경영진 보고",
-      "more": [
-        [
-          "stats-notes.html#s-corr",
-          "통계 기법: 상관, 숫자보다 그림 먼저"
-        ]
-      ]
-    },
-    {
-      "file": "plan-risk.html",
-      "title": "사업계획 달성 확률",
-      "kind": "도구",
-      "fields": [
-        "경영관리",
-        "통계·확률"
-      ],
-      "career": "두 회사에서 연간 사업계획과 예산 수립, 3개월·하반기 추정손익 보고",
-      "more": [
-        [
-          "stats-notes.html#s-mc",
-          "통계 기법: 몬테카를로와 토네이도"
-        ]
-      ]
-    },
-    {
-      "file": "budget-opt.html",
-      "title": "비용예산 증액 우선순위",
-      "kind": "도구",
-      "fields": [
-        "경영관리",
-        "통계·확률"
-      ],
-      "career": "비용예산 증액 품의 담당(연간 승인 총액 약 30억원, 자산투자 제외), 통제예산 설정과 모니터링",
-      "more": [
-        [
-          "stats-notes.html#s-bayes",
-          "통계 기법: 베이지안 갱신"
-        ]
-      ]
-    },
-    {
-      "file": "pl-report.html",
-      "title": "월 손익 보고",
-      "kind": "도구",
-      "fields": [
-        "경영관리",
-        "통계·확률"
-      ],
-      "career": "SAP 관리손익 월 마감, 월 경영회의 자료 작성, 계획 대비 차이와 추정손익 보고",
-      "more": [
-        [
-          "stats-notes.html#s-ts",
-          "통계 기법: 시계열 분해"
-        ],
-        [
-          "deck.html",
-          "보고서·PPT 작성 원칙"
-        ]
-      ]
-    },
-    {
-      "file": "mgmt-kit.html",
-      "title": "관리회계 키트",
-      "kind": "도구",
-      "fields": [
-        "경영관리"
-      ],
-      "career": "표준원가·실제원가 차이분석, 사업부별 구분회계와 제품별 수익성 분석, SAP 관리손익 월 마감",
-      "more": [
-        [
-          "cost-stats.html",
-          "원가 행태 회귀(고정비·변동비 추정)"
-        ],
-        [
-          "semi-cycle.html",
-          "반도체 사이클(저조업 비용)"
-        ],
-        [
-          "pl-report.html",
-          "월 손익 보고"
-        ]
-      ]
-    },
-    {
-      "file": "cost-stats.html",
-      "title": "원가 행태·불량 관리도",
-      "kind": "도구",
-      "fields": [
-        "경영관리",
-        "통계·확률"
-      ],
-      "career": "공장·제품별 원가 산출과 변동비·고정비 분해(CVP 분석), 불량·폐기비용 관리 프로세스 정비",
-      "more": [
-        [
-          "stats-notes.html#s-reg",
-          "통계 기법: 회귀와 예측구간"
-        ],
-        [
-          "capex-kit.html#bep",
-          "가동률과 원가"
-        ]
-      ]
-    },
-    {
-      "file": "mbo-kpi.html",
-      "title": "성과평가 MBO·KPI",
-      "kind": "도구",
-      "fields": [
-        "경영관리",
-        "통계·확률"
-      ],
-      "career": "전사·조직별 MBO 설정과 평가, 인센티브 총액과 부서별 배분 기준 산정 참여",
-      "more": [
-        [
-          "stats-notes.html#s-rttm",
-          "통계 기법: 평균으로의 회귀"
-        ]
-      ]
-    },
-    {
-      "file": "cash-13w.html",
-      "title": "13주 자금수지·약정",
-      "nav": "13주 자금수지",
-      "kind": "도구",
-      "fields": [
-        "경영관리",
-        "통계·확률"
-      ],
-      "career": "생산부지 인수 차입용 투자·회수 계획 공동 작성",
-      "more": [
-        [
-          "capital.html",
-          "적정 부채와 파산 위험"
-        ]
-      ]
-    },
-    {
-      "file": "capital.html",
-      "title": "적정 부채와 파산 위험",
-      "nav": "적정 부채·파산 위험",
-      "kind": "도구",
-      "fields": [
-        "경영관리",
-        "투자·M&A",
-        "통계·확률"
-      ],
-      "career": "생산부지 인수 차입용 투자·회수 계획 공동 작성",
-      "more": [
-        [
-          "sectors.html",
-          "업종별 재무제표 읽기"
-        ]
-      ]
-    },
-    {
-      "file": "doa.html",
-      "title": "위임전결 기준 점검",
-      "kind": "도구",
-      "fields": [
-        "경영관리"
-      ],
-      "career": "정관·이사회규정·위임전결규정 개정안 작성, 이사회 안건·의사록과 주주총회 준비 지원",
-      "more": []
-    },
-    {
-      "file": "post-review.html",
-      "title": "투자 사후관리",
-      "kind": "도구",
-      "fields": [
-        "투자·M&A"
-      ],
-      "career": "집행한 투자의 계획 대비 실적을 추적해 차이 원인을 보고하는 사후관리(PIR)",
-      "more": [
-        [
-          "kpi-tree.html",
-          "KPI 트리(같은 샤플리 분해)"
-        ],
-        [
-          "capex-panel.html",
-          "투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)"
-        ]
-      ]
-    },
-    {
-      "file": "asset-kit.html",
-      "title": "자산 손상·운전자본",
-      "kind": "도구",
-      "fields": [
-        "투자·M&A"
-      ],
-      "career": "",
-      "more": [
-        [
-          "ma-valuation.html",
-          "M&A 가치평가(영업권이 생기는 곳)"
-        ],
-        [
-          "cash-13w.html",
-          "13주 자금수지"
-        ],
-        [
-          "kpi-tree.html",
-          "KPI 트리(ROIC 동인)"
-        ]
-      ]
-    },
-    {
-      "file": "ma-process.html",
-      "title": "M&A 절차 지도",
-      "kind": "도구",
-      "fields": [
-        "투자·M&A"
-      ],
-      "career": "비밀유지 하 인수 TFT 재무 실무 지원(세부는 면접에서 설명)",
-      "more": []
-    },
-    {
-      "file": "ma-valuation.html",
-      "title": "M&A 가치평가",
-      "kind": "도구",
-      "fields": [
-        "투자·M&A"
-      ],
-      "career": "이전 직장에서 사업부문 가치평가와 수익성 분석. 「기업가치평가와 재무실사」 기반 가치평가 교육 수강",
-      "more": [
-        [
-          "fx-hedge.html",
-          "환리스크 헤지(인수대금)"
-        ]
-      ]
-    },
-    {
-      "file": "holdco-nav.html",
-      "title": "지주사 포트폴리오 가치",
-      "kind": "도구",
-      "fields": [
-        "투자·M&A"
-      ],
-      "career": "지분 투자회사의 신규 투자안을 투자계약 동의 조항에 따라 검토하고 서면동의 요청자료 작성",
-      "more": [
-        [
-          "sectors.html",
-          "업종별 재무제표 읽기(지주회사 ㈜LG)"
-        ]
-      ]
-    },
-    {
-      "file": "fx-hedge.html",
-      "title": "환리스크 헤지",
-      "kind": "도구",
-      "fields": [
-        "투자·M&A"
-      ],
-      "career": "",
-      "more": [
-        [
-          "ma-valuation.html",
-          "M&A 가치평가"
-        ]
-      ]
+      "star": true
     },
     {
       "file": "mem-scenario.html",
@@ -361,7 +71,8 @@
           "pro-methods.html",
           "추정과 가치의 기법"
         ]
-      ]
+      ],
+      "star": true
     },
     {
       "file": "sectors.html",
@@ -376,23 +87,42 @@
           "holdco-nav.html?preset=lg",
           "지주사 포트폴리오 가치(㈜LG 공시값)"
         ]
-      ]
+      ],
+      "star": true
     },
     {
-      "file": "ma-case.html",
-      "title": "M&A 사례: HD현대중공업·미포 합병",
-      "kind": "리포트",
+      "file": "plan-risk.html",
+      "title": "사업계획 달성 확률",
+      "kind": "도구",
       "fields": [
-        "기업·산업 분석",
-        "투자·M&A"
+        "경영관리",
+        "통계·확률"
       ],
-      "career": "",
+      "career": "두 회사에서 연간 사업계획과 예산 수립, 3개월·하반기 추정손익 보고",
       "more": [
         [
-          "ma-process.html",
-          "M&A 절차 지도"
+          "stats-notes.html#s-mc",
+          "통계 기법: 몬테카를로와 토네이도"
         ]
-      ]
+      ],
+      "star": true
+    },
+    {
+      "file": "kpi-tree.html",
+      "title": "KPI 트리(ROIC 가치동인)",
+      "nav": "KPI 트리",
+      "kind": "도구",
+      "fields": [
+        "경영관리"
+      ],
+      "career": "조직별 KPI 설정, 부서 인터뷰로 목표 타당성 점검, 중간·최종 평가와 경영진 보고",
+      "more": [
+        [
+          "stats-notes.html#s-corr",
+          "통계 기법: 상관, 숫자보다 그림 먼저"
+        ]
+      ],
+      "star": true
     },
     {
       "file": "semi-cycle.html",
@@ -433,56 +163,6 @@
       ]
     },
     {
-      "file": "parts-map.html",
-      "title": "반도체 장비 부품 세그먼트 지도",
-      "kind": "리포트",
-      "fields": [
-        "기업·산업 분석"
-      ],
-      "career": "",
-      "more": [
-        [
-          "equip-map.html",
-          "반도체 장비 세그먼트 지도(부품 수요로 연결)"
-        ],
-        [
-          "semi-cycle.html",
-          "반도체 사이클과 재무"
-        ],
-        [
-          "trade-lead.html",
-          "장비 수출입으로 읽는 반도체 투자 사이클"
-        ],
-        [
-          "capex-kit.html",
-          "설비투자 키트(단계 투자)"
-        ]
-      ]
-    },
-    {
-      "file": "equip-map.html",
-      "title": "반도체 장비 세그먼트 지도",
-      "kind": "리포트",
-      "fields": [
-        "기업·산업 분석"
-      ],
-      "career": "",
-      "more": [
-        [
-          "parts-map.html",
-          "반도체 장비 부품 세그먼트 지도"
-        ],
-        [
-          "equip-cos.html",
-          "해외 장비사 5곳 심층 분석"
-        ],
-        [
-          "semi-cycle.html",
-          "반도체 사이클과 재무"
-        ]
-      ]
-    },
-    {
       "file": "equip-cos.html",
       "title": "장비사 심층 분석: 해외 5곳·국내 9곳",
       "kind": "리포트",
@@ -506,27 +186,18 @@
       ]
     },
     {
-      "file": "mna-screen.html",
-      "title": "경영권 거래 후보 스크리닝",
-      "nav": "경영권 거래 후보 스크리닝(진행 중)",
+      "file": "ma-case.html",
+      "title": "M&A 사례: HD현대중공업·미포 합병",
       "kind": "리포트",
       "fields": [
-        "투자·M&A",
-        "기업·산업 분석"
+        "기업·산업 분석",
+        "투자·M&A"
       ],
       "career": "",
       "more": [
         [
-          "ma-valuation.html",
-          "M&A 가치평가"
-        ],
-        [
           "ma-process.html",
           "M&A 절차 지도"
-        ],
-        [
-          "idea-bold.html",
-          "공격적 성장 전략 아이디어"
         ]
       ]
     },
@@ -579,17 +250,239 @@
       ]
     },
     {
-      "file": "reading.html",
-      "title": "AI 인프라 읽기 노트",
-      "kind": "리포트",
+      "file": "pl-report.html",
+      "title": "월 손익 보고",
+      "kind": "도구",
       "fields": [
-        "기업·산업 분석"
+        "경영관리",
+        "통계·확률"
       ],
-      "career": "SemiAnalysis 등 해외 리포트 구독, CXMT 투자설명서 개인 검토",
+      "career": "SAP 관리손익 월 마감, 월 경영회의 자료 작성, 계획 대비 차이와 추정손익 보고",
       "more": [
         [
+          "stats-notes.html#s-ts",
+          "통계 기법: 시계열 분해"
+        ],
+        [
+          "deck.html",
+          "보고서·PPT 작성 원칙"
+        ]
+      ]
+    },
+    {
+      "file": "budget-opt.html",
+      "title": "비용예산 증액 우선순위",
+      "kind": "도구",
+      "fields": [
+        "경영관리",
+        "통계·확률"
+      ],
+      "career": "비용예산 증액 품의 담당(연간 승인 총액 약 30억원, 자산투자 제외), 통제예산 설정과 모니터링",
+      "more": [
+        [
+          "stats-notes.html#s-bayes",
+          "통계 기법: 베이지안 갱신"
+        ]
+      ]
+    },
+    {
+      "file": "mgmt-kit.html",
+      "title": "관리회계 키트",
+      "kind": "도구",
+      "fields": [
+        "경영관리"
+      ],
+      "career": "표준원가·실제원가 차이분석, 사업부별 구분회계와 제품별 수익성 분석, SAP 관리손익 월 마감",
+      "more": [
+        [
+          "cost-stats.html",
+          "원가 행태 회귀(고정비·변동비 추정)"
+        ],
+        [
           "semi-cycle.html",
-          "반도체 사이클과 재무"
+          "반도체 사이클(저조업 비용)"
+        ],
+        [
+          "pl-report.html",
+          "월 손익 보고"
+        ]
+      ]
+    },
+    {
+      "file": "cost-stats.html",
+      "title": "원가 행태·불량 관리도",
+      "kind": "도구",
+      "fields": [
+        "경영관리",
+        "통계·확률"
+      ],
+      "career": "공장·제품별 원가 산출과 변동비·고정비 분해(CVP 분석), 불량·폐기비용 관리 프로세스 정비",
+      "more": [
+        [
+          "stats-notes.html#s-reg",
+          "통계 기법: 회귀와 예측구간"
+        ],
+        [
+          "capex-kit.html#bep",
+          "가동률과 원가"
+        ]
+      ]
+    },
+    {
+      "file": "cash-13w.html",
+      "title": "13주 자금수지·약정",
+      "nav": "13주 자금수지",
+      "kind": "도구",
+      "fields": [
+        "경영관리",
+        "통계·확률"
+      ],
+      "career": "생산부지 인수 차입용 투자·회수 계획 공동 작성",
+      "more": [
+        [
+          "capital.html",
+          "적정 부채와 파산 위험"
+        ]
+      ]
+    },
+    {
+      "file": "capital.html",
+      "title": "적정 부채와 파산 위험",
+      "nav": "적정 부채·파산 위험",
+      "kind": "도구",
+      "fields": [
+        "경영관리",
+        "투자·M&A",
+        "통계·확률"
+      ],
+      "career": "생산부지 인수 차입용 투자·회수 계획 공동 작성",
+      "more": [
+        [
+          "sectors.html",
+          "업종별 재무제표 읽기"
+        ]
+      ]
+    },
+    {
+      "file": "mbo-kpi.html",
+      "title": "성과평가 MBO·KPI",
+      "kind": "도구",
+      "fields": [
+        "경영관리",
+        "통계·확률"
+      ],
+      "career": "전사·조직별 MBO 설정과 평가, 인센티브 총액과 부서별 배분 기준 산정 참여",
+      "more": [
+        [
+          "stats-notes.html#s-rttm",
+          "통계 기법: 평균으로의 회귀"
+        ]
+      ]
+    },
+    {
+      "file": "doa.html",
+      "title": "위임전결 기준 점검",
+      "kind": "도구",
+      "fields": [
+        "경영관리"
+      ],
+      "career": "정관·이사회규정·위임전결규정 개정안 작성, 이사회 안건·의사록과 주주총회 준비 지원",
+      "more": []
+    },
+    {
+      "file": "post-review.html",
+      "title": "투자 사후관리",
+      "kind": "도구",
+      "fields": [
+        "투자·M&A"
+      ],
+      "career": "집행한 투자의 계획 대비 실적을 추적해 차이 원인을 보고하는 사후관리(PIR)",
+      "more": [
+        [
+          "kpi-tree.html",
+          "KPI 트리(같은 샤플리 분해)"
+        ],
+        [
+          "capex-panel.html",
+          "투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)"
+        ]
+      ]
+    },
+    {
+      "file": "ma-valuation.html",
+      "title": "M&A 가치평가",
+      "kind": "도구",
+      "fields": [
+        "투자·M&A"
+      ],
+      "career": "이전 직장에서 사업부문 가치평가와 수익성 분석. 「기업가치평가와 재무실사」 기반 가치평가 교육 수강",
+      "more": [
+        [
+          "fx-hedge.html",
+          "환리스크 헤지(인수대금)"
+        ]
+      ]
+    },
+    {
+      "file": "holdco-nav.html",
+      "title": "지주사 포트폴리오 가치",
+      "kind": "도구",
+      "fields": [
+        "투자·M&A"
+      ],
+      "career": "지분 투자회사의 신규 투자안을 투자계약 동의 조항에 따라 검토하고 서면동의 요청자료 작성",
+      "more": [
+        [
+          "sectors.html",
+          "업종별 재무제표 읽기(지주회사 ㈜LG)"
+        ]
+      ]
+    },
+    {
+      "file": "asset-kit.html",
+      "title": "자산 손상·운전자본",
+      "kind": "도구",
+      "fields": [
+        "투자·M&A"
+      ],
+      "career": "",
+      "more": [
+        [
+          "ma-valuation.html",
+          "M&A 가치평가(영업권이 생기는 곳)"
+        ],
+        [
+          "cash-13w.html",
+          "13주 자금수지"
+        ],
+        [
+          "kpi-tree.html",
+          "KPI 트리(ROIC 동인)"
+        ]
+      ]
+    },
+    {
+      "file": "ma-process.html",
+      "title": "M&A 절차 지도",
+      "kind": "도구",
+      "fields": [
+        "투자·M&A"
+      ],
+      "career": "비밀유지 하 인수 TFT 재무 실무 지원(세부는 면접에서 설명)",
+      "more": []
+    },
+    {
+      "file": "fx-hedge.html",
+      "title": "환리스크 헤지",
+      "kind": "도구",
+      "fields": [
+        "투자·M&A"
+      ],
+      "career": "",
+      "more": [
+        [
+          "ma-valuation.html",
+          "M&A 가치평가"
         ]
       ]
     },
@@ -605,6 +498,26 @@
         [
           "sectors.html",
           "업종별 재무제표 읽기"
+        ]
+      ]
+    },
+    {
+      "file": "stats-notes.html",
+      "title": "통계 기법과 활용",
+      "kind": "노트",
+      "fields": [
+        "통계·확률",
+        "보고·시각화"
+      ],
+      "career": "데이터분석준전문가(ADsP) 취득, R 사용 경험. 통계 기초를 검산과 민감도 분석에 활용",
+      "more": [
+        [
+          "plan-risk.html",
+          "사업계획 달성 확률"
+        ],
+        [
+          "cost-stats.html",
+          "원가 행태·불량 관리도"
         ]
       ]
     },
@@ -625,30 +538,6 @@
         [
           "stats-notes.html",
           "통계 기법과 활용"
-        ]
-      ]
-    },
-    {
-      "file": "rules-note.html",
-      "title": "세액공제·내부회계·지속가능성 공시",
-      "kind": "노트",
-      "fields": [
-        "경영관리",
-        "투자·M&A"
-      ],
-      "career": "",
-      "more": [
-        [
-          "capex-kit.html",
-          "설비투자 분석 키트(세후 현금흐름)"
-        ],
-        [
-          "asset-kit.html",
-          "자산 손상·운전자본"
-        ],
-        [
-          "doa.html",
-          "위임전결 기준 점검"
         ]
       ]
     },
@@ -683,6 +572,30 @@
       ]
     },
     {
+      "file": "rules-note.html",
+      "title": "세액공제·내부회계·지속가능성 공시",
+      "kind": "노트",
+      "fields": [
+        "경영관리",
+        "투자·M&A"
+      ],
+      "career": "",
+      "more": [
+        [
+          "capex-kit.html",
+          "설비투자 분석 키트(세후 현금흐름)"
+        ],
+        [
+          "asset-kit.html",
+          "자산 손상·운전자본"
+        ],
+        [
+          "doa.html",
+          "위임전결 기준 점검"
+        ]
+      ]
+    },
+    {
       "file": "sources.html",
       "title": "정보 출처와 참고 자료",
       "kind": "노트",
@@ -698,20 +611,98 @@
       ]
     },
     {
-      "file": "guide.html",
-      "title": "쉬운 가이드",
-      "kind": "참고",
-      "fields": [],
+      "file": "mna-screen.html",
+      "title": "경영권 거래 후보 스크리닝",
+      "nav": "경영권 거래 후보 스크리닝(진행 중)",
+      "kind": "리포트",
+      "fields": [
+        "투자·M&A",
+        "기업·산업 분석"
+      ],
       "career": "",
-      "more": []
+      "more": [
+        [
+          "ma-valuation.html",
+          "M&A 가치평가"
+        ],
+        [
+          "ma-process.html",
+          "M&A 절차 지도"
+        ],
+        [
+          "idea-bold.html",
+          "공격적 성장 전략 아이디어"
+        ]
+      ],
+      "research": true
     },
     {
-      "file": "checks.html",
-      "title": "계산 검산",
-      "kind": "참고",
-      "fields": [],
+      "file": "parts-map.html",
+      "title": "반도체 장비 부품 세그먼트 지도",
+      "kind": "리포트",
+      "fields": [
+        "기업·산업 분석"
+      ],
       "career": "",
-      "more": []
+      "more": [
+        [
+          "equip-map.html",
+          "반도체 장비 세그먼트 지도(부품 수요로 연결)"
+        ],
+        [
+          "semi-cycle.html",
+          "반도체 사이클과 재무"
+        ],
+        [
+          "trade-lead.html",
+          "장비 수출입으로 읽는 반도체 투자 사이클"
+        ],
+        [
+          "capex-kit.html",
+          "설비투자 키트(단계 투자)"
+        ]
+      ],
+      "research": true
+    },
+    {
+      "file": "equip-map.html",
+      "title": "반도체 장비 세그먼트 지도",
+      "kind": "리포트",
+      "fields": [
+        "기업·산업 분석"
+      ],
+      "career": "",
+      "more": [
+        [
+          "parts-map.html",
+          "반도체 장비 부품 세그먼트 지도"
+        ],
+        [
+          "equip-cos.html",
+          "해외 장비사 5곳 심층 분석"
+        ],
+        [
+          "semi-cycle.html",
+          "반도체 사이클과 재무"
+        ]
+      ],
+      "research": true
+    },
+    {
+      "file": "reading.html",
+      "title": "AI 인프라 읽기 노트",
+      "kind": "리포트",
+      "fields": [
+        "기업·산업 분석"
+      ],
+      "career": "SemiAnalysis 등 해외 리포트 구독, CXMT 투자설명서 개인 검토",
+      "more": [
+        [
+          "semi-cycle.html",
+          "반도체 사이클과 재무"
+        ]
+      ],
+      "research": true
     },
     {
       "file": "idea-vibe.html",
@@ -736,7 +727,8 @@
           "idea-stats.html",
           "아이디어: 통계로 다시 보는 경영 문제"
         ]
-      ]
+      ],
+      "research": true
     },
     {
       "file": "idea-stats.html",
@@ -760,7 +752,8 @@
           "idea-bold.html",
           "아이디어: 공격적 성장 전략"
         ]
-      ]
+      ],
+      "research": true
     },
     {
       "file": "idea-bold.html",
@@ -784,42 +777,56 @@
           "idea-vibe.html",
           "아이디어: AI로 만드는 사내 도구"
         ]
-      ]
+      ],
+      "research": true
+    },
+    {
+      "file": "guide.html",
+      "title": "쉬운 가이드",
+      "kind": "참고",
+      "fields": [],
+      "career": "",
+      "more": []
+    },
+    {
+      "file": "checks.html",
+      "title": "계산 검산",
+      "kind": "참고",
+      "fields": [],
+      "career": "",
+      "more": []
     }
   ],
   "menus": {
     "reports": [
       [
-        "기업·업종 분석",
+        "기업·산업 분석",
         [
           "samsung.html",
-          "equip-cos.html",
-          "mna-screen.html",
           "sectors.html",
+          "mem-scenario.html",
+          "semi-cycle.html",
+          "semi-cos.html",
+          "equip-cos.html",
           "ma-case.html"
         ]
       ],
       [
-        "산업·분석 틀",
+        "데이터 검증 연구",
         [
-          "semi-cycle.html",
-          "semi-cos.html",
-          "parts-map.html",
-          "equip-map.html",
           "trade-lead.html",
-          "capex-panel.html",
-          "reading.html",
-          "fsa.html"
+          "capex-panel.html"
         ]
       ],
       [
-        "분석·보고 노트",
+        "방법론 노트",
         [
+          "fsa.html",
           "stats-notes.html",
           "pro-methods.html",
-          "rules-note.html",
           "charts.html",
           "deck.html",
+          "rules-note.html",
           "sources.html"
         ]
       ]
@@ -828,15 +835,15 @@
       [
         "경영관리",
         [
-          "kpi-tree.html",
           "plan-risk.html",
-          "budget-opt.html",
           "pl-report.html",
+          "kpi-tree.html",
+          "budget-opt.html",
           "mgmt-kit.html",
           "cost-stats.html",
-          "mbo-kpi.html",
           "cash-13w.html",
           "capital.html",
+          "mbo-kpi.html",
           "doa.html"
         ]
       ],
@@ -845,16 +852,24 @@
         [
           "capex-kit.html",
           "post-review.html",
-          "asset-kit.html",
-          "ma-process.html",
           "ma-valuation.html",
           "holdco-nav.html",
-          "fx-hedge.html",
-          "mem-scenario.html"
+          "asset-kit.html",
+          "ma-process.html",
+          "fx-hedge.html"
         ]
       ]
     ],
-    "ideas": [
+    "research": [
+      [
+        "진행 중인 분석",
+        [
+          "mna-screen.html",
+          "parts-map.html",
+          "equip-map.html",
+          "reading.html"
+        ]
+      ],
       [
         "아이디어 노트",
         [
