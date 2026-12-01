@@ -1,5 +1,5 @@
 {
-  "_": "사이트 지도. 메뉴, 도구·리포트 모음, 읽는 경로, 페이지 하단 '이어서 볼 것', 404 제안 목록이 모두 이 파일에서 만들어진다(python3 scripts/build-site.py). career는 홈에 이미 공개한 경력 문구만 쓴다. 근거가 없으면 비워 둔다. 순서는 중요도 순(star = 모음의 '먼저 볼 것' 6개), research = 아직 기초 단계인 연구과제(메뉴 '연구과제'와 카드 표시).",
+  "_": "사이트 지도. 메뉴, 도구·리포트 모음, 읽는 경로, 페이지 하단 '이어서 볼 것', 404 제안 목록이 모두 이 파일에서 만들어진다(python3 scripts/build-site.py). career는 홈에 이미 공개한 경력 문구만 쓴다. 근거가 없으면 비워 둔다. 순서는 중요도 순(star = 모음의 '먼저 볼 것' 6개), research = 아직 기초 단계인 연구과제(메뉴 '연구과제'와 카드 표시). 합친 페이지의 옛 주소(tools/에서 <meta name=\"moved-to\">가 있는 파일)는 새 위치로 넘기는 안내 페이지로 남기며 이 지도에는 넣지 않는다.",
   "pages": [
     {
       "file": "capex-kit.html",
@@ -16,12 +16,12 @@
           "통계 기법: 몬테카를로와 토네이도"
         ],
         [
-          "post-review.html",
-          "투자 사후관리"
-        ],
-        [
           "capex-panel.html",
           "투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)"
+        ],
+        [
+          "kpi-tree.html",
+          "KPI 트리(같은 샤플리 분해)"
         ]
       ],
       "star": true
@@ -240,8 +240,8 @@
           "설비투자 키트(NPV 분포)"
         ],
         [
-          "post-review.html",
-          "투자 사후관리"
+          "capex-kit.html#post",
+          "투자 사후관리(설비투자 분석 키트)"
         ],
         [
           "stats-notes.html",
@@ -264,8 +264,8 @@
           "통계 기법: 시계열 분해"
         ],
         [
-          "deck.html",
-          "보고서·PPT 작성 원칙"
+          "charts.html#s-pyr",
+          "보고·시각화 원칙: 보고서 작성"
         ]
       ]
     },
@@ -386,27 +386,7 @@
       "fields": [
         "경영관리"
       ],
-      "career": "정관·이사회규정·위임전결규정 개정안 작성, 이사회 안건·의사록과 주주총회 준비 지원",
-      "more": []
-    },
-    {
-      "file": "post-review.html",
-      "title": "투자 사후관리",
-      "kind": "도구",
-      "fields": [
-        "투자·M&A"
-      ],
-      "career": "집행한 투자의 계획 대비 실적을 추적해 차이 원인을 보고하는 사후관리(PIR)",
-      "more": [
-        [
-          "kpi-tree.html",
-          "KPI 트리(같은 샤플리 분해)"
-        ],
-        [
-          "capex-panel.html",
-          "투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)"
-        ]
-      ]
+      "career": "정관·이사회규정·위임전결규정 개정안 작성, 이사회 안건·의사록과 주주총회 준비 지원"
     },
     {
       "file": "ma-valuation.html",
@@ -468,8 +448,7 @@
       "fields": [
         "투자·M&A"
       ],
-      "career": "비밀유지 하 인수 TFT 재무 실무 지원(세부는 면접에서 설명)",
-      "more": []
+      "career": "비밀유지 하 인수 TFT 재무 실무 지원(세부는 면접에서 설명)"
     },
     {
       "file": "fx-hedge.html",
@@ -543,7 +522,7 @@
     },
     {
       "file": "charts.html",
-      "title": "차트 선택과 디자인",
+      "title": "보고·시각화 원칙",
       "kind": "노트",
       "fields": [
         "보고·시각화"
@@ -553,21 +532,6 @@
         [
           "pl-report.html",
           "월 손익 보고(보고 문장과 차트)"
-        ]
-      ]
-    },
-    {
-      "file": "deck.html",
-      "title": "보고서·PPT 작성 원칙",
-      "kind": "노트",
-      "fields": [
-        "보고·시각화"
-      ],
-      "career": "경영진 보고서, 월 경영회의 자료, 약 50쪽 리서치 책자 작성",
-      "more": [
-        [
-          "pl-report.html",
-          "월 손익 보고(보고 문장 자동 작성)"
         ]
       ]
     },
@@ -630,15 +594,15 @@
           "M&A 절차 지도"
         ],
         [
-          "idea-bold.html",
-          "공격적 성장 전략 아이디어"
+          "ideas.html?c=bold",
+          "아이디어 노트"
         ]
       ],
       "research": true
     },
     {
-      "file": "parts-map.html",
-      "title": "반도체 장비 부품 세그먼트 지도",
+      "file": "equip-map.html",
+      "title": "반도체 장비·부품 지도",
       "kind": "리포트",
       "fields": [
         "기업·산업 분석"
@@ -646,8 +610,8 @@
       "career": "",
       "more": [
         [
-          "equip-map.html",
-          "반도체 장비 세그먼트 지도(부품 수요로 연결)"
+          "equip-cos.html",
+          "해외 장비사 5곳 심층 분석"
         ],
         [
           "semi-cycle.html",
@@ -660,30 +624,6 @@
         [
           "capex-kit.html",
           "설비투자 키트(단계 투자)"
-        ]
-      ],
-      "research": true
-    },
-    {
-      "file": "equip-map.html",
-      "title": "반도체 장비 세그먼트 지도",
-      "kind": "리포트",
-      "fields": [
-        "기업·산업 분석"
-      ],
-      "career": "",
-      "more": [
-        [
-          "parts-map.html",
-          "반도체 장비 부품 세그먼트 지도"
-        ],
-        [
-          "equip-cos.html",
-          "해외 장비사 5곳 심층 분석"
-        ],
-        [
-          "semi-cycle.html",
-          "반도체 사이클과 재무"
         ]
       ],
       "research": true
@@ -705,15 +645,16 @@
       "research": true
     },
     {
-      "file": "idea-vibe.html",
-      "title": "아이디어: AI로 만드는 사내 도구",
-      "nav": "AI로 만드는 사내 도구",
+      "file": "ideas.html",
+      "title": "아이디어 노트",
       "kind": "아이디어",
       "fields": [
         "경영관리",
+        "투자·M&A",
+        "통계·확률",
         "보고·시각화"
       ],
-      "career": "",
+      "research": true,
       "more": [
         [
           "pl-report.html",
@@ -724,77 +665,28 @@
           "설비투자 분석 키트"
         ],
         [
-          "idea-stats.html",
-          "아이디어: 통계로 다시 보는 경영 문제"
-        ]
-      ],
-      "research": true
-    },
-    {
-      "file": "idea-stats.html",
-      "title": "아이디어: 통계로 다시 보는 경영 문제",
-      "nav": "통계로 다시 보는 경영 문제",
-      "kind": "아이디어",
-      "fields": [
-        "통계·확률"
-      ],
-      "career": "",
-      "more": [
-        [
           "stats-notes.html",
           "통계 기법과 활용"
         ],
         [
           "plan-risk.html",
           "사업계획 달성 확률"
-        ],
-        [
-          "idea-bold.html",
-          "아이디어: 공격적 성장 전략"
         ]
-      ],
-      "research": true
-    },
-    {
-      "file": "idea-bold.html",
-      "title": "아이디어: 공격적 성장 전략",
-      "nav": "공격적 성장 전략",
-      "kind": "아이디어",
-      "fields": [
-        "투자·M&A"
-      ],
-      "career": "",
-      "more": [
-        [
-          "ma-process.html",
-          "M&A 절차 지도"
-        ],
-        [
-          "capital.html",
-          "적정 부채와 파산 위험"
-        ],
-        [
-          "idea-vibe.html",
-          "아이디어: AI로 만드는 사내 도구"
-        ]
-      ],
-      "research": true
+      ]
     },
     {
       "file": "guide.html",
       "title": "쉬운 가이드",
       "kind": "참고",
       "fields": [],
-      "career": "",
-      "more": []
+      "career": ""
     },
     {
       "file": "checks.html",
       "title": "계산 검산",
       "kind": "참고",
       "fields": [],
-      "career": "",
-      "more": []
+      "career": ""
     }
   ],
   "menus": {
@@ -825,7 +717,6 @@
           "stats-notes.html",
           "pro-methods.html",
           "charts.html",
-          "deck.html",
           "rules-note.html",
           "sources.html"
         ]
@@ -851,7 +742,6 @@
         "투자·M&A",
         [
           "capex-kit.html",
-          "post-review.html",
           "ma-valuation.html",
           "holdco-nav.html",
           "asset-kit.html",
@@ -865,17 +755,14 @@
         "진행 중인 분석",
         [
           "mna-screen.html",
-          "parts-map.html",
           "equip-map.html",
           "reading.html"
         ]
       ],
       [
-        "아이디어 노트",
+        "아이디어",
         [
-          "idea-vibe.html",
-          "idea-stats.html",
-          "idea-bold.html"
+          "ideas.html"
         ]
       ]
     ]
@@ -946,10 +833,6 @@
           "외화 대금"
         ],
         [
-          "post-review.html",
-          "사후관리"
-        ],
-        [
           "capex-panel.html",
           "업계 평균 검증"
         ],
@@ -1012,12 +895,8 @@
           "기업 지도"
         ],
         [
-          "parts-map.html",
-          "부품 산업 지도"
-        ],
-        [
           "equip-map.html",
-          "장비 산업 지도"
+          "장비·부품 지도"
         ],
         [
           "equip-cos.html",
@@ -1026,10 +905,6 @@
         [
           "trade-lead.html",
           "산업 데이터"
-        ],
-        [
-          "reading.html",
-          "산업 전망"
         ],
         [
           "mem-scenario.html",
@@ -1056,30 +931,22 @@
         ],
         [
           "charts.html",
-          "그림"
-        ],
-        [
-          "deck.html",
-          "보고"
+          "그림과 보고"
         ]
       ]
     },
     {
       "id": "idea",
       "name": "AI로 일하는 방식 바꾸기",
-      "why": "직접 도구를 만들고, 통계로 판단을 바꾸고, 회사가 잘 하지 않는 선택지까지 검토하기",
+      "why": "AI 인프라가 어디로 가는지 읽고, AI로 싸진 경영 아이디어를 고르기까지",
       "steps": [
         [
-          "idea-vibe.html",
-          "도구 만들기"
+          "reading.html",
+          "AI 인프라 읽기"
         ],
         [
-          "idea-stats.html",
-          "통계로 판단"
-        ],
-        [
-          "idea-bold.html",
-          "공격적 선택지"
+          "ideas.html",
+          "아이디어 고르기"
         ]
       ]
     }
