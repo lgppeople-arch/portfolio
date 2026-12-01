@@ -6,7 +6,7 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 285개)
+node assets/checks.js           # 계산 엔진 검산 (현재 294개)
 node scripts/check-site.js      # 사이트 구성 검사 (현재 27개)
 ```
 
@@ -35,14 +35,15 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 27개)
 - 위상 자료 분석(Mapper)은 의미 있는 구조가 나오는 곳에만 넣는다. 2026-11-30 시험: semi-cos 태그(안정 쌍 268 대 섞은 자료 20~66)는 넣음, mna-screen 일곱 지표·capex-panel 관측치는 섞은 자료와 구분되지 않아 넣지 않음.
 - 남은 곳: 계획에 있던 곳은 2026-11-30에 모두 넣음. Expert 구역이 없는 페이지는 charts, guide, ideas, pro-methods, rules-note, stats-notes(안내·노트·아이디어 성격)와 index·checks·sources. 한 페이지에 Expert 구역은 하나이며, 합친 페이지는 두 분석을 E1~E4로 이어 붙였다.
 
-## 최근 변경: 메모리 사이클 시나리오 가치평가 v2.3 (2026-11-27)
+## 최근 변경: 메모리 사이클 시나리오 가치평가 v2.4 (2026-12-01)
 
-- v1(2026-11-20, 변수 8개)을 v2로 다시 설계했고, v2.1에서 수요·공급 중심값을 증권사 수급 표로, 2027 가격을 TrendForce 경로에 맞추고 환원 중립성을 넣었습니다(설계 문서 0절). v2.2에서 기준주가 11.25 종가, CAPM 자기자본비용, 외국인 수급 분석(examples/memflow)을 더했습니다(0-1절). v2.3에서 HBM 점유율 중심을 3Q26 실제·UBS·번스타인 전망에 맞추고, 엔비디아·네오클라우드 고객 구성 보정과 웨이퍼 전환을 넣었습니다(0-2절).
+- v1(2026-11-20, 변수 8개)을 v2로 다시 설계했고, v2.1에서 수요·공급 중심값을 증권사 수급 표로, 2027 가격을 TrendForce 경로에 맞추고 환원 중립성을 넣었습니다(설계 문서 0절). v2.2에서 기준주가 11.25 종가, CAPM 자기자본비용, 외국인 수급 분석(examples/memflow)을 더했습니다(0-1절). v2.3에서 HBM 점유율 중심을 3Q26 실제·UBS·번스타인 전망에 맞추고, 엔비디아·네오클라우드 고객 구성 보정과 웨이퍼 전환을 넣었습니다(0-2절). v2.4에서 메모리 가격 설명 방법 7개 비교(Micron 10-K 20년 표본 밖 검증), 수급 요인(금리·반도체 심리·변동성·환율 회귀와 섀플리 R²), 정부 정책(증안펀드·세제)을 넣었습니다(0-3절).
 - 파일:
   - `tools/mem-scenario.html`: 화면(리포트 형식)
   - `assets/mem-scenario.js`: 화면 스크립트
   - `assets/engines/memscen.js`: 계산 엔진
   - `docs/mem-scenario-model.md`: 모형 설명
+  - v2.4: `assets/engines/memdrivers.js`(엔진), `assets/data/mem-drivers.js`(자료, `examples/memdrivers/build.py`), `assets/mem-drivers.js`(화면)
 - 내용:
   - 변수 9개 × 5단계(1,953,125개 조합)를 고릅니다.
   - 범용 D램·HBM·낸드의 수요·공급을 따로 세우고, HBM 웨이퍼 잠식을 넣었습니다.

@@ -46,6 +46,8 @@
     MemScen: require("./engines/memscen.js"),
     MnaEngine: require("./engines/mnascreen.js"),
     MemFlows: require("./data/mem-flows.js"),
+    MemDrivers: require("./engines/memdrivers.js"),
+    MemDriversData: require("./data/mem-drivers.js"),
     MnaData: require("./data/mna-screen.js"),
     SimMap: require("./engines/simmap.js"),
     SemiTags: require("./data/semi-tags.js"),
@@ -96,7 +98,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, SimMap, SemiTags, ExpertMath } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -972,6 +974,39 @@
         return Math.abs(sxy / sxx - x.beta) < 1e-3 && Math.abs(sxy * sxy / (sxx * syy) - x.r2) < 1e-3 && monthOk && cumOk;
       });
       add(G, "외국인 수급: 일별 수익률 ~ 외국인 순매수 회귀의 기울기·R²를 다시 계산해 일치, 월별 외국인 + 기관 + 개인 + 기타 = 0, 월별 외국인 합 ≈ 누적", ok, "R² " + MemFlows["000660"].r2.toFixed(2) + " · " + MemFlows["005930"].r2.toFixed(2));
+    }
+    if (MemDrivers && MemDriversData && MemScen && Stats) {
+      const E = MemDrivers, D = MemDriversData, M = MemScen, G = "메모리 시나리오", C = M.CENTRAL;
+      /* 수급 요인 */
+      const fitOk = ["skh", "sec"].every((co) => ["F", "R"].every((w) => {
+        const r = E.flowFit(D, co, w), y = D.flow[E.CODES[co]][w], s2 = Stats.mlr(D.flow.X, y);
+        const orth = [0, 1, 2, 3].every((j) => Math.abs(D.flow.X.reduce((a, x, t) => a + x[j] * r.resid[t], 0)) < 1e-8 * D.flow.X.length);
+        return r.b.every((b, i) => near(b, s2.b[i], 1e-9)) && near(r.r2, s2.r2, 1e-9) && Math.abs(Fin.sum(r.resid)) < 1e-9 && orth;
+      }));
+      add(G, "수급 요인 회귀: 계수·R²가 통계 모듈(Stats.mlr)의 독립 계산과 일치, 잔차 합 0, 잔차 ⟂ 동인 4개(59거래일)", fitOk && D.flow.days.length === 59 && D.flow.X.every((x) => x.length === 4), "R² " + E.flowFit(D, "skh", "R").r2.toFixed(2) + " · " + E.flowFit(D, "sec", "R").r2.toFixed(2));
+      const sh = E.flowFit(D, "sec", "R").shap, one = E.shapleyR2(D.flow.X.map((x) => [x[1]]), D.flow["005930"].R), r1 = E.ols(D.flow.X.map((x) => [x[1]]), D.flow["005930"].R);
+      add(G, "섀플리 R²: 동인 몫의 합 = 전체 R², 동인이 하나면 몫 = 그 회귀의 R²", near(Fin.sum(sh.share), sh.total, 1e-9) && near(sh.total, E.flowFit(D, "sec", "R").r2, 1e-9) && near(one.share[0], r1.r2, 1e-12), sh.share.map((v) => v.toFixed(3)).join("·"));
+      const z = E.flowScenario(D, "skh", [0, 0, 0, 0], M), a = E.flowScenario(D, "skh", [10, -5, 3, 1]), b2 = E.flowScenario(D, "skh", [20, -10, 6, 2]), nv = D.flow.nov, i0 = D.flow.days.indexOf(nv.from), i1 = D.flow.days.indexOf(nv.to);
+      const novOk = [0, 1, 2, 3].every((k) => Math.abs(Fin.sum(D.flow.X.slice(i0, i1 + 1).map((x) => x[k])) - nv.dx[k]) < 1e-3) && nv.n === i1 - i0 + 1;
+      const rate = E.flowScenario(D, "sec", [40, 0, 0, 0], M);
+      add(G, "수급 시나리오: 동인 변화 0이면 매매·수익률·적정가 변화 0, 동인을 두 배로 하면 결과도 두 배(선형), 금리 +40bp → 자기자본비용 +20bp(전이율 0.5)로 적정가 하락, '11월 재현' = 일별 동인의 합", z.F === 0 && z.R === 0 && Math.abs(z.dValue) < 1e-12 && near(b2.F, 2 * a.F, 1e-12) && near(b2.R, 2 * a.R, 1e-12) && near(rate.dCoe, 0.002, 1e-12) && rate.dValue < 0 && novOk, "금리 +40bp 삼성 " + (rate.dValue * 100).toFixed(2) + "%");
+      /* 가격 이력과 방법 */
+      const S = E.aspSeries(D), yrsOk = S.years.length === 20 && S.years.every((y, i) => y === 2007 + i), BU = E.busts(D), b0 = BU.list[0];
+      add(G, "가격 이력: Micron D램 ASP 2007~2026 20년이 빠짐없음, 하강기 2007~09 누적 = 0.77 × 0.49 × 0.48 − 1, 하강기 평균은 누적 배수의 기하평균", yrsOk && near(b0.f, 0.77 * 0.49 * 0.48, 1e-12) && b0.len === 3 && near(BU.avgF, Math.exp(Fin.sum(BU.list.map((q) => Math.log(q.f))) / BU.list.length), 1e-12), "하강기 " + BU.list.length + "번, 평균 " + ((BU.avgF - 1) * 100).toFixed(0) + "%");
+      const BT = E.backtest(D, 2013), rw = BT.find((q) => q.id === "rw"), dr = BT.find((q) => q.id === "drift"), k0 = S.years.indexOf(2013);
+      const rwR = Math.sqrt(Fin.sum(S.d.slice(k0).map((v) => v * v)) / (S.d.length - k0)), drF = Fin.sum(S.d.slice(0, k0)) / k0;
+      add(G, "표본 밖 검증: 무작위 보행 예측 = 0이라 오차 = 실제 변화의 제곱평균제곱근, 원가 추세의 첫 예측 = 2012년까지 평균, 그해 자료를 쓰지 않음(14번)", rw.fc.every((f) => f === 0) && near(rw.rmse, rwR, 1e-12) && near(dr.fc[0], drF, 1e-12) && BT.every((q) => q.n === 14 && q.hit <= q.n), "무작위 보행 " + rw.rmse.toFixed(3));
+      const RG = E.regime(S.d), up = S.d.map((v) => v > 0); let nu = 0, uu = 0; for (let t = 1; t < up.length; t++) if (up[t - 1]) { nu++; if (up[t]) uu++; }
+      add(G, "국면 지속(2국면 마르코프): 상승→상승 확률 = (횟수 + 1)/(상승 해 + 2), 정상분포의 상승 몫 = (1 − p_dd)/(2 − p_uu − p_dd)", near(RG.puu, (uu + 1) / (nu + 2), 1e-12) && nu === RG.nu && near(RG.piUp * (1 - RG.puu) , (1 - RG.piUp) * (1 - RG.pdd), 1e-12), "p_uu " + RG.puu.toFixed(2) + " · p_dd " + RG.pdd.toFixed(2));
+      const P = E.paths(D, M), sd = P.find((q) => q.id === "sd"), vs = E.valueByPath(M, "skh", sd.idx), lo = E.valueByPath(M, "skh", sd.idx.map((v) => v * 0.8));
+      const same = ["skh", "sec"].every((co) => near(M.evaluate(co, C, { dCoe: 0, dTax: 0, pxPath: { conv: [1, 1, 1], nand: [1, 1, 1] } }).value, M.evaluate(co, C).value, 1e-12));
+      add(G, "가격 경로 넣기: 수요-공급(중심) 경로를 넣으면 중심 적정가와 같음, 경로를 20% 낮추면 적정가 하락, 덧씌우기 0이면 값이 그대로, 법인세·자기자본비용을 올리면 하락", near(vs.value, M.evaluate("skh", C).value, 1e-12) && lo.value < vs.value && same && M.evaluate("skh", C, { dTax: 0.01 }).value < vs.value && M.evaluate("skh", C, { dCoe: 0.01 }).value < vs.value && P.length === 7, "방법 " + P.length + "개");
+      const KC = E.kCheck(D, M);
+      add(G, "부족 국면 점검: 2026 말 갭 −8%를 가격식에 넣은 값 = exp(8.54 × 0.08), 필요한 k로 다시 넣으면 Micron FY2026 실제(2.8배)", near(KC.model, Math.exp(M.K.short * 0.08), 1e-12) && near(Math.exp(-KC.kNeeded * M.START.gap.conv), KC.actual, 1e-12), "필요 k " + KC.kNeeded.toFixed(1));
+      /* 정책 */
+      const IT = E.policyItems(D, "skh", M, 0.04), st = IT.find((q) => q.id === "stt"), fd = IT.find((q) => q.id === "fund"), co0 = M.evaluate("skh", C).coe;
+      const comp = E.policyScenario(IT, ["stt", "div", "fund"]), dv = IT.find((q) => q.id === "div");
+      add(G, "정책: 거래세 영향 = −0.05%p × 회전율 ÷ 자기자본비용, 증안펀드 = 기울기 × 10.76조 × 시총 비중, 묶음의 적정가 효과는 곱, 수급 효과는 합", near(st.value, -0.0005 * D.policy.turnover["000660"] / co0, 1e-12) && near(fd.short, 0.04 * 10.76 * D.policy.mcap["000660"] / D.policy.fund.kospiCap, 1e-12) && near(comp.value, (1 + st.value) * (1 + dv.value) - 1, 1e-12) && near(comp.short, fd.short, 1e-12), "거래세 " + (st.value * 100).toFixed(2) + "%");
     }
 
 
