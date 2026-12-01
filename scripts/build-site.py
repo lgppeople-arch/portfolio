@@ -6,7 +6,7 @@
   2. tools/index.html 도구·리포트 모음: 카드, 개수 문구, 읽는 경로
   3. tools/*.html 하단 '이어서 볼 것': 읽는 경로의 이전·다음, 제 경력과의 연결, 함께 보면 좋은 것, 만든 사람
   4. 404.html 의 비슷한 주소 제안 목록
-카드 설명은 각 페이지의 meta description을 그대로 쓴다. 새 페이지를 만들면 site-map.json에 한 줄을 더하고 이 스크립트를 돌린다."""
+카드 설명은 각 페이지의 meta description을 그대로 쓴다. 합친 페이지의 옛 주소(<meta name="moved-to">)는 건드리지 않는다. 새 페이지를 만들면 site-map.json에 한 줄을 더하고 이 스크립트를 돌린다."""
 import html
 import json
 import os
@@ -134,7 +134,12 @@ def flow(cur):
 
 
 # ---------- 실행 ----------
-on_disk = sorted(f for f in os.listdir(TOOLS) if f.endswith(".html"))
+def moved(f):
+    """합친 페이지의 옛 주소(새 위치로 넘기는 안내 페이지). 지도·메뉴·하단 연결 대상이 아니다."""
+    return '<meta name="moved-to"' in read(os.path.join(TOOLS, f))
+
+
+on_disk = sorted(f for f in os.listdir(TOOLS) if f.endswith(".html") and not moved(f))
 missing = [f for f in on_disk if f != "index.html" and f not in PAGES]
 ghost = [f for f in PAGES if f not in on_disk]
 if missing or ghost:

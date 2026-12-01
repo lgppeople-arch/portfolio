@@ -1,4 +1,4 @@
-/* 반도체 장비 부품 세그먼트 지도(tools/parts-map.html) 화면. 자료와 계산은 assets/engines/partsmap.js */
+/* 반도체 장비·부품 지도의 2부(부품, tools/equip-map.html#s-parts) 화면. 자료와 계산은 assets/engines/partsmap.js. 장비 지도와 겹치는 id는 p- 접두사 */
 (function () {
   "use strict";
   const F = window.Fin, E = window.PartsMap, $ = F.$, NS = "http://www.w3.org/2000/svg";
@@ -75,7 +75,7 @@
     const host = $("wts");
     E.PROFIT_KEYS.forEach((k) => { const lab = el("label"); const sp = el("span"); sp.append(E.PROFIT_NAMES[k] + " 가중치 ", el("b", { id: "w-" + k, text: W[k] + "" })); lab.appendChild(sp);
       const inp = el("input", { type: "range", min: 0, max: 100, step: 5, value: W[k], "aria-label": E.PROFIT_NAMES[k] + " 가중치" }); inp.addEventListener("input", () => { W[k] = +inp.value; $("w-" + k).textContent = inp.value; drawEval(); drawFlow(); }); lab.appendChild(inp); host.appendChild(lab); });
-    const lg = $("lgd"); Object.keys(E.GROUPS).forEach((g) => { const s = el("span"); const i = el("i"); i.style.background = c(GCOL[g]); s.appendChild(i); s.appendChild(document.createTextNode(E.GROUPS[g])); lg.appendChild(s); });
+    const lg = $("p-lgd"); Object.keys(E.GROUPS).forEach((g) => { const s = el("span"); const i = el("i"); i.style.background = c(GCOL[g]); s.appendChild(i); s.appendChild(document.createTextNode(E.GROUPS[g])); lg.appendChild(s); });
   })();
   function drawEval() {
     const R = E.score(W), host = $("f-bub"); host.textContent = "";
@@ -104,7 +104,7 @@
     out.append("지금 가중치에서 수익성 점수 상위 3: ", el("b", { text: top3.map((q) => SHORT[q.id] + " " + f1(q.profit)).join(" · ") }), " / 최하위: " + SHORT[bottom.id] + " " + f1(bottom.profit));
     const eq = E.score({ b: 25, r: 25, p: 25, raw: 25 }).order.slice(0, 3).map((q) => q.id), same = top3.every((q) => eq.indexOf(q.id) >= 0);
     $("bub-note").textContent = "오른쪽 위(성숙했는데 수익성 구조도 좋은 자리)는 오래 버는 사업, 왼쪽 위(도입·성장기인데 장벽이 높은 자리)는 지금 자리를 잡아야 하는 사업, 오른쪽 아래(성숙하고 장벽이 낮은 자리)는 원가 경쟁 사업입니다. 가중치를 모두 같게 두었을 때와 비교하면 상위 3개는 " + (same ? "그대로입니다. 결론이 가중치에 크게 흔들리지 않습니다." : "달라집니다. 이 구간의 순서는 가중치 선택에 민감하므로 단정하지 않습니다.");
-    const tb = $("eval-tb"); tb.textContent = "";
+    const tb = $("p-eval-tb"); tb.textContent = "";
     thead(tb, ["세그먼트", "제조기술", "가공 등급", "성숙도", "진입장벽", "반복 매출", "가격 방어", "원료 안정", "수익성", "확장성", "순위", "근거"]);
     const body = el("tbody");
     R.rows.forEach((q) => { const sg = byId[q.id], tr = el("tr"); tr.appendChild(el("th", { text: sg.name }));
@@ -136,7 +136,7 @@
 
   /* ---------- 7. 외부 변수 ---------- */
   (function () {
-    const ul = $("facts");
+    const ul = $("p-facts");
     [["장비 투자는 2028년까지 커지는 전망입니다.", "SEMI는 웨이퍼 팹 장비(WFE) 매출이 2025년 1,169억 달러에서 2026년 23.1% 늘어 1,439억 달러, 2027년 21.8%, 2028년 14.1% 늘어 2,000억 달러 수준에 이를 것으로 봤습니다. 낸드 장비는 2026년 30.7%(139억 달러), 2027년 31.1% 증가 전망입니다.", "SEMI 2026년 중간 전망(EMSNow 보도)"],
      ["중국의 장비 국산화가 빨라지고 있습니다.", "중국 반도체 장비 국산화율은 2021년 8%에서 2025년 23.2%로 올랐고, 2030년 39%로 전망됩니다. 중국 안에서 외국 부품사가 들어갈 자리는 줄어드는 방향입니다.", "Yole Group, 2026.6.22"],
      ["이트륨은 가장 직접적인 원료 위험입니다.", "중국은 2025년 4월 이트륨을 포함한 희토류 7종에 수출통제를 걸었고, 2026년 2월에는 미국 코팅 공급망에서 생산 중단이 일어났습니다. 중국 밖 산화이트륨 가격은 2026년 5월 kg당 약 1,100달러로 통제 전 한 자릿수 달러에서 크게 올랐습니다.", "Reuters 칼럼(2026.9.14), The Oregon Group(2026.6.10)"],
@@ -154,19 +154,19 @@
   /* ---------- 요약·실무·한계 ---------- */
   (function () {
     const R = E.score(E.W0), top = R.order.slice(0, 3).map((q) => SHORT[q.id]), none = S.filter((s) => !E.owners(s.id).length).length;
-    const tk = $("tk");
+    const tk = $("p-tk");
     [["소재가 아니라 '자리 × 만드는 법'으로 나눈다", "같은 링 자리를 Si·SiC·쿼츠·세라믹이 다투고, 같은 세라믹도 상압 소결·핫프레스·HIP·CVD에 따라 설비와 인력이 다릅니다. 소결 방식 " + E.TECH_ORDER.length + "가지와 가공 등급 4단계를 겹쳐야 실제 경쟁자가 보입니다."],
      ["수익성 구조는 진입장벽과 반복 매출이 겹치는 곳", "기본 가중치에서 수익성 점수 상위는 " + top.join(", ") + "입니다. 극초정밀 가공이나 초고순도 증착 같은 장벽에, 플라즈마에 닳아 다시 사야 하는 소모성이 더해진 자리입니다."],
      ["확장은 역량이 겹치는 곳으로, 결합 역량이 해자", "13개 중 " + none + "개 세그먼트는 한 가지 역량만으로는 거의 그대로 만들 수 없습니다. 소결·가공·접합·RF를 함께 갖춰야 하는 이 자리들이 신규 진입이 가장 어렵고, 원료(이트륨) 노출은 Y₂O₃ 제품을 넘어 AlN 제품까지 닿습니다."]
     ].forEach((q) => { const d = el("div"); d.appendChild(el("b", { text: q[0] })); d.appendChild(el("p", { text: q[1] })); tk.appendChild(d); });
-    const ul = $("use-list");
+    const ul = $("p-use-list");
     [["사업 단위를 '공정 자리 × 제조기술'로 정의합니다.", " 매출·원가·KPI를 소재 이름으로만 묶으면 경쟁 구도가 다른 사업이 한 칸에 섞입니다. 사업계획과 손익 보고의 집계 단위를 이 지도의 세그먼트에 맞추면 가격 압력과 원가 구조를 따로 읽을 수 있습니다."],
      ["신규 품목 투자심의에서 인접성 점수를 NPV 가정과 맞춰 봅니다.", " 인접성이 0~1인 세그먼트는 설비만 사면 되는 것이 아니라 인력 숙련(가공 등급 3~4는 3~5년)과 고객 인증 기간이 붙습니다. 이를 투자 시점·매출 개시 시점·초기 수율 가정에 반영해야 합니다(설비투자 키트의 단계 투자 옵션)."],
      ["신규 장비 연동 품목과 소모품의 매출 구성으로 사이클을 관리합니다.", " 사이클 민감도 3인 품목은 장비 투자 호황에 크게 늘고 하강기에 크게 줄어듭니다. 재생·링 같은 반복 매출 비중을 함께 계획하면 사업계획의 하방 위험(EaR)이 줄어듭니다."],
      ["원료 통제를 원가 시나리오에 넣습니다.", " 이트륨처럼 한 나라가 공급을 쥔 원료는 가격이 몇십 배 움직일 수 있습니다. 원료 단가를 변수로 둔 제품별 원가 민감도와 안전재고 일수를 함께 보고합니다."],
      ["공개 자료로 만든 틀이므로, 실제 판단은 회사 자료로 다시 매깁니다.", " 점수의 근거(장벽, 반복성, 가격, 원료)는 사내 원가·수율·가동률·고객별 인증 현황으로 바꿔 넣을 수 있습니다. 이 페이지의 가중치 막대가 그 연습입니다."]
     ].forEach((q) => { const li = el("li"); li.appendChild(el("b", { text: q[0] })); li.appendChild(document.createTextNode(q[1])); ul.appendChild(li); });
-    const lim = $("lim-list");
+    const lim = $("p-lim-list");
     [["점수는 정성 판단입니다.", " 공개 자료와 일반 공학 지식으로 매긴 1~5점이며, 회사·고객·세대에 따라 달라집니다. 그래서 수익성 가중치를 바꿀 수 있게 하고, 결론이 가중치에 민감한지 함께 표시했습니다."],
      ["시장 규모·점유율·이익률 숫자는 넣지 않았습니다.", " 공개된 세그먼트별 수치는 출처마다 정의가 달라 서로 비교하기 어렵고 검증도 어렵습니다. 대신 이익률을 만드는 구조적 요인을 점수로 나눠 보였습니다."],
      ["플레이어 유형 칸은 유형 수준의 판단입니다.", " 같은 유형 안에서도 회사마다 제품 구성이 다릅니다. 예시 회사는 공개 자료에 널리 나온 해외 대형사만 적었고, 국내 회사는 실명을 쓰지 않았으며, 회사별 순위·평가를 하지 않습니다."],
@@ -184,9 +184,6 @@
   function all() { drawEval(); drawAdj(); }
   all(); F.onRedraw(all);
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "공정" }, { x: 0.90, y: 0.22, label: "소결" }, { x: 0.90, y: 0.50, label: "가공" }, { x: 0.90, y: 0.78, label: "소재" }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "온도" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "정밀" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 12, label: "대체" }] });
-    Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
+    /* 표지 그림·목차는 합친 페이지의 장비 지도 스크립트(equip-map.js)가 그린다 */
   }
 })();
