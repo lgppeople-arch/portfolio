@@ -131,6 +131,8 @@
 <script src="../assets/engines/mnascreen.js"></script>
 <script src="../assets/data/mna-screen.js"></script>
 <script src="../assets/data/mem-flows.js"></script>
+<script src="../assets/data/mem-drivers.js"></script>
+<script src="../assets/engines/memdrivers.js"></script>
 <script src="../assets/engines/simmap.js"></script>
 <script src="../assets/engines/expert.js"></script>
 <script src="../assets/data/semi-tags.js"></script>
@@ -143,7 +145,7 @@
   const t0 = performance.now();
   let res;
   try {
-    res = window.Checks.run({ ExpertMath: window.ExpertMath, SimMap: window.SimMap, SemiTags: window.SEMI_TAGS, MemFlows: window.MEM_FLOWS, MnaEngine: window.MnaScreen, MnaData: window.MNA_DATA, Fin: window.Fin, Stats: window.Stats, Capital: window.CapitalEngine, PlanRisk: window.PlanRiskEngine, Budget: window.BudgetEngine, Costs: window.CostEngine, CapexMc: window.CapexMcEngine, KpiTree: window.KpiTreeEngine, Bsc: window.BscEngine, StatLab: window.StatLab, ProLab: window.ProLab, Mgmt: window.MgmtEngine, Asset: window.AssetEngine, Rules: window.RulesEngine, OpSim: window.OpSim, AdvViz: window.AdvViz, TradeLead: window.TradeLead, TradeSemi: window.TradeSemi, CapexPanel: window.CapexPanel, CapexPanelData: window.CapexPanelData, PartsMap: window.PartsMap, LinkMap: window.LinkMap, EquipMap: window.EquipMap, EquipCosEngine: window.EquipCosEngine, EquipCos: window.EquipCos, EquipKr: window.EquipKr, Ideas: window.Ideas, Post: window.PostEngine, MA: window.MAEngine, Holdco: window.HoldcoEngine, Cash: window.CashEngine, Fx: window.FxEngine, Mbo: window.MboEngine, Pl: window.PlEngine, Three: window.ThreeEngine, Cycle: window.CycleEngine, Samsung: window.SamsungData, Doa: window.DoaEngine, Sectors: window.SectorsData, Deal: window.DealHhi, MemScen: window.MemScen });
+    res = window.Checks.run({ ExpertMath: window.ExpertMath, SimMap: window.SimMap, SemiTags: window.SEMI_TAGS, MemFlows: window.MEM_FLOWS, MemDrivers: window.MemDrivers, MemDriversData: window.MEM_DRIVERS, MnaEngine: window.MnaScreen, MnaData: window.MNA_DATA, Fin: window.Fin, Stats: window.Stats, Capital: window.CapitalEngine, PlanRisk: window.PlanRiskEngine, Budget: window.BudgetEngine, Costs: window.CostEngine, CapexMc: window.CapexMcEngine, KpiTree: window.KpiTreeEngine, Bsc: window.BscEngine, StatLab: window.StatLab, ProLab: window.ProLab, Mgmt: window.MgmtEngine, Asset: window.AssetEngine, Rules: window.RulesEngine, OpSim: window.OpSim, AdvViz: window.AdvViz, TradeLead: window.TradeLead, TradeSemi: window.TradeSemi, CapexPanel: window.CapexPanel, CapexPanelData: window.CapexPanelData, PartsMap: window.PartsMap, LinkMap: window.LinkMap, EquipMap: window.EquipMap, EquipCosEngine: window.EquipCosEngine, EquipCos: window.EquipCos, EquipKr: window.EquipKr, Ideas: window.Ideas, Post: window.PostEngine, MA: window.MAEngine, Holdco: window.HoldcoEngine, Cash: window.CashEngine, Fx: window.FxEngine, Mbo: window.MboEngine, Pl: window.PlEngine, Three: window.ThreeEngine, Cycle: window.CycleEngine, Samsung: window.SamsungData, Doa: window.DoaEngine, Sectors: window.SectorsData, Deal: window.DealHhi, MemScen: window.MemScen });
   } catch (e) {
     res = [{ group: "실행", name: "검산을 실행하지 못했습니다", ok: false, detail: String(e && e.message || e) }];
   }

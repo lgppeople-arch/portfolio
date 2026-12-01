@@ -308,7 +308,8 @@
     const c = CO[coKey], P = PARAMS, mult = opt.priceMult || 1;
     const vL = VARS[IDX.lta], vT = VARS[IDX.trade], vF = VARS[IDX.fx], vH = VARS[IDX.hbm];
     const T = lv[IDX.lta], tr = lv[IDX.trade];
-    const coe = c.coe + VARS[IDX.disc].dr[lv[IDX.disc]];
+    /* v2.4 덧씌우기(opt): dCoe 자기자본비용 가감(수급·정책), dTax 법인세율 가감, pxPath = {conv:[3], nand:[3]} 연도별 시장가격 배수(가격 설명 방법) */
+    const coe = c.coe + VARS[IDX.disc].dr[lv[IDX.disc]] + (opt.dCoe || 0), tax = c.tax + (opt.dTax || 0);
     const fxf = vF.rate[lv[IDX.fx]] / P.fxBase * vT.revf[tr];
     const ind = opt.ind || industry(lv);
     const share = vH[coKey][lv[IDX.hbm]], mix = custMix(lv);
@@ -324,7 +325,7 @@
       Object.assign(row, { hbmShare: shEff, mix: mix[t][coKey], convAdd: convAdd, nvDev: mix[t].DN, otDev: mix[t].DO });
       PRODUCTS.forEach((p) => {
         vol[p] *= 1 + I.s[p];
-        let q = vol[p] * qm, pm = I.price[p] * mult, pr = pm, Lk = 0, pc = null;
+        let q = vol[p] * qm, pm = I.price[p] * mult * (opt.pxPath && opt.pxPath[p] ? opt.pxPath[p][t] : 1), pr = pm, Lk = 0, pc = null;
         if (p === "conv") q *= 1 + convAdd;
         if (p === "hbm") q *= rH;
         else if (vL.on[T]) {
@@ -345,7 +346,7 @@
       const pre = rev - cost;
       const nm = c.nonmem(row.prod.conv.pm, t);
       const op = pre - Math.max(pre, 0) * c.bonus + nm;
-      const fin = c.fin + P.rCash * kept, ni = (op + fin) * (1 - c.tax);
+      const fin = c.fin + P.rCash * kept, ni = (op + fin) * (1 - tax);
       kept += ni * (1 - (opt.payout == null ? c.payout : opt.payout));
       Object.assign(row, { rev: rev, cost: cost, nonmem: nm, op: op, fin: fin, ni: ni, eps: ni / c.shares * 1e3, ind: I });
       years.push(row);
