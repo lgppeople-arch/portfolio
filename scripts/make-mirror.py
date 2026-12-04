@@ -132,6 +132,15 @@ def main():
     if os.path.exists(up):
         t = open(up, encoding="utf-8").read().replace("lk.appendChild(p); body.appendChild(lk);", "lk.appendChild(p); if (it.links.length) body.appendChild(lk);")
         open(up, "w", encoding="utf-8").write(t)
+    # 스타일 주석의 경력 문구
+    sp = os.path.join(OUT, "assets", "site.css")
+    if os.path.exists(sp):
+        t = open(sp, encoding="utf-8").read().replace("홈을 A4 이력서처럼", "A4 한 장으로").replace("이전·다음, 제 경력과의 연결, 만든 사람", "이전·다음과 관련 페이지")
+        open(sp, "w", encoding="utf-8").write(t)
+    # 스크립트·스타일 안에 경력 문구가 남았는지
+    for a in sorted(need):
+        if a.endswith((".js", ".css")) and BAN.search(open(os.path.join(OUT, a), encoding="utf-8").read()):
+            problems.append((a, "ban " + BAN.search(open(os.path.join(OUT, a), encoding="utf-8").read()).group(0)))
     # 스크립트 안에서 제외 페이지·주소를 가리키는지
     for a in sorted(need):
         if a.endswith(".js"):
