@@ -22,7 +22,7 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 26개)
 - `python3 scripts/make-mirror.py` → `dist/mirror/`와 `dist/업무도구_아이디어_모음.zip`(dist/는 저장소에 올리지 않음).
 - 실무 도구·아이디어·업무 노트만 담고(메모리 시나리오 제외), 경력 문구·경력 요약 PDF·'이어서 볼 것'·포트폴리오 주소(og 메타 포함)·제외 페이지 링크를 뺀다. 인터넷 주소 없이 파일로만 공유한다.
 - 페이지를 고치거나 더하면 다시 실행하고, 출력의 CHECK 줄이 없어야 한다.
-- 비공개 저장소 lgppeople-arch/fp-toolkit(2026-12-04)에 같은 결과물을 올린다: `dist/mirror/`의 내용으로 그 저장소의 README.md·.gitignore를 뺀 파일을 바꾼 뒤 커밋·푸시한다. 새 페이지에 경력·구직 문구가 있으면 transform()에 손질을 더한다.
+- 비공개 저장소 lgppeople-arch/fp-toolkit(2026-12-04)에 같은 결과물을 올린다: `dist/mirror/`의 내용으로 그 저장소의 README.md·.gitignore·.github/를 뺀 파일을 바꾼 뒤 커밋·푸시한다. 푸시하면 그 저장소의 Actions가 비밀번호(저장소 비밀 값 SITE_PASSWORD)로 암호화해 Cloudflare Pages에 올린다. 비밀번호는 사용자만 다루고 대화·저장소에 쓰지 않는다. 새 페이지에 경력·구직 문구가 있으면 transform()에 손질을 더한다.
 
 ## Expert 구역(리포트 맨 아래의 고급 분석, 2026-11-30 시작)
 
