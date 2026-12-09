@@ -178,6 +178,81 @@
         <li><b>몬테카를로</b>: 승인 조합의 순효과를 5,000번 뽑아(시드 2026) 손실 확률과 하위 5%를 계산합니다. 평균은 해석해(기대 순효과 합)와 표준오차 안에서 같아야 합니다.</li>
       </ul>
     </div>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위의 정수계획(0-1 배낭)을 두 가지로 다시 봅니다. 요청을 쪼갤 수 있다고 풀면(선형계획) 답과 '예산 1억원의 가격'이 어떻게 달라지나, 그리고 예산이 늘 때 승인 목록은 차곡차곡 늘어나기만 하나. 계산은 입력칸의 예시값(위험회피 계수 0) 기준이고, 이 페이지가 <code>assets/engines/budget.js</code>로 브라우저에서 직접 계산합니다. 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+      <h3><span class="xn">E1</span>요청을 쪼갤 수 있다면: 선형계획 완화와 쌍대 가격</h3>
+      <p class="xq">요청은 전부 승인하거나 전부 보류해야 해서 정수 문제입니다. 요청을 비율만큼 승인할 수 있다고 풀면(LP 완화) 효율 순으로 채우다 마지막 요청을 쪼개는 것이 답이고, 그 요청의 효율이 '예산 1억원의 가격' λ가 됩니다. 정수 답은 이 상한과 얼마나 떨어져 있고, λ는 위의 '예산 1억원의 한계가치'와 같을까?</p>
+      <div class="xeq">정수계획:  max Σ vᵢ xᵢ   s.t.  Σ cᵢ xᵢ ≤ B,  xᵢ ∈ {0, 1}       vᵢ = 위험조정 순효과, cᵢ = 요청액 (필수 요청은 xᵢ = 1)
+LP 완화:   같은 식에서 0 ≤ xᵢ ≤ 1   →  vᵢ ÷ cᵢ 순으로 채우고 마지막 하나를 쪼갬
+쌍대:      min λB + Σ max(0, vᵢ − λ cᵢ)   →  λ* = 쪼개진 요청의 효율 vₖ ÷ cₖ
+약한 쌍대성:  정수 최적 ≤ LP 최적 = 쌍대 최적</div>
+      <div class="xstat" id="x-bo-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>정수 최적값과 LP 완화 상한</h4><span class="muted" style="font-size: 12px"><b style="color: var(--accent)">●</b> 정수 최적(효율적 경계) <b style="color: var(--input)">●</b> LP 완화 상한</span></div><div class="fig-b"><div class="chart" id="x-bo-lp"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>LP 상한은 정수 해의 계단을 위에서 감싸는 오목한 꺾은선입니다.</b> 한도 30억원에서 정수 최적 6.60억원, LP 상한 6.76억원으로 간극은 0.16억원(2.4%)이고, 10억원 이상에서는 25억원 근처의 0.46억원이 가장 큽니다. 한도가 31억원을 넘으면 효율이 높은 요청이 다 들어가 둘이 거의 겹칩니다.</li>
+        <li><b>쌍대 가격 λ = 0.126과 정수 해의 한계가치(+0.26, −0.31)는 다릅니다.</b> LP에서는 30억원 한도가 '해외 고객 인증'(효율 0.126)을 쪼개는 자리라 다음 1억원이 0.126억원의 가치지만, 정수 해에서는 요청이 덩어리라 1억원이 조합을 통째로 바꿔 한계가치가 계단처럼 튑니다. 증액 품의에는 위의 정수 해 한계가치를 쓰고, λ는 '효율이 이보다 낮은 요청은 넣지 않는다'는 대략의 문턱으로만 씁니다.</li>
+        <li><b>정수 해는 효율 순서를 지키지 않습니다.</b> 30억원 정수 해는 효율 0.215의 '물류 외주 재입찰 컨설팅'(1.2억원)을 빼고 효율 0.126의 '해외 고객 인증'(4.5억원)을 넣습니다. 남은 한도를 빈틈없이 쓰는 조합이 효율 순 채우기보다 낫기 때문이고, 위 '효율 순으로 채우기'와 최적 조합의 차이가 이 간극에서 나옵니다.</li>
+        <li><b>한계:</b> 요청끼리 독립이고 가치가 더해진다는 가정 위의 이야기입니다. 두 요청이 함께여야 효과가 나는 경우(보완)나 겹치는 경우(대체)는 이 식에 없어, 그런 요청은 묶어서 하나로 넣어야 합니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 요청별 (요청액 c, 위험조정 순효과 v): assets/engines/budget.js의 evalItems(예시값, 위험회피 0)
+must = [(1.5, -1.5)]                                              # 배출시설 법정 정밀점검
+cand = [(4.0, 1.0000), (2.5, 0.8852), (3.0, 0.0556), (3.5, 0.7350), (1.2, 0.2583), (2.8, 1.0580),
+        (1.8, 0.7771), (2.2, 1.0471), (4.5, 0.5674), (3.6, 1.2000), (5.0, 0.0926), (3.2, 0.8289)]
+B = 30.0
+v_must, c_must = sum(v for _, v in must), sum(c for c, _ in must)
+
+def lp(b):
+    left, val, lam = b - c_must, v_must, None
+    for c, v in sorted(cand, key=lambda t: -t[1] / t[0]):
+        t = min(1.0, max(left, 0) / c); val += t * v; left -= t * c
+        if lam is None and t < 1: lam = v / c
+    return val, lam
+
+def ip(b, unit=0.1):
+    cap = int(round((b - c_must) / unit)); dp = np.zeros(cap + 1)
+    for c, v in cand:
+        u = int(round(c / unit)); dp[u:] = np.maximum(dp[u:], dp[:cap + 1 - u] + v)
+    return v_must + dp[cap]
+
+val, lam = lp(B)
+print(round(ip(B), 3), round(val, 3), round(lam, 3))
+print(round(lam * (B - c_must) + v_must + sum(max(0, v - lam * c) for c, v in cand), 3))   # 쌍대 목적값 = LP 최적</pre></details>
+
+      <h3><span class="xn">E2</span>예산이 늘면 승인 목록은 늘어나기만 하나: 예산별 최적 조합</h3>
+      <p class="xq">예산을 2억원씩 늘려 가며 최적 조합을 다시 풀면, 한 번 승인된 요청은 계속 승인 목록에 남을까? 먼저 작은 한도로 승인해 두고 나중에 추가 예산을 받는 실무 관행은 처음부터 큰 한도로 푸는 것과 얼마나 다를까?</p>
+      <div class="xeq">S*(B) = argmax { Σ_{i∈S} vᵢ : Σ_{i∈S} cᵢ ≤ B }     B = 8, 10, …, 44억원
+단조(차곡차곡)라면  B₁ < B₂ ⇒ S*(B₁) ⊆ S*(B₂)
+순차 승인:  S*(28) 고정 + 남은 2억원으로 추가  대  S*(30)</div>
+      <div class="xstat" id="x-bo-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>예산별 최적 조합</h4><span class="muted" style="font-size: 12px">1 = 승인, 열 = 승인 한도, 위험조정 가치가 양수인 요청과 필수 요청만</span></div><div class="fig-b"><div class="chart" id="x-bo-sel"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>승인 목록은 차곡차곡 늘지 않습니다.</b> 13건 가운데 5건이 예산이 늘었는데도 빠진 적이 있고, 빠진 횟수는 모두 10번입니다. 가장 심한 '물류 외주 재입찰 컨설팅'(1.2억원)은 2억원마다 들어왔다 나갔다를 다섯 번 반복합니다. 작은 요청이 남는 한도를 메우는 '틈새 채우기'로 쓰이기 때문입니다.</li>
+        <li><b>큰 요청이 들어오는 순간 작은 요청이 밀려납니다.</b> 26억원에서 '원가 시스템 고도화'(3.5억원)가, 30억원에서 '해외 고객 인증'(4.5억원)이 들어올 때마다 물류 외주가 빠집니다. 해외 전시회는 34억원에서 들어왔다가 대리점 판촉이 들어오는 36억원에서 빠졌다 40억원에 다시 들어옵니다.</li>
+        <li><b>순차 승인은 손해를 봅니다.</b> 28억원으로 먼저 승인하고 2억원을 더 받아 남은 한도만 채우면 6.35억원이지만, 처음부터 30억원으로 풀면 6.60억원입니다. 증액 가능성이 있다면 1차 승인을 '확정'이 아니라 '잠정'으로 두고, 최종 한도가 정해진 뒤 전체를 다시 풀어야 합니다.</li>
+        <li><b>한계:</b> 실무에서는 한 번 승인한 요청을 거두기 어렵고, 그 비용(신뢰, 착수 준비)은 이 식에 없습니다. 거두는 비용이 크다면 앞의 승인을 고정하고 푸는 것이 맞을 수 있고, 그 차이(여기서는 0.25억원)가 '잠정 승인'의 가치입니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산</summary><pre># 위 E1 코드의 cand, must를 그대로 쓰고, 고른 요청을 함께 돌려주는 배낭
+def ip_sel(b, fixed=(), unit=0.1):
+    items = [i for i in range(len(cand)) if i not in fixed]
+    cap = int(round((b - c_must - sum(cand[i][0] for i in fixed)) / unit))
+    best = {0: (0.0, ())}
+    for i in items:
+        u = int(round(cand[i][0] / unit))
+        for w, (val, sel) in list(best.items()):
+            if w + u <= cap and (w + u not in best or best[w + u][0] < val + cand[i][1]):
+                best[w + u] = (val + cand[i][1], sel + (i,))
+    val, sel = max(best.values())
+    return v_must + val + sum(cand[i][1] for i in fixed), tuple(sorted(sel + tuple(fixed)))
+
+for b in range(8, 46, 2):
+    print(b, ip_sel(b)[1])
+v28, s28 = ip_sel(28)
+print(round(ip_sel(30, fixed=s28)[0], 3), round(ip_sel(30)[0], 3))   # 순차 승인 대 처음부터 30억</pre></details>
+    </section>
   </div>
 </main>
 
@@ -362,5 +437,8 @@
   F.onRedraw(render);
 })();
 </script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-budget-opt.js"></script>
 </body>
 </html>

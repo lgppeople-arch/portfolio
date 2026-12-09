@@ -1011,6 +1011,13 @@
         const pc = pg.map((v, i) => v * pRg[i] / pV), ps = PlanRisk.simulate(px);
         add(G, "사업계획 달성 확률 Expert E1: 델타 방법 오일러 기여의 합 = 1, 시뮬레이션 회귀 기여와 2%p 안, √gᵀRg가 시뮬레이션 표준편차와 2% 안", near(pc.reduce((a, b) => a + b, 0), 1, 1e-12) && pc.every((v, i) => Math.abs(v - ps.contrib[i].share) < 0.02) && Math.abs(Math.sqrt(pV) / ps.sd - 1) < 0.02, Math.sqrt(pV).toFixed(1) + " / " + ps.sd.toFixed(1));
       }
+      if (Budget) {
+        const bA = Budget.analyze(Budget.DEFAULTS), bE = bA.E, bm = bE.filter((e) => e.it.must), bc = bE.filter((e) => !e.it.must && e.ce > 0).sort((a, b) => b.ce / b.it.cost - a.ce / a.it.cost);
+        const bmc = bm.reduce((s, e) => s + e.it.cost, 0), bmv = bm.reduce((s, e) => s + e.ce, 0);
+        const blp = (b) => { let left = b - bmc, v = bmv, lam = null; bc.forEach((e) => { const t = Math.min(1, Math.max(left, 0) / e.it.cost); v += t * e.ce; left -= t * e.it.cost; if (lam === null && t < 1) lam = e.ce / e.it.cost; }); return { v: v, lam: lam }; };
+        const l30 = blp(30), dualV = l30.lam * (30 - bmc) + bmv + bc.reduce((s, e) => s + Math.max(0, e.ce - l30.lam * e.it.cost), 0);
+        add(G, "비용예산 Expert E1: 모든 한도에서 정수 최적 ≤ LP 완화, 30억에서 쌍대 목적값 = LP 최적(강한 쌍대성)", bA.frontier.every((f) => f.v === null || f.v <= blp(f.b).v + 1e-9) && near(dualV, l30.v, 1e-9), "LP " + l30.v.toFixed(3) + " · λ " + l30.lam.toFixed(3));
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
