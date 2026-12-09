@@ -264,6 +264,95 @@
           </ul>
           <p class="rpt-end">공개 공시와 시세를 정해진 식으로 계산한 개인 연구 초안입니다. 특정 회사에 대한 인수 제안, 투자 권유, 매매 추천이 아니며, 작성자가 속한 회사의 계획과 무관합니다. 상장사 주식 매매와 공개매수는 자본시장법(대량보유 보고, 미공개 정보 이용 금지 등)의 적용을 받습니다. 가격 기준일 2026.11.24, 제도 확인 2026.11.25.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>본문의 점수와 시장 지도를 두 가지 질문으로 다시 봅니다. 점수에 쓰는 일곱 지표가 서로 같은 것을 여러 번 세고 있지는 않은가, 그리고 시장 지도에서 보이는 '지분이 얇은 회사가 더 비싸다'는 모양이 규모와 업종을 걸러 낸 뒤에도 남는가. 숫자는 이 페이지가 <code>assets/data/mna-screen.js</code>로 브라우저에서 직접 계산한 값이고, 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>일곱 지표는 몇 개의 정보인가: 상관행렬과 고윳값</h3>
+          <p class="xq">점수는 일곱 지표의 백분위를 가중합합니다. 지표끼리 상관이 높으면 같은 정보를 두세 번 세는 셈이라 가중치가 의도와 달라집니다. 후보 123곳에서 일곱 지표는 실제로 몇 개의 독립된 정보에 해당할까?</p>
+          <div class="xeq">M = 후보 123곳 × 지표 7개  (ln EV/EBIT, FCF 수익률, ln PBR, 매출 성장률, 영업이익률, 최대주주 지분, 순현금 ÷ 시총)
+Z = 열마다 표준화한 M,   R = Zᵀ Z ÷ (n − 1)          상관행렬
+R = V Λ Vᵀ,   λ₁ ≥ … ≥ λ₇ ≥ 0,   Σ λⱼ = 7
+λ₁ 몫 = λ₁ ÷ 7
+유효 지표 수(참여비) = (Σ λⱼ)² ÷ Σ λⱼ²     모두 독립이면 7, 하나로 겹치면 1</div>
+          <div class="xstat" id="x-ms-e1-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>일곱 지표의 상관행렬 (후보 123곳)</h4></div><div class="fig-b"><div class="chart" id="x-ms-corr"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>고윳값 몫: 첫 축이 설명하는 비중</h4></div><div class="fig-b"><div class="chart" id="x-ms-eig"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>일곱 지표는 대략 다섯 개의 정보입니다.</b> 참여비가 5.2개이고 첫 고윳값 몫이 28%에 그쳐, 하나의 큰 축(예: '싼 회사가 다 좋아 보인다')으로 점수가 쏠리지 않습니다. 고윳값 몫도 28 · 20 · 20 · 14 · 9%로 완만하게 줄다가 마지막 두 개(6 · 2%)에서만 꺾입니다.</li>
+            <li><b>가장 크게 겹치는 쌍은 ln EV/EBIT와 ln PBR(0.53)입니다.</b> 둘 다 '싼가' 축 안의 지표라 겹치는 것이 자연스럽고, 그 축 안에서 EV/EBIT 50%, PBR 25%로 나눈 가중치가 실제로는 EV/EBIT 쪽으로 조금 더 기웁니다.</li>
+            <li><b>축을 넘는 겹침도 있습니다.</b> ln PBR과 영업이익률이 0.46(잘 버는 회사가 장부가 대비 비싸다), 매출 성장률과 최대주주 지분이 0.43(지분이 두터운 회사가 이 표본에서 더 빨리 컸다)입니다. 앞의 것은 '싼가'와 '버는 힘'이 서로 일부 상쇄한다는 뜻이고, 그래서 두 축을 함께 두는 설계가 '망가져서 싼 회사'를 거르는 역할을 합니다.</li>
+            <li><b>ln EV/EBIT와 순현금 ÷ 시총의 −0.38은 일부 기계적입니다.</b> EV에서 현금을 빼므로 현금이 많을수록 EV/EBIT가 자동으로 낮아집니다. '싼가'와 '자금' 축이 현금을 두 번 세는 부분이 있다는 점은 점수를 읽을 때 감안해야 합니다.</li>
+            <li><b>한계:</b> 점수는 백분위를 쓰지만 여기서는 원래 값(배수는 로그)의 피어슨 상관을 봤습니다. 후보 123곳은 이미 거름망을 통과한 회사라, 전체 상장사에서의 상관과는 다를 수 있습니다. 3년 연속 흑자는 123곳 중 111곳이 1인 0/1 값이라 상관에서 뺐습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import json, re
+import numpy as np
+
+src = open("assets/data/mna-screen.js", encoding="utf-8").read()
+D = json.loads(re.search(r"const D = (\{.*?\});\n", src, re.S).group(1))
+
+def row(c):
+    stake = c["vote"] if c.get("vote") is not None else c.get("grp")
+    ev, pb = c.get("evebit"), c.get("pbr")
+    r = [np.log(ev) if ev and ev > 0 else None, c.get("fcfy"), np.log(pb) if pb and pb > 0 else None,
+         c.get("cagr"), c.get("opm"), stake, c.get("netcash")]
+    return r if all(v is not None for v in r) else None
+
+M = np.array([r for r in map(row, D["cos"].values()) if r is not None])
+R = np.corrcoef(M, rowvar=False)
+lam = np.clip(np.linalg.eigvalsh(R)[::-1], 0, None)
+print(M.shape, (lam / lam.sum()).round(2))
+print("참여비", lam.sum() ** 2 / (lam ** 2).sum())</pre></details>
+
+          <h3><span class="xn">E2</span>지분이 얇은 회사가 더 비싼가: 규모·업종을 통제한 회귀</h3>
+          <p class="xq">시장 지도에서 최대주주 지분이 낮은 회사가 EV/EBIT가 조금 더 높아 보입니다. 시장이 '경영권 프리미엄'을 이미 값에 넣고 있다면, 지분이 얇은 후보를 싸게 사겠다는 이 스크리닝의 전제가 흔들립니다. 그 기울기는 규모와 업종 차이를 걸러 낸 뒤에도 남을까?</p>
+          <div class="xeq">y = ln(EV/EBIT),  s = 최대주주 등 지분(1 = 100%),  W = [ln 시가총액, 업종 더미 19개]   (정밀 조회 370곳)
+y = a + b s + W γ + ε                        b = 지분 1%p당 EV/EBIT의 약 b%
+M_W = I − W (WᵀW)⁻¹ Wᵀ,   s̃ = M_W s,   ỹ = M_W y
+b̂ = (s̃ᵀ ỹ) ÷ (s̃ᵀ s̃)                         프리시-워-러벨: 오른쪽 그림의 기울기</div>
+          <div class="xstat" id="x-ms-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>ln(EV/EBIT) 회귀계수와 95% 구간</h4><span class="muted" style="font-size: 12px">업종 더미 포함, 표시는 앞의 두 변수</span></div><div class="fig-b"><div class="chart" id="x-ms-coef"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>부분 회귀 그림: 걸러 낸 지분 15개 구간별 평균</h4><span class="muted" style="font-size: 12px">선 = 통제 후 지분 기울기</span></div><div class="fig-b"><div class="chart" id="x-ms-fwl"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>단순 기울기는 통제하면 사라집니다.</b> 지분만 넣으면 계수가 −0.59(지분 10%p 낮으면 EV/EBIT 약 6% 높음, p 0.06)이지만, 규모와 업종을 넣으면 −0.10이고 95% 구간 −0.74~0.55가 0을 넓게 걸칩니다. 규모만 넣어도 −0.26, 업종만 넣으면 −0.50이라, 시장 지도의 기울기는 주로 '지분이 얇은 회사가 더 크다'(지분과 ln 시가총액의 상관 −0.17)는 구성 차이였고 업종 차이는 일부였습니다.</li>
+            <li><b>값을 가르는 것은 규모입니다.</b> ln 시가총액 계수 0.23(p &lt; 0.001)은 시가총액이 두 배인 회사의 EV/EBIT가 약 17% 높다는 뜻입니다. 같은 업종·같은 크기라면 지분이 얇다고 더 비싸게 거래되지 않으므로, 지분이 얇은 회사를 싸게 찾는다는 스크리닝의 전제는 이 표본에서 유지됩니다.</li>
+            <li><b>부분 회귀 그림은 평평합니다.</b> 15개 구간 평균이 ±0.25 안에서 위아래로 흩어지고, 한쪽 끝의 몇 구간이 기울기를 만드는 모양도 아닙니다.</li>
+            <li><b>한계:</b> 한 시점(2026.11.24 가격, 2025 실적)의 단면이라 인과가 아니라 동시점의 가격 구조입니다. R² 0.19로 설명되지 않는 부분이 크고, EV/EBIT는 이익이 작을 때 극단값이 나오기 쉬워 로그를 취했습니다(이익이 음수인 회사는 빠짐). 지분은 2025년 말 사업보고서 기준이고 우호 지분은 반영하지 못했습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy, scipy)</summary><pre>import numpy as np
+from scipy import stats
+# D: 위 E1 코드에서 읽은 자료. dots 열 = [업종, 지분, EV/EBIT, 시가총액(억 원), 표시]
+dots = [d for d in D["dots"] if d[1] is not None and d[2] > 0 and d[3] > 0]
+groups = list(dict.fromkeys(d[0] for d in dots))
+y = np.log([d[2] for d in dots])
+s = np.array([d[1] for d in dots])
+W = np.column_stack([np.log([d[3] for d in dots])] + [[1.0 if d[0] == g else 0.0 for d in dots] for g in groups[1:]])
+
+def ols(X, y):
+    A = np.column_stack([np.ones(len(y)), X])
+    b = np.linalg.lstsq(A, y, rcond=None)[0]
+    e = y - A @ b
+    df = len(y) - A.shape[1]
+    se = np.sqrt(np.diag(e @ e / df * np.linalg.inv(A.T @ A)))
+    return b, se, df, 1 - e @ e / ((y - y.mean()) @ (y - y.mean()))
+
+b, se, df, r2 = ols(np.column_stack([s, W]), y)
+t = stats.t.ppf(0.975, df)
+print("지분", b[1].round(2), (b[1] - t * se[1]).round(2), (b[1] + t * se[1]).round(2))
+print("ln 시가총액", b[2].round(2), "R²", round(r2, 2))
+print("단순", ols(s[:, None], y)[0][1].round(2))
+
+def resid(A, v):
+    A1 = np.column_stack([np.ones(len(v)), A])
+    return v - A1 @ np.linalg.lstsq(A1, v, rcond=None)[0]
+st, yt = resid(W, s), resid(W, y)
+print("FWL", ((st @ yt) / (st @ st)).round(2))   # 지분 계수와 같다</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -292,6 +381,10 @@
 <script src="../assets/data/mna-screen.js"></script>
 <script src="../assets/engines/mnascreen.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-mna-screen.js"></script>
 <script src="../assets/mna-screen.js"></script>
 </body>
 </html>
