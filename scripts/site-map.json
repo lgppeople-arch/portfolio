@@ -172,6 +172,12 @@
             "mgmt-kit.html",
             "cost-stats.html"
           ]
+        ],
+        [
+          "손익추정",
+          [
+            "forecast.html"
+          ]
         ]
       ],
       "kw": [
@@ -589,6 +595,34 @@
         [
           "cost-stats.html",
           "원가 행태와 조업도"
+        ]
+      ]
+    },
+    {
+      "file": "forecast.html",
+      "title": "손익추정·롤링 포캐스트",
+      "nav": "손익추정·롤링 포캐스트",
+      "kind": "도구",
+      "role": "관리회계",
+      "kw": [
+        "손익추정",
+        "예실 관리",
+        "통계",
+        "SQL"
+      ],
+      "career": "3개월·하반기 추정손익(Rolling Forecast) 보고, 예산 대비 차이 분석으로 통제 포인트 도출",
+      "more": [
+        [
+          "pl-report.html",
+          "월 손익 보고(추정 방식 백테스트)"
+        ],
+        [
+          "fx-hedge.html",
+          "환리스크 헤지"
+        ],
+        [
+          "plan-risk.html",
+          "사업계획 달성 확률"
         ]
       ]
     },
@@ -1046,6 +1080,10 @@
         [
           "pl-report.html",
           "월 손익"
+        ],
+        [
+          "forecast.html",
+          "추정·전망"
         ],
         [
           "co-close.html",
