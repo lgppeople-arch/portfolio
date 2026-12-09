@@ -4,6 +4,7 @@
    2. 기본 정보: 제목, 설명, 언어, 링크 미리보기 이미지 파일
    3. 링크: 사이트 안 링크와 #위치가 실제로 있는지
    4. 목록 일치: 사이트 지도 = tools/ = 미리보기 이미지 = PDF 내보내기 목록, 빌드 결과가 최신인지
+   4-1. 화면의 SQL = 계산 엔진(scripts/check-sql.py)
    5. 홈에 적은 숫자 = 계산 엔진 결과, 홈·요약 PDF에 적은 개수 = 실제 개수 */
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process");
 const root = path.resolve(__dirname, "..");
@@ -85,6 +86,8 @@ add("목록 일치", "메뉴·모음·읽는 경로·하단 연결이 사이트 
 const mapFiles = MAP.pages.map((x) => x.file), inPath = [].concat.apply([], MAP.paths.map((x) => x.steps.map((s) => s[0])));
 const noPath = MAP.pages.filter((x) => x.kind !== "참고" && !inPath.includes(x.file)).map((x) => x.file);
 add("목록 일치", "도구·리포트·노트·아이디어는 모두 읽는 경로 하나에 들어 있다", noPath.length === 0 && new Set(inPath).size === inPath.length, noPath.join(", "));
+const sq = spawnSync("python3", [path.join(__dirname, "check-sql.py")], { encoding: "utf8" });
+add("목록 일치", "화면에 보여 주는 SQL을 DuckDB(없으면 SQLite)로 돌린 결과 = 계산 엔진(check-sql.py)", sq.status === 0, ((sq.stdout || "").trim().split("\n").pop() || sq.stderr || "").slice(0, 120));
 const og = read("scripts/make-og.js"), pdf = read("scripts/export-pdf.js");
 const noOgList = pages.filter((p) => p !== "404.html" && og.indexOf('["' + p + '"') < 0);
 add("목록 일치", "미리보기 이미지 생성 목록에 모든 페이지가 있다", noOgList.length === 0, noOgList.join(", "));

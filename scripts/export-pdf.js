@@ -36,6 +36,7 @@ const PAGES = [
   ["tools/plan-risk.html", "16_사업계획_달성_확률", "사업계획 달성 확률"],
   ["tools/budget-opt.html", "17_비용예산_증액_우선순위", "비용예산 증액 우선순위"],
   ["tools/pl-report.html", "18_월_손익_보고", "월 손익 보고"],
+  ["tools/co-close.html", "18a_SAP_CO_월마감_재현", "SAP CO 월마감 재현"],
   ["tools/mgmt-kit.html", "19_관리회계_키트", "관리회계 키트"],
   ["tools/cost-stats.html", "20_원가_행태와_불량_관리도", "원가 행태와 불량 관리도"],
   ["tools/mbo-kpi.html", "21_성과평가_MBO_KPI", "성과평가 MBO·KPI"],
