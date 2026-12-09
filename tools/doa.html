@@ -146,6 +146,69 @@
       </div>
       <p class="hint" style="margin-top: 12px">계산 기준: 금액이 팀장 한도 이하면 팀장, 본부장 한도 이하면 본부장, 대표이사 한도 이하면 대표이사, 그보다 크면 이사회가 결재합니다(한도가 0인 결재권자는 건너뜀). 부의 기준 = 자기자본 × 부의 기준 %. 이 도구는 규정 정합성을 스스로 점검하기 위한 예시이며 법률 자문이 아닙니다. 예시 수치는 모두 가상입니다.</p>
     </section>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 도구는 규정끼리 어긋나는 곳을 찾습니다. 여기서는 한 걸음 더 나가 '한도를 어디에 두는 것이 맞는가'를 숫자로 봅니다. 결재 건은 작은 금액이 많고 큰 금액이 드문 분포를 따르므로, 한도가 건수와 금액을 어떻게 나누는지와 한도의 경제적 위치를 계산합니다. 금액 분포와 결재 비용·손실률은 예시 가정이고, 한도는 위 표의 '설비투자 집행'(팀장 1억, 본부장 10억, 대표이사 100억)입니다.</p>
+
+      <h3><span class="xn">E1</span>한도는 건수와 금액을 어떻게 나누나: 로그정규 분포의 부분 기댓값</h3>
+      <p class="xq">한도를 정할 때 보통 '대표이사가 너무 많은 건을 보지 않게'를 생각합니다. 그런데 건수의 몫과 금액의 몫은 크게 다릅니다. 지금 한도에서 각 결재권자는 건수와 금액의 몇 %를 맡을까?</p>
+      <div class="xeq">품의 금액 X ~ 로그정규(μ, σ²),   z(L) = (ln L − μ) ÷ σ
+건수 몫  P(X ≤ L) = Φ(z(L))
+금액 몫  E[X · 1(X ≤ L)] ÷ E[X] = Φ(z(L) − σ)                 (부분 기댓값, E[X] = e^(μ + σ²/2))
+단계 k의 몫 = 위 값의 차이(한도 Lₖ₋₁ ~ Lₖ)</div>
+      <div class="xstat" id="x-doa-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>결재 단계별 건수 몫과 금액 몫</h4><span class="muted" style="font-size: 12px">설비투자 집행, 현재 한도 1 · 10 · 100억</span></div><div class="fig-b"><div class="chart" id="x-doa-share"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>팀장은 건수의 77%를 보지만 금액은 20%입니다.</b> 반대로 대표이사와 이사회는 건수의 1.4%만 보면서 금액의 28%를 승인합니다. 금액 분포가 오른쪽으로 길게 늘어져 있어, 몇 안 되는 큰 건이 금액의 대부분을 차지하기 때문입니다.</li>
+        <li><b>금액 몫은 건수 몫을 σ만큼 왼쪽으로 민 것입니다.</b> 같은 한도 L에서 건수 몫은 Φ(z), 금액 몫은 Φ(z − σ)입니다. 금액이 더 넓게 퍼진 업무(σ가 큰 업무)일수록 위 단계로 가는 금액 몫이 커지므로, 건수만 보고 한도를 정하면 큰 건의 통제가 약해집니다. 표본 20만 건으로 계산해도 같은 몫이 나옵니다.</li>
+        <li><b>한계:</b> 실제 품의 금액은 업무마다 분포가 다르고, 쪼개서 올리는 품의(한도 바로 아래로 나누기)가 있으면 한도 근처에 건이 몰립니다. 그런 분할은 금액 분포의 한도 바로 아래 봉우리로 드러나므로 점검할 수 있습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre>from math import log, exp
+from scipy.stats import norm, lognorm
+mu, sg = log(0.3), 1.6                        # 가정: 품의 금액 중앙값 0.3억, 로그 표준편차 1.6
+edges = [0, 1, 10, 100, float("inf")]         # 설비투자 집행 한도: 팀장 1억, 본부장 10억, 대표이사 100억, 그 위 이사회
+def share(L):                                 # X ≤ L 인 건수 몫, 금액 몫(부분 기댓값)
+    if L == 0: return 0.0, 0.0
+    if L == float("inf"): return 1.0, 1.0
+    z = (log(L) - mu) / sg; return norm.cdf(z), norm.cdf(z - sg)
+S = [share(L) for L in edges]
+for k, name in enumerate(["팀장", "본부장", "대표이사", "이사회"]):
+    print(name, round((S[k + 1][0] - S[k][0]) * 100, 2), round((S[k + 1][1] - S[k][1]) * 100, 2))
+x = lognorm(s=sg, scale=exp(mu)).rvs(size=200000, random_state=1)     # 표본으로 확인
+print(round(x[x > 10].sum() / x.sum() * 100, 1), round(exp(mu + sg**2 / 2), 3))</pre></details>
+
+      <h3><span class="xn">E2</span>한도는 어디에 두어야 하나: 결재 비용과 손실의 아래 포락선</h3>
+      <p class="xq">위 단계로 올릴수록 결재 비용(시간·지연)은 커지고, 잘못된 집행을 놓치는 손실률은 작아집니다. 두 가지를 합친 비용이 가장 작아지는 한도는 어디이고, 그 답은 금액 분포에 따라 달라질까?</p>
+      <div class="xeq">금액 x인 건을 단계 k가 최종 결재할 때의 비용 = cₖ + rₖ · x        (c = 건당 결재 비용, r = 놓치는 손실률)
+각 건을 비용이 가장 작은 단계에 보내면, 비용 = minₖ (cₖ + rₖ x)  → 직선들의 아래 포락선
+단계 k와 k+1이 바뀌는 점:  Lₖ* = (cₖ₊₁ − cₖ) ÷ (rₖ − rₖ₊₁)                (금액 분포 f(x)와 무관)
+총비용 C(L) = Σ 건수 × [c · 건수 몫 + r · E[X] · 금액 몫],  dC/dLₖ = f(Lₖ)·[(cₖ − cₖ₊₁) + (rₖ − rₖ₊₁) Lₖ] = 0  ⇒ 같은 답</div>
+      <div class="xstat" id="x-doa-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>결재 단계별 비용 곡선과 바뀌는 점</h4><span class="muted" style="font-size: 12px"><b style="color: var(--mark-muted)">●</b> 팀장 <b style="color: var(--input)">●</b> 본부장 <b style="color: var(--accent)">●</b> 대표이사 <b style="color: var(--neg)">●</b> 이사회 · 금액 대비 %, 가장 낮은 곡선이 최적</span></div><div class="fig-b"><div class="chart" id="x-doa-env"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>본부장 한도에 따른 총비용</h4><span class="muted" style="font-size: 12px"><b style="color: var(--input)">●</b> σ 1.2 <b style="color: var(--accent)">●</b> σ 1.6 <b style="color: var(--neg)">●</b> σ 2.0 · 나머지 한도는 최적값</span></div><div class="fig-b"><div class="chart" id="x-doa-flat"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>최적 한도는 두 숫자의 비율뿐입니다.</b> 본부장 결재가 건당 0.004억원(40만원) 더 들고 손실률을 0.5%p 낮춘다면, 그 비율 0.8억원보다 큰 건부터 본부장에게 올리는 것이 맞습니다. 같은 식으로 본부장 → 대표이사는 3억원, 대표이사 → 이사회는 90억원입니다. 금액 분포의 퍼짐(σ)을 1.2, 1.6, 2.0으로 바꿔도 총비용이 가장 작은 본부장 한도는 모두 3억원입니다.</li>
+        <li><b>이 가정에서는 본부장 한도 10억원이 너무 넓습니다.</b> 3억원과 10억원 사이 건을 대표이사가 보는 비용보다 놓치는 손실이 크기 때문입니다. 다만 비용 곡선이 평평해서, 10억원을 그대로 두어도 총비용은 1.2~2.3% 늘어날 뿐입니다. 한도를 바꾸는 것보다 Δc와 Δr이 실제로 얼마인지(결재 단계가 정말 손실을 줄이는지) 확인하는 편이 먼저입니다.</li>
+        <li><b>단계를 건너뛰는 편이 나은 경우도 식으로 보입니다.</b> 어떤 단계의 손실률 개선이 그 비용에 비해 작으면 아래 포락선에 그 직선이 한 번도 나타나지 않습니다. 그 단계는 '도장만 하나 더 찍는' 결재라 없애는 편이 낫습니다. 이사회 부의 기준(자기자본의 5%, 200억원)처럼 법·규정으로 정한 선은 이 계산보다 우선합니다.</li>
+        <li><b>한계:</b> 결재 비용과 손실률은 예시 가정입니다. 실제로는 감사 지적이나 사후 정산 자료로 단계별 손실률을 추정해야 하고, 결재가 늦어져 생기는 기회비용은 금액에 비례할 수도 있습니다(그러면 c가 아니라 r에 들어감).</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre>from math import log, exp
+from scipy.stats import norm
+c = [0.001, 0.005, 0.02, 0.2]                  # 가정: 건당 결재 비용(억): 팀장, 본부장, 대표이사, 이사회
+r = [0.03, 0.025, 0.02, 0.018]                 # 가정: 그 단계에서 최종 결재할 때 놓치는 손실률
+cuts = [(c[k + 1] - c[k]) / (r[k] - r[k + 1]) for k in range(3)]      # 아래 포락선이 바뀌는 점 = Δc ÷ Δr
+print([round(v, 2) for v in cuts])                                     # [0.8, 3.0, 90.0]
+mu = log(0.3)
+def cost_per_1000(T, sg):
+    t = [0] + T + [float("inf")]; m = exp(mu + sg**2 / 2)
+    F = lambda L, s: 0.0 if L == 0 else 1.0 if L == float("inf") else norm.cdf((log(L) - mu) / sg - s)
+    return 1000 * sum(c[k] * (F(t[k + 1], 0) - F(t[k], 0)) + r[k] * m * (F(t[k + 1], sg) - F(t[k], sg)) for k in range(4))
+for sg in (1.2, 1.6, 2.0):
+    grid = [10 ** (e / 1000) for e in range(0, 1501)]
+    best = min(grid, key=lambda L: cost_per_1000([cuts[0], L, cuts[2]], sg))
+    print(sg, round(best, 2), round(cost_per_1000([1, 10, 100], sg), 2), round(cost_per_1000(cuts, sg), 2))</pre></details>
+    </section>
   </div>
 </main>
 
@@ -282,5 +345,9 @@
   F.onRedraw(render);
 })();
 </script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-doa.js"></script>
 </body>
 </html>

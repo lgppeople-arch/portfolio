@@ -234,5 +234,20 @@
     return { X: Array.from({ length: N }, (_, i) => G.vectors.slice(0, k || 2).map((v, j) => v[i] * Math.sqrt(Math.max(0, G.values[j])))), values: G.values };
   }
   const jaccard = (A) => A.map((a) => A.map((b) => { let u = 0, c = 0; a.forEach((v, j) => { if (v || b[j]) u++; if (v && b[j]) c++; }); return u ? 1 - c / u : 0; }));
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, Stats: Stats };
+  /* 로그정규 금액 분포 X ~ LN(μ, σ²)에서 X ≤ L 인 건수 몫과 금액 몫(부분 기댓값): Φ(z), Φ(z − σ), z = (ln L − μ) ÷ σ */
+  const lognormShare = (mu, sg, L) => (L <= 0 ? { count: 0, value: 0 } : !isFinite(L) ? { count: 1, value: 1 } : { count: Stats.normCdf((Math.log(L) - mu) / sg), value: Stats.normCdf((Math.log(L) - mu) / sg - sg) });
+  /* 직선들 yₖ = cₖ + rₖ x 의 아래 포락선(x ≥ 0). 반환: 쓰이는 직선 번호 순서와 바뀌는 점 x (단계를 건너뛰면 그 직선은 빠진다) */
+  function envelopeCuts(c, r) {
+    const on = [0], cuts = [];
+    for (let k = 1; k < c.length; k++) {
+      for (;;) {
+        const j = on[on.length - 1], x = (c[k] - c[j]) / (r[j] - r[k]);
+        if (r[k] >= r[j]) break;
+        if (cuts.length && x <= cuts[cuts.length - 1]) { on.pop(); cuts.pop(); continue; }
+        on.push(k); cuts.push(Math.max(0, x)); break;
+      }
+    }
+    return { lines: on, cuts: cuts };
+  }
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, Stats: Stats };
 });
