@@ -197,6 +197,89 @@
           <ul class="checks-list" id="checks-list"></ul>
           <p class="rpt-end">자료: HD현대중공업 2025 사업보고서, 2026 반기보고서, 전자공시시스템(dart.fss.or.kr). 쪽수는 공시 PDF 아래쪽의 쪽 번호입니다. 법령 설명은 요약이며 법률 자문이 아닙니다. 투자 권유가 아니라 공시로 M&A를 읽는 방법을 보이기 위한 분석입니다. 관련 도구: <a href="ma-process.html">M&amp;A 절차 지도</a>, <a href="ma-valuation.html">M&amp;A 가치평가</a>, <a href="sectors.html#s-hhi">업종별 리포트의 HD현대중공업</a>.</p>
         </section>
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>본문의 두 가지 사실을 수식으로 한 걸음 더 갑니다. 합병비율이 조금 달랐다면 어느 주주 집단의 몫이 얼마나 움직였을까, 그리고 수주잔고가 20% 늘어난 것 가운데 합병 몫과 자체 몫은 각각 얼마일까. 숫자는 이 페이지가 <code>assets/data/deal-hhi.js</code>와 <code>assets/data/sectors.js</code>로 브라우저에서 직접 계산한 값이고, 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>합병비율이 1% 달랐다면 누구의 몫이 움직이나: 가치 이전의 야코비</h3>
+          <p class="xq">합병가액은 기준주가 공식으로 정해지지만, 법이 정한 범위 안에서 할인·할증할 수 있습니다. 합병비율이 실제보다 δ만큼 미포 주주에게 유리했다면, 최대주주·중공업 일반주주·미포 일반주주의 몫은 각각 얼마나 움직였을까? 최대주주는 어느 쪽 비율을 원할 유인이 있었을까?</p>
+          <div class="xeq">N = 합병 전 중공업 주식 수,  n₀ = 실제 신주 16,188,109주,  n(δ) = n₀ (1 + δ),  P = 주당 합병가액
+B = 최대주주의 중공업 주식,  q = 신주 가운데 최대주주 몫(받은 신주 ÷ n₀),  V = (N + n₀) P   합친 시가(시너지 0으로 고정)
+a(δ) = [ (B + q n) ÷ (N + n),  (N − B) ÷ (N + n),  (1 − q) n ÷ (N + n) ]     세 집단이 합병 후 갖는 비율
+t(δ) = V a(δ) − c,   c = 합병 전 각 집단의 가치,   1ᵀ t(δ) = 0             가치 이전은 집단끼리 주고받을 뿐
+J = ∂[ t ; 최대주주 지분율 ] ÷ ∂δ  (δ = 0, 중심 차분)</div>
+          <div class="xstat" id="x-mc-e1-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>합병비율을 ±10% 바꿨을 때 집단별 가치 변화</h4><span class="muted" style="font-size: 12px"><b style="color: var(--accent)">●</b> 최대주주 <b style="color: var(--input)">●</b> 중공업 일반주주 <b style="color: var(--pos)">●</b> 미포 일반주주</span></div><div class="fig-b"><div class="chart" id="x-mc-tr"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>δ 1%p당 가치 변화(야코비)</h4></div><div class="fig-b"><div class="chart" id="x-mc-j"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>합병비율이 1% 미포 쪽으로 기울면 미포 일반주주가 약 371억원을 얻고</b>, 최대주주가 204억원, 중공업 일반주주가 167억원을 잃습니다. 합친 시가가 그대로라 세 값의 합은 0이고, ±10% 안에서는 거의 직선이라 10%면 미포 일반주주 몫이 약 0.37조원 움직입니다.</li>
+            <li><b>최대주주는 미포에 유리한 비율을 원할 유인이 없는 구조였습니다.</b> 최대주주는 중공업의 74.11%를 가졌지만 미포 쪽 몫(받은 신주로 역산)은 42.47%라, 비율이 미포 쪽으로 기울수록 손해입니다. 계열사 합병에서 흔히 묻는 '대주주에게 유리한 비율인가'를 이 거래에서는 반대 방향, 곧 미포 일반주주가 덜 받았을 가능성으로 물어야 한다는 뜻입니다.</li>
+            <li><b>지분율은 거의 움직이지 않습니다.</b> δ 1%p당 최대주주 지분율 변화는 −0.04%p로, ±10%를 줘도 68.83~69.65% 안입니다. 지배력에는 영향이 거의 없고, 바뀌는 것은 돈의 몫입니다.</li>
+            <li><b>한계:</b> 합친 시가를 합병가액 기준으로 고정했으므로 시너지와 발표 뒤 주가 반응은 없습니다. 자기주식과 주식매수청구는 넣지 않았고, 최대주주의 미포 지분은 받은 신주 6,874,769주 ÷ 발행 신주로 역산한 값입니다. 실제 합병비율과 할인·할증 여부는 주요사항보고서에 있어 여기서는 쓰지 않았습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# assets/data/deal-hhi.js의 terms·owner (사업 316쪽, 372쪽)
+P, par, n0 = 470833, 5000, 16188109
+N = 443865.580e6 / par            # 합병 전 자본금 ÷ 액면 = 88,773,116주
+B, added = 65793516, 6874769
+q = added / n0
+V, VH, VM = (N + n0) * P / 1e12, N * P / 1e12, n0 * P / 1e12   # 조원
+c = np.array([B / N * VH + q * VM, (1 - B / N) * VH, (1 - q) * VM])
+
+def f(d):
+    n = n0 * (1 + d); t = N + n
+    a = np.array([(B + q * n) / t, (N - B) / t, (1 - q) * n / t])
+    return np.append(V * a - c, (B + q * n) / t)
+
+h = 1e-4
+J = (f(h) - f(-h)) / (2 * h) / 100      # δ 1%p당
+print((J[:3] * 1e4).round(0), "억원", (J[3] * 100).round(3), "%p")
+print((f(0.10)[:3] * 1e4).round(0), f(0.10)[:3].sum())</pre></details>
+
+          <h3><span class="xn">E2</span>수주잔고 20% 증가 가운데 합병 몫은: 잔고 다리의 섀플리 분해</h3>
+          <p class="xq">수주잔고는 46.93조원에서 56.38조원으로 늘었습니다. 합병으로 들어온 11.38조원을 빼면 자체로는 늘었을까, 줄었을까? 로그 증가율을 흐름별로 나누면 넣는 순서에 따라 몫이 달라지는데, 순서에 기대지 않고 나눌 수 있을까?</p>
+          <div class="xeq">B₁ = B₀ + f₁ + f₂ + f₃,   f = [합병 유입, 신규 수주, −매출 인식]   (사업 32~33쪽, 사업 부문별로도 같음)
+g(S) = ln( (B₀ + Σ_{j∈S} fⱼ) ÷ B₀ )         흐름 집합 S만 반영했을 때의 로그 증가율
+φⱼ = Σ_{S ⊆ 나머지} [ |S|! (3 − |S| − 1)! ÷ 3! ] · [ g(S ∪ {j}) − g(S) ]
+Σⱼ φⱼ = ln(B₁ ÷ B₀)                           여섯 가지 넣는 순서의 평균</div>
+          <div class="xstat" id="x-mc-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>사업 부문 × 흐름별 섀플리 몫</h4><span class="muted" style="font-size: 12px">단위 %p, 행의 합 = 그 부문의 로그 증가율</span></div><div class="fig-b"><div class="chart" id="x-mc-bl"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>전체 수주잔고: 합병 몫과 자체 몫</h4></div><div class="fig-b"><div class="chart" id="x-mc-bt"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>합병을 빼면 수주잔고는 줄었습니다.</b> 로그 증가율 18.3%p는 합병 +23.0%p, 신규 수주 +31.5%p, 매출 인식 −36.2%p의 합이고, 합병을 뺀 자체 몫은 −4.6%p입니다. 한 해 신규 수주(15.66조원)가 매출로 빠져나간 잔고(17.58조원)보다 적어 수주 ÷ 매출이 0.89입니다.</li>
+            <li><b>부문별로 보면 조선은 합병 몫(+30.3%p)과 수주 몫(+30.7%p)이 비슷하고</b>, 해양플랜트는 새 수주가 거의 없어(+1.9%p) 잔고가 −39.5%p 줄었습니다. 기타는 수주와 매출이 서로 거의 상쇄했습니다.</li>
+            <li><b>순서를 평균하는 이유:</b> 합병 몫만 해도 다른 흐름 뒤에 넣는 순서에 따라 16.7%p(신규 수주 뒤)에서 32.8%p(매출 인식 뒤)까지 달라집니다. 섀플리 몫은 여섯 순서를 평균해 합이 정확히 전체 증가율이 되도록 나눈 값입니다.</li>
+            <li><b>실무로 옮기면:</b> 2026년 실적의 성장률을 설명할 때도 같은 다리를 매출에 세워 '합병으로 늘어난 몫'과 '자체로 늘어난 몫'을 나눠 보고해야 합니다. 잔고 기준으로는 합병이 없었다면 줄었을 회사라는 점이 성장률 숫자 뒤에 숨어 있습니다.</li>
+            <li><b>한계:</b> 합병 뒤 12월 한 달의 미포 사업부 수주·매출은 '신규 수주'와 '매출 인식'에 섞여 있습니다. 매출 쪽은 합병 전 미포의 매출이 이 자료에 없어 같은 분해를 하지 못했습니다. 잔고 다리는 공시 숫자로 정확히 맞아(환율 등 조정 항목 없음) 그대로 썼습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산</summary><pre>from itertools import combinations
+from math import factorial, log
+
+# 수주잔고 다리(조원): [기초, 합병, 신규 수주, 매출 인식, 기말] — 사업 32~33쪽
+L = {"전체": [46.931768, 11.376357, 15.656980, 17.580633, 56.384472],
+     "조선": [33.937341, 11.376357, 11.500524, 12.463097, 44.351125],
+     "해양플랜트": [3.629748, 0, 0.054367, 1.239028, 2.445087],
+     "기타": [9.364679, 0, 4.102089, 3.878508, 9.588260]}
+
+def bridge_shapley(b0, f):
+    k = len(f)
+    g = lambda S: log((b0 + sum(f[j] for j in S)) / b0)
+    phi = [0.0] * k
+    for j in range(k):
+        rest = [i for i in range(k) if i != j]
+        for s in range(k):
+            for S in combinations(rest, s):
+                phi[j] += factorial(s) * factorial(k - s - 1) / factorial(k) * (g(S + (j,)) - g(S))
+    return phi
+
+for name, (b0, m, new, dlv, b1) in L.items():
+    phi = bridge_shapley(b0, [m, new, -dlv])
+    print(name, [round(100 * v, 1) for v in phi], round(100 * log(b1 / b0), 1))</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -227,6 +310,10 @@
 <script src="../assets/data/deal-hhi.js"></script>
 <script src="../assets/checks.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-ma-case.js"></script>
 <script>
 (function () {
   "use strict";
