@@ -604,6 +604,13 @@
       let num = 0; const h = 0.0005; for (let z = -9; z <= 9; z += h) num += Math.max(Math.exp(mu + sg * z) - 120, 0) * Stats.normPdf(z) * h;
       add("M&A 절차", "정규 최댓값의 기댓값 e₂ = 1/√π, e₃ = 3/(2√π), 로그정규 콜의 닫힌 식 = 수치 적분", near(e2, 1 / Math.sqrt(Math.PI), 1e-6) && near(e3, 1.5 / Math.sqrt(Math.PI), 1e-6) && near(XM.lognormCall(F, sg, 120), num, 1e-4), "e₂ " + e2.toFixed(6) + " · e₃ " + e3.toFixed(6) + " · 콜 " + num.toFixed(4));
     }
+    if (ExpertMath && MA && Stats) {
+      const q = Stats.rng(1), Xs = [], Y = []; for (let i = 0; i < 20000; i++) { const a = [q.u(), q.u()]; Xs.push(a); Y.push(a[0] + 2 * a[1]); }
+      const so = ExpertMath.sobolFirst(Xs, Y, 40), x = MA.DEFAULTS, pr = MA.project(x), r = MA.wacc(x.wacc, x.tax).wacc, last = pr.rows[pr.rows.length - 1];
+      const y = JSON.parse(JSON.stringify(x)); y.tv.ronic = r * 100;
+      const flat = [0.01, 0.02, 0.03].every((g) => near(MA.terminal(y, pr, r, "gordon", g, 7), last.nopat * (1 + g) / r, 1e-9));
+      add("M&A 가치평가", "소볼 1차 지수: Y = X₁ + 2X₂(균등)이면 1/5 · 4/5, 영구가치는 RONIC = WACC일 때 NOPAT(N+1) ÷ WACC(재투자가 성장의 가치를 정확히 상쇄)", Math.abs(so.S[0] - 0.2) < 0.01 && Math.abs(so.S[1] - 0.8) < 0.01 && flat, "S " + so.S.map((v) => v.toFixed(3)).join(" · "));
+    }
     /* ---------- 설비투자 확률 분석 ---------- */
     if (CapexMc && Stats) {
       const p = clone(CapexMc.P0), base = CapexMc.project(p, {}).npv;
