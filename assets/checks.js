@@ -951,6 +951,14 @@
       const Lx = [[0.1, 1, 2], [0.4, 0.5, 1.5], [0.2, 0.9, 3], [0.7, 0.3, 1.1], [0.5, 0.6, 2.2]], vs = XM.varShare(Lx), ysum = Lx.map((r) => r[0] + r[1] + r[2]);
       const cm = XM.cosineMatrix([[1, 0, 0], [0, 2, 0], [3, 3, 0]]);
       add(G, "분산 분해: 인수별 몫 합 = 1, 1ᵀC1 = 합 변수의 분산. 코사인 유사도: 자기 자신 1, 직교 0, 45도 1/√2", near(vs.share.reduce((a, b) => a + b, 0), 1, 1e-12) && near(vs.total, XM.sd(ysum) ** 2, 1e-12) && near(cm[0][0], 1, 1e-12) && near(cm[0][1], 0, 1e-12) && near(cm[0][2], Math.SQRT1_2, 1e-12), "");
+      const sw = Array.from({ length: 92 }, (_, t) => Math.sin(2 * Math.PI * t / 23)), pp = XM.acfPeriod(sw, 40);
+      const jf = (x) => [x[0] * x[1], x[0] + 3 * x[1] * x[1]], Jm = XM.jacobian(jf, [2, 3], [0.5, 0.5]);
+      add(G, "시계열·야코비: 주기 23의 사인파에서 ACF 첫 봉우리 = 23, ρ(k)는 −1~1, 중심 차분 야코비가 2차식의 해석 미분과 같음", pp && pp.lag === 23 && pp.acf.every((v) => Math.abs(v) <= 1) && near(Jm[0][0], 3, 1e-12) && near(Jm[0][1], 2, 1e-12) && near(Jm[1][0], 1, 1e-12) && near(Jm[1][1], 18, 1e-12), pp ? pp.lag + "분기" : "");
+      if (Cycle) {
+        const per = [2, 5, 8].map((L) => { const p = XM.acfPeriod(Cycle.run(Object.assign({}, Cycle.DEFAULTS, { lead: L, quarters: 80 })).quarters.slice(8).map((q) => q.gpm), 40); return p ? p.lag : null; });
+        const flat = Cycle.run(Object.assign({}, Cycle.DEFAULTS, { shock: 0, quarters: 80 })).quarters.map((q) => q.gpm);
+        add(G, "반도체 사이클 Expert E1: 투자 시차가 길수록 주기가 길고(시차 2·5·8분기), 수요 충격이 없으면 이익률이 흔들리지 않음", per.every((v) => v) && per[0] < per[1] && per[1] < per[2] && Math.max.apply(null, flat) - Math.min.apply(null, flat) < 1e-9, per.join(" · ") + "분기");
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
