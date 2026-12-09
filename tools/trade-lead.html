@@ -211,6 +211,88 @@ python3 examples/trade/analyze.py                         # 결과 JSON과 화�
           </ul>
           <p class="rpt-end">이 분석은 공개 무역 통계만 쓰며 특정 회사의 내부 자료나 회사 단위 분석을 담지 않습니다. 업황을 읽는 연습이며 투자 권유가 아닙니다.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>본문은 두 계열(한국 메모리 수출과 장비 수입)의 시차 상관을 봤습니다. 여기서는 여섯 계열을 한 행렬에 넣어 공통 사이클이 얼마나 큰지 재고, '장비가 앞선다'를 회귀 두 개를 비교하는 F 검정(그레인저 인과 검정)으로 다시 확인합니다. 숫자는 이 페이지가 <code>assets/data/trade-semi.js</code>로 브라우저에서 직접 계산한 값이고, 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>여섯 계열은 하나의 사이클인가: 상관행렬과 주성분</h3>
+          <p class="xq">한국 메모리 수출, 한국·중국 장비 수입, 일본·네덜란드·미국 장비 수출은 같은 사이클을 따라 움직일까? 공통 부분을 빼면 무엇이 남을까?</p>
+          <div class="xeq">gₜ ∈ ℝ⁶                  t월의 여섯 계열 3개월 합계 전년비 증가율 (모두 있는 94개월)
+Z = (G − 1μᵀ) D⁻¹,   R = ZᵀZ ÷ (n − 1)      6 × 6 상관행렬
+R = V Λ Vᵀ,  적재값ⱼₖ = Vⱼₖ √λₖ  (= 계열 j와 주성분 k의 상관)
+PC1 몫 = λ₁ ÷ 6          여섯 계열에 공통인 변동의 크기</div>
+          <div class="xstat" id="x-tl-e1-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>여섯 계열 증가율 상관행렬</h4></div><div class="fig-b"><div class="chart" id="x-tl-corr"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>주성분 적재값</h4></div><div class="fig-b"><div class="chart" id="x-tl-pc"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>첫 주성분이 59%이고 여섯 계열 모두 같은 방향(적재값 0.53~0.88)</b>입니다. 미국(0.88)·일본(0.86) 장비 수출이 공통 사이클에 가장 가깝고, 한국 메모리 수출도 0.80으로 같은 사이클 위에 있습니다. 메모리 업황과 세계 장비 공급이 사실상 한 사이클이라는 뜻입니다.</li>
+            <li><b>두 번째 주성분(18%)은 '중국 장비 수입' 대 '한국 장비 수입'</b>입니다(+0.77 대 −0.49). 두 수입의 상관은 0.08로 거의 없습니다. 세계 장비 수요의 두 큰 축이 서로 다른 시점에 움직였다는 것으로, 본문 Q3의 '수요가 중국으로 옮겨 갔다'와 같은 이야기입니다.</li>
+            <li><b>한국 메모리 수출은 한국 장비 수입(0.44)보다 중국 장비 수입(0.62)과 더 같이 움직였습니다.</b> 함께 움직였다는 뜻일 뿐, 이유(중국 쪽 메모리 수요, 같은 시기의 투자 붐 등)는 이 자료로 가를 수 없습니다.</li>
+            <li><b>한계:</b> 3개월 합계 전년비는 이웃한 달끼리 겹쳐 자기상관이 강하므로, 94개월을 독립 표본처럼 보고 상관을 검정하면 안 됩니다. 2025년은 일부 계열이 비어 있어 빠졌습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# series: {"KOR_X_854232": [...], "KOR_M_8486": [...], ...}  월별 백만 달러 (assets/data/trade-semi.js)
+keys = ["KOR_X_854232", "KOR_M_8486", "CHN_M_8486", "JPN_X_8486", "NLD_X_8486", "USA_X_8486"]
+
+def yoy3(v):
+    v = np.array([np.nan if x is None else x for x in v], float)
+    s3 = np.convolve(v, np.ones(3), "valid")          # 3개월 합계 (index i = i..i+2)
+    out = np.full(len(v), np.nan)
+    out[14:] = (s3[12:] / s3[:-12] - 1) * 100          # 같은 3개월의 전년 대비
+    return out
+
+G = np.column_stack([yoy3(series[k]) for k in keys])
+G = G[~np.isnan(G).any(axis=1)]                        # 여섯 계열이 모두 있는 달
+R = np.corrcoef(G, rowvar=False)
+lam, V = np.linalg.eigh(R); lam, V = lam[::-1], V[:, ::-1]
+print(len(G), R.round(2), (lam / 6)[:2].round(2), (V[:, :2] * np.sqrt(lam[:2])).round(2))</pre></details>
+
+          <h3><span class="xn">E2</span>정말 장비가 앞서나: 그레인저 인과 검정</h3>
+          <p class="xq">메모리 수출 증가율을 자기 과거만으로 설명할 때보다, 장비 수입의 과거를 더하면 유의하게 더 잘 맞을까? 반대 방향(메모리 → 장비)은 어떨까?</p>
+          <div class="xeq">yₜ = ln(분기 메모리 수출ₜ ÷ 4분기 전),  xₜ = 같은 식의 장비 수입 증가율   (분기 합계, 겹치지 않는 분기)
+제약:   yₜ = a + Σₗ₌₁..ₚ φₗ yₜ₋ₗ + εₜ
+비제약: yₜ = a + Σₗ φₗ yₜ₋ₗ + Σₗ βₗ xₜ₋ₗ + εₜ          H₀: β₁ = … = βₚ = 0
+F = [(SSE₀ − SSE₁) ÷ p] ÷ [SSE₁ ÷ (n − 2p − 1)]  ~  F(p, n − 2p − 1)</div>
+          <div class="xstat" id="x-tl-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>방향·시차별 그레인저 검정 p값</h4><span class="muted" style="font-size: 12px">0.05보다 작으면 '앞선다'</span></div><div class="fig-b"><div class="chart" id="x-tl-p"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>메모리 수출 증가율 회귀계수 (시차 2분기, 95% 구간)</h4></div><div class="fig-b"><div class="chart" id="x-tl-coef"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>장비 → 메모리는 시차 2분기에서 p = 0.007, 3분기에서 0.009</b>로 유의합니다. 반대 방향(메모리 → 장비)은 0.14~0.45로 유의하지 않습니다. 본문 Q1의 '장비가 약 6개월 앞선다'를 다른 방법으로 다시 확인한 결과입니다.</li>
+            <li><b>장비 수입의 효과는 2분기 전에서 나옵니다.</b> 2분기 전 장비 수입 증가율의 계수는 약 +0.3(95% 구간이 0 위)이고 1분기 전은 0 근처입니다. 장비 수입이 반년 전에 늘면 메모리 수출 증가율이 그만큼 높았다는 뜻입니다. 결정계수는 0.84에서 0.88로 오릅니다.</li>
+            <li><b>'유의하게 앞선다'와 '예측에 쓸 만하다'는 다릅니다.</b> 본문 Q2에서 같은 방향의 6개월 예측은 방향은 80% 맞혔지만 평균 오차는 단순 예측보다 작지 않았습니다. 대부분의 설명력(0.84)이 메모리 자신의 과거에서 나오기 때문입니다.</li>
+            <li><b>한계:</b> 분기 표본 38개이고, 4분기 전 대비 증가율이라 잔차에 자기상관이 남을 수 있습니다. 그레인저 인과는 '먼저 움직인다'는 뜻일 뿐, 장비 투자가 메모리 수출을 만든다는 인과는 아닙니다(둘 다 메모리 회사의 투자 계획 같은 공통 원인에 반응할 수 있음). 수출 통제 전후의 구조 변화도 반영하지 않았습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy, scipy)</summary><pre>import numpy as np
+from scipy import stats
+
+def quarterly_yoy(v):
+    v = np.array([np.nan if x is None else x for x in v], float)
+    q = v[: len(v) // 3 * 3].reshape(-1, 3).sum(axis=1)   # 분기 합계
+    out = np.full(len(q), np.nan); out[4:] = np.log(q[4:] / q[:-4])
+    return out
+
+def granger(y, x, p):
+    rows = [t for t in range(p, len(y)) if not np.isnan([y[t], *y[t-p:t], *x[t-p:t]]).any()]
+    Y = y[rows]
+    ylags = np.column_stack([y[np.array(rows) - l] for l in range(1, p + 1)])
+    xlags = np.column_stack([x[np.array(rows) - l] for l in range(1, p + 1)])
+    def sse(X):
+        X = np.column_stack([np.ones(len(Y)), X]); b = np.linalg.lstsq(X, Y, rcond=None)[0]
+        e = Y - X @ b; return e @ e
+    s0, s1 = sse(ylags), sse(np.column_stack([ylags, xlags]))
+    df2 = len(Y) - 2 * p - 1
+    F = ((s0 - s1) / p) / (s1 / df2)
+    return F, stats.f.sf(F, p, df2), len(Y)
+
+mem, eq = quarterly_yoy(series["KOR_X_854232"]), quarterly_yoy(series["KOR_M_8486"])
+for p in (1, 2, 3):
+    print(p, "장비→메모리", granger(mem, eq, p), "메모리→장비", granger(eq, mem, p))</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -240,6 +322,10 @@ python3 examples/trade/analyze.py                         # 결과 JSON과 화�
 <script src="../assets/data/trade-semi.js"></script>
 <script src="../assets/engines/tradelead.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-trade-lead.js"></script>
 <script src="../assets/trade-lead.js"></script>
 </body>
 </html>
