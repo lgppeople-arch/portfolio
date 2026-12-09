@@ -243,6 +243,76 @@
           </ul>
           <p class="rpt-end">이 리포트는 공개 자료와 일반 공학 지식으로 산업 구조를 정리한 것이며, 특정 회사의 내부 자료·전략·평가를 담지 않습니다. 점수는 작성자의 정성 판단이고 투자 권유가 아닙니다.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>5절의 수익성 점수와 6절의 인접성 표를 행렬로 다시 씁니다. 정성 점수에 가중치를 얹은 순위가 가중치에 얼마나 기대는지, 그리고 역량 유형끼리 어디가 겹치고 어느 역량이 더 넓고 좋은 곳에 닿는지 봅니다. 숫자는 이 페이지가 <code>assets/engines/partsmap.js</code>의 점수로 브라우저에서 직접 계산한 값이고, 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>순위는 가중치에 얼마나 기대나: 가중치 단체 위의 몬테카를로</h3>
+          <p class="xq">수익성 점수는 진입장벽 35, 반복 매출 30, 가격 방어 20, 원료 안정성 15의 가중 평균입니다. 가중치를 어떻게 정하든 위에 오는 세그먼트, 어떻게 정하든 아래에 머무는 세그먼트는 어디일까?</p>
+          <div class="xeq">S ∈ ℝ¹³ˣ⁴                  세그먼트 × 수익성 요인(진입장벽, 반복 매출, 가격 방어, 원료 안정성), 1~5점
+수익성 = S w̃,  w̃ = w ÷ 1ᵀw     가중치를 합 1로 맞춘 가중 평균 (기본 w = [35, 30, 20, 15])
+w̃ ~ 단체 위 균등              wₖ = −ln Uₖ (Uₖ ~ 균등(0,1)), 4,000번 (시드 7)
+상위 3위 비율ᵢ = (1/N) Σₙ 1[순위ᵢ(w̃ₙ) ≤ 3],   순위 90% 구간 = 5% ~ 95% 분위</div>
+          <div class="xstat" id="x-pm-e1-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>상위 3위 안에 드는 비율</h4></div><div class="fig-b"><div class="chart" id="x-pm-top"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>순위 90% 구간의 폭</h4><span class="muted" style="font-size: 12px">괄호 = 5%~95% 분위 순위</span></div><div class="fig-b"><div class="chart" id="x-pm-band"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>SiC 포커스링은 가중치와 거의 무관하게 1위권입니다.</b> 94%의 경우 상위 3위 안이고 90% 구간이 1~4위입니다. 진입장벽·반복 매출이 5점, 원료 안정성 4점으로 약한 요인이 없기 때문입니다.</li>
+            <li><b>아래쪽도 단단합니다.</b> 쿼츠웨어, 원료 파우더, 세라믹 링, Y₂O₃ 파츠, 구조·이송 파츠 5개는 4,000번 가운데 한 번도 3위 안에 들지 못했습니다. 구조·이송 파츠는 진입장벽과 가격 방어가 1점이라 대부분 13위입니다.</li>
+            <li><b>결론이 가중치에 달린 곳은 가운데입니다.</b> 코팅·재생(2~11위)과 본딩 히터·척(3~12위)은 구간 폭이 9계단입니다. 코팅·재생은 반복 매출 5점이지만 원료 안정성이 2점이고, 본딩 히터·척은 반대로 반복 매출이 2점이라, 어느 요인을 무겁게 보느냐에 따라 순위가 크게 바뀝니다. 이 두 곳은 가중치를 정한 근거를 먼저 확인해야 합니다.</li>
+            <li><b>한계:</b> 점수 자체가 정성 판단이고, 가중치를 균등하게 뽑는 것도 하나의 가정입니다. AlN 히터와 증착용 정전척은 네 요인 점수가 똑같아 어떤 가중치에서도 동점입니다. 그림의 57%와 38% 차이는 동점을 목록 순서로 정리한 결과일 뿐이며, 두 세그먼트는 같은 위치로 읽어야 합니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+names = ["AlN 히터", "증착용 정전척", "식각용 정전척", "본딩 히터·척", "Si 포커스링", "SiC 포커스링", "세라믹 링",
+         "Y₂O₃ 파츠", "코팅·재생", "샤워헤드", "쿼츠웨어", "구조·이송", "원료 파우더"]
+# 진입장벽, 반복 매출, 가격 방어, 원료 안정성 (assets/engines/partsmap.js)
+S = np.array([[5,3,4,3],[5,3,4,3],[5,4,3,3],[4,2,4,3],[3,5,2,4],[5,5,3,4],[2,4,2,3],
+              [4,3,3,1],[3,5,3,2],[4,4,3,4],[3,4,2,3],[1,2,1,4],[4,3,3,2]], float)
+rng = np.random.default_rng(7)   # 난수 생성기가 페이지(mulberry32)와 달라 비율은 1~2%p 다를 수 있음
+W = rng.exponential(size=(4000, 4)); W /= W.sum(axis=1, keepdims=True)   # 단체 위 균등
+scores = W @ S.T                                                       # 4000 × 13
+ranks = (-scores).argsort(axis=1).argsort(axis=1) + 1
+top3 = (ranks <= 3).mean(axis=0)
+lo, hi = np.percentile(ranks, [5, 95], axis=0)
+for i in np.argsort(-top3):
+    print(f"{names[i]:12s} 상위3 {top3[i]:.0%}  90% 구간 {lo[i]:.0f}~{hi[i]:.0f}위")</pre></details>
+
+          <h3><span class="xn">E2</span>역량은 어디서 겹치고 어디에 닿나: 인접성 행렬 A</h3>
+          <p class="xq">일곱 역량 유형 가운데 서로 같은 세그먼트를 노리는 역량은 무엇일까? 그리고 '닿을 수 있는 세그먼트의 수익성'을 더하면 어느 역량이 가장 유리할까?</p>
+          <div class="xeq">A ∈ [0, 1]⁷ˣ¹³               역량 유형 × 세그먼트 인접성(0~3을 3으로 나눔)
+Oᵦᵧ = aᵦᵀ aᵧ ÷ (‖aᵦ‖ ‖aᵧ‖)       역량끼리 겹침(코사인): 같은 세그먼트에 같은 정도로 닿으면 1
+r = A p                          p: 세그먼트 수익성 점수(기본 가중치) → 역량별 도달 가능 수익성
+폭 = A 1,   평균 = (A p) ÷ (A 1)     닿는 범위와, 닿는 곳의 평균 수익성</div>
+          <div class="xstat" id="x-pm-e2-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>역량 유형끼리 겹침 (코사인)</h4><span class="muted" style="font-size: 12px">A 질화물 핫프레스 · B 산화물 소결 · C CVD SiC · D 단결정 Si · E 용융 석영 · F 용사·코팅 · G 원료 합성</span></div><div class="fig-b"><div class="chart" id="x-pm-ov"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>도달 가능 수익성 A p</h4></div><div class="fig-b"><div class="chart" id="x-pm-ap"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>역량은 세 덩어리입니다.</b> 질화물 핫프레스(A)와 산화물 소결(B)이 0.81로 가장 많이 겹치고, 용사·코팅(F)이 둘과 0.70·0.71로 붙어 '세라믹 소결·표면' 덩어리를 이룹니다. CVD SiC(C)와 단결정 Si(D)는 0.71로 포커스링·샤워헤드를 함께 노리는 덩어리입니다. 용융 석영(E)과 원료 합성(G)은 누구와도 0.33을 넘지 않는 외딴 역량입니다.</li>
+            <li><b>A p는 A(21.4)와 B(18.6)가 가장 큽니다.</b> 닿는 세그먼트가 6개 남짓으로 넓기 때문입니다. 그러나 닿는 곳의 평균 수익성은 C(3.71)와 D(3.49)가 더 높습니다. 앞의 두 역량은 '넓게', 뒤의 두 역량은 '좁지만 수익성 높은 곳'에 닿습니다.</li>
+            <li><b>겹침이 높을수록 서로 확장하기 쉽고, 동시에 같은 시장에서 부딪힙니다.</b> A와 B를 함께 가진 회사는 새로 닿는 세그먼트가 많지 않고, A에 C나 D를 더하면 겹침이 0.24~0.27이라 새로 닿는 곳이 많습니다. 인수나 협력을 볼 때 겹침 행렬이 '시너지 대 중복'을 한눈에 보여 줍니다.</li>
+            <li><b>한계:</b> 인접성과 수익성 모두 일반론의 정성 점수이고, 특정 회사의 역량을 평가한 것이 아닙니다. A p는 세그먼트 시장 규모를 반영하지 않습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 행: A 질화물 핫프레스, B 산화물 소결, C CVD SiC, D 단결정 Si, E 용융 석영, F 용사·코팅, G 원료 합성
+# 열: AlN 히터, 증착 정전척, 식각 정전척, 본딩, Si링, SiC링, 세라믹 링, Y₂O₃, 코팅, 샤워헤드, 쿼츠, 구조, 파우더
+A = np.array([[3,3,2,2,0,0,2,1,1,2,0,2,1],
+              [1,1,2,1,0,0,3,3,1,2,0,3,1],
+              [0,0,0,0,1,3,0,0,1,2,0,1,0],
+              [0,0,0,0,3,1,0,0,0,2,0,1,0],
+              [0,0,0,0,0,0,1,0,0,0,3,1,0],
+              [1,1,1,0,0,0,1,1,3,1,0,1,0],
+              [0,0,0,0,0,0,0,1,1,0,0,0,3]]) / 3
+p = np.array([3.90, 3.90, 4.00, 3.25, 3.55, 4.45, 2.75, 3.05, 3.45, 3.80, 3.10, 1.75, 3.20])  # 기본 가중치 수익성
+U = A / np.linalg.norm(A, axis=1, keepdims=True)
+O = U @ U.T                                  # 역량끼리 겹침
+r, width = A @ p, A.sum(axis=1)
+print(O.round(2)); print(r.round(1), (r / width).round(2))</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -273,6 +343,10 @@
 <script src="../assets/engines/linkmap.js"></script>
 <script src="../assets/linkmap-ui.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-parts-map.js"></script>
 <script src="../assets/parts-map.js"></script>
 </body>
 </html>
