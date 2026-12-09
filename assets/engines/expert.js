@@ -305,5 +305,10 @@
     return { n: n, bias: m, sd: s, t: s > 0 ? m / (s / Math.sqrt(n)) : Infinity, mape: mape(e), theilU: rmse(e) / rmse(en), fva: mape(en) - mape(e) };
   }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, allocShift, capacityRate, twoFactorSplit, forecastStats, Stats: Stats };
+  /* 자체 조달 성장률: 일수가 고정이면 운전자본이 매출과 같은 비율로 늘므로 g* = (운전자본 전 현금 − 설비투자) ÷ 순운전자본 */
+  function selfFundGrowth(cashBeforeWc, capex, nwc) { return (cashBeforeWc - capex) / nwc; }
+  /* 성장률 g로 가동률 u0가 u1에 닿기까지의 기간 수: ln(u1/u0) ÷ ln(1 + g) */
+  function periodsTo(u0, u1, g) { return Math.log(u1 / u0) / Math.log(1 + g); }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, allocShift, capacityRate, twoFactorSplit, forecastStats, selfFundGrowth, periodsTo, Stats: Stats };
 });
