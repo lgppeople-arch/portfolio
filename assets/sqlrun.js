@@ -17,7 +17,7 @@
     });
     return SQLP;
   }
-  const q = (v) => typeof v === "number" ? String(v) : "'" + String(v).replace(/'/g, "''") + "'";
+  const q = (v) => v === null || v === undefined ? "NULL" : typeof v === "number" ? String(v) : "'" + String(v).replace(/'/g, "''") + "'";
   function load(db, name, rows) {
     const cols = Object.keys(rows[0]);
     db.run("CREATE TABLE " + name + " (" + cols.map((c) => '"' + c + '" ' + (typeof rows[0][c] === "number" ? "REAL" : "TEXT")).join(", ") + ")");
