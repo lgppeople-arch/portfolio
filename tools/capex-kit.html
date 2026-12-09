@@ -6,11 +6,11 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>설비투자 분석 키트 · 이기표</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="설비투자 타당성(NPV·IRR·회수기간), 가동률과 원가, 계획 대비 실적을 브라우저에서 바로 계산하는 도구">
+<meta name="description" content="설비투자 타당성(NPV·IRR·회수기간), 가동률과 원가, 계획 대비 실적, 승인 뒤 재추정과 NPV 차이 원인 분해(투자 사후관리)까지 브라우저에서 바로 계산하는 도구">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="이기표 재무기획 포트폴리오">
 <meta property="og:title" content="설비투자 분석 키트 · 이기표">
-<meta property="og:description" content="설비투자 타당성(NPV·IRR·회수기간), 가동률과 원가, 계획 대비 실적을 브라우저에서 바로 계산하는 도구">
+<meta property="og:description" content="설비투자 타당성(NPV·IRR·회수기간), 가동률과 원가, 계획 대비 실적, 승인 뒤 재추정과 NPV 차이 원인 분해(투자 사후관리)까지 브라우저에서 바로 계산하는 도구">
 <meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/capex-kit.html">
 <meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/capex-kit.png">
 <meta property="og:image:width" content="1200">
@@ -66,6 +66,16 @@
   .s3-tip span { opacity: .8; }
   .s3-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); align-items: center; }
   .s3-legend i { display: inline-block; width: 26px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  /* ---- 투자 사후관리(옛 post-review.html) ---- */
+  table.agrid td .ref { display: block; font-family: var(--f-num); font-size: 11px; color: var(--muted); text-align: right; padding: 2px 6px 0; white-space: nowrap; }
+  table.agrid th.yr { text-align: right; }
+  .field label small.ref { color: var(--muted); }
+  svg.plot text.wf-lab { fill: var(--ink); font-size: 12px; }
+  svg.plot text.wf-lab.tot { font-weight: 700; }
+  svg.plot text.wf-val { fill: var(--ink); font-size: 11.5px; font-family: var(--f-num); }
+  svg.plot text.wf-now { fill: var(--ink); font-size: 11px; font-weight: 600; }
+  .handoff { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: var(--s-1); color: var(--ink-2); background: color-mix(in srgb, var(--input) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--input) 30%, var(--rule)); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px; }
+  .board .seg { align-self: start; }
 </style>
 </head>
 <body class="tools-page">
@@ -74,9 +84,9 @@
     <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
     <nav class="site-nav grouped" aria-label="사이트">
       <a href="../index.html">홈</a>
-      <details class="nav-g"><summary>리포트</summary><div class="nav-m"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a></div><div><span class="nav-h">데이터 검증 연구</span><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">방법론 노트</span><a href="fsa.html">재무제표 분석 프레임워크</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="charts.html">차트 선택과 디자인</a><a href="deck.html">보고서·PPT 작성 원칙</a><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a><a href="sources.html">정보 출처와 참고 자료</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
-      <details class="nav-g cur"><summary><span class="wide-only">실무 </span>도구</summary><div class="nav-m two"><div><span class="nav-h">경영관리</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="pl-report.html">월 손익 보고</a><a href="kpi-tree.html">KPI 트리</a><a href="budget-opt.html">비용예산 증액 우선순위</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><div><span class="nav-h">투자·M&amp;A</span><a href="capex-kit.html" aria-current="page">설비투자 분석 키트</a><a href="post-review.html">투자 사후관리</a><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a><a href="ma-process.html">M&amp;A 절차 지도</a><a href="fx-hedge.html">환리스크 헤지</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
-      <details class="nav-g"><summary>연구과제</summary><div class="nav-m two"><div><span class="nav-h">진행 중인 분석</span><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a><a href="parts-map.html">반도체 장비 부품 세그먼트 지도</a><a href="equip-map.html">반도체 장비 세그먼트 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">아이디어 노트</span><a href="idea-vibe.html">AI로 만드는 사내 도구</a><a href="idea-stats.html">통계로 다시 보는 경영 문제</a><a href="idea-bold.html">공격적 성장 전략</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>리포트</summary><div class="nav-m"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a></div><div><span class="nav-h">데이터 검증 연구</span><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">방법론 노트</span><a href="fsa.html">재무제표 분석 프레임워크</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="charts.html">보고·시각화 원칙</a><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a><a href="sources.html">정보 출처와 참고 자료</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
+      <details class="nav-g cur"><summary><span class="wide-only">실무 </span>도구</summary><div class="nav-m two"><div><span class="nav-h">경영관리</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="pl-report.html">월 손익 보고</a><a href="kpi-tree.html">KPI 트리</a><a href="budget-opt.html">비용예산 증액 우선순위</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><div><span class="nav-h">투자·M&amp;A</span><a href="capex-kit.html" aria-current="page">설비투자 분석 키트</a><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a><a href="ma-process.html">M&amp;A 절차 지도</a><a href="fx-hedge.html">환리스크 헤지</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>연구과제</summary><div class="nav-m two"><div><span class="nav-h">진행 중인 분석</span><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">아이디어</span><a href="ideas.html">아이디어 노트</a></div><a class="nav-all" href="index.html">도구·리포트 전체 모음 →</a></div></details>
       <a href="guide.html"><span class="wide-only">쉬운 </span>가이드</a>
       <a href="checks.html">검산</a>
       <a href="../en.html" lang="en">EN</a>
@@ -89,7 +99,7 @@
     <div class="wrap wide">
       <div class="crumb"><a href="../index.html">홈</a> / 도구 / 설비투자 분석 키트</div>
       <h1>설비투자 분석 키트</h1>
-      <p>생산라인 증설 하나를 놓고 원가 구조를 보고, 투자 타당성을 따지고, 실적이 나온 뒤 차이를 나눠 보는 세 가지 계산입니다. 입력값을 바꾸면 결과가 바로 다시 계산됩니다. 승인 뒤에는 <a href="post-review.html">투자 사후관리</a>로 이어서 볼 수 있습니다.</p>
+      <p>생산라인 증설 하나를 놓고 원가 구조를 보고, 투자 타당성을 따지고, 실적이 나온 뒤 차이를 나눠 보고, 승인한 투자를 재추정해 NPV가 달라진 이유를 찾는 네 가지 계산입니다. 입력값을 바꾸면 결과가 바로 다시 계산됩니다. 투자 타당성 탭의 계획은 <a href="#post">투자 사후관리</a> 탭으로 넘길 수 있습니다.</p>
       <div class="legend-inputs"><span><i style="color: var(--input)">123</i> 바꿀 수 있는 입력값</span><span><i>123</i> 계산값</span><span><i style="color: var(--neg-ink)">(123)</i> 음수</span><span><a class="guide-link" href="guide.html#how-capex">처음이면 쉬운 사용법 보기 →</a></span></div>
     </div>
   </div>
@@ -99,16 +109,18 @@
         <div class="sheet">Sheet 4</div>
         <div><h2>업무 도구</h2><p>투자 검토와 손익관리에서 쓰는 계산을 브라우저에서 바로 돌려 볼 수 있게 만들었습니다. 입력값을 바꾸면 결과가 곧바로 다시 계산됩니다.</p></div>
       </div>
-      <div class="flow" aria-label="세 도구의 관계">
+      <div class="flow" aria-label="네 도구의 관계">
         <span>계획 단계에서 원가 구조를 보고</span><span class="arrow">→</span>
         <span>투자를 검토하고</span><span class="arrow">→</span>
-        <span>실적이 나오면 차이를 나눠 봅니다</span>
+        <span>실적이 나오면 차이를 나눠 보고</span><span class="arrow">→</span>
+        <span>남은 기간을 재추정합니다</span>
       </div>
 
       <div class="tooltabs" role="tablist" aria-label="업무 도구">
         <button role="tab" id="tab-npv" aria-controls="panel-npv" aria-selected="true">투자 타당성</button>
         <button role="tab" id="tab-bep" aria-controls="panel-bep" aria-selected="false" tabindex="-1">가동률과 원가</button>
         <button role="tab" id="tab-var" aria-controls="panel-var" aria-selected="false" tabindex="-1">계획 대비 실적</button>
+        <button role="tab" id="tab-post" aria-controls="panel-post" aria-selected="false" tabindex="-1">투자 사후관리</button>
       </div>
 
       <!-- ===== 투자 타당성 ===== -->
@@ -144,7 +156,7 @@
               <div class="field"><label for="i-tax">법인세율<small>지방소득세 포함 %</small></label><input id="i-tax" type="number" inputmode="decimal" step="0.1" min="0" max="60" value="24.2"></div>
               <div class="field"><label for="i-rate">할인율<small>WACC 또는 사내 기준 %</small></label><input id="i-rate" type="number" inputmode="decimal" step="0.5" min="0" max="40" value="8"></div>
             </fieldset>
-            <div class="form-actions"><button type="button" class="btn" id="npv-reset">예시값으로 되돌리기</button><a class="btn primary" id="to-post" href="post-review.html">이 계획으로 사후관리 →</a></div>
+            <div class="form-actions"><button type="button" class="btn" id="npv-reset">예시값으로 되돌리기</button><a class="btn primary" id="to-post" href="#post">이 계획으로 사후관리 →</a></div>
           </form>
 
           <div class="results" aria-live="polite">
@@ -343,6 +355,123 @@
           </ul>
         </div>
       </div>
+      <!-- ===== 투자 사후관리(승인 가정 대비 재추정) ===== -->
+      <div class="toolpanel" role="tabpanel" id="panel-post" aria-labelledby="tab-post" hidden>
+        <div id="s-post" class="post-intro"><p>승인한 투자가 계획대로 가고 있는지 봅니다. 승인 당시 가정과 실적·재추정을 같은 모형으로 다시 계산하고, NPV가 달라진 이유를 투자비·가동률·단가·원가로 나눕니다. '투자 타당성' 탭의 <b>이 계획으로 사후관리</b> 단추를 누르면 그 계획이 여기로 넘어옵니다.</p></div>
+    <div class="handoff" id="handoff" hidden>
+      <span>설비투자 분석 키트에서 넘겨받은 계획입니다. 실적은 이 계획을 기준으로 만든 예시값입니다.</span>
+      <button type="button" class="btn sm" id="handoff-clear">기본 예시 계획으로 바꾸기</button>
+    </div>
+    <span class="sample" id="sample-note">예시: 설비투자 분석 키트의 가상 정밀부품 생산라인 증설안을 승인하고 2년이 지난 시점 · 모든 수치는 가상</span>
+
+    <div class="workbench">
+      <form class="inputs2" id="pr-form" novalidate>
+        <details class="fs" id="plan-box">
+          <summary>승인 당시 가정 <span class="sum-note" id="sn-plan"></span></summary>
+          <div class="fs-body">
+            <div class="fs-grid" id="plan-grid"></div>
+            <p class="hint">설비투자 분석 키트의 투자 타당성 계산과 같은 모형입니다. 키트에서 <b>이 계획으로 사후관리</b>를 누르면 여기로 넘어옵니다.</p>
+          </div>
+        </details>
+
+        <details class="fs" open>
+          <summary>경과 기간과 투자비 <span class="sum-note" id="sn-k"></span></summary>
+          <div class="fs-body">
+            <div class="fs-grid">
+              <div class="field"><label for="a-k">경과 기간<small>실적이 나온 연수</small></label><select id="a-k"><option value="1">1년</option><option value="2" selected>2년</option><option value="3">3년</option></select></div>
+              <div class="field"><label for="a-capex">투자비 실적<small class="ref" id="ref-capex"></small></label><input id="a-capex" type="number" inputmode="decimal" step="1" min="1"></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="fs" open>
+          <summary>연도별 실적 <span class="sum-note">파란 칸 실적 · 회색 계획</span></summary>
+          <div class="fs-body">
+            <div class="agrid-wrap">
+              <table class="agrid" id="act-grid"><thead><tr></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </details>
+
+        <details class="fs" open>
+          <summary>남은 기간 재추정 <span class="sum-note" id="sn-f"></span></summary>
+          <div class="fs-body">
+            <div class="fs-grid">
+              <div class="field" id="f-util2-row"><label for="f-util2">2년차 가동률<small class="ref" id="ref-util2"></small></label><input id="f-util2" type="number" inputmode="decimal" step="1" min="0" max="100"></div>
+              <div class="field"><label for="f-util">정상 가동률<small class="ref" id="ref-util"></small></label><input id="f-util" type="number" inputmode="decimal" step="1" min="0" max="100"></div>
+              <div class="field"><label for="f-cr">연간 단가 인하율<small class="ref" id="ref-cr"></small></label><input id="f-cr" type="number" inputmode="decimal" step="0.5" min="0" max="50"></div>
+              <div class="field"><label for="f-uvc">단위 변동비<small class="ref" id="ref-uvc"></small></label><input id="f-uvc" type="number" inputmode="decimal" step="0.5" min="0"></div>
+              <div class="field"><label for="f-fixed">고정비<small class="ref" id="ref-fixed"></small></label><input id="f-fixed" type="number" inputmode="decimal" step="0.5" min="0"></div>
+            </div>
+            <p class="hint">남은 기간 판매단가는 마지막 실적 단가에서 재추정 인하율만큼 매년 낮아집니다.</p>
+          </div>
+        </details>
+
+        <div class="form-actions">
+          <button type="button" class="btn" id="pr-sample">예시 실적으로 되돌리기</button>
+          <button type="button" class="btn" id="pr-asplan">실적을 계획값으로 채우기</button>
+        </div>
+      </form>
+
+      <aside class="board" aria-live="polite">
+        <div class="board-head"><h2>승인 대비 재추정</h2><span class="pill" id="pr-pill"></span></div>
+        <p class="verdict" id="pr-verdict"></p>
+        <div class="kpis k4">
+          <div class="kpi"><div class="label">재추정 NPV</div><div class="v num" id="kp-npv"></div><div class="sub" id="kp-npv-sub"></div></div>
+          <div class="kpi"><div class="label">재추정 IRR</div><div class="v num" id="kp-irr"></div><div class="sub" id="kp-irr-sub"></div></div>
+          <div class="kpi"><div class="label">회수기간</div><div class="v num" id="kp-pb"></div><div class="sub" id="kp-pb-sub"></div></div>
+          <div class="kpi"><div class="label">손익분기 가동률</div><div class="v num" id="k-be"></div><div class="sub" id="k-be-sub"></div></div>
+        </div>
+        <div class="chart" id="wf-chart">
+          <div class="chart-head">
+            <h4>NPV 차이 분해 <span class="muted">(억원)</span></h4>
+            <div class="seg" role="radiogroup" aria-label="기여도 계산 방식">
+              <label><input type="radio" name="att" id="att-shap" value="shapley" checked>샤플리 값</label>
+              <label><input type="radio" name="att" id="att-seq" value="seq">단계 대체</label>
+            </div>
+          </div>
+          <div class="legend" style="margin-bottom: 6px"><span><i class="key-bar" style="background: var(--total)"></i>NPV</span><span><i class="key-bar" style="background: var(--pos)"></i>증가</span><span><i class="key-bar" style="background: var(--neg)"></i>감소</span><span><i class="key-whisker"></i>대체 순서에 따른 범위</span></div>
+          <div class="plot-host"></div>
+          <p class="check" id="wf-note" style="margin-top: 6px"></p>
+        </div>
+        <div class="memo"><span class="label">보고 문장</span><p id="pr-memo"></p></div>
+        <div class="selfcheck" id="pr-check"></div>
+      </aside>
+    </div>
+
+    <section class="detail" aria-label="상세 계산">
+      <div class="detail-head"><h2>상세 계산</h2></div>
+      <div class="subtabs" role="tablist" aria-label="상세 보기">
+        <button role="tab" id="dt-cum" aria-selected="true" aria-controls="dp-cum">누적 현금흐름</button>
+        <button role="tab" id="dt-yr" aria-selected="false" aria-controls="dp-yr" tabindex="-1">연도별 비교</button>
+        <button role="tab" id="dt-att" aria-selected="false" aria-controls="dp-att" tabindex="-1">기여도 상세</button>
+      </div>
+      <div id="dp-cum" role="tabpanel" aria-labelledby="dt-cum">
+        <div class="chart" id="cum-chart">
+          <div class="chart-head">
+            <h4>누적 잉여현금흐름 <span class="muted">(억원)</span></h4>
+            <div class="legend"><span><i class="key-dash"></i>승인 당시 계획</span><span><i class="key-line" style="background: var(--ink)"></i>실적·재추정</span><span><i class="key-bar" style="background: var(--ledger); border: 1px solid var(--rule)"></i>실적 구간</span></div>
+          </div>
+          <div class="plot-host"></div>
+        </div>
+      </div>
+      <div id="dp-yr" role="tabpanel" aria-labelledby="dt-yr" hidden><div class="scroll"><table class="ledger" id="yr-table"></table></div></div>
+      <div id="dp-att" role="tabpanel" aria-labelledby="dt-att" hidden><div class="scroll"><table class="ledger" id="att-table"></table></div></div>
+    </section>
+
+    <div class="method">
+      <h4>계산 기준</h4>
+      <ul>
+        <li>프로젝트 모형은 설비투자 분석 키트의 투자 타당성 계산과 같습니다. 검산 페이지에서 무작위 가정 200개로 두 계산이 같은 값을 내는지 확인합니다.</li>
+        <li>지난 연도는 실적, 남은 연도는 재추정 가정으로 채웁니다. 투자비 실적이 바뀌면 감가상각, 유지보수 투자, 잔존가치도 함께 바뀝니다. 할인율과 세율은 승인 당시 값을 그대로 씁니다.</li>
+        <li>NPV 차이는 투자비, 초기 가동률(1~2년차), 정상 가동률(3년차부터), 판매단가, 단위 변동비, 고정비 6개 동인으로 나눕니다.</li>
+        <li>한 동인씩 계획값을 실적값으로 바꿔 가는 단계 대체법은 순서에 따라 결과가 달라집니다. 가동률이 이미 낮아진 뒤에 단가를 바꾸면 단가 효과가 작게 잡히는 식입니다. 그래서 기본값은 가능한 720가지 순서의 평균인 샤플리 값이고, 막대 위 가는 선은 순서에 따라 그 동인의 기여가 움직이는 범위입니다. 단계 대체는 위 목록 순서를 따릅니다.</li>
+        <li>어느 방식이든 기여도를 모두 더하면 총 NPV 차이와 정확히 같습니다. 실적을 계획과 똑같이 넣으면 모든 기여도가 0이 되는지도 매번 다시 계산해 아래에 표시합니다.</li>
+        <li>손익분기 가동률은 다른 실적·재추정 가정을 그대로 두고 남은 기간 정상 가동률만 바꿨을 때 NPV가 0이 되는 값입니다.</li>
+        <li>사후관리 기록은 다음 심의의 기준율이 됩니다. 플루비에르의 1만 6천여 개 대형 사업 자료에서 예산과 일정을 함께 지킨 사업은 8.5%였습니다(<a href="sources.html#i-mega">출처</a>). 우리 회사의 투자비·가동률 초과율 분포를 쌓아 두면 다음 투자안의 가정을 그 분포와 비교할 수 있습니다.</li>
+      </ul>
+    </div>
+      </div>
     <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
       <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
       <p>위 확률 분석은 3,000번 시뮬레이션으로 기대 NPV와 단계 투자의 옵션가치를 냅니다. 여기서는 그 두 숫자가 어디서 나오는지를 식으로 나눕니다. 한 번에 짓는 투자의 기대 NPV는 시뮬레이션 없이 닫힌 식으로 정확히 구할 수 있고, 단계 투자의 옵션가치는 '나눠 짓는 비용'과 '정보의 가치'로 갈라집니다. 입력은 투자 타당성과 확률 분석의 예시값이며, 위에서 바꾼 값은 반영하지 않습니다.</p>
@@ -446,6 +575,79 @@ for o in [0, 5, 10, 20, 40, 80]:                                           # 관
     ko = (k[0] * ln(o / 100, zo),) + k[1:]
     go = npv(*ko, stage=True, expand=True) &gt; npv(*ko, stage=True, expand=False)
     print(o, (np.where(go, yes, no) - full).mean().round(1))</pre></details>
+
+      <h3 class="xpart">투자 사후관리 탭의 수학</h3>
+      <p>투자 사후관리 탭은 NPV 차이를 동인별로 나눕니다. 여기서는 사후관리에서 내려야 하는 두 판단, '남은 기간 재추정을 얼마나 낮출 것인가'와 '무엇을 얼마나 바꿔야 승인 때로 돌아가는가'를 숫자로 봅니다. 입력은 위 예시(경과 2년)이고, 위에서 바꾼 값은 반영하지 않습니다.</p>
+
+      <h3><span class="xn">E3</span>램프업 부진은 정상 가동률에 대해 무엇을 말하나: 로그 가동률의 신뢰도 가중</h3>
+      <p class="xq">1·2년차 가동률이 계획보다 12%p, 9%p 낮았는데 예시 재추정은 정상 가동률을 85%에서 84%로 1%p만 낮췄습니다. 이 재추정은 램프업 부진의 몇 %가 앞으로도 이어진다고 본 것이고, 그 가정은 얼마나 그럴듯할까?</p>
+      <div class="xeq">yₜ = ln(실적 가동률ₜ ÷ 계획 가동률ₜ) = ln kᵤ + eₜ        (kᵤ = 이어지는 수요 수준, eₜ = 그해만의 일시적 차이)
+ln kᵤ ~ N(0, σᵤ²),  eₜ ~ N(0, σₑ²)  ⇒  E[ln kᵤ | y] = w · ȳ,   w = kσᵤ² ÷ (kσᵤ² + σₑ²)        (k = 경과 연수)
+재추정 정상 가동률 = 계획 × e^(w ȳ)
+재추정 가동률 u'에 숨은 신뢰도  w = ln(u' ÷ 계획) ÷ ȳ,   σₑ ÷ σᵤ = √(k (1/w − 1))</div>
+      <div class="xstat" id="x-pr-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>신뢰도에 따른 재추정 NPV</h4><span class="muted" style="font-size: 12px"><b style="color: var(--neg)">●</b> 위 예시 재추정 <b style="color: var(--accent)">●</b> 잡음 크기별 베이즈 신뢰도</span></div><div class="fig-b"><div class="chart" id="x-pr-w"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>예시 재추정 84%는 램프업 부진의 6%만 이어진다고 본 것입니다.</b> 두 해 가동률은 로그로 평균 20.1% 낮았는데, 84%는 그중 1.2%만 반영합니다. 베이즈 식으로 되돌리면 이 신뢰도는 그해만의 일시적 차이가 수요 수준 자체의 불확실성(설비투자 키트의 σ 15%)보다 5.7배 클 때만 나옵니다. 램프업 지연이 그렇게 시끄러운 신호라고 볼 근거가 없다면 재추정이 낙관적입니다.</li>
+        <li><b>두 잡음이 같다고 보면(σₑ = σᵤ, w 0.67) 정상 가동률은 74.3%, 재추정 NPV는 −42.1억원입니다.</b> 일시적 차이가 두 배라고 봐도(w 0.33) 79.5%, −19.9억원입니다. 재추정 NPV가 0이 되는 w는 0.05로 예시 재추정(0.06)과 거의 같습니다. '본전 근처'라는 지금의 결론은 부진이 거의 이어지지 않는다는 가정 하나에 기대고 있습니다.</li>
+        <li><b>보고서에는 재추정 가동률과 함께 그 신뢰도 w를 적어 두면 좋습니다.</b> 다음 해 실적이 나오면 k가 3이 되어 같은 σₑ에서도 w가 커지므로, 부진이 이어질 때 재추정을 얼마나 내려야 하는지가 식으로 정해집니다.</li>
+        <li><b>한계:</b> 램프업 부진이 설비·공정 문제(일시적)인지 수요 문제(지속)인지는 가동률 숫자만으로 가릴 수 없습니다. 주문 잔고나 고객 인증 일정 같은 다른 자료가 σₑ를 정하는 근거가 되어야 합니다. 1년차와 2년차의 잡음 크기가 같다는 것도 가정입니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산</summary><pre>from math import log, exp, sqrt
+p = dict(capex=300, years=10, taxlife=8, maint=1.5, salvage=10, capa=200, util=85, ramp1=50, ramp2=75,
+         asp=130, cr=2, uvc=58, fixed=34, wc=15, tax=24.2, rate=8)              # 승인 당시 가정(위 도구 예시)
+a = dict(capex=324, util=[38, 66], asp=[131.3, 129.3], uvc=[59.2, 59.7], fixed=[36, 33],   # 예시 실적 2년
+         fUtil=84, fCr=2, fUvc=59.7, fFixed=33)                                  # 남은 기간 재추정
+def npv(a):                                                                      # 실적 + 재추정 경로의 NPV
+    N, r, tx, cap, k = p["years"], p["rate"] / 100, p["tax"] / 100, a["capex"], len(a["util"])
+    v, wp = -cap, 0
+    for t in range(1, N + 1):
+        if t &lt;= k: u, asp, uvc, fx = a["util"][t - 1] / 100, a["asp"][t - 1], a["uvc"][t - 1], a["fixed"][t - 1]
+        else: u, asp, uvc, fx = min(a["fUtil"] / 100, 1), a["asp"][k - 1] * (1 - a["fCr"] / 100) ** (t - k), a["fUvc"], a["fFixed"]
+        units = p["capa"] * u; rev = units * asp / 100; dep = cap / p["taxlife"] if t &lt;= p["taxlife"] else 0
+        ebit = rev - units * uvc / 100 - fx - dep; wc = rev * p["wc"] / 100
+        f = ebit * (1 - tx) + dep - cap * p["maint"] / 100 - (wc - wp); wp = wc
+        if t == N:
+            book = max(cap - cap / p["taxlife"] * min(N, p["taxlife"]), 0); sv = cap * p["salvage"] / 100
+            f += sv - (sv - book) * tx + wc
+        v += f / (1 + r) ** t
+    return v
+y = [log(38 / 50), log(66 / 75)]; yb = sum(y) / len(y)          # ln(실적 ÷ 계획) = ln kᵤ + eₜ
+k, sU = len(y), 0.15
+w_imp = log(a["fUtil"] / p["util"]) / yb                         # 재추정 84%에 숨은 신뢰도
+print(round(yb, 4), round(w_imp, 3), round(sqrt(k * (1 / w_imp - 1)), 2))   # σₑ ÷ σᵤ
+for ratio in [None, 2, 1, 0]:                                    # σₑ = ratio · σᵤ → w = k ÷ (k + ratio²)
+    w = w_imp if ratio is None else k / (k + ratio ** 2)
+    u = p["util"] * exp(w * yb)
+    print(ratio, round(w, 3), round(u, 1), round(npv(dict(a, fUtil=u)), 2))</pre></details>
+
+      <h3><span class="xn">E4</span>이미 확정된 몫과 승인 NPV로 돌아가는 거리</h3>
+      <p class="xq">승인 NPV 41.7억원이 재추정에서 −0.4억원이 됐습니다. 이 중 얼마가 이미 지나간 일(투자비와 지난 2년)이라 되돌릴 수 없고, 얼마가 남은 기간 가정에 달려 있을까? 남은 기간에 무엇을 얼마나 바꾸면 승인 NPV로 돌아갈까?</p>
+      <div class="xeq">확정된 몫     = NPV(실적, 재추정 가정 = 승인 값) − NPV(승인)       (투자비 초과, 지난 2년 실적, 2년차 단가 수준)
+재추정 가정의 몫 = NPV(실적, 재추정) − NPV(실적, 재추정 가정 = 승인 값)
+돌아가는 값 xᵢ*:  NPV(실적, 재추정, xᵢ = xᵢ*) = NPV(승인)             (입력 하나만 움직여 이분법으로 풂)
+기울기 ∂NPV/∂xᵢ ≈ NPV(xᵢ + 0.5) − NPV(xᵢ − 0.5)                        (입력 1단위당)</div>
+      <div class="xstat" id="x-pr-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>승인 NPV에서 재추정 NPV까지</h4><span class="muted" style="font-size: 12px">확정된 몫 = 재추정 가정을 승인 당시 값으로 되돌려도 남는 차이</span></div><div class="fig-b"><div class="chart" id="x-pr-gap"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>계획 NPV로 돌아가는 데 필요한 변화</h4><span class="muted" style="font-size: 12px">남은 기간 가정 하나만 움직일 때</span></div><div class="fig-b"><div class="chart" id="x-pr-lev"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>차이 42.1억원 중 30.7억원은 이미 확정됐습니다.</b> 투자비 초과 24억원이 21.4억원(위 기여도의 투자비 몫)이고, 나머지 9.3억원은 지난 2년의 가동률·원가·단가 차이를 합친 것입니다. 남은 기간 재추정을 모두 승인 값으로 되돌려도 NPV는 11.0억원에 그칩니다. 남은 기간 가정이 움직일 수 있는 것은 11.4억원뿐입니다.</li>
+        <li><b>가장 값이 큰 입력은 단가 인하율입니다.</b> 인하율 1%p는 NPV 30.1억원으로 정상 가동률 1%p(4.3억원)의 7배입니다. 해마다 2%씩 낮아지는 단가를 0.6%로 막으면(1.4%p) 승인 NPV로 돌아갑니다. 가동률로는 84%에서 93.7%까지, 단위 변동비로는 11%를 낮춰야 하고, 고정비로는 34%를 줄여야 해서 현실적이지 않습니다.</li>
+        <li><b>한계:</b> 입력 하나만 움직인 거리라, 여러 가지를 함께 개선하면 각각 덜 움직여도 됩니다(가동률과 단가·원가는 곱으로 엮여 있어 효과가 정확히 더해지지는 않습니다). 할인율과 세율은 승인 당시 값을 그대로 씁니다. 회복 거리는 E1과 함께 봐야 합니다. 부진이 이어진다면(w가 크면) 출발점부터 더 낮습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre># 위 블록의 p, a, npv를 먼저 실행해 둔다
+def plan_npv():                                                  # 실적을 계획과 똑같이 넣으면 승인 NPV
+    path = dict(capex=p["capex"], util=[p["ramp1"], p["ramp2"]], asp=[p["asp"], p["asp"] * (1 - p["cr"] / 100)],
+                uvc=[p["uvc"]] * 2, fixed=[p["fixed"]] * 2, fUtil=p["util"], fCr=p["cr"], fUvc=p["uvc"], fFixed=p["fixed"])
+    return npv(path)
+plan, cur = plan_npv(), npv(a)
+back = npv(dict(a, fUtil=p["util"], fCr=p["cr"], fUvc=p["uvc"], fFixed=p["fixed"]))   # 재추정만 승인 값으로
+print(round(plan, 2), round(back - plan, 2), round(cur - back, 2), round(cur, 2))
+from scipy.optimize import brentq
+for key, lo, hi in [("fUtil", 0, 100), ("fCr", -20, 20), ("fUvc", 0, 130), ("fFixed", -50, 100)]:
+    g = npv(dict(a, **{key: a[key] + 0.5})) - npv(dict(a, **{key: a[key] - 0.5}))     # 입력 1단위당 NPV
+    need = brentq(lambda v: npv(dict(a, **{key: v})) - plan, lo, hi)                   # 계획 NPV가 되는 값
+    print(key, round(g, 3), round(need, 2))</pre></details>
     </section>
     </div>
   </section>
@@ -455,11 +657,11 @@ for o in [0, 5, 10, 20, 40, 80]:                                           # 관
   <div class="wrap wide">
     <div class="trail-top">
       <div class="trail-path">
-        <span class="fk">읽는 경로 · <a href="index.html#path-invest">투자 한 건</a> <b>1</b> / 9</span>
-        <ol class="fsteps"><li class="cur" aria-current="step"><span>타당성</span></li><li><a href="rules-note.html">세금·제도</a></li><li><a href="doa.html">승인 권한</a></li><li><a href="capital.html">차입 여력</a></li><li><a href="cash-13w.html">자금 일정</a></li><li><a href="fx-hedge.html">외화 대금</a></li><li><a href="post-review.html">사후관리</a></li><li><a href="capex-panel.html">업계 평균 검증</a></li><li><a href="asset-kit.html">손상·운전자본</a></li></ol>
+        <span class="fk">읽는 경로 · <a href="index.html#path-invest">투자 한 건</a> <b>1</b> / 8</span>
+        <ol class="fsteps"><li class="cur" aria-current="step"><span>타당성</span></li><li><a href="rules-note.html">세금·제도</a></li><li><a href="doa.html">승인 권한</a></li><li><a href="capital.html">차입 여력</a></li><li><a href="cash-13w.html">자금 일정</a></li><li><a href="fx-hedge.html">외화 대금</a></li><li><a href="capex-panel.html">업계 평균 검증</a></li><li><a href="asset-kit.html">손상·운전자본</a></li></ol>
         <div class="fnav"><span class="fprev none"><small>경로의 첫 단계</small>여기서 시작합니다</span><a class="fnext" href="rules-note.html"><small>다음 단계 →</small>세액공제·내부회계·지속가능성 공시</a></div>
       </div>
-      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>공장 확장·부지 인수 투자안의 NPV·IRR·회수기간과 민감도 분석, 투자심의 자료 작성</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="stats-notes.html#s-mc">통계 기법: 몬테카를로와 토네이도</a></li><li><a href="post-review.html">투자 사후관리</a></li><li><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)</a></li></ul></div></div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>공장 확장·부지 인수 투자안의 NPV·IRR·회수기간과 민감도 분석, 투자심의 자료 작성</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="stats-notes.html#s-mc">통계 기법: 몬테카를로와 토네이도</a></li><li><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)</a></li><li><a href="kpi-tree.html">KPI 트리(같은 샤플리 분해)</a></li></ul></div></div>
     </div>
     <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
   </div>
@@ -1101,7 +1303,7 @@ for o in [0, 5, 10, 20, 40, 80]:                                           # 관
   $("var-form").addEventListener("submit", (e) => e.preventDefault());
 
   /* ---------- 도구 탭, 크기 변화, 테마 변화 ---------- */
-  tabs(["tab-npv", "tab-bep", "tab-var"], (i) => { [renderNpv, renderBep, renderVar][i](); });
+  tabs(["tab-npv", "tab-bep", "tab-var", "tab-post"], (i) => { [renderNpv, renderBep, renderVar, () => { if (window.PostTab) window.PostTab.render(); }][i](); });
   let rz = null;
   const redrawAll = () => { renderNpv(); renderBep(); renderVar(); };
   window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(redrawAll, 120); });
@@ -1118,7 +1320,9 @@ for o in [0, 5, 10, 20, 40, 80]:                                           # 관
     try {
       if (p) localStorage.setItem("lgp.plan.handoff", JSON.stringify({ at: Date.now(), plan: p }));
       else localStorage.removeItem("lgp.plan.handoff");
-    } catch (e) { /* 저장이 막혀 있으면 사후관리 도구는 예시 계획으로 열린다 */ }
+    } catch (e) { /* 저장이 막혀 있으면 사후관리 탭은 예시 계획으로 열린다 */ }
+    /* 사후관리 탭은 넘겨받은 계획을 처음 열 때 읽으므로 다시 연다 */
+    location.hash = "post"; location.reload();
   });
 
   /* 첫 화면 */
@@ -1249,6 +1453,399 @@ for o in [0, 5, 10, 20, 40, 80]:                                           # 관
 <script src="../assets/engines/expert.js"></script>
 <script src="../assets/expert.js"></script>
 <script src="../assets/expert-capex-kit.js"></script>
+<script src="../assets/engines/post.js"></script>
+<script>
+(function () {
+  "use strict";
+  const F = window.Fin, E = window.PostEngine, $ = F.$;
+  const KEY = "lgp.plan.handoff";
+  const PLAN_FIELDS = [
+    ["capex", "초기 투자비", "억원", 10, 1, null], ["years", "평가기간", "년", 1, 5, 15], ["taxlife", "세법 내용연수", "년", 1, 1, 40],
+    ["maint", "유지보수 투자", "투자비 대비 %/년", 0.5, 0, null], ["salvage", "잔존가치", "투자비 대비 %", 1, 0, null],
+    ["capa", "연간 CAPA", "천 개", 10, 1, null], ["util", "정상 가동률", "3년차부터 %", 1, 0, 100], ["ramp1", "1년차 가동률", "%", 1, 0, 100], ["ramp2", "2년차 가동률", "%", 1, 0, 100],
+    ["asp", "판매단가", "천원/개, 1년차", 1, 0, null], ["cr", "연간 단가 인하율", "%", 0.5, 0, 50], ["uvc", "단위 변동비", "천원/개", 1, 0, null],
+    ["fixed", "증분 고정비", "억원/년", 1, 0, null], ["wc", "운전자본", "매출 대비 %", 1, 0, null], ["tax", "법인세율", "%", 0.1, 0, 60], ["rate", "할인율", "%", 0.5, 0, 40]
+  ];
+  const ROWS = [
+    { key: "util", label: "가동률", unit: "%", step: 1, min: 0, max: 100 },
+    { key: "asp", label: "판매단가", unit: "천원/개", step: 0.5, min: 0 },
+    { key: "uvc", label: "단위 변동비", unit: "천원/개", step: 0.5, min: 0 },
+    { key: "fixed", label: "고정비", unit: "억원", step: 0.5, min: 0 }
+  ];
+
+  let plan = Object.assign({}, E.PLAN_DEFAULTS);
+  let fromKit = false;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const h = JSON.parse(raw);
+      const okPlan = h && h.plan && PLAN_FIELDS.every((f) => typeof h.plan[f[0]] === "number" && isFinite(h.plan[f[0]]));
+      if (okPlan) { plan = Object.assign({}, E.PLAN_DEFAULTS, h.plan); fromKit = true; }
+    }
+  } catch (e) { /* 저장소를 못 쓰면 예시 계획 */ }
+  let act = E.sampleActual(plan, 2);
+
+  /* ---------- 승인 가정 입력 ---------- */
+  function buildPlan() {
+    const g = $("plan-grid");
+    g.textContent = "";
+    PLAN_FIELDS.forEach((f) => {
+      const id = "p-" + f[0];
+      let inp;
+      if (f[0] === "years") {
+        inp = F.el("select", { id: id });
+        for (let y = 5; y <= 15; y++) inp.appendChild(F.el("option", { value: y, text: String(y) }));
+        inp.value = String(plan.years);
+        inp.addEventListener("change", onPlan);
+      } else {
+        inp = F.el("input", { id: id, type: "number", inputmode: "decimal", step: f[3], min: f[4], max: f[5], value: plan[f[0]] });
+        inp.addEventListener("input", onPlan);
+      }
+      g.appendChild(F.el("div", { class: "field" }, [F.el("label", { for: id }, [f[1], F.el("small", { text: f[2] })]), inp]));
+    });
+  }
+  function readPlan() {
+    const p = {};
+    PLAN_FIELDS.forEach((f) => {
+      const node = $("p-" + f[0]);
+      p[f[0]] = node.tagName === "SELECT" ? Number(node.value) : F.readNum(node, E.PLAN_DEFAULTS[f[0]]);
+    });
+    return p;
+  }
+  function onPlan() { plan = readPlan(); refreshRefs(); render(); }
+
+  /* ---------- 실적 격자 ---------- */
+  function buildActual() {
+    const k = act.k, planP = E.planPath(plan);
+    const head = $("act-grid").tHead.rows[0];
+    head.textContent = "";
+    head.appendChild(F.el("th"));
+    for (let t = 0; t < k; t++) head.appendChild(F.el("th", { class: "yr", scope: "col", text: (t + 1) + "년차" }));
+    const body = $("act-grid").tBodies[0];
+    body.textContent = "";
+    ROWS.forEach((r) => {
+      const tr = F.el("tr");
+      tr.appendChild(F.el("th", { scope: "row" }, [r.label, F.el("small", { text: r.unit })]));
+      for (let t = 0; t < k; t++) {
+        const inp = F.el("input", { id: "a-" + r.key + "-" + t, type: "number", inputmode: "decimal", step: r.step, min: r.min, max: r.max, value: act[r.key][t], "aria-label": (t + 1) + "년차 " + r.label + " 실적" });
+        inp.addEventListener("input", () => { act[r.key][t] = F.readNum(inp, act[r.key][t]); render(); });
+        const planVal = r.key === "util" ? planP.util[t] * 100 : planP[r.key][t];
+        tr.appendChild(F.el("td", null, [inp, F.el("span", { class: "ref", id: "ref-" + r.key + "-" + t, text: "계획 " + F.num(planVal, r.key === "util" ? 0 : 1) })]));
+      }
+      body.appendChild(tr);
+    });
+  }
+  function fillActualInputs() {
+    $("a-k").value = String(act.k);
+    $("a-capex").value = act.capex;
+    $("f-util2").value = act.fUtil2; $("f-util").value = act.fUtil; $("f-cr").value = act.fCr; $("f-uvc").value = act.fUvc; $("f-fixed").value = act.fFixed;
+    ["a-capex", "f-util2", "f-util", "f-cr", "f-uvc", "f-fixed"].forEach((id) => $(id).setAttribute("aria-invalid", "false"));
+    buildActual();
+  }
+  function refreshRefs() {
+    const planP = E.planPath(plan);
+    $("ref-capex").textContent = "억원 · 계획 " + F.num(plan.capex, 1);
+    $("ref-util2").textContent = "% · 계획 " + F.num(plan.ramp2, 0);
+    $("ref-util").textContent = (act.k >= 3 ? "4" : "3") + "년차부터 % · 계획 " + F.num(plan.util, 0);
+    $("ref-cr").textContent = "% · 계획 " + F.num(plan.cr, 1);
+    $("ref-uvc").textContent = "천원/개 · 계획 " + F.num(plan.uvc, 1);
+    $("ref-fixed").textContent = "억원/년 · 계획 " + F.num(plan.fixed, 1);
+    $("f-util2-row").hidden = act.k !== 1;
+    ROWS.forEach((r) => {
+      for (let t = 0; t < act.k; t++) {
+        const node = $("ref-" + r.key + "-" + t);
+        if (node) node.textContent = "계획 " + F.num(r.key === "util" ? planP.util[t] * 100 : planP[r.key][t], r.key === "util" ? 0 : 1);
+      }
+    });
+  }
+
+  const n = (id, fb) => F.readNum($(id), fb);
+  function readActual() {
+    act.capex = n("a-capex", act.capex);
+    act.fUtil2 = n("f-util2", act.fUtil2); act.fUtil = n("f-util", act.fUtil); act.fCr = n("f-cr", act.fCr);
+    act.fUvc = n("f-uvc", act.fUvc); act.fFixed = n("f-fixed", act.fFixed);
+    return act;
+  }
+
+  /* ---------- 표현 ---------- */
+  const PHRASE = {
+    capex: ["투자비 절감", "투자비 초과"], ramp: ["초기 가동률 초과", "초기 가동률 미달"], util: ["정상 가동률 상향", "정상 가동률 하향"],
+    price: ["판매단가 상승", "판매단가 하락"], vcost: ["변동비 절감", "변동비 상승"], fixed: ["고정비 절감", "고정비 증가"]
+  };
+  const won = (x) => F.money(x, 1) + "억원";
+  const wonS = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + F.money(Math.abs(x), 1) + "억원";
+
+  /* 남은 기간 정상 가동률만 바꿔 NPV가 0이 되는 값 (%) */
+  function breakEvenUtil(p, a) {
+    const f = (u) => E.run(p, E.actualPath(p, Object.assign({}, a, { fUtil: u }))).npv;
+    const lo = f(0), hi = f(100);
+    if (lo * hi > 0) return null;
+    let a0 = 0, b0 = 100, fa = lo;
+    for (let i = 0; i < 60; i++) {
+      const m = (a0 + b0) / 2, fm = f(m);
+      if (fa * fm <= 0) b0 = m; else { a0 = m; fa = fm; }
+    }
+    return (a0 + b0) / 2;
+  }
+
+  /* NPV 다리: 가로 폭포 그래프 */
+  function drawWaterfall(r, mode) {
+    const att = r.att, vals = mode === "seq" ? att.seq : att.shapley;
+    const rows = [{ label: "승인 당시 NPV", total: true, v: att.base }];
+    let cum = att.base;
+    att.drivers.forEach((d, i) => {
+      rows.push({ label: d.label + (d.sub ? " (" + d.sub + ")" : ""), key: d.key, from: cum, v: vals[i], lo: att.lo[i], hi: att.hi[i] });
+      cum += vals[i];
+    });
+    rows.push({ label: "재추정 NPV", total: true, v: att.full });
+    const rowH = 34, padT = 8, padB = 26;
+    const H = padT + rows.length * rowH + padB;
+    const fr = F.plotFrame($("wf-chart"), H, "승인 당시 NPV에서 재추정 NPV까지 동인별 기여를 보여 주는 가로 폭포 그래프");
+    const svg = fr.svg, W = fr.W, narrow = W < 520;
+    const labW = narrow ? 118 : 172, padR = 64;
+    const pts = [0];
+    rows.forEach((row) => {
+      if (row.total) pts.push(row.v);
+      else pts.push(row.from, row.from + row.v, row.from + row.lo, row.from + row.hi);
+    });
+    const t = F.niceTicks(Math.min.apply(null, pts), Math.max.apply(null, pts), narrow ? 4 : 6);
+    const X = (val) => labW + (val - t.lo) / (t.hi - t.lo) * (W - labW - padR);
+    const every = X(t.ticks[1]) - X(t.ticks[0]) < 44 ? 2 : 1;
+    t.ticks.forEach((tv, i) => {
+      F.svgEl("line", { class: tv === 0 ? "base" : "grid", x1: X(tv), x2: X(tv), y1: padT, y2: H - padB }, svg);
+      if (i % every === 0) F.svgText(svg, X(tv), H - padB + 16, F.money(tv, 0), { "text-anchor": "middle" });
+    });
+    const pos = F.css("--pos"), neg = F.css("--neg"), total = F.css("--total"), ink2 = F.css("--ink-2"), rule = F.css("--mark-muted");
+    const tip = F.makeTip(fr.plot);
+    rows.forEach((row, i) => {
+      const y = padT + i * rowH, cy = y + rowH / 2, bh = 18;
+      F.svgText(svg, labW - 10, cy + 4, row.label, { "text-anchor": "end", class: row.total ? "wf-lab tot" : "wf-lab" });
+      let x0, x1, col;
+      if (row.total) { x0 = X(Math.min(0, row.v)); x1 = X(Math.max(0, row.v)); col = total; }
+      else { x0 = X(Math.min(row.from, row.from + row.v)); x1 = X(Math.max(row.from, row.from + row.v)); col = row.v >= 0 ? pos : neg; }
+      F.svgEl("rect", { x: x0, y: cy - bh / 2, width: Math.max(1.5, x1 - x0), height: bh, rx: 2.5, fill: col }, svg);
+      if (!row.total && row.hi - row.lo > 1e-6) {
+        const wl = X(row.from + row.lo), wr = X(row.from + row.hi);
+        F.svgEl("path", { d: "M" + wl + "," + (cy - 5) + "V" + (cy + 5) + "M" + wl + "," + cy + "H" + wr + "M" + wr + "," + (cy - 5) + "V" + (cy + 5), stroke: ink2, "stroke-width": 1.4, fill: "none" }, svg);
+      }
+      if (i < rows.length - 1) {
+        const end = row.total ? row.v : row.from + row.v;
+        F.svgEl("line", { x1: X(end), x2: X(end), y1: cy + bh / 2, y2: cy + rowH - bh / 2, stroke: rule, "stroke-width": 1, "stroke-dasharray": "2 2" }, svg);
+      }
+      const endVal = row.total ? row.v : row.from + row.v;
+      /* 값 글자는 막대 오른쪽에 둔다. 자리가 없으면 왼쪽 */
+      const rEdge = row.total ? x1 : Math.max(x1, X(row.from + row.hi)), lEdge = row.total ? x0 : Math.min(x0, X(row.from + row.lo));
+      const onRight = rEdge + 6 + 46 <= W || lEdge - 6 - 46 < labW;
+      F.svgText(svg, onRight ? rEdge + 6 : lEdge - 6, cy + 4, row.total ? F.money(row.v, 1) : F.signed(row.v, 1), { "text-anchor": onRight ? "start" : "end", class: "wf-val" });
+      const hit = F.svgEl("rect", { class: "hit", x: labW, y: y, width: W - labW, height: rowH }, svg);
+      F.wireHit(hit, fr.plot, tip, () => row.total
+        ? { title: row.label, rows: [["NPV", won(row.v), total]] }
+        : { title: row.label, rows: [[mode === "seq" ? "단계 대체 기여" : "샤플리 기여", wonS(row.v), col], ["순서별 범위", F.signed(row.lo, 1) + " ~ " + F.signed(row.hi, 1), ink2], ["누적 NPV", won(endVal), null]] });
+    });
+  }
+
+  function drawCum(r) {
+    const N = r.mp.fcf.length - 1, k = r.k;
+    const cum = (arr) => { const o = []; arr.reduce((s, c, i) => (o[i] = s + c, s + c), 0); return o; };
+    const cp = cum(r.mp.fcf), ca = cum(r.ma.fcf);
+    const H = 260, padL = 52, padR = 16, padT = 18, padB = 30;
+    const fr = F.plotFrame($("cum-chart"), H, "승인 당시 계획과 실적·재추정의 누적 잉여현금흐름 비교 선 그래프");
+    const svg = fr.svg, W = fr.W;
+    const t = F.niceTicks(Math.min.apply(null, cp.concat(ca, [0])), Math.max.apply(null, cp.concat(ca, [0])), 5);
+    const X = (i) => padL + i / N * (W - padL - padR), Y = (v) => padT + (t.hi - v) / (t.hi - t.lo) * (H - padT - padB);
+    F.svgEl("rect", { x: X(0), y: padT, width: X(k) - X(0), height: H - padT - padB, fill: F.css("--ledger") }, svg);
+    t.ticks.forEach((tv) => {
+      F.svgEl("line", { class: tv === 0 ? "base" : "grid", x1: padL, x2: W - padR, y1: Y(tv), y2: Y(tv) }, svg);
+      F.svgText(svg, padL - 6, Y(tv) + 4, F.money(tv, 0), { "text-anchor": "end" });
+    });
+    for (let i = 0; i <= N; i++) if (N <= 12 || i % 2 === 0) F.svgText(svg, X(i), H - 10, i + "년", { "text-anchor": "middle" });
+    const ink = F.css("--ink"), ink2 = F.css("--ink-2"), surface = F.css("--surface");
+    const path = (arr) => "M" + arr.map((v, i) => X(i) + "," + Y(v)).join("L");
+    F.svgEl("path", { d: path(cp), fill: "none", stroke: ink2, "stroke-width": 1.8, "stroke-dasharray": "5 4" }, svg);
+    F.svgEl("path", { d: path(ca), fill: "none", stroke: ink, "stroke-width": 2.2, "stroke-linejoin": "round" }, svg);
+    F.svgEl("circle", { cx: X(N), cy: Y(ca[N]), r: 4.5, fill: ink, stroke: surface, "stroke-width": 2 }, svg);
+    F.svgEl("line", { x1: X(k), x2: X(k), y1: padT, y2: H - padB, stroke: ink, "stroke-width": 1 }, svg);
+    F.svgText(svg, X(k) + 6, padT + 12, "현재 · " + k + "년차 말", { class: "wf-now" });
+    const tip = F.makeTip(fr.plot), band = (W - padL - padR) / N;
+    for (let i = 0; i <= N; i++) {
+      const hit = F.svgEl("rect", { class: "hit", x: X(i) - band / 2, y: padT, width: band, height: H - padT - padB }, svg);
+      F.wireHit(hit, fr.plot, tip, () => ({ title: i + "년차" + (i === 0 ? " (투자)" : i <= k ? " · 실적" : " · 재추정"), rows: [["계획 누적", won(cp[i]), ink2], ["실적·재추정 누적", won(ca[i]), ink], ["차이", wonS(ca[i] - cp[i]), null]] }));
+    }
+  }
+
+  function drawYearTable(r) {
+    const tb = $("yr-table"), N = r.mp.rows.length, k = r.k;
+    tb.textContent = "";
+    const hr = F.el("tr");
+    hr.appendChild(F.el("th", { class: "lft", text: "억원" }));
+    hr.appendChild(F.el("th", { text: "0년" }));
+    for (let t = 1; t <= N; t++) hr.appendChild(F.el("th", { class: t <= k ? "hl" : null, text: t + "년" + (t <= k ? " 실적" : "") }));
+    tb.appendChild(F.el("thead", null, [hr]));
+    const body = F.el("tbody");
+    const grp = (label) => { const tr = F.el("tr", { class: "grp" }); tr.appendChild(F.el("th", { colspan: N + 2, text: label })); body.appendChild(tr); };
+    const line = (label, v0, vals, opt) => {
+      opt = opt || {};
+      const tr = F.el("tr", { class: opt.cls || null });
+      tr.appendChild(F.el("th", { text: label }));
+      [v0].concat(vals).forEach((v, i) => {
+        const td = F.el("td", { class: i >= 1 && i <= k ? "hl" : null, text: v === null ? "" : opt.fmt ? opt.fmt(v) : opt.signed ? F.signed(v, 1) : F.money(v, 1) });
+        if (typeof v === "number" && v < 0 && !opt.fmt) td.classList.add("neg");
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    };
+    const P = r.mp.rows, A = r.ma.rows;
+    grp("가동률");
+    line("계획", null, P.map((x) => x.u), { fmt: (v) => F.pct(v, 0), cls: "sub" });
+    line("실적·재추정", null, A.map((x) => x.u), { fmt: (v) => F.pct(v, 0) });
+    grp("매출");
+    line("계획", null, P.map((x) => x.rev), { cls: "sub" });
+    line("실적·재추정", null, A.map((x) => x.rev));
+    line("차이", null, A.map((x, i) => x.rev - P[i].rev), { signed: true, cls: "sum" });
+    grp("영업이익");
+    line("계획", null, P.map((x) => x.ebit), { cls: "sub" });
+    line("실적·재추정", null, A.map((x) => x.ebit));
+    line("차이", null, A.map((x, i) => x.ebit - P[i].ebit), { signed: true, cls: "sum" });
+    grp("잉여현금흐름");
+    line("계획", r.mp.fcf[0], P.map((x) => x.fcf), { cls: "sub" });
+    line("실적·재추정", r.ma.fcf[0], A.map((x) => x.fcf));
+    line("차이", r.ma.fcf[0] - r.mp.fcf[0], A.map((x, i) => x.fcf - P[i].fcf), { signed: true, cls: "sum" });
+    tb.appendChild(body);
+  }
+
+  function drawAttTable(r) {
+    const tb = $("att-table"), att = r.att;
+    tb.textContent = "";
+    const hr = F.el("tr");
+    ["동인", "계획 → 실적·재추정", "샤플리 값", "단계 대체", "순서별 최소", "순서별 최대"].forEach((h, i) => hr.appendChild(F.el("th", { class: i < 2 ? "lft" : null, text: h })));
+    tb.appendChild(F.el("thead", null, [hr]));
+    const P = r.plan, A = r.act, k = r.k;
+    const pctList = (arr, a, b) => arr.slice(a, b).map((u) => F.num(u * 100, 0)).join("/") + "%";
+    const desc = {
+      capex: F.num(P.capex, 1) + " → " + F.num(A.capex, 1) + "억원",
+      ramp: pctList(P.util, 0, 2) + " → " + pctList(A.util, 0, 2),
+      util: F.num(P.util[2] * 100, 0) + "% → " + F.num(A.util[2] * 100, 0) + "%" + (k >= 3 && A.util.length > 3 ? ", 4년차부터 " + F.num(A.util[3] * 100, 0) + "%" : ""),
+      price: "1년차 " + F.num(P.asp[0], 1) + " → " + F.num(A.asp[0], 1) + "천원",
+      vcost: F.num(P.uvc[0], 1) + " → " + F.num(A.uvc[k - 1], 1) + "천원",
+      fixed: F.num(P.fixed[0], 1) + " → " + F.num(A.fixed[k - 1], 1) + "억원"
+    };
+    const body = F.el("tbody");
+    att.drivers.forEach((d, i) => {
+      const tr = F.el("tr");
+      tr.appendChild(F.el("th", { text: d.label + (d.sub ? " (" + d.sub + ")" : "") }));
+      tr.appendChild(F.el("td", { class: "lft", text: desc[d.key] }));
+      [att.shapley[i], att.seq[i], att.lo[i], att.hi[i]].forEach((v) => { const td = F.el("td", { text: F.signed(v, 2) }); if (v < 0) td.classList.add("neg"); tr.appendChild(td); });
+      body.appendChild(tr);
+    });
+    const tr = F.el("tr", { class: "sum" });
+    tr.appendChild(F.el("th", { text: "합계" }));
+    tr.appendChild(F.el("td", { class: "lft", text: "재추정 NPV − 승인 NPV" }));
+    [F.sum(att.shapley), F.sum(att.seq)].forEach((v) => { const td = F.el("td", { text: F.signed(v, 2) }); if (v < 0) td.classList.add("neg"); tr.appendChild(td); });
+    tr.appendChild(F.el("td")); tr.appendChild(F.el("td"));
+    body.appendChild(tr);
+    tb.appendChild(body);
+  }
+
+  function pill(node, cls, text) { node.className = "pill " + cls; node.textContent = text; }
+
+  function render() {
+    const p = plan, a = readActual();
+    const r = E.analyze(p, a);
+    r.plan = r.plan || E.planPath(p);
+    const mode = $("att-seq").checked ? "seq" : "shapley";
+    const dNpv = r.ma.npv - r.mp.npv, rate = p.rate / 100;
+
+    $("sn-plan").textContent = "NPV " + won(r.mp.npv) + " · IRR " + F.pct(r.mp.irr, 1);
+    $("sn-k").textContent = a.k + "년 · 투자비 " + F.pctSigned(a.capex / p.capex - 1, 1);
+    $("sn-f").textContent = "정상 가동률 " + F.num(a.fUtil, 0) + "%";
+
+    if (r.ma.npv >= 0 && r.ma.npv >= r.mp.npv * 0.5) pill($("pr-pill"), "ok", "계획 범위");
+    else if (r.ma.npv >= 0) pill($("pr-pill"), "warn", "가치 감소");
+    else pill($("pr-pill"), "bad", "할인율 미달");
+
+    $("pr-verdict").textContent = "";
+    $("pr-verdict").append("재추정 NPV는 ", F.el("b", { text: won(r.ma.npv) }), "으로 승인 당시 " + won(r.mp.npv) + "보다 " + won(Math.abs(dNpv)) + (dNpv < 0 ? " 줄었습니다. " : " 늘었습니다. "),
+      r.ma.irr === null ? "재추정 IRR을 계산할 수 없습니다." : r.ma.irr >= rate
+        ? "재추정 IRR " + F.josa(F.pct(r.ma.irr, 1), "은", "는") + " 할인율 " + F.josa(F.pct(rate, 1), "을", "를") + " 넘습니다."
+        : "재추정 IRR " + F.josa(F.pct(r.ma.irr, 1), "이", "가") + " 할인율 " + F.pct(rate, 1) + "에 못 미칩니다.");
+
+    F.setValue($("kp-npv"), F.money(r.ma.npv, 1), "억원", r.ma.npv < 0);
+    $("kp-npv-sub").textContent = "계획 " + F.money(r.mp.npv, 1) + " · " + F.signed(dNpv, 1);
+    F.setValue($("kp-irr"), r.ma.irr === null ? "–" : F.pct(r.ma.irr, 1).replace("%", ""), "%", r.ma.irr !== null && r.ma.irr < rate);
+    $("kp-irr-sub").textContent = "계획 " + F.pct(r.mp.irr, 1) + " · " + (r.ma.irr === null ? "" : F.pp(r.ma.irr - r.mp.irr, 1));
+    F.setValue($("kp-pb"), r.ma.pb === null ? "–" : F.num(r.ma.pb, 1), r.ma.pb === null ? "" : "년");
+    $("kp-pb-sub").textContent = "계획 " + (r.mp.pb === null ? "–" : F.num(r.mp.pb, 1) + "년");
+    const be = breakEvenUtil(p, a);
+    F.setValue($("k-be"), be === null ? "–" : F.num(be, 1), be === null ? "" : "%");
+    const room = be === null ? null : a.fUtil - be;
+    $("k-be-sub").textContent = be === null ? "0~100% 밖" : room >= 0 ? "재추정보다 " + F.num(room, 1) + "%p 낮음" : "재추정보다 " + F.num(-room, 1) + "%p 높음";
+
+    drawWaterfall(r, mode);
+    const spread = Math.max.apply(null, r.att.hi.map((h, i) => h - r.att.lo[i]));
+    $("wf-note").textContent = mode === "seq"
+      ? "단계 대체: 위에서부터 차례로 실적을 넣은 결과입니다. 순서를 바꾸면 동인 하나의 기여가 최대 " + F.money(spread, 1) + "억원까지 달라집니다."
+      : "샤플리 값: 720가지 대체 순서의 평균입니다. 순서에 따라 동인 하나의 기여가 움직이는 폭은 최대 " + F.money(spread, 1) + "억원입니다.";
+
+    /* 보고 문장 */
+    const vals = mode === "seq" ? r.att.seq : r.att.shapley;
+    const items = r.att.drivers.map((d, i) => ({ key: d.key, v: vals[i] }));
+    const negs = items.filter((x) => x.v < -0.05).sort((x, y) => x.v - y.v), poss = items.filter((x) => x.v > 0.05).sort((x, y) => y.v - x.v);
+    const name = (x) => PHRASE[x.key][x.v >= 0 ? 0 : 1] + "(" + wonS(x.v) + ")";
+    const memo = $("pr-memo");
+    memo.textContent = "";
+    memo.append("승인 당시 NPV " + won(r.mp.npv) + "(IRR " + F.pct(r.mp.irr, 1) + ")였던 증설안을 " + a.k + "년 실적으로 다시 계산하면 NPV는 ", F.el("b", { text: won(r.ma.npv) }), ", IRR은 " + (r.ma.irr === null ? "–" : F.pct(r.ma.irr, 1)) + "입니다. ");
+    if (negs.length) memo.append("가장 큰 감소 요인은 " + negs.slice(0, 2).map(name).join("과 ") + "이고, ");
+    if (poss.length) memo.append(F.josa(poss.slice(0, 2).map(name).join("과 "), "이", "가") + " 일부를 메웠습니다. ");
+    else if (negs.length) memo.append("상쇄한 요인은 없었습니다. ");
+    if (be !== null) {
+      if (r.ma.npv < 0) memo.append("NPV를 0 이상으로 돌리려면 남은 기간 정상 가동률이 ", F.el("b", { text: F.num(be, 1) + "% 이상" }), "이어야 합니다(현재 재추정 " + F.num(a.fUtil, 0) + "%).");
+      else memo.append("남은 기간 정상 가동률이 ", F.el("b", { text: F.num(be, 1) + "%" }), " 밑으로 내려가면 NPV가 음수가 됩니다.");
+    } else if (r.ma.npv < 0) memo.append("가동률을 100%로 올려도 NPV가 음수라 단가나 원가 대책이 필요합니다.");
+
+    /* 실시간 검산 */
+    const chk = $("pr-check");
+    chk.textContent = "";
+    const sumOk = Math.abs(F.sum(r.att.shapley) - dNpv) < 1e-6 && Math.abs(F.sum(r.att.seq) - dNpv) < 1e-6;
+    const idOk = Math.abs(r.identity) < 1e-9;
+    [["기여도 합 = 총 NPV 차이", sumOk], ["실적 = 계획이면 차이 0", idOk]].forEach((c) => chk.appendChild(F.el("span", { class: c[1] ? null : "fail", text: c[0] })));
+
+    drawCum(r);
+    drawYearTable(r);
+    drawAttTable(r);
+  }
+
+  /* ---------- 연결 ---------- */
+  $("a-k").addEventListener("change", () => {
+    const k = Number($("a-k").value), s = E.sampleActual(plan, k);
+    ["util", "asp", "uvc", "fixed"].forEach((key) => { for (let t = 0; t < k; t++) if (t < act[key].length) s[key][t] = act[key][t]; });
+    act.k = k; ["util", "asp", "uvc", "fixed"].forEach((key) => { act[key] = s[key]; });
+    buildActual(); refreshRefs(); render();
+  });
+  ["a-capex", "f-util2", "f-util", "f-cr", "f-uvc", "f-fixed"].forEach((id) => $(id).addEventListener("input", render));
+  ["att-shap", "att-seq"].forEach((id) => $(id).addEventListener("change", render));
+  $("pr-form").addEventListener("submit", (e) => e.preventDefault());
+  $("pr-sample").addEventListener("click", () => { act = E.sampleActual(plan, act.k); fillActualInputs(); refreshRefs(); render(); });
+  $("pr-asplan").addEventListener("click", () => {
+    act = E.planAsActual(plan, act.k);
+    const r6 = (v) => Math.round(v * 1e6) / 1e6;
+    ["util", "asp", "uvc", "fixed"].forEach((key) => { act[key] = act[key].map(r6); });
+    fillActualInputs(); refreshRefs(); render();
+  });
+  $("handoff-clear").addEventListener("click", () => {
+    try { localStorage.removeItem(KEY); } catch (e) { /* 무시 */ }
+    plan = Object.assign({}, E.PLAN_DEFAULTS); fromKit = false;
+    act = E.sampleActual(plan, 2);
+    $("handoff").hidden = true;
+    buildPlan(); fillActualInputs(); refreshRefs(); render();
+  });
+  if (fromKit) { $("handoff").hidden = false; $("plan-box").open = true; $("sample-note").hidden = true; }
+  F.tabs(["dt-cum", "dt-yr", "dt-att"], () => render());
+  buildPlan(); fillActualInputs(); refreshRefs(); render();
+  F.onRedraw(render);
+  window.PostTab = { render: render };
+})();
+</script>
+<script src="../assets/expert-post-review.js"></script>
 <script>
 /* NPV 3D 곡면: 정상 가동률 × 판매단가 격자의 NPV를 확률 분석과 같은 엔진(capexmc.js)으로 계산 */
 (function () {
@@ -1312,7 +1909,7 @@ for o in [0, 5, 10, 20, 40, 80]:                                           # 관
 </script>
 <script>
 (function () {
-  var map = { "#bep": "tab-bep", "#var": "tab-var" };
+  var map = { "#bep": "tab-bep", "#var": "tab-var", "#post": "tab-post", "#s-post": "tab-post" };
   var id = map[location.hash];
   if (id && document.getElementById(id)) document.getElementById(id).click();
 })();

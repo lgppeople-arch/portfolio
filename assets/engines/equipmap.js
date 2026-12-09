@@ -13,7 +13,7 @@
   const TECH = [["t_opt", "광학·광원"], ["t_stage", "정밀 스테이지·기구"], ["t_plasma", "플라즈마·RF"], ["t_vac", "진공·가스 제어"], ["t_chem", "공정 화학·레시피"], ["t_heat", "열 제어"], ["t_ion", "이온빔"], ["t_ebeam", "전자빔"], ["t_sw", "영상 처리·소프트웨어"], ["t_hand", "웨이퍼 이송·핸들링"]];
   const PARTS = [["pt_esc", "정전척"], ["pt_heater", "히터·서셉터"], ["pt_ring", "포커스·에지링"], ["pt_cer", "세라믹 링·창·라이너"], ["pt_shower", "샤워헤드·상부전극"], ["pt_quartz", "쿼츠웨어"], ["pt_coat", "코팅·세정 재생"],
     ["pt_rf", "RF 전원·매칭"], ["pt_vac", "진공 펌프·밸브"], ["pt_gas", "가스·약액 공급"], ["pt_optic", "광학 모듈"], ["pt_source", "광원(EUV·엑시머)"], ["pt_robot", "로봇·핸들러"], ["pt_sensor", "센서·카메라"]];
-  /* 부품 지도(tools/parts-map.html)의 세그먼트와 이어지는 부품군 */
+  /* 부품 지도(tools/equip-map.html 2부)의 세그먼트와 이어지는 부품군 */
   const PART_LINK = { pt_esc: ["esc_dep", "esc_etch"], pt_heater: ["heater", "bond"], pt_ring: ["ring_si", "ring_sic"], pt_cer: ["ring_cer", "y2o3"], pt_shower: ["shower"], pt_quartz: ["quartz"], pt_coat: ["coat"] };
   const COS = [["c_asml", "ASML"], ["c_amat", "Applied Materials"], ["c_lam", "Lam Research"], ["c_tel", "Tokyo Electron"], ["c_kla", "KLA"], ["c_asm", "ASM International"], ["c_kok", "Kokusai Electric"], ["c_scr", "SCREEN"],
     ["c_hht", "Hitachi High-Tech"], ["c_nik", "Nikon"], ["c_can", "Canon"], ["c_eba", "Ebara"], ["c_dis", "Disco"], ["c_las", "Lasertec"], ["c_axc", "Axcelis"], ["c_ont", "Onto Innovation"], ["c_bes", "Besi"], ["c_kr", "한국 장비사군"], ["c_cn", "중국 장비사군"]];

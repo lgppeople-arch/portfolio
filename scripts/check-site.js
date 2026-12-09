@@ -15,12 +15,22 @@ const unesc = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt
 
 const MAP = JSON.parse(read("scripts/site-map.json"));
 const toolFiles = fs.readdirSync(path.join(root, "tools")).filter((f) => f.endsWith(".html")).sort();
-const pages = ["index.html", "en.html", "404.html"].concat(toolFiles.map((f) => "tools/" + f));
+/* 합친 페이지의 옛 주소: <meta name="moved-to">로 새 위치를 가리키는 안내 페이지. 노출 차단과 넘기는 곳만 검사한다 */
+const isMoved = (f) => read("tools/" + f).indexOf('<meta name="moved-to"') >= 0;
+const movedFiles = toolFiles.filter(isMoved);
+const pages = ["index.html", "en.html", "404.html"].concat(toolFiles.filter((f) => !isMoved(f)).map((f) => "tools/" + f));
 const src = {}; pages.forEach((p) => { src[p] = read(p); });
 
 /* ---------- 1. 검색 노출 차단 ---------- */
 const open = pages.filter((p) => !/<meta name="robots" content="noindex, nofollow">/.test(src[p]));
 add("노출 차단", "모든 페이지(" + pages.length + "개)에 noindex, nofollow", open.length === 0, open.join(", "));
+const movedBad = movedFiles.filter((f) => {
+  const t = read("tools/" + f), to = (t.match(/<meta name="moved-to" content="([^"]+)"/) || [])[1] || "";
+  const file = to.split("#")[0].split("?")[0], frag = to.split("#")[1];
+  if (!/<meta name="robots" content="noindex, nofollow">/.test(t) || !file || !pages.includes("tools/" + file)) return true;
+  return frag && !new RegExp('\\sid="' + frag + '"').test(src["tools/" + file]) && !(file === "capex-kit.html" && frag === "post");
+});
+add("노출 차단", "합친 페이지의 옛 주소(" + movedFiles.length + "개)는 noindex이고 실제로 있는 새 위치로 넘긴다", movedBad.length === 0, movedBad.join(", "));
 add("노출 차단", "sitemap.xml을 두지 않는다", !has("sitemap.xml"), "");
 
 /* ---------- 2. 기본 정보 ---------- */
@@ -43,7 +53,7 @@ add("기본 정보", "og:url이 실제 주소와 같다", badUrl.length === 0, b
 /* ---------- 3. 링크 ---------- */
 const ids = {}; pages.forEach((p) => { ids[p] = new Set((src[p].match(/\sid="([^"]+)"/g) || []).map((m) => m.slice(5, -1))); });
 /* 화면 코드가 탭으로 바꿔 여는 위치(정적 id가 아님) */
-const JS_ANCHORS = { "tools/capex-kit.html": ["bep", "var"], "tools/mgmt-kit.html": ["std", "div", "inv", "dec", "pvm"], "tools/asset-kit.html": ["imp", "wc"] };
+const JS_ANCHORS = { "tools/capex-kit.html": ["bep", "var", "post"], "tools/mgmt-kit.html": ["std", "div", "inv", "dec", "pvm"], "tools/asset-kit.html": ["imp", "wc"] };
 const dead = [];
 pages.forEach((p) => {
   if (p === "404.html") return; /* 404는 사이트 루트 기준 절대 경로를 쓴다 */

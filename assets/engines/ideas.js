@@ -7,9 +7,9 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const CATS = {
-    vibe: { name: "AI로 만드는 사내 도구", file: "idea-vibe.html" },
-    stats: { name: "통계로 다시 보는 경영 문제", file: "idea-stats.html" },
-    bold: { name: "공격적 성장 전략", file: "idea-bold.html" }
+    vibe: { name: "AI로 만드는 사내 도구", file: "ideas.html?c=vibe" },
+    stats: { name: "통계로 다시 보는 경영 문제", file: "ideas.html?c=stats" },
+    bold: { name: "공격적 성장 전략", file: "ideas.html?c=bold" }
   };
   const I = (o) => o;
   const IDEAS = [
@@ -43,7 +43,7 @@
       guard: "사후관리 결과는 다음 심의의 가정 개선용으로만 쓴다고 미리 정한다. 승인 권한과 수정 이력을 남긴다.",
       first: ["최근 투자안 3건의 가정을 같은 양식으로 옮긴다", "설비투자 키트와 사후관리 도구의 계산을 붙인다", "실적과의 차이를 한 장으로 보고해 본다"],
       kpi: "심의 준비 시간, 가정 대비 실적 오차, 사후관리 대상 비율",
-      impact: 5, ease: 3, ai: 4, risk: 2, links: [["capex-kit.html", "설비투자 분석 키트"], ["post-review.html", "투자 사후관리"]] }),
+      impact: 5, ease: 3, ai: 4, risk: 2, links: [["capex-kit.html", "설비투자 분석 키트"], ["capex-kit.html#post", "투자 사후관리"]] }),
     I({ id: "budget-intake", cat: "vibe", title: "예산 요청 접수·우선순위 자동 집계", tags: ["예산", "도구"],
       one: "부서가 같은 폼으로 예산을 요청하면 효과·비용이 자동 집계되고 한도 안에서 우선순위가 나온다.",
       why: "예산 요청이 메일·엑셀로 흩어져 들어오고, 증액 우선순위는 목소리 큰 순서로 정해지기 쉽다.",
@@ -83,7 +83,7 @@
       guard: "AI가 만든 문장 속 숫자는 원표와 대조해 다르면 표시한다. 결론 문장은 담당자가 쓴다.",
       first: ["월간 회의 자료 한 장을 골라 표준 양식을 정한다", "차트 선택 원칙대로 차트를 고정한다", "두 달 동안 초안 생성 후 수정 시간을 잰다"],
       kpi: "자료 작성 시간, 숫자 오류 건수, 회의 중 질문 유형 변화",
-      impact: 3, ease: 4, ai: 5, risk: 1, links: [["deck.html", "보고서·PPT 작성 원칙"], ["charts.html", "차트 선택과 디자인"]] }),
+      impact: 3, ease: 4, ai: 5, risk: 1, links: [["charts.html#s-pyr", "보고서·PPT 작성 원칙"], ["charts.html", "차트 선택과 디자인"]] }),
     I({ id: "dd-review", cat: "vibe", title: "실사·계약 문서 1차 검토", tags: ["M&A", "AI 활용"],
       one: "수백 개 실사 문서에서 지배권 변경 조항, 우발채무, 비정상 계약 조건을 먼저 찾아 표시한다.",
       why: "실사 기간은 짧고 문서는 많아, 재무 실사에서 계약 조건까지 다 읽기 어렵다.",
@@ -115,7 +115,7 @@
       guard: "수명 자료의 표본 수와 중도 절단(아직 고장 안 난 부품)을 따로 표시하고, 예측 범위를 함께 보고한다.",
       first: ["한 부품의 교체 이력을 모아 수명 분포를 그린다", "장비사 서비스 매출 추이로 설치 기반 증가를 가늠한다", "3년 교체 수요를 기존 계획과 비교한다"],
       kpi: "교체 수요 예측 오차, 재고 부족·과잉 건수",
-      impact: 4, ease: 3, ai: 3, risk: 1, links: [["equip-cos.html", "장비사 서비스 매출"], ["parts-map.html", "부품 세그먼트 지도"]] }),
+      impact: 4, ease: 3, ai: 3, risk: 1, links: [["equip-cos.html", "장비사 서비스 매출"], ["equip-map.html#s-parts", "부품 세그먼트 지도"]] }),
     I({ id: "changepoint", cat: "stats", title: "변화점 탐지로 사이클 전환 조기 경보", tags: ["경보", "시계열"],
       one: "수출·수주·재고 시계열에서 추세가 꺾이는 시점을 통계적으로 잡아 경보를 낸다.",
       why: "사이클 전환을 뉴스로 알게 되면 이미 늦고, '일시적'이라는 해석으로 대응이 미뤄진다.",
@@ -207,7 +207,7 @@
       guard: "상장사 주식을 5% 이상 보유하게 되면 5일(영업일 기준) 이내 대량보유 보고, 이후 1% 이상 변동도 보고해야 한다. 10% 이상 주요주주가 되면 6개월 내 매매차익 반환 대상이다. 협상 중 알게 된 미공개 정보로 주식을 사고팔면 안 된다.",
       first: ["원가에서 비중이 크고 대체가 어려운 공급처 5곳을 고른다", "공급 중단 시 손실과 지분 투자 금액을 비교한다", "법무팀과 공시·내부자거래 규정을 점검한다"],
       kpi: "핵심 원료 공급 차질 일수, 투자 대비 원가 절감",
-      impact: 4, ease: 3, ai: 4, risk: 3, links: [["parts-map.html", "부품 지도(외부 변수)"], ["holdco-nav.html", "지주사 포트폴리오 가치"]] }),
+      impact: 4, ease: 3, ai: 4, risk: 3, links: [["equip-map.html#s-parts", "부품 지도(외부 변수)"], ["holdco-nav.html", "지주사 포트폴리오 가치"]] }),
     I({ id: "tender", cat: "bold", title: "상장사 경영권 인수: 공개매수까지 열어 두기", tags: ["M&A", "공개매수"],
       one: "협상 인수가 막히면 시장에서 주주에게 직접 제안하는 공개매수도 선택지로 둔다.",
       why: "대주주가 팔 생각이 없으면 좋은 회사도 살 수 없고, 회사는 그 이상 검토하지 않는다.",
@@ -237,7 +237,7 @@
       guard: "수출통제·제재 규정(제3국 경유 포함)을 법무와 함께 점검하고, 안전재고의 비용(재고 보유 비용)을 명시한다.",
       first: ["원가 상위 원료 10개의 공급국 집중도를 무역 통계로 계산한다", "통제 시 가격 시나리오별 원가 영향을 계산한다", "안전재고·장기계약 비용과 비교한다"],
       kpi: "위험 원료 안전재고 일수, 통제 시 원가 영향",
-      impact: 4, ease: 3, ai: 4, risk: 3, links: [["parts-map.html", "부품 지도(이트륨 등 외부 변수)"], ["trade-lead.html", "무역 통계 분석"]] }),
+      impact: 4, ease: 3, ai: 4, risk: 3, links: [["equip-map.html#s-parts", "부품 지도(이트륨 등 외부 변수)"], ["trade-lead.html", "무역 통계 분석"]] }),
     I({ id: "acquihire", cat: "bold", title: "팀 단위 인재 영입과 작은 기술 회사 인수", tags: ["인재", "M&A"],
       one: "핵심 기술을 가진 작은 회사나 팀을 통째로 데려와 개발 기간을 줄인다.",
       why: "필요한 기술을 사내에서 키우면 몇 년이 걸리고, 개인 단위 채용으로는 팀의 노하우가 오지 않는다.",

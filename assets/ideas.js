@@ -1,4 +1,4 @@
-/* 아이디어 노트 화면(tools/idea-*.html). 자료는 assets/engines/ideas.js. 페이지의 <body data-cat="vibe|stats|bold">로 묶음을 고른다 */
+/* 아이디어 노트 화면(tools/ideas.html). 자료는 assets/engines/ideas.js. 주소의 ?c=vibe|stats|bold(없으면 <body data-cat>)로 묶음을 고른다 */
 (function () {
   "use strict";
   const F = window.Fin, X = window.Ideas, $ = F.$, NS = "http://www.w3.org/2000/svg";
@@ -7,12 +7,13 @@
   const sv = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) if (a[k] !== null && a[k] !== undefined) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const tx = (p, x, y, s, a) => { const e = sv("text", Object.assign({ x: x, y: y, fill: c("--ink-2"), "font-size": 11 }, a || {}), p); e.textContent = s; return e; };
   const lin = (d0, d1, r0, r1) => (v) => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
-  const cat = document.body.getAttribute("data-cat"), list = X.byCat(cat), num = {};
+  const qc = (location.search.match(/[?&]c=(\w+)/) || [])[1], cat = X.CATS[qc] ? qc : document.body.getAttribute("data-cat"), list = X.byCat(cat), num = {};
   list.forEach((x, i) => { num[x.id] = i + 1; });
   let tag = "", sort = "order";
   const riskCol = (r) => (r >= 4 ? c("--neg") : r === 3 ? c("--accent") : c("--pos"));
 
   /* ---------- 다른 묶음으로 가기 ---------- */
+  document.querySelectorAll(".cat-intro").forEach((d) => { d.hidden = d.getAttribute("data-c") !== cat; });
   (function () { const h = $("cat-nav"); Object.keys(X.CATS).forEach((k) => { const a = el("a", { href: X.CATS[k].file, text: X.CATS[k].name + " (" + X.byCat(k).length + ")", class: k === cat ? "on" : null }); if (k === cat) a.setAttribute("aria-current", "page"); h.appendChild(a); }); })();
 
   /* ---------- 조작부 ---------- */
