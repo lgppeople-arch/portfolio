@@ -948,6 +948,13 @@
       const msOk = ms.total.every((v, i) => near(v, [30 * 0.4 - 10 * 0.1, 2 * 0.25 - 4 * 0.5][i], 1e-12)) && near(ms.scale[0], 20 * 0.25, 1e-12) && near(ms.rate[0], 20 * 0.3, 1e-12);
       const lsOk = near(Math.exp(ls.total), (0.2 * 0.9 * 1.3) / (0.1 * 0.6 * 1.3), 1e-12) && near(ls.share.reduce((a, b) => a + b, 0), 1, 1e-12) && near(ls.dln[2], 0, 1e-15);
       add(G, "변화 분해: 중간점 분해의 매출 효과 + 이익률 효과 = 곱의 변화(교차항 없음), 로그 분해의 인수별 몫 합 = 1이고 exp(합) = 곱의 배율", msOk && lsOk, "");
+      const Lx = [[0.1, 1, 2], [0.4, 0.5, 1.5], [0.2, 0.9, 3], [0.7, 0.3, 1.1], [0.5, 0.6, 2.2]], vs = XM.varShare(Lx), ysum = Lx.map((r) => r[0] + r[1] + r[2]);
+      const cm = XM.cosineMatrix([[1, 0, 0], [0, 2, 0], [3, 3, 0]]);
+      add(G, "분산 분해: 인수별 몫 합 = 1, 1ᵀC1 = 합 변수의 분산. 코사인 유사도: 자기 자신 1, 직교 0, 45도 1/√2", near(vs.share.reduce((a, b) => a + b, 0), 1, 1e-12) && near(vs.total, XM.sd(ysum) ** 2, 1e-12) && near(cm[0][0], 1, 1e-12) && near(cm[0][1], 0, 1e-12) && near(cm[0][2], Math.SQRT1_2, 1e-12), "");
+      if (Sectors) {
+        const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
+        add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
+      }
       if (Samsung) {
         const S = Samsung.seg, segs = ["DX", "DS", "SDC", "Harman"], r0 = segs.map((k) => S["2Q25"].rev[k]), r1 = segs.map((k) => S["2Q26"].rev[k]);
         const sp = XM.midpointSplit(r0, segs.map((k, i) => S["2Q25"].op[k] / r0[i]), r1, segs.map((k, i) => S["2Q26"].op[k] / r1[i]));
