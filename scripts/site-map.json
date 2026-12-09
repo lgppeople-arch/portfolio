@@ -20,6 +20,7 @@
         [
           "투자타당성·사후관리",
           [
+            "case-capex.html",
             "capex-kit.html",
             "capex-panel.html"
           ]
@@ -534,6 +535,36 @@
         [
           "stats-notes.html",
           "통계 기법과 활용(회귀·검정)"
+        ]
+      ]
+    },
+    {
+      "file": "case-capex.html",
+      "title": "컨설팅 방식 사례: 설비투자를 계속할까",
+      "nav": "컨설팅 방식 사례: 설비투자",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "컨설팅형 문제 해결",
+        "투자타당성 분석"
+      ],
+      "career": "주력사업(매출 약 1조원) 구조 전환안 검토: 두 안의 부문 손익 재추정과 수익성 밖 고려사항 6가지",
+      "more": [
+        [
+          "cashflow.html",
+          "캐시플로우 분석(자체 조달 성장률)"
+        ],
+        [
+          "forecast.html",
+          "손익추정(예실 브리지·추정 편향)"
+        ],
+        [
+          "co-close.html",
+          "SAP CO 월마감(가동률·유휴 원가)"
+        ],
+        [
+          "capex-kit.html",
+          "설비투자 분석 키트"
         ]
       ]
     },
@@ -1151,6 +1182,10 @@
         [
           "capex-kit.html",
           "타당성"
+        ],
+        [
+          "case-capex.html",
+          "사례 풀기"
         ],
         [
           "rules-note.html",
