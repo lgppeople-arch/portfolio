@@ -593,6 +593,10 @@
       add("설비투자 확률", "1단계 100%면 단계 투자 = 일괄 투자, 흔들림 0이면 모든 경로 = 기본 NPV", near(one, base, 1e-9) && z.full.sd < 1e-9 && near(z.full.mean, base, 1e-9), "");
       const sw = CapexMc.sweep(p, {}, {}, [0, 15, 30]);
       add("설비투자 확률", "수요 불확실성이 클수록 단계 투자의 옵션가치가 커진다(0% → 15% → 30%)", sw[0].option < sw[1].option && sw[1].option < sw[2].option && sw[0].option < 0 && sw[2].option > 0, sw.map((r) => r.sd + "%: " + r.option.toFixed(1)).join(", "));
+      const en = CapexMc.expectedNpv(p, {}), en0 = CapexMc.expectedNpv(p, { sdU: 0, capexLo: 0, capexHi: 0 }), rr = Stats.rng(11), lnN = (sg, z) => Math.exp(sg * z - sg * sg / 2), mv = [];
+      for (let i = 0; i < 40000; i++) { const z1 = rr.normal(), z2 = 0.5 * z1 + Math.sqrt(0.75) * rr.normal(); mv.push(CapexMc.project(p, { util: lnN(0.15, z1), asp: lnN(0.06, z2), uvc: lnN(0.05, rr.normal()), fixed: lnN(0.05, rr.normal()), capex: 1 + Stats.triInv(rr.u(), -5, 0, 25) / 100 }).npv); }
+      const mse = Stats.sd(mv) / Math.sqrt(mv.length);
+      add("설비투자 확률", "일괄 투자 기대 NPV의 닫힌 식(판매량 천장 = 로그정규 콜옵션) = 시뮬레이션 4만 번(3 표준오차 안), 흔들림 0이면 기본 NPV", Math.abs(Stats.mean(mv) - en.value) < 3 * mse && near(en0.value, base, 1e-9) && near(en.base + en.parts.capex + en.parts.cap + en.parts.corr, en.value, 1e-9), en.value.toFixed(2) + " 대 " + Stats.mean(mv).toFixed(2) + " ± " + mse.toFixed(2));
     }
     /* ---------- KPI 트리 ---------- */
     if (KpiTree) {
