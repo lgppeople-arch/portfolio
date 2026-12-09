@@ -210,6 +210,67 @@
         <li><b>한계</b>: 동인 분포와 상관은 과거 자료에서 추정한 가정입니다. 꼬리가 두꺼운 충격(금융위기, 공급망 단절)은 로그정규보다 자주 일어나므로, 하위 5%는 스트레스 시나리오와 함께 봐야 합니다. 시드 2027로 고정해 결과가 매번 같습니다.</li>
       </ul>
     </div>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 시뮬레이션 5,000번의 결과를 식 하나로 다시 얻을 수 있는지 확인하고, 하위 5%에 빠지는 해가 실제로 어떤 모습인지 동인별로 풉니다. 계산은 입력칸의 예시값 기준이고, 이 페이지가 <code>assets/engines/planrisk.js</code>로 브라우저에서 직접 계산합니다. 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+      <h3><span class="xn">E1</span>5,000번 굴리지 않고 분산을 구할 수 있나: 델타 방법과 오일러 기여</h3>
+      <p class="xq">영업이익이 표준정규 충격 z에 거의 선형이라면, 기울기 벡터 g와 상관행렬 R만으로 분산과 동인별 기여를 바로 계산할 수 있습니다. 그 값은 시뮬레이션의 '변동 기여도'와 얼마나 같을까? 상관을 무시하면 위험을 얼마나 작게 보게 될까?</p>
+      <div class="xeq">동인ₖ = 계획ₖ · exp(σₖ zₖ − σₖ²/2),   z ~ N(0, R)
+g = ∂ 영업이익 ÷ ∂z  (z = 0, 중심 차분)              충격 1σ당 영업이익 변화(억원)
+Var(영업이익) ≈ gᵀ R g                               델타 방법(1차 근사)
+기여ₖ = gₖ (R g)ₖ ÷ gᵀ R g,   Σₖ 기여ₖ = 1              오일러 배분(시뮬레이션은 회귀 계수 b로 같은 식)</div>
+      <div class="xstat" id="x-pr-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>분산 기여: 식으로 구한 값 대 시뮬레이션</h4></div><div class="fig-b"><div class="chart" id="x-pr-c"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>식 하나로 시뮬레이션과 같은 답이 나옵니다.</b> √gᵀRg = 85.4억원으로 시뮬레이션 표준편차 85.6억원과 0.3% 차이이고, 동인별 기여도 판매량 29.9% 대 29.6%처럼 모두 0.6%p 안에서 같습니다. 영업이익이 충격에 거의 선형(R² 0.991)이기 때문입니다.</li>
+        <li><b>상관을 무시하면 위험을 10% 작게 봅니다.</b> √gᵀg = 76.6억원으로, 판매량·단가·원재료가 함께 움직이는 상관을 넣은 85.4억원보다 작습니다. 위 토네이도가 '한 번에 하나씩' 움직여 놓치는 몫이 이 차이입니다.</li>
+        <li><b>실무로 옮기면:</b> 동인이 몇 개 안 되고 손익이 동인에 곱셈·덧셈으로 이어진 계획이라면, 엑셀에서도 민감도 표(g)와 상관표(R)의 행렬곱만으로 이익 변동성과 기여도를 낼 수 있습니다. 시뮬레이션은 그 근사가 맞는지 확인하고 꼬리를 보는 데 씁니다.</li>
+        <li><b>한계:</b> 델타 방법은 분포의 모양(치우침)을 모릅니다. 정규 근사의 하위 5%는 −14.6억원인데, 시뮬레이션은 −3.6억원으로 덜 나쁩니다. 판매량 × 단가 × 환율처럼 곱해지는 로그정규 동인이 분포를 오른쪽으로 치우치게 하기 때문입니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+
+K = ["q", "p", "fx", "m", "cv", "fc"]
+plan = np.array([1200, 6.5, 1380, 2.4, 1100, 420.0]); sig = np.array([8, 3, 6, 12, 4, 3]) / 100
+R = np.array([[1, .4, 0, .2, 0, 0], [.4, 1, 0, 0, 0, 0], [0, 0, 1, -.3, 0, 0],
+              [.2, 0, -.3, 1, .1, 0], [0, 0, 0, .1, 1, .3], [0, 0, 0, 0, .3, 1]])
+pt = 0.30                                         # 원재료 판가 전가율
+
+def op(z):                                        # assets/engines/planrisk.js의 pnl과 같은 식
+    q, p, fx, m, cv, fc = plan * np.exp(sig * z - sig ** 2 / 2)
+    price = p + pt * (m - plan[3])
+    return q * 1e4 * (price - m) * fx / 1e8 - q * 1e4 * cv / 1e8 - fc
+
+h = 1e-4
+g = np.array([(op(h * e) - op(-h * e)) / (2 * h) for e in np.eye(6)])
+Rg = R @ g
+print(g.round(1), np.sqrt(g @ Rg).round(1), np.sqrt(g @ g).round(1))
+print((g * Rg / (g @ Rg)).round(3))               # 오일러 기여</pre></details>
+
+      <h3><span class="xn">E2</span>하위 5%의 해는 어떤 모습인가: 꼬리 경로의 평균 충격</h3>
+      <p class="xq">'하위 5% 영업이익'은 숫자 하나지만, 사업계획 회의에서 필요한 것은 그 해에 무엇이 얼마나 나빠졌는지라는 시나리오입니다. 시뮬레이션에서 가장 나쁜 250개 경로의 동인을 평균하면 어떤 모습이고, 선형 근사로 구한 값과는 얼마나 다를까?</p>
+      <div class="xeq">u = gᵀ z ÷ √(gᵀ R g) ~ N(0, 1)                      영업이익의 표준화 충격(선형 근사)
+E[ z | u ≤ −1.645 ] = −λ · R g ÷ √(gᵀ R g),   λ = φ(1.645) ÷ 0.05 = 2.063
+시뮬레이션: 영업이익 하위 5% 경로(250개)의 z 평균</div>
+      <div class="xstat" id="x-pr-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>하위 5% 경로의 평균 충격</h4><span class="muted" style="font-size: 12px">σ 단위, 음수 = 계획보다 낮음</span></div><div class="fig-b"><div class="chart" id="x-pr-t"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>나쁜 해는 '모든 것이 조금씩 나쁜 해'입니다.</b> 하위 5% 경로에서 판매량은 약 −1.0σ(−7.9%), 단가 −1.2σ(−3.4%), 환율 −1.1σ(−6.8%), 원재료 +1.1σ(+13.7%)이고, 가공비·고정비도 함께 0.4~0.6σ 나쁩니다. 한 동인이 3σ 무너지는 해가 아니라, 여러 동인이 1σ 안팎씩 같이 나빠지는 해가 꼬리를 채웁니다.</li>
+        <li><b>선형 근사는 방향과 크기를 대체로 맞힙니다.</b> 식으로 구한 꼬리는 판매량·단가·환율 각 −1.2σ, 원재료 +0.9σ, 가공비·고정비 +0.3σ입니다. 브라우저 시뮬레이션과는 판매량(−1.0σ)·원재료(+1.1σ)에서 0.2σ 안팎 차이가 나지만, 아래 Python 코드처럼 다른 난수로 다시 뽑으면 판매량 −1.13σ, 원재료 +0.93σ로 식에 더 가까워집니다. 이 정도 차이는 꼬리 250개의 표본 오차 범위라, 식으로 구한 시나리오를 그대로 써도 됩니다.</li>
+        <li><b>실무로 옮기면:</b> 스트레스 시나리오를 '판매량 −20%' 하나로 만들기보다, 이 표처럼 동인별로 1σ 안팎을 함께 움직인 조합을 '하위 5% 시나리오'로 계획서에 붙이면 확률과 시나리오가 같은 말을 하게 됩니다.</li>
+        <li><b>한계:</b> 꼬리 평균은 250개 경로의 평균이라 난수에 따라 동인당 0.2σ 안팎 움직이고, 가정한 상관과 로그정규 분포 안의 이야기입니다. 실제 위기는 상관이 갑자기 커지는 경우가 많아 이보다 나쁠 수 있습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre># 위 E1 코드의 op, g, R, Rg를 그대로 씀. 난수는 브라우저(시드 2027)와 달라 꼬리 평균이 ±0.1σ 정도 다를 수 있음
+rng = np.random.default_rng(2027)
+L = np.linalg.cholesky(R)
+Z = rng.standard_normal((5000, 6)) @ L.T
+ops = np.array([op(z) for z in Z])
+tail = Z[np.argsort(ops)[:250]]
+lam = np.exp(-1.6449 ** 2 / 2) / np.sqrt(2 * np.pi) / 0.05
+print(tail.mean(0).round(2))                      # 시뮬레이션 꼬리의 평균 충격
+print((-lam * Rg / np.sqrt(g @ Rg)).round(2))      # 선형 근사</pre></details>
+    </section>
   </div>
 </main>
 
@@ -436,5 +497,8 @@
   F.onRedraw(render);
 })();
 </script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-plan-risk.js"></script>
 </body>
 </html>
