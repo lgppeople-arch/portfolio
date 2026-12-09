@@ -156,5 +156,13 @@
     return b0 > 0 && phi.every(isFinite) && isFinite(total) ? { phi: phi, total: total, share: phi.map((v) => v / total) } : null;
   }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, Stats: Stats };
+  /* 물량·믹스·비율 분해: CM = Σ Rₛ cₛ. 물량 = (R₁ − R₀) c̄₀, 믹스 = R₁ Σ (w₁ₛ − w₀ₛ) c₀ₛ, 비율 = Σ R₁ₛ (c₁ₛ − c₀ₛ). 합 = CM₁ − CM₀
+     (w = 부문 매출 비중, c̄₀ = 계획의 가중 평균 이익률) */
+  function mixSplit(R0, c0, R1, c1) {
+    const T0 = R0.reduce((a, b) => a + b, 0), T1 = R1.reduce((a, b) => a + b, 0), cbar = R0.reduce((s, r, i) => s + r * c0[i], 0) / T0;
+    const vol = (T1 - T0) * cbar, mix = R1.reduce((s, r, i) => s + (r - R0[i] / T0 * T1) * c0[i], 0), rate = R1.reduce((s, r, i) => s + r * (c1[i] - c0[i]), 0);
+    return { vol: vol, mix: mix, rate: rate, total: R1.reduce((s, r, i) => s + r * c1[i], 0) - R0.reduce((s, r, i) => s + r * c0[i], 0) };
+  }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, Stats: Stats };
 });
