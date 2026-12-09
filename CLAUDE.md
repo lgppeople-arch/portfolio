@@ -6,8 +6,8 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 294개)
-node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
+node assets/checks.js           # 계산 엔진 검산 (현재 300개)
+node scripts/check-site.js      # 사이트 구성 검사 (현재 29개, 화면 SQL 대조 포함)
 ```
 
 ## 사이트 구조 (2026-12-09 직무 다섯 갈래로 재분류)
@@ -18,6 +18,12 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 - 연구과제: mna-screen(점수 백테스트 전), equip-map(정성 점수), reading(요약 중심), ideas(실행 전 제안). 숫자로 검증되면 `research`를 빼고 해당 메뉴로 옮긴다.
 - 합친 페이지 4건: capex-kit ← post-review(네 번째 탭 `#post`), equip-map ← parts-map(2부 `#s-parts`, 겹치는 id는 `p-`·`s-p-` 접두사), charts ← deck(앞부분 `#s-pyr`, 점검표 `#s-deck-check`), ideas ← idea-vibe·stats·bold(`ideas.html?c=vibe|stats|bold`).
 - 옛 주소 6개는 `<meta name="moved-to">`가 있는 안내 페이지로 남겨 새 위치로 넘긴다. build-site.py는 이 파일을 건너뛰고, check-site.js는 noindex와 넘기는 곳이 실제로 있는지, 그리고 다른 페이지·스크립트가 옛 주소를 가리키지 않는지 본다. 새로 링크할 때는 옛 주소를 쓰지 않는다.
+
+## 화면의 SQL (2026-12-09 시작)
+
+- 관리회계 페이지는 단계마다 같은 결과를 내는 SQL을 `<details class="sqlq" data-q="q1">`로 붙인다. SQL 문과 표(DATA)는 엔진에 두고(`SQL`, `SAVE_AS`, `expected()`), 화면은 `assets/sqlrun.js`가 sql.js(`assets/vendor/sql-wasm-inline.js`, MIT, 첫 실행 때만 불러옴)로 돌려 엔진과 대조한다.
+- `scripts/check-sql.py`가 엔진 목록(ENGINES)의 SQL을 DuckDB(설치돼 있으면, 아니면 내장 SQLite)로 실행해 `expected()`와 맞춘다. check-site.js가 이것을 부른다. SQL은 DuckDB·SQLite 양쪽에서 도는 문법만 쓴다(재귀 CTE에서 같은 표를 두 번 참조하지 않기, 정수 나눗셈 피하기 위해 `* 1.0`). `SQL_ENGINE=sqlite python3 scripts/check-sql.py`로 SQLite만 따로 시험할 수 있다.
+- 넣은 곳: co-close(q1~q5).
 
 ## 페이지를 더하거나 뺄 때
 
@@ -30,10 +36,10 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 
 - 각 리포트·분석의 맨 아래(출처 구역 뒤)에 `<section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">`를 둔다.
 - 분석마다 질문(`.xq`) → 수식(`.xeq`, 행렬 표기) → 숫자 요약(`.xstat`) → 그림 → 해석(`.xread`, 한계 포함) → 같은 계산의 Python 코드(`details.xcode`) 순서로 쓴다.
-- 계산은 `assets/engines/expert.js`(ExpertMath: 표준화·상관행렬·고유분해·주성분·기울기·회귀·VIF·중간점 분해·로그 분해·분산 분해·코사인 유사도·자기상관 주기·야코비·겹친 회귀 F 검정·섀플리 R²·FWL·잔고 다리 섀플리·물량·믹스·비율 분해·노이만 급수·영향점(지렛값·쿡의 거리)·관리도 평균 런 길이·Mapper(위상 자료 분석)와 공동 소속 행렬·고전적 다차원척도·로그정규 부분 기댓값·직선 아래 포락선·정규 최댓값의 기댓값·로그정규 콜·소볼 1차 민감도 지수, 설비투자 기대 NPV의 닫힌 식은 `capexmc.js`의 expectedNpv, 회귀는 `assets/stats.js` 사용), 그림은 `assets/expert.js`(Expert: heatmap·coefPlot·scatter·biplot·bars), 페이지별 스크립트는 `assets/expert-<이름>.js`.
+- 계산은 `assets/engines/expert.js`(ExpertMath: 표준화·상관행렬·고유분해·주성분·기울기·회귀·VIF·중간점 분해·로그 분해·분산 분해·코사인 유사도·자기상관 주기·야코비·겹친 회귀 F 검정·섀플리 R²·FWL·잔고 다리 섀플리·물량·믹스·비율 분해·노이만 급수·영향점(지렛값·쿡의 거리)·관리도 평균 런 길이·Mapper(위상 자료 분석)와 공동 소속 행렬·고전적 다차원척도·로그정규 부분 기댓값·직선 아래 포락선·정규 최댓값의 기댓값·로그정규 콜·소볼 1차 민감도 지수·배부 기준 이동(allocShift)·조업도 활동단가(capacityRate), 설비투자 기대 NPV의 닫힌 식은 `capexmc.js`의 expectedNpv, 회귀는 `assets/stats.js` 사용), 그림은 `assets/expert.js`(Expert: heatmap·coefPlot·scatter·biplot·bars), 페이지별 스크립트는 `assets/expert-<이름>.js`.
 - 스타일은 `assets/site.css`의 Expert 블록(리포트·도구 공용, 도구 페이지용 그림 틀 포함). 페이지에 `stats.js` → `engines/expert.js` → `expert.js` 순서로 싣는다.
 - 해석 문구는 그림을 렌더링해 실제 모양을 확인한 뒤 쓴다(확인 없이 쓴 해석이 틀린 적이 있음).
-- 넣은 곳: semi-cos(태그 주성분, 이익률 회귀·잔차, Mapper 72번 안정 묶음과 섞은 태그 대비 검정), mem-scenario(상관·촐레스키·고유값, 기울기 벡터와 선형 근사), equip-cos(지표 상관·주성분 바이플롯, 영업 레버리지 회귀), samsung(부문 이익 중간점 분해, 비용 회귀와 구조 변화, ROE 로그 분해), sectors(자산 구성 코사인 유사도·주성분, ROE 로그 분산 분해), semi-cycle(자기상관 주기와 시차 회귀·지속도, 탄력성 야코비와 고유분해), equip-map 2부(옛 parts-map: 수익성 가중치 몬테카를로 순위 안정성, 역량 인접성 행렬 겹침과 A p), equip-map(평가 점수 상관·주성분, 참여 행렬로 본 업체 노출과 겹침), trade-lead(여섯 계열 상관·주성분, 그레인저 인과 F 검정), capex-panel(프리시-워-러벨 부분 회귀·VIF, R² 섀플리 분해), mna-screen(일곱 지표 상관·고윳값 참여비, 지분과 EV/EBIT 부분 회귀), ma-case(합병비율 가치 이전 야코비, 수주잔고 다리 섀플리 분해), reading(전력 전망 로그 경로와 두 배 기간, 6,000억 달러 질문의 탄력성), fsa(세 재무제표 모형의 동인 탄력성 야코비, ROE 듀폰 로그 분해), kpi-tree(샤플리 값의 중간점 기울기 근사, 말단 지표 상호작용 행렬), plan-risk(델타 방법 분산·오일러 기여, 하위 5% 경로의 평균 충격), budget-opt(배낭의 LP 완화·쌍대 가격, 예산별 최적 조합의 비단조성), pl-report(물량·믹스·비율 분해, 추정 방식 이동 원점 백테스트), mgmt-kit(상호배부의 노이만 급수와 순이전 항등식, 경제적 주문량 비용 곡선의 평평함), cost-stats(원가 회귀의 지렛값·쿡의 거리와 증설 구조 변화, 슈하트 대 EWMA 평균 런 길이), mbo-kpi(평가자 보정이 지우는 분산과 등급 이동, 구간 점수의 기울기와 다음 등급까지 거리), cash-13w(최저 잔액의 포락선 기울기와 회수 지연 계단, 위험 출처와 243가지 지연 상태의 정확한 분포), capital(최적 부채의 일계 조건과 음함수 정리 탄력성, 5년 변동성의 카이제곱 구간과 t 예측분포), doa(로그정규 금액 분포의 건수·금액 몫, 결재 비용·손실 아래 포락선의 최적 한도), capex-kit(판매량 천장을 콜옵션으로 본 기대 NPV 닫힌 식, 단계 투자 옵션가치의 나눠 짓는 비용과 정보의 가치), capex-kit 사후관리 탭(옛 post-review: 램프업 부진의 베이즈 신뢰도와 재추정에 숨은 가정, 확정된 몫과 승인 NPV로 돌아가는 거리), asset-kit(손상까지 남은 거리와 할인율·영구성장률 경계의 음함수 기울기·듀레이션, FCF = IC(ROIC − g)와 운전자본 개선이 옮기는 자체 조달 성장률), ma-process(경쟁입찰 승자의 저주와 정규 최댓값 순서통계량의 상한 가격, 기대가 다른 두 사람에게 언아웃 콜옵션의 값), ma-valuation(영구가치 가치동인 공식에서 성장이 가치를 만드는 조건과 출구배수에 숨은 g·RONIC, 가정 8개의 소볼 1차 지수 분산 분해), holdco-nav(㈜LG 공시값의 스텁 가치와 상장 지분에 매긴 할인, 지분 매각·자사주 매입의 양도세 누수율 손익분기), fx-hedge(무산 가능한 인수대금의 최소분산 헤지 비율 = 종결 확률과 딜 컨틴전트의 값, 환율 경로 공분산으로 본 12개월 헤지 배분과 예산 미달 확률).
+- 넣은 곳: semi-cos(태그 주성분, 이익률 회귀·잔차, Mapper 72번 안정 묶음과 섞은 태그 대비 검정), mem-scenario(상관·촐레스키·고유값, 기울기 벡터와 선형 근사), equip-cos(지표 상관·주성분 바이플롯, 영업 레버리지 회귀), samsung(부문 이익 중간점 분해, 비용 회귀와 구조 변화, ROE 로그 분해), sectors(자산 구성 코사인 유사도·주성분, ROE 로그 분산 분해), semi-cycle(자기상관 주기와 시차 회귀·지속도, 탄력성 야코비와 고유분해), equip-map 2부(옛 parts-map: 수익성 가중치 몬테카를로 순위 안정성, 역량 인접성 행렬 겹침과 A p), equip-map(평가 점수 상관·주성분, 참여 행렬로 본 업체 노출과 겹침), trade-lead(여섯 계열 상관·주성분, 그레인저 인과 F 검정), capex-panel(프리시-워-러벨 부분 회귀·VIF, R² 섀플리 분해), mna-screen(일곱 지표 상관·고윳값 참여비, 지분과 EV/EBIT 부분 회귀), ma-case(합병비율 가치 이전 야코비, 수주잔고 다리 섀플리 분해), reading(전력 전망 로그 경로와 두 배 기간, 6,000억 달러 질문의 탄력성), fsa(세 재무제표 모형의 동인 탄력성 야코비, ROE 듀폰 로그 분해), kpi-tree(샤플리 값의 중간점 기울기 근사, 말단 지표 상호작용 행렬), plan-risk(델타 방법 분산·오일러 기여, 하위 5% 경로의 평균 충격), budget-opt(배낭의 LP 완화·쌍대 가격, 예산별 최적 조합의 비단조성), pl-report(물량·믹스·비율 분해, 추정 방식 이동 원점 백테스트), mgmt-kit(상호배부의 노이만 급수와 순이전 항등식, 경제적 주문량 비용 곡선의 평평함), cost-stats(원가 회귀의 지렛값·쿡의 거리와 증설 구조 변화, 슈하트 대 EWMA 평균 런 길이), mbo-kpi(평가자 보정이 지우는 분산과 등급 이동, 구간 점수의 기울기와 다음 등급까지 거리), cash-13w(최저 잔액의 포락선 기울기와 회수 지연 계단, 위험 출처와 243가지 지연 상태의 정확한 분포), capital(최적 부채의 일계 조건과 음함수 정리 탄력성, 5년 변동성의 카이제곱 구간과 t 예측분포), doa(로그정규 금액 분포의 건수·금액 몫, 결재 비용·손실 아래 포락선의 최적 한도), capex-kit(판매량 천장을 콜옵션으로 본 기대 NPV 닫힌 식, 단계 투자 옵션가치의 나눠 짓는 비용과 정보의 가치), capex-kit 사후관리 탭(옛 post-review: 램프업 부진의 베이즈 신뢰도와 재추정에 숨은 가정, 확정된 몫과 승인 NPV로 돌아가는 거리), asset-kit(손상까지 남은 거리와 할인율·영구성장률 경계의 음함수 기울기·듀레이션, FCF = IC(ROIC − g)와 운전자본 개선이 옮기는 자체 조달 성장률), ma-process(경쟁입찰 승자의 저주와 정규 최댓값 순서통계량의 상한 가격, 기대가 다른 두 사람에게 언아웃 콜옵션의 값), ma-valuation(영구가치 가치동인 공식에서 성장이 가치를 만드는 조건과 출구배수에 숨은 g·RONIC, 가정 8개의 소볼 1차 지수 분산 분해), holdco-nav(㈜LG 공시값의 스텁 가치와 상장 지분에 매긴 할인, 지분 매각·자사주 매입의 양도세 누수율 손익분기), fx-hedge(무산 가능한 인수대금의 최소분산 헤지 비율 = 종결 확률과 딜 컨틴전트의 값, 환율 경로 공분산으로 본 12개월 헤지 배분과 예산 미달 확률), co-close(판관비 배부 기준을 바꿀 때 옮겨 가는 이익 = 풀 × 총변동거리와 K3 ABC 몫의 활동별 분해, 조업도와 활동단가 r = v + F/q·유휴 원가·탄력성).
 - 위상 자료 분석(Mapper)은 의미 있는 구조가 나오는 곳에만 넣는다. 2026-11-30 시험: semi-cos 태그(안정 쌍 268 대 섞은 자료 20~66)는 넣음, mna-screen 일곱 지표·capex-panel 관측치는 섞은 자료와 구분되지 않아 넣지 않음.
 - 남은 곳: 계획에 있던 곳은 2026-11-30에 모두 넣음. Expert 구역이 없는 페이지는 charts, guide, ideas, pro-methods, rules-note, stats-notes(안내·노트·아이디어 성격)와 index·checks·sources. 한 페이지에 Expert 구역은 하나이며, 합친 페이지는 두 분석을 E1~E4로 이어 붙였다.
 
