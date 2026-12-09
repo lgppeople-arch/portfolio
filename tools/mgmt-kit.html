@@ -298,6 +298,73 @@
         </ul>
       </div>
     </div>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 키트의 두 계산을 한 걸음 더 갑니다. 보조부문 상호배부법을 행렬로 풀어 세 배부법의 차이가 어디서 생기는지 한 줄 식으로 나누고, 경제적 주문량에서 조금 벗어나거나 수요·보유비를 잘못 잡았을 때 비용이 얼마나 늘어나는지 잽니다. 숫자는 입력을 바꾸기 전 기본값 기준이고, 이 페이지가 <code>assets/engines/mgmt.js</code>로 계산하는 값과 같은 데이터를 씁니다.</p>
+
+      <h3><span class="xn">E1</span>상호배부법은 행렬의 역: 세 배부법은 언제 갈라지나</h3>
+      <p class="xq">상호배부법은 연립방정식을 푼다고 적었습니다. 이 연립방정식을 '서로 주고받기를 끝없이 반복한 결과'로 읽으면 몇 번 반복이면 충분할까? 그리고 직접배부법과의 차이는 무엇으로 정해질까?</p>
+      <div class="xeq">t = c + A t   ⇒   t = (I − A)⁻¹ c = c + A c + A² c + …      (노이만 급수, ρ(A) &lt; 1이면 수렴)
+A = ⎡ 0    u₂₁ ⎤     c = 보조부문 자기 원가,  t = 받은 몫을 더한 총원가
+    ⎣ u₁₂  0   ⎦     uᵢₖ = i가 k에게 주는 비율,  ρ(A) = √(u₁₂ u₂₁)
+운영부문 배부 y = B t,  sᵢ = 보조부문 i의 운영부문 분배 비율(합 1)
+y상호 − y직접 = N (s₂ − s₁),   N = u₁₂ t₁ − u₂₁ t₂                (N = 전력 → 설비보전 순이전)</div>
+      <div class="xstat" id="x-mk-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>반복 배부: 라운드마다 남는 금액</h4><span class="muted" style="font-size: 12px">보조부문 원가 1,000백만원 가운데 아직 운영부문에 닿지 않은 몫</span></div><div class="fig-b"><div class="chart" id="x-mk-round"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>상호 사용 비율을 바꾸면: A 사업부 배부액 차이</h4><span class="muted" style="font-size: 12px">운영부문 사이 비율은 기본값 그대로, 양수 = 상호배부가 A에 더 많이</span></div><div class="fig-b"><div class="chart" id="x-mk-grid"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>두 라운드면 사실상 끝납니다.</b> 처음에 160백만원이 보조부문 사이를 오가지만 1라운드 뒤 20, 2라운드 뒤 3.2백만원으로 줄어듭니다. 서로 주는 비율이 20%와 10%뿐이라 ρ(A)가 0.14이고, 두 라운드마다 남은 금액이 0.02배가 되기 때문입니다. 상호배부법이 어려워 보여도 엑셀에서 두세 번 돌려 주고받기를 반복하면 같은 답이 나옵니다.</li>
+        <li><b>차이는 '순이전 × 분배 비율의 차이'뿐입니다.</b> 전력이 설비보전에 주는 몫(130.6)에서 받는 몫(53.1)을 뺀 순이전 N = 77.6백만원이 설비보전의 분배 비율(A 56%)로 나가느냐, 전력의 비율(A 50%)로 나가느냐의 차이입니다. 77.6 × 5.6%p = 4.3백만원이 A 사업부의 상호배부(526.5)와 직접배부(522.2) 차이와 정확히 같습니다.</li>
+        <li><b>그래서 서로 많이 주고받아도 차이가 0일 수 있습니다.</b> 격자에서 전력→보전 20%·보전→전력 30%, 30%·40% 근처가 거의 0인 것은 주고받는 금액이 비슷해 N이 0에 가깝기 때문입니다. 반대로 한쪽으로만 많이 줄 때(50%·0%) A 사업부 배부가 16.7백만원 달라집니다. 배부법 선택이 중요한지는 상호 사용 비율의 크기가 아니라 순이전과 두 부문의 분배 비율 차이로 판단하면 됩니다.</li>
+        <li><b>한계:</b> 보조부문이 둘이라 A가 2×2입니다. 셋 이상이면 같은 식이 그대로 성립하지만 N이 벡터가 되어 한 줄 요약이 행렬곱이 됩니다. 사용 비율은 실제 사용량이 아닌 예정 비율이고, 고정비와 변동비를 나누는 이중배부율법은 다루지 않습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>c = [600.0, 400.0]                                     # 전력·유틸리티, 설비보전 자기 원가(백만원)
+use = [[0, 0.20, 0.40, 0.30, 0.10],                    # 전력이 [전력, 보전, A, B, C]에 주는 비율
+       [0.10, 0, 0.50, 0.30, 0.10]]                    # 설비보전
+u12, u21 = use[0][1], use[1][0]
+# 노이만 급수: t = c + A c + A² c + ...
+t, term = c[:], c[:]
+for k in range(1, 9):
+    term = [u21 * term[1], u12 * term[0]]
+    t = [t[0] + term[0], t[1] + term[1]]
+det = 1 - u12 * u21                                    # (I − A)⁻¹ c 를 바로 풀기
+exact = [(c[0] + u21 * c[1]) / det, (c[1] + u12 * c[0]) / det]
+print([round(v, 3) for v in t], [round(v, 3) for v in exact], round((u12 * u21) ** 0.5, 3))
+s = [[r / sum(row[2:]) for r in row[2:]] for row in use]   # 운영부문 분배 비율
+rec = [exact[0] * use[0][j] + exact[1] * use[1][j] for j in (2, 3, 4)]
+dire = [c[0] * s[0][j] + c[1] * s[1][j] for j in range(3)]
+N = u12 * exact[0] - u21 * exact[1]
+print([round(v, 1) for v in rec], [round(v, 1) for v in dire], round(N, 1))
+print([round(r - d, 3) for r, d in zip(rec, dire)], [round(N * (b - a), 3) for a, b in zip(*s)])</pre></details>
+
+      <h3><span class="xn">E2</span>경제적 주문량은 얼마나 정확해야 하나: 비용 곡선의 평평함</h3>
+      <p class="xq">EOQ는 주문비와 보유비가 같아지는 점이라고 적었습니다. 실제로는 상자 단위로 반올림하거나, 수요와 보유비를 틀리게 잡은 채 계산합니다. 최적에서 벗어나면 비용은 얼마나 늘까?</p>
+      <div class="xeq">C(Q) = D S ÷ Q + Q H ÷ 2,   Q* = √(2 D S ÷ H),   C* = Q* H
+C(Q) ÷ C* − 1 = (r + 1/r) ÷ 2 − 1 = cosh(ln r) − 1 ≈ (ln r)² ÷ 2      (r = Q ÷ Q*)
+수요를 a배, 보유비를 b배로 잘못 잡으면  Q = Q* √(a ÷ b)   ⇒   벌점 = cosh(½ ln(a ÷ b)) − 1</div>
+      <div class="xstat" id="x-mk-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>주문량을 벗어날 때의 비용 벌점</h4><span class="muted" style="font-size: 12px"><b style="color: var(--accent)">●</b> 정확한 벌점 <b style="color: var(--mark-muted)">●</b> 2차 근사 (ln r)²÷2 · 점 = 1회 주문량 예시</span></div><div class="fig-b"><div class="chart" id="x-mk-eoq"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>수요·보유비를 잘못 잡았을 때</h4><span class="muted" style="font-size: 12px">행 = 수요 추정 배수, 열 = 보유비 추정 배수, 값 = 연 비용 증가(%)</span></div><div class="fig-b"><div class="chart" id="x-mk-err"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>최적 근처의 비용 곡선은 아주 평평합니다.</b> Q*는 12,649개인데, 1만 개나 1만 5천 개로 주문해도 연 비용은 각각 2.8%, 1.5% 늘 뿐입니다(최소 30.4백만원). 주문량을 ±20% 벗어나도 비용은 2.5% 이내로 늘어나므로, 포장 단위나 운송 단위에 맞춰 반올림하는 것은 거의 공짜입니다.</li>
+        <li><b>비용은 비율로 벗어난 만큼 대칭입니다.</b> 벌점이 cosh(ln r) − 1이라 r = 2(두 배 주문)와 r = 0.5(절반 주문)의 벌점이 25%로 같습니다. 2차 근사 (ln r)²÷2는 0.7~1.4배 안에서 정확한 값과 거의 겹치고, 그 밖에서는 벌점을 조금 작게 잡습니다.</li>
+        <li><b>추정 오차도 제곱근으로 줄어듭니다.</b> 수요를 두 배로 잘못 잡아도 주문량은 √2배만 커지고, 비용은 6.1%(1.8백만원) 늘어납니다. 수요와 보유비를 같은 방향으로 함께 틀리면(격자의 대각선) 둘의 비율이 그대로라 벌점이 0입니다. 그래서 EOQ의 입력값을 정밀하게 다듬기보다 수요와 보유비의 비율이 맞는지 보는 편이 효과가 큽니다.</li>
+        <li><b>한계:</b> 수요가 일정하고 단가 할인이 없는 기본 모형입니다. 수량 할인이 있으면 비용 곡선에 계단이 생겨 평평함이 깨지고, 안전재고 비용(연 1.9백만원)은 주문량과 무관해 이 벌점에 들어가지 않습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>from math import sqrt, log, cosh
+D, S, H = 240_000, 800.0, 2.4                          # 연 수요(개), 1회 주문비(천원), 단위 연 보유비(천원)
+q = sqrt(2 * D * S / H)
+C = lambda Q: (D / Q * S + Q / 2 * H) / 1000           # 백만원
+print(round(q), round(C(q), 2))
+for Q in (5000, 8000, 10000, 15000, 20000, 25000):
+    r = Q / q
+    print(Q, round(r, 2), round((C(Q) / C(q) - 1) * 100, 1), round((cosh(log(r)) - 1) * 100, 1), round(log(r) ** 2 / 2 * 100, 1))
+pen = lambda a, b: (cosh(0.5 * log(a / b)) - 1) * 100  # 수요 a배, 보유비 b배로 잘못 잡았을 때
+E = (0.5, 0.7, 1, 1.4, 2)
+for a in E:
+    print(a, [round(pen(a, b), 1) for b in E])</pre></details>
+    </section>
   </div>
 </main>
 
@@ -325,5 +392,8 @@
 <script src="../assets/stats.js"></script>
 <script src="../assets/engines/mgmt.js"></script>
 <script src="../assets/mgmt-kit.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-mgmt-kit.js"></script>
 </body>
 </html>
