@@ -944,6 +944,16 @@
       const ys = A.map((r) => 1 + 2 * r[0] - r[1] + 0.5 * r[2]), o = XM.ols(A, ys, ["a", "b", "c"]), m = Stats.mlr(A, ys);
       const orthX = [[1, 1], [1, -1], [-1, 1], [-1, -1]], vf = XM.vif(orthX);
       add(G, "중심 차분 기울기가 2차식의 해석 미분과 같음, 오차 없는 자료의 회귀는 계수를 정확히 되찾고 Stats.mlr와 같음, 직교한 설명변수의 VIF = 1", near(g[0], 6 * 1 - 2 * 2, 1e-12) && near(g[1], -2 * 1 + 5, 1e-12) && [1, 2, -1, 0.5].every((b, i) => near(o.b[i], b, 1e-9) && near(m.b[i], o.b[i], 1e-12)) && vf.every((v) => near(v, 1, 1e-9)), "");
+      const ms = XM.midpointSplit([10, 4], [0.1, 0.5], [30, 2], [0.4, 0.25]), ls = XM.logSplit([0.1, 0.6, 1.3], [0.2, 0.9, 1.3]);
+      const msOk = ms.total.every((v, i) => near(v, [30 * 0.4 - 10 * 0.1, 2 * 0.25 - 4 * 0.5][i], 1e-12)) && near(ms.scale[0], 20 * 0.25, 1e-12) && near(ms.rate[0], 20 * 0.3, 1e-12);
+      const lsOk = near(Math.exp(ls.total), (0.2 * 0.9 * 1.3) / (0.1 * 0.6 * 1.3), 1e-12) && near(ls.share.reduce((a, b) => a + b, 0), 1, 1e-12) && near(ls.dln[2], 0, 1e-15);
+      add(G, "변화 분해: 중간점 분해의 매출 효과 + 이익률 효과 = 곱의 변화(교차항 없음), 로그 분해의 인수별 몫 합 = 1이고 exp(합) = 곱의 배율", msOk && lsOk, "");
+      if (Samsung) {
+        const S = Samsung.seg, segs = ["DX", "DS", "SDC", "Harman"], r0 = segs.map((k) => S["2Q25"].rev[k]), r1 = segs.map((k) => S["2Q26"].rev[k]);
+        const sp = XM.midpointSplit(r0, segs.map((k, i) => S["2Q25"].op[k] / r0[i]), r1, segs.map((k, i) => S["2Q26"].op[k] / r1[i]));
+        const tot = sp.total.reduce((a, b) => a + b, 0), dOp = Samsung.is.op["2Q26"] - Samsung.is.op["2Q25"];
+        add(G, "삼성전자 Expert E1: 부문별 매출 효과 + 이익률 효과의 합 = 부문 영업이익 변화 합, 전사 영업이익 변화와 0.1조원 안에서 일치", near(tot, segs.reduce((a, k) => a + S["2Q26"].op[k] - S["2Q25"].op[k], 0), 1e-3) && Math.abs(tot - dOp) < 1e5, (tot / 1e6).toFixed(1) + "조");
+      }
     }
 
     /* ---------- 반도체 기업 지도: 기술 유사성(자카드 + 고전적 MDS) ---------- */
