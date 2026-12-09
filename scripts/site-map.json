@@ -231,6 +231,7 @@
         [
           "방법·안내",
           [
+            "ai-workflow.html",
             "stats-notes.html",
             "pro-methods.html",
             "sources.html",
@@ -901,6 +902,34 @@
       ]
     },
     {
+      "file": "ai-workflow.html",
+      "title": "AI로 만들고 기계로 검산하기",
+      "nav": "AI 활용 사례: 만들고 검산하는 법",
+      "kind": "노트",
+      "role": "플러스알파",
+      "kw": [
+        "AI 활용",
+        "SQL",
+        "Python",
+        "영어"
+      ],
+      "career": "",
+      "more": [
+        [
+          "checks.html",
+          "계산 검산(지금 돌려 보기)"
+        ],
+        [
+          "co-close.html",
+          "SAP CO 월마감(SQL 세 엔진 대조)"
+        ],
+        [
+          "ideas.html",
+          "아이디어 노트(AI로 비용이 낮아진 일)"
+        ]
+      ]
+    },
+    {
       "file": "stats-notes.html",
       "title": "통계 기법과 활용",
       "kind": "노트",
@@ -1307,6 +1336,10 @@
         [
           "charts.html",
           "그림과 보고"
+        ],
+        [
+          "ai-workflow.html",
+          "AI로 만들고 검산"
         ]
       ]
     },
