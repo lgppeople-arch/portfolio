@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>직무별 역량 지도 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="전략·재무·경영관리·관리회계·플러스알파 다섯 직무에서 채용 공고가 묻는 키워드마다 실무 경력 근거와 이 사이트에서 직접 해 본 분석·도구를 나란히 놓은 지도">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="직무별 역량 지도 · 이기표">
+<meta property="og:description" content="전략·재무·경영관리·관리회계·플러스알파 다섯 직무에서 채용 공고가 묻는 키워드마다 실무 경력 근거와 이 사이트에서 직접 해 본 분석·도구를 나란히 놓은 지도">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/roles.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/roles.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="직무별 역량 지도">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/roles.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .rl-head { padding: 40px 0 6px; }
+  .rl-head h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(28px, 3.6vw, 44px); letter-spacing: -0.02em; line-height: 1.15; margin: 6px 0 10px; }
+  .rl-head p { color: var(--ink-2); max-width: 74ch; line-height: 1.75; margin: 0 0 10px; }
+  .rl-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--ink-2); margin: 14px 0 4px; }
+  .rl-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+  .rl-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 6px; }
+  .rl-jump a { font-size: var(--s-1); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); text-decoration: none; background: var(--surface); }
+  .rl-jump a:hover { border-color: var(--ink-2); color: var(--ink); }
+  .role { margin: 34px 0 10px; scroll-margin-top: 80px; }
+  .role-h .rk { font-family: var(--f-num); font-size: 11.5px; color: var(--accent); font-weight: 600; letter-spacing: .02em; }
+  .role-h h2 { font-size: var(--s-5, 24px); font-weight: 800; margin: 2px 0 4px; }
+  .role-h p { margin: 0 0 12px; color: var(--ink-2); font-size: var(--s-1); line-height: 1.7; max-width: 80ch; }
+  .scroll { overflow-x: auto; }
+  table.rmx { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); }
+  table.rmx th, table.rmx td { padding: 9px 12px; border-bottom: 1px solid var(--rule-soft); text-align: left; vertical-align: top; line-height: 1.55; }
+  table.rmx thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--tab); white-space: nowrap; }
+  table.rmx tbody th { font-weight: 700; white-space: nowrap; }
+  table.rmx td.st { white-space: nowrap; }
+  table.rmx td.st span { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); }
+  table.rmx td.lk a { display: inline-block; margin: 0 10px 2px 0; }
+  table.rmx .none { color: var(--muted); }
+  tr.both, .rl-legend .both { --c: color-mix(in srgb, var(--pos) 80%, var(--ink)); }
+  tr.career, .rl-legend .career { --c: var(--input); }
+  tr.built, .rl-legend .built { --c: var(--accent); }
+  tr.gap, .rl-legend .gap { --c: var(--neg-ink); }
+  .role-g { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+  .role-g b { color: var(--ink); margin-right: 6px; }
+  .rl-note { margin: 30px 0 10px; padding: 14px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--rule); font-size: var(--s-1); line-height: 1.75; color: var(--ink-2); }
+  .rl-note h2 { font-size: var(--s-3); margin: 0 0 6px; color: var(--ink); }
+  .rl-note ul { margin: 6px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html" aria-current="page">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html" aria-current="page">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html" aria-current="page">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>관리회계</summary><div class="nav-m"><div><span class="nav-h">원가·배부</span><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><a class="nav-all" href="roles.html" aria-current="page">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html" aria-current="page">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html" aria-current="page">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap wide">
+    <div class="rl-head">
+      <div class="crumb"><a href="../index.html">홈</a> / 직무별 역량 지도</div>
+      <h1>직무별 역량 지도</h1>
+      <p>이 포트폴리오를 직무 다섯 갈래(전략·재무·경영관리·관리회계·플러스알파)로 나눴습니다. 갈래마다 채용 공고에서 자주 보는 키워드를 적고, 그 키워드에 대한 제 실무 경력(홈에 공개한 범위)과 이 사이트에서 직접 해 본 분석·도구를 한 줄에 놓았습니다. 채용 담당자는 자기 포지션의 표만 보면 됩니다.</p>
+      <p>경영관리와 관리회계는 실무에서 많이 겹칩니다. 이 사이트에서는 <b>경영관리 = 계획하고 관리하는 일</b>(사업계획·예산, 예실, KPI·MBO, 경영보고), <b>관리회계 = 숫자를 쪼개고 계산하는 일</b>(원가·배부, 사업부 손익, 손익추정, 캐시플로우)로 나눴습니다.</p>
+      <div class="rl-legend" aria-label="근거 표시"><span class="both">경력 + 구현: 실무에서 했고 이 사이트에서도 재현</span><span class="career">경력만: 실무에서 했지만 사이트엔 아직 없음</span><span class="built">구현만: 실무 경력은 없고 이 사이트에서 직접 해 봄</span><span class="gap">보강할 곳: 둘 다 아직 없음</span></div>
+      <nav class="rl-jump" aria-label="직무로 이동"><a href="#role-strategy">전략</a><a href="#role-finance">재무</a><a href="#role-mgmt">경영관리</a><a href="#role-mgmtacct">관리회계</a><a href="#role-plus">플러스알파</a><a href="#s-en" lang="en">English</a></nav>
+    </div>
+<!-- build:roles -->
+      <section class="role" id="role-strategy" aria-labelledby="role-strategy-h">
+        <div class="role-h"><span class="rk">전략기획 · <span lang="en">Strategy</span></span><h2 id="role-strategy-h">전략</h2><p>산업·경쟁사를 읽고, 투자와 인수를 따지고, 집행 뒤까지 관리하는 일. 공고에서 자주 보는 말: 컨설팅 경험, 인수 경험, 투자타당성 분석, 투자 사후관리</p></div>
+        <div class="scroll"><table class="rmx"><thead><tr><th scope="col">공고 키워드</th><th scope="col">근거</th><th scope="col">실무 경력(홈에 공개한 것)</th><th scope="col">이 사이트에서 해 본 것</th></tr></thead><tbody><tr class="both"><th scope="row">산업·경쟁사 분석</th><td class="st"><span>경력 + 구현</span></td><td>중국 상장 경쟁사 투자설명서 원문을 다섯 관점으로 분석, 분기 보고 체계와 약 50쪽 책자</td><td class="lk"><a href="samsung.html">삼성전자 재무 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="fsa.html">재무제표 분석 프레임워크</a></td></tr><tr class="career"><th scope="row">컨설팅형 문제 해결</th><td class="st"><span>경력만</span></td><td>주력사업(매출 약 1조원) 구조 전환안 검토: 두 안의 부문 손익 재추정과 수익성 밖 고려사항 6가지</td><td class="lk"><span class="none">아직 없음</span></td></tr><tr class="both"><th scope="row">인수(M&amp;A)</th><td class="st"><span>경력 + 구현</span></td><td>구미 생산부지·건물 인수(약 1,500억원) 투자 설명 자료 공동 작성, 비밀유지 하 인수 TFT 재무 실무 지원</td><td class="lk"><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="ma-process.html">M&amp;A 절차 지도</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></td></tr><tr class="both"><th scope="row">투자타당성 분석</th><td class="st"><span>경력 + 구현</span></td><td>공장 확장·신규 설비·사업 투자안의 NPV·IRR·회수기간·민감도와 심의 자료</td><td class="lk"><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></td></tr><tr class="both"><th scope="row">투자 사후관리</th><td class="st"><span>경력 + 구현</span></td><td>집행 후 계획 대비 실적 추적(PIR) 보고, 지분 투자회사의 신규 투자 동의 검토</td><td class="lk"><a href="capex-kit.html">설비투자 분석 키트</a></td></tr></tbody></table></div>
+        <ul class="role-g"><li><b>기업·산업 분석</b> <a href="samsung.html">삼성전자 재무 분석</a> · <a href="sectors.html">업종별 재무제표 읽기</a> · <a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a> · <a href="fsa.html">재무제표 분석 프레임워크</a></li><li><b>투자타당성·사후관리</b> <a href="capex-kit.html">설비투자 분석 키트</a> · <a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></li><li><b>인수·M&amp;A</b> <a href="ma-process.html">M&amp;A 절차 지도</a> · <a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a> · <a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></li></ul>
+      </section>
+      <section class="role" id="role-finance" aria-labelledby="role-finance-h">
+        <div class="role-h"><span class="rk">재무기획 · <span lang="en">Corporate finance</span></span><h2 id="role-finance-h">재무</h2><p>돈을 언제 얼마나 조달하고, 위험을 어떻게 덜고, 무엇이 얼마의 가치인지 따지는 일</p></div>
+        <div class="scroll"><table class="rmx"><thead><tr><th scope="col">공고 키워드</th><th scope="col">근거</th><th scope="col">실무 경력(홈에 공개한 것)</th><th scope="col">이 사이트에서 해 본 것</th></tr></thead><tbody><tr class="both"><th scope="row">자금·자본구조</th><td class="st"><span>경력 + 구현</span></td><td>금융기관 차입용 투자·회수 현금흐름 계획 공동 작성</td><td class="lk"><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a></td></tr><tr class="built"><th scope="row">환헤지</th><td class="st"><span>구현만</span></td><td><span class="none">공개한 경력에 없음</span></td><td class="lk"><a href="fx-hedge.html">환리스크 헤지</a></td></tr><tr class="both"><th scope="row">밸류에이션</th><td class="st"><span>경력 + 구현</span></td><td>비주력 사업부 매각안의 밸류에이션(사업부 구분회계 기반), 가치평가 교육(DCF·비상장주식)</td><td class="lk"><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a><a href="pro-methods.html">추정과 가치의 기법</a></td></tr><tr class="both"><th scope="row">공시·제도</th><td class="st"><span>경력 + 구현</span></td><td>대형비상장주식회사 의무사항 보고자료, 모기업 공시용 자료 작성</td><td class="lk"><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></td></tr></tbody></table></div>
+        <ul class="role-g"><li><b>자금·자본구조</b> <a href="cash-13w.html">13주 자금수지</a> · <a href="capital.html">적정 부채·파산 위험</a> · <a href="fx-hedge.html">환리스크 헤지</a></li><li><b>가치평가</b> <a href="ma-valuation.html">M&amp;A 가치평가</a> · <a href="holdco-nav.html">지주사 포트폴리오 가치</a> · <a href="asset-kit.html">자산 손상·운전자본</a></li><li><b>제도·공시</b> <a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></li></ul>
+      </section>
+      <section class="role" id="role-mgmt" aria-labelledby="role-mgmt-h">
+        <div class="role-h"><span class="rk">경영관리·경영기획 · <span lang="en">Business planning &amp; control</span></span><h2 id="role-mgmt-h">경영관리</h2><p>계획을 세우고 예산을 나누고, 실적을 계획과 맞춰 보며 성과를 평가하고 보고하는 일</p></div>
+        <div class="scroll"><table class="rmx"><thead><tr><th scope="col">공고 키워드</th><th scope="col">근거</th><th scope="col">실무 경력(홈에 공개한 것)</th><th scope="col">이 사이트에서 해 본 것</th></tr></thead><tbody><tr class="both"><th scope="row">사업계획·예산</th><td class="st"><span>경력 + 구현</span></td><td>두 회사에서 연간 사업계획·예산 수립, 비용예산 증액 품의(연간 승인 약 30억원)</td><td class="lk"><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></td></tr><tr class="both"><th scope="row">예실 관리</th><td class="st"><span>경력 + 구현</span></td><td>예산 대비 차이 분석으로 통제 포인트 도출, 통제예산 설정과 모니터링</td><td class="lk"><a href="pl-report.html">월 손익 보고</a></td></tr><tr class="both"><th scope="row">KPI·MBO</th><td class="st"><span>경력 + 구현</span></td><td>조직별 KPI 설정과 부서 인터뷰, 중간·최종 평가, 인센티브 총액·배분 기준 산정 참여</td><td class="lk"><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a></td></tr><tr class="both"><th scope="row">경영보고</th><td class="st"><span>경력 + 구현</span></td><td>월 경영회의 자료, 경영진 보고서</td><td class="lk"><a href="pl-report.html">월 손익 보고</a><a href="charts.html">보고·시각화 원칙</a></td></tr><tr class="both"><th scope="row">규정·전결</th><td class="st"><span>경력 + 구현</span></td><td>정관·이사회규정·위임전결규정 개정안 작성</td><td class="lk"><a href="doa.html">위임전결 기준 점검</a></td></tr></tbody></table></div>
+        <ul class="role-g"><li><b>계획·예산</b> <a href="plan-risk.html">사업계획 달성 확률</a> · <a href="budget-opt.html">비용예산 증액 우선순위</a></li><li><b>실적·보고</b> <a href="pl-report.html">월 손익 보고</a> · <a href="charts.html">보고·시각화 원칙</a></li><li><b>성과·통제</b> <a href="kpi-tree.html">KPI 트리</a> · <a href="mbo-kpi.html">성과평가 MBO·KPI</a> · <a href="doa.html">위임전결 기준 점검</a></li></ul>
+      </section>
+      <section class="role" id="role-mgmtacct" aria-labelledby="role-mgmtacct-h">
+        <div class="role-h"><span class="rk">관리회계 · <span lang="en">Management accounting</span></span><h2 id="role-mgmtacct-h">관리회계</h2><p>원가를 모으고 나눠 사업부·제품의 진짜 손익을 계산하고, 앞으로의 손익과 현금을 추정하는 일. 공고에서 자주 보는 말: SAP CO 마감, SQL</p></div>
+        <div class="scroll"><table class="rmx"><thead><tr><th scope="col">공고 키워드</th><th scope="col">근거</th><th scope="col">실무 경력(홈에 공개한 것)</th><th scope="col">이 사이트에서 해 본 것</th></tr></thead><tbody><tr class="career"><th scope="row">SAP CO 마감</th><td class="st"><span>경력만</span></td><td>SAP CO로 사업부 관리손익 월 마감</td><td class="lk"><span class="none">아직 없음</span></td></tr><tr class="both"><th scope="row">원가·배부</th><td class="st"><span>경력 + 구현</span></td><td>공장·제품별 원가 산출, 표준원가·실제원가 차이분석, CVP 분석</td><td class="lk"><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></td></tr><tr class="both"><th scope="row">사업부 손익</th><td class="st"><span>경력 + 구현</span></td><td>사업부별 구분회계, 해외 법인장·조직장과 관리손익 실적 분석</td><td class="lk"><a href="mgmt-kit.html">관리회계 키트</a></td></tr><tr class="both"><th scope="row">손익추정</th><td class="st"><span>경력 + 구현</span></td><td>3개월·하반기 추정손익(Rolling Forecast) 보고</td><td class="lk"><a href="pl-report.html">월 손익 보고</a></td></tr><tr class="built"><th scope="row">캐시플로우 분석</th><td class="st"><span>구현만</span></td><td><span class="none">공개한 경력에 없음</span></td><td class="lk"><a href="asset-kit.html">자산 손상·운전자본</a></td></tr></tbody></table></div>
+        <ul class="role-g"><li><b>원가·배부</b> <a href="mgmt-kit.html">관리회계 키트</a> · <a href="cost-stats.html">원가 행태·불량 관리도</a></li></ul>
+      </section>
+      <section class="role" id="role-plus" aria-labelledby="role-plus-h">
+        <div class="role-h"><span class="rk">공통 역량·연구 · <span lang="en">Plus: data, AI, research</span></span><h2 id="role-plus-h">플러스알파</h2><p>직무를 가리지 않고 요즘 공고가 함께 묻는 역량과, 반도체 산업을 깊게 파 본 연구과제</p></div>
+        <div class="scroll"><table class="rmx"><thead><tr><th scope="col">공고 키워드</th><th scope="col">근거</th><th scope="col">실무 경력(홈에 공개한 것)</th><th scope="col">이 사이트에서 해 본 것</th></tr></thead><tbody><tr class="gap"><th scope="row">SQL</th><td class="st"><span>보강할 곳</span></td><td><span class="none">공개한 경력에 없음</span></td><td class="lk"><span class="none">아직 없음</span></td></tr><tr class="both"><th scope="row">통계</th><td class="st"><span>경력 + 구현</span></td><td>데이터분석준전문가(ADsP), R 사용 경험</td><td class="lk"><a href="capex-kit.html">설비투자 분석 키트</a><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="plan-risk.html">사업계획 달성 확률</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="cost-stats.html">원가 행태·불량 관리도</a><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="fx-hedge.html">환리스크 헤지</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></td></tr><tr class="both"><th scope="row">빅데이터</th><td class="st"><span>경력 + 구현</span></td><td>엑셀 대용량 데이터 가공, pandas로 정부 통계자료 정제·집계 자동화</td><td class="lk"><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></td></tr><tr class="both"><th scope="row">Python</th><td class="st"><span>경력 + 구현</span></td><td>pandas로 정부 통계자료 정제·집계 자동화</td><td class="lk"><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="pl-report.html">월 손익 보고</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></td></tr><tr class="both"><th scope="row">AI 활용</th><td class="st"><span>경력 + 구현</span></td><td>사내 투자타당성 분석 도구를 AI 코딩 도구로 개발 중, 패스트캠퍼스 재무 데이터 분석·AI 자동화 교육(2026.03)</td><td class="lk"><a href="ideas.html">아이디어 노트</a><a href="checks.html">계산 검산</a></td></tr><tr class="both"><th scope="row">영어</th><td class="st"><span>경력 + 구현</span></td><td>TOEIC 865(2026.09), TOEIC Speaking Level 7(2019.09), 영문 이메일·문서로 실무 소통</td><td class="lk"><a href="reading.html">AI 인프라 읽기 노트</a></td></tr><tr class="both"><th scope="row">산업 연구</th><td class="st"><span>경력 + 구현</span></td><td>SemiAnalysis 등 해외 리포트 구독, CXMT 투자설명서 개인 검토</td><td class="lk"><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="sources.html">정보 출처와 참고 자료</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></td></tr></tbody></table></div>
+        <ul class="role-g"><li><b>반도체 연구과제</b> <a href="mem-scenario.html">메모리 시나리오 가치평가</a> · <a href="semi-cycle.html">반도체 사이클과 재무</a> · <a href="semi-cos.html">반도체 기업 지도</a> · <a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a> · <a href="equip-map.html">반도체 장비·부품 지도</a> · <a href="reading.html">AI 인프라 읽기 노트</a></li><li><b>방법·안내</b> <a href="stats-notes.html">통계 기법과 활용</a> · <a href="pro-methods.html">추정과 가치의 기법</a> · <a href="sources.html">정보 출처와 참고 자료</a> · <a href="ideas.html">아이디어 노트</a> · <a href="guide.html">쉬운 가이드</a></li></ul>
+      </section>
+      <!-- /build:roles -->
+    <section class="rl-note" id="s-rule" aria-labelledby="s-rule-h">
+      <h2 id="s-rule-h">이 표를 만드는 규칙</h2>
+      <ul>
+        <li>실무 경력 칸은 홈의 경력·역량 구역에 이미 공개한 문장만 옮깁니다. 공개하지 않은 것은 쓰지 않고, 없으면 "공개한 경력에 없음"으로 둡니다.</li>
+        <li>사이트 근거 칸은 각 페이지에 붙인 키워드에서 자동으로 만듭니다(<code>scripts/site-map.json</code> → <code>build-site.py</code>). 키워드는 그 페이지에서 실제로 계산하거나 분석한 것에만 붙입니다.</li>
+        <li>도구의 예시 수치는 모두 가상이고, 기업 분석 리포트는 공시 원문 숫자만 씁니다.</li>
+      </ul>
+    </section>
+    <section class="rl-note" id="s-en" lang="en" aria-labelledby="s-en-h">
+      <h2 id="s-en-h">English summary</h2>
+      <p>This page maps the portfolio to five job tracks: strategy, corporate finance, business planning &amp; control, management accounting, and a "plus" track for data, AI and semiconductor research. For each keyword that job postings ask for (for example SAP CO month-end close, SQL, investment appraisal, post-investment review, M&amp;A), the table shows two kinds of evidence side by side: what I have done at work, quoting only what the home page already discloses, and which analyses or tools on this site demonstrate it. Keywords with no evidence yet are shown as gaps rather than hidden.</p>
+    </section>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.09</span><span>도구의 예시 수치는 모두 가상입니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+</body>
+</html>
