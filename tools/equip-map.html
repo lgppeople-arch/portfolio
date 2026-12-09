@@ -211,6 +211,69 @@
           </ul>
           <p class="rpt-end">공개 자료와 일반 공학 지식으로 산업 구조를 정리한 것이며, 특정 회사의 내부 자료나 거래 관계를 담지 않습니다. 점수는 작성자의 정성 판단이고 투자 권유가 아닙니다.</p>
         </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>세그먼트 평가 점수와 업체 지도를 행렬로 다시 씁니다. 다섯 평가 점수가 서로 얼마나 겹치는지, 그리고 업체마다 어떤 세그먼트에 걸쳐 있는지를 행렬 곱 하나로 '업체의 노출'로 바꿉니다. 숫자는 이 페이지가 <code>assets/engines/equipmap.js</code>의 점수로 브라우저에서 직접 계산한 값이고, 각 분석 끝에 같은 계산의 Python 코드를 접어 두었습니다.</p>
+
+          <h3><span class="xn">E1</span>다섯 점수는 몇 개의 축인가: 상관행렬과 주성분</h3>
+          <p class="xq">성숙도, 집중도, 성장 동인, 중국 노출, 서비스 중요도를 따로 매겼지만, 서로 겹친다면 실제로는 몇 개의 축으로 세그먼트를 구분하고 있을까?</p>
+          <div class="xeq">M ∈ ℝ¹⁹ˣ⁵                세그먼트 × 평가 점수(1~5)
+Z = (M − 1μᵀ) D⁻¹         열마다 표준화 (D = 표준편차 대각행렬)
+R = Zᵀ Z ÷ (n − 1)        5 × 5 상관행렬
+R = V Λ Vᵀ,  점수 = Z V,  적재값 = V √Λ</div>
+          <div class="xstat" id="x-em-e1-stat"></div>
+          <div class="xgrid">
+            <div class="fig" data-rv><div class="fig-h"><h4>평가 점수 상관행렬</h4></div><div class="fig-b"><div class="chart" id="x-em-corr"><div class="plot-host"></div></div></div></div>
+            <div class="fig" data-rv><div class="fig-h"><h4>세그먼트 평가 바이플롯</h4><span class="muted" style="font-size: 12px">색 = 공정 묶음, 이름은 바깥쪽 점만</span></div><div class="fig-b"><div class="chart" id="x-em-bi"><div class="plot-host"></div></div></div></div>
+          </div>
+          <ul class="xread">
+            <li><b>성숙도와 성장 동인은 상관이 −0.84로 사실상 한 축의 양 끝입니다.</b> AI·HBM·선단 공정 투자와 함께 크는 세그먼트는 대부분 아직 기술이 굳지 않은 곳이라는 뜻입니다. PC1(42%)이 바로 이 축으로, 본딩·EUV·ALD가 오른쪽, 이온주입·다이싱이 왼쪽 끝입니다.</li>
+            <li><b>PC2(31%)는 '집중도·서비스 중요도' 대 '중국 노출'</b>입니다. 집중도와 중국 노출의 상관이 −0.42로, 한두 회사가 공급하는 장비(EUV, 마스크 검사, 다이싱)는 수출 통제나 국산화 난도 때문에 중국 노출이 낮고, 공급자가 많은 세정·급속 열처리·증착은 아래쪽에 모입니다.</li>
+            <li><b>두 축이 합쳐 73%</b>라 다섯 점수의 정보 대부분이 평면 하나에 담깁니다. 본문의 '집중도 × 성장 동인' 그림은 두 주성분의 일부를 하나씩 쓴 셈입니다.</li>
+            <li><b>한계:</b> 19개 세그먼트의 정성 점수이고, 트랙·PVD·퍼니스·CMP는 다섯 점수가 모두 같아(4, 4, 3, 3, 3) 그림에서 한 점에 겹칩니다. 1~5점 정수라 상관이 실제보다 거칠게 잡힐 수 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+seg = ["EUV", "DUV", "트랙", "도체 식각", "유전체 식각", "CVD", "ALD", "PVD", "에피", "퍼니스",
+       "급속 열처리", "이온주입", "세정", "CMP", "결함 검사", "계측", "마스크", "본딩", "다이싱"]
+# 성숙도, 집중도, 성장 동인, 중국 노출, 서비스 중요도 (assets/engines/equipmap.js)
+M = np.array([[2,5,5,1,5],[4,4,3,4,4],[4,4,3,3,3],[3,3,5,4,5],[3,4,5,4,5],[3,3,4,4,4],[2,3,5,3,3],
+              [4,4,3,3,3],[3,4,4,2,3],[4,4,3,3,3],[4,3,3,3,2],[4,4,2,4,3],[4,3,3,4,3],[4,4,3,3,3],
+              [3,5,4,3,4],[3,4,4,3,4],[3,5,4,1,3],[1,2,5,2,2],[5,5,3,2,4]], float)
+Z = (M - M.mean(0)) / M.std(0, ddof=1)
+R = Z.T @ Z / (len(M) - 1)
+lam, V = np.linalg.eigh(R); lam, V = lam[::-1], V[:, ::-1]
+print(R.round(2)); print((lam / lam.sum())[:2].round(2))
+scores = Z @ V[:, :2]
+print(sorted(zip(seg, scores[:, 0].round(2)), key=lambda t: t[1]))</pre></details>
+
+          <h3><span class="xn">E2</span>업체는 어디에 노출돼 있나: 참여 행렬의 곱</h3>
+          <p class="xq">업체마다 걸친 세그먼트의 점수를 평균하면, 업체 단위의 '성장 동인 노출'과 '중국 노출'을 얻을 수 있습니다. 어느 업체가 성장에는 많이, 중국에는 적게 노출돼 있을까? 그리고 서로 가장 많이 부딪히는 업체는 어디일까?</p>
+          <div class="xeq">B ∈ ℝ¹⁹ˣ¹⁹                 세그먼트 × 업체 (주력 1, 참여 0.5, 없음 0)
+w = Bᵀ 1                      업체별 참여 합(사업 폭)
+노출 = diag(w)⁻¹ Bᵀ M          업체 × 평가 점수: 참여 가중 평균 점수
+Oᵤᵥ = bᵤᵀ bᵥ ÷ (‖bᵤ‖ ‖bᵥ‖)      업체끼리 겹침(같은 세그먼트에 같은 비중으로 있으면 1)</div>
+          <div class="xstat" id="x-em-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>업체별 성장 동인 노출 × 중국 노출</h4><span class="muted" style="font-size: 12px">원 크기 = 참여 합(사업 폭)</span></div><div class="fig-b"><div class="chart" id="x-em-co"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>오른쪽 아래(성장 높고 중국 낮음)는 Lasertec(4.0, 1.0), Besi(5.0, 2.0), KLA(4.0, 2.3), ASML(4.0, 2.6)</b>입니다. 모두 한두 세그먼트에 집중한 회사이고, 그 세그먼트가 집중도 높은 곳입니다.</li>
+            <li><b>Lam Research는 성장 노출이 4.3으로 높지만 중국 노출도 3.9로 대형사 가운데 가장 높습니다.</b> 식각·증착이 선단 투자와 중국 투자에 모두 걸려 있기 때문입니다. 반대로 Axcelis(이온주입)는 성장 2.0, 중국 4.0으로 왼쪽 위 끝입니다.</li>
+            <li><b>사업 폭이 넓을수록 가운데로 모입니다.</b> 참여 합이 8.0으로 가장 넓은 Applied Materials는 성장 3.6, 중국 3.1로 평균에 가깝습니다. 넓은 포트폴리오가 한쪽 위험을 덜어 주는 대신, 특정 성장 동인에 크게 실리지도 않습니다.</li>
+            <li><b>가장 겹치는 업체는 Nikon–Canon(1.00, DUV 노광만), Hitachi High-Tech–Onto(0.87), KLA–Onto(0.82)</b>입니다. 대형사끼리는 Lam–TEL이 0.72이고, 중국 장비사군과의 겹침은 TEL 0.73, Applied Materials 0.66, Lam 0.61 순이고 ASML·KLA는 0입니다. 국산화 압력을 가장 직접 받는 대형사는 TEL이고, ASML·KLA의 세그먼트에는 아직 중국 업체가 없습니다.</li>
+            <li><b>한계:</b> 매출 비중이 아니라 '주력·참여'의 정성 표시로 가중했습니다. 실제 노출은 세그먼트별 매출 구성에 따라 다르며, 공시 숫자는 장비사 심층 분석에서 확인할 수 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# segs: [{"co": {"c_lam": 2, "c_tel": 1, ...}, "g": 5, "cn": 4, ...}, ...]  (assets/engines/equipmap.js의 SEGS)
+# cos:  [("c_asml", "ASML"), ...]                                           (같은 파일의 COS)
+def exposure(segs, cos, keys=("m", "con", "g", "cn", "svc")):
+    B = np.array([[s["co"].get(c, 0) / 2 for c, _ in cos] for s in segs])   # 19 × 19
+    M = np.array([[s[k] for k in keys] for s in segs], float)
+    w = B.sum(axis=0)                                                     # 업체별 참여 합
+    EX = (B.T @ M) / w[:, None]                                           # diag(w)⁻¹ Bᵀ M
+    U = B.T / np.linalg.norm(B.T, axis=1, keepdims=True)
+    O = U @ U.T                                                           # 업체끼리 겹침
+    return w, EX, O</pre></details>
+        </section>
       </div>
     </div>
   </div>
@@ -241,6 +304,10 @@
 <script src="../assets/engines/linkmap.js"></script>
 <script src="../assets/linkmap-ui.js"></script>
 <script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-equip-map.js"></script>
 <script src="../assets/equip-map.js"></script>
 </body>
 </html>

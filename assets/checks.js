@@ -965,6 +965,13 @@
         const eq = PM.score({ b: 1, r: 0, p: 0, raw: 0 }).rows.every((r, i) => near(r.profit, PM.SEGS[i].b, 1e-12));
         add(G, "부품 지도 Expert: 한 요인에만 가중치를 주면 수익성 = 그 요인 점수, 역량 겹침 행렬은 대칭이고 0~1, 도달 수익성 A p ≤ 5 × 도달 폭", symOk && ApOk && eq, "");
       }
+      if (EquipMap) {
+        const EM = EquipMap, Bm = EM.SEGS.map((s) => EM.COS.map((c) => (s.co[c[0]] || 0) / 2)), Mm = EM.SEGS.map((s) => EM.SCORE_KEYS.map((k) => s[k]));
+        const wv = XM.T(Bm).map((r) => r.reduce((a, b) => a + b, 0)), br = EM.coBreadth();
+        const ex = XM.T(Bm).map((r, j) => Mm[0].map((_, k) => r.reduce((a, x, i) => a + x * Mm[i][k], 0) / wv[j]));
+        const okEx = ex.every((r) => r.every((v) => v >= 1 - 1e-12 && v <= 5 + 1e-12)), okW = br.every((b, j) => near(wv[j], b.main + 0.5 * b.part, 1e-12));
+        add(G, "장비 지도 Expert: 업체별 참여 합 Bᵀ1 = 주력 수 + 0.5 × 참여 수(coBreadth와 일치), 참여 가중 평균 점수는 1~5 안", okEx && okW && wv.every((v) => v > 0), "");
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
