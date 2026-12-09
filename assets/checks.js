@@ -1055,6 +1055,16 @@
         const gain = Mbo.evaluate(z).orgs[1].total - ev.orgs[1].total, slope = 35 / 100 * 40 / Math.abs(k0.tg - k0.th) * 0.1 * Math.abs(k0.tg - k0.th);
         add("성과평가", "성과평가 Expert: 겹친 회귀 R²(본부·평가자) = 분산분석 SSB ÷ SST, F = 늘어난 SSB ÷ 평가자 잔차 분산, 원가율 기울기 = w ÷ Σw × 40 ÷ (목표 − 하한)", okM && near(gain, slope, 1e-9), "F " + mf.F.toFixed(2) + " · 기울기 " + gain.toFixed(2));
       }
+      if (SemiTags) {
+        const kc = SemiTags.CO.filter((c) => c[1] === "kr"), tg = Object.keys(SemiTags.TAG).filter((t) => kc.some((c) => c[3].indexOf(t) >= 0)), TM = kc.map((c) => tg.map((t) => (c[3].indexOf(t) >= 0 ? 1 : 0)));
+        const DJ = XM.jaccard(TM), md = XM.mds(DJ, 2), grid = [];
+        [6, 8, 10, 12].forEach((n) => [0.3, 0.5].forEach((g) => [0.45, 0.5, 0.55].forEach((e) => grid.push({ n: n, g: g, eps: e }))));
+        const CC = XM.mapperConsensus(DJ, [md.X.map((x) => x[0]), md.X.map((x) => x[1]), DJ.map((r) => XM.mean(r))], grid);
+        let pr = 0; for (let i = 0; i < CC.length; i++) for (let j = i + 1; j < CC.length; j++) if (CC[i][j] >= 0.8) pr++;
+        const toy = XM.mapper([[0, 1, 5, 5], [1, 0, 5, 5], [5, 5, 0, 1], [5, 5, 1, 0]], [0, 1, 2, 3], { n: 2, g: 0.5, eps: 1.5 });
+        const ix = (nm) => kc.findIndex((c) => c[0] === nm), okT = CC.every((r, i) => near(r[i], 1, 1e-12) && r.every((v, j) => near(v, CC[j][i], 1e-12))) && pr === 268 && CC[ix("리노공업")][ix("ISC")] >= 0.8 && CC[ix("티씨케이")][ix("한미반도체")] < 0.8 && toy.comps.length === 2 && toy.b1 === 0;
+        add("반도체 기업 지도", "반도체 기업 지도 Expert E3: Mapper 공동 소속 행렬은 대각 1·대칭, 72번 중 80% 이상 같은 덩어리 268쌍, 떨어진 두 무리 예시는 덩어리 2개·고리 0", okT, "안정 쌍 " + pr);
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");

@@ -373,6 +373,83 @@ from scipy import stats
 q = stats.t.ppf(0.975, n - k)
 print(beta.round(3), (beta - q * se).round(3), (beta + q * se).round(3), round(r2, 3))
 print(sorted(zip([r[0] for r in rows], resid.round(3)), key=lambda t: -t[1]))</pre></details>
+          <h3><span class="xn">E3</span>2차원 지도가 놓친 묶음: 위상 자료 분석(Mapper)</h3>
+          <p class="xq">E1에서 두 축이 37%만 설명했으니, 평면 지도에서 가까워 보여도 실제로는 다른 회사가 섞여 있을 수 있습니다. 축을 두 개로 줄이지 않고 태그의 '모양'을 그대로 따라가면 어떤 회사들이 한 덩어리로 묶이고, 그 묶음은 그리는 방법을 바꿔도 남을까?</p>
+          <div class="xeq">거리   d(i, j) = 1 − |태그ᵢ ∩ 태그ⱼ| ÷ |태그ᵢ ∪ 태그ⱼ|          (자카드 거리, E1과 같은 70곳 × 32개 태그)
+렌즈   f : 회사 → 실수                                       (다차원척도 1축, 2축, 평균 거리 중 하나)
+덮개   f의 범위를 구간 n개로 나누고 이웃 구간을 g만큼 겹친다
+군집   구간마다 d ≤ ε 로 이어지는 회사들 = 꼭짓점 하나                (단일 연결)
+그래프 같은 회사를 공유하는 꼭짓점끼리 변으로 잇는다 → 덩어리(연결 성분)
+안정성 Cᵢⱼ = 72번(렌즈 3 × n ∈ {6, 8, 10, 12} × g ∈ {0.3, 0.5} × ε ∈ {0.45, 0.5, 0.55}) 중 i, j가 같은 덩어리에 든 비율
+안정 묶음 = Cᵢⱼ ≥ 0.8 인 쌍으로 이어진 회사들,   비교 기준 = 태그 열마다 회사 순서를 섞은 자료(태그 수는 그대로)</div>
+          <div class="xstat" id="x-e3-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>대표 Mapper 그래프</h4><span class="muted" style="font-size: 12px">점 = 꼭짓점(크기 = 회사 수), 색 = 가장 많은 무리, 선 = 회사를 공유</span></div><div class="fig-b"><div class="chart" id="x-tda"><div class="plot-host"></div></div></div></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>실제 태그와 섞은 태그의 안정 쌍</h4><span class="muted" style="font-size: 12px">구조가 없으면 그리는 방법에 따라 덩어리가 바뀌어 안정 쌍이 적다</span></div><div class="fig-b"><div class="chart" id="x-tda-null"><div class="plot-host"></div></div></div></div>
+          <div id="x-tda-groups"></div>
+          <ul class="xread">
+            <li><b>구조는 우연이 아닙니다.</b> 72가지 방법 가운데 80% 이상에서 같은 덩어리에 든 회사 쌍이 268쌍인데, 태그 조합만 깨뜨린 자료 다섯 벌에서는 20~66쌍입니다. 렌즈와 구간, 거리 기준을 바꿔도 남는 묶음이 실제 태그 조합에서 나온다는 뜻입니다.</li>
+            <li><b>작성자의 여섯 무리보다 잘게 나뉩니다.</b> 70곳 중 58곳이 안정 묶음 10개로 모이는데, '부품·소모품' 15곳은 다섯 묶음과 묶음 밖으로 흩어집니다. 티씨케이·하나머티리얼즈·월덱스 등은 소재 회사들과 한 묶음(공정 소모품, 반복 매출)이고, 티에프이·티에스이·피엠티는 테스트 소모품, 리노공업·ISC는 테스트 소켓으로 따로 묶입니다. 후공정 장비도 테스트 장비(테크윙·디아이·엑시콘·유니테스트·네오셈)와 본딩·패키징 장비(한미반도체·한화비전·프로텍·제너셈)로 갈립니다.</li>
+            <li><b>쓸모: 비교 기업(피어) 묶음을 정할 때입니다.</b> PER이나 EV/EBITDA를 비교할 회사를 '부품주'처럼 넓은 이름으로 고르면 사업 모양이 다른 회사가 섞입니다. 안정 묶음은 같은 고객 공정에 같은 방식(소모·설비투자)으로 파는 회사끼리 모으므로, 사이클을 함께 타는 비교군의 출발점으로 쓸 수 있습니다. 묶음에 들지 않은 회사는 태그 조합이 독특해 비교 기업을 따로 골라야 하는 경우입니다.</li>
+            <li><b>한계:</b> 태그는 작성자가 붙인 0/1 판단이라 매출 비중을 반영하지 않고, 회사가 70곳이라 작은 묶음(2~3곳)은 태그 하나로도 바뀔 수 있습니다. 대표 그래프의 고리 수와 갈래 모양은 설정마다 달라지므로 해석하지 않았고, 72번에 걸쳐 남는 덩어리만 읽었습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy, scipy)</summary><pre>import numpy as np, itertools
+from scipy.spatial.distance import pdist, squareform
+from scipy.sparse.csgraph import connected_components
+# 국내 70곳의 기술 태그(assets/data/semi-tags.js의 kr 회사)
+tags = {"삼성전자": "memory foundry design mem hbm logic front back", "SK하이닉스": "memory mem hbm front back", 
+        "DB하이텍": "foundry analog logic front", "LX세미콘": "design display logic", "텔레칩스": "design logic", 
+        "사피엔반도체": "design display", "오픈엣지테크놀로지": "ip design logic", "가온칩스": "dh design logic", 
+        "에이디테크놀로지": "dh design logic", "에이직랜드": "dh design logic", "원익IPS": "dep heat front capex mem logic", 
+        "주성엔지니어링": "dep front capex display", "테스": "dep etch front capex mem", "유진테크": "dep heat front capex mem", 
+        "HPSP": "heat front capex logic mem", "케이씨텍": "clean chem front capex recur", "브이엠": "etch front capex mem", 
+        "예스티": "heat front capex", "AP시스템": "heat laser front capex display", "파크시스템스": "metro front capex logic mem", 
+        "넥스틴": "metro front capex mem", "오로스테크놀로지": "metro front capex", "GST": "fab front capex", 
+        "유니셈": "fab front capex", "에스티아이": "fab chem front capex", "한미반도체": "bond back capex hbm mem", 
+        "한화비전": "bond back capex hbm", "이오테크닉스": "laser bond back front capex", "프로텍": "bond back capex", 
+        "제너셈": "bond back capex", "인텍플러스": "metro back capex", "테크윙": "test back capex mem hbm", 
+        "와이씨": "test capex mem", "디아이": "test back capex mem", "엑시콘": "test back capex mem", 
+        "유니테스트": "test back capex mem", "네오셈": "test back capex mem", "리노공업": "cons test back recur logic", 
+        "ISC": "cons test back recur logic", "티에프이": "cons test back recur", "티에스이": "cons test recur mem", 
+        "피엠티": "cons test recur mem", "티씨케이": "cons etch front recur", "하나머티리얼즈": "cons etch front recur", 
+        "월덱스": "cons etch front recur", "케이엔제이": "cons etch front recur", "비씨엔씨": "cons etch front recur", 
+        "엘오티베큠": "comp front capex", "뉴파워프라즈마": "comp etch dep front capex", "메카로": "comp prec dep front", 
+        "지오엘리먼트": "fab prec front capex", "솔브레인": "chem etch front recur", "동진쎄미켐": "photo litho front recur", 
+        "와이씨켐": "chem photo litho front recur", "이엔에프테크놀로지": "chem front recur display", 
+        "엘티씨": "chem front recur display", "퓨릿": "chem front recur", "한솔케미칼": "chem prec front recur", 
+        "디엔에프": "prec dep front recur", "레이크머티리얼즈": "prec dep front recur", "덕산테코피아": "prec dep front recur display", 
+        "원익머트리얼즈": "gas front recur", "티이엠씨": "gas litho front recur", "후성": "gas etch front recur", 
+        "에스앤에스텍": "mask litho front recur", "에프에스티": "mask litho fab front recur", "하나마이크론": "osat back mem", 
+        "두산테스나": "osat test back logic", "네패스": "osat back logic", "LB세미콘": "osat test back display"}
+names = list(tags); vocab = sorted({t for v in tags.values() for t in v.split()})
+B = np.array([[t in tags[k].split() for t in vocab] for k in names], float)
+def mapper_comps(D, f, n, g, eps):
+    lo, hi = f.min(), f.max(); L = (hi - lo) / (n - (n - 1) * g); st = L * (1 - g); nodes = []
+    for i in range(n):
+        idx = np.where((f >= lo + i * st - 1e-12) & (f <= lo + i * st + L + 1e-12))[0]
+        if len(idx) == 0: continue
+        k, lab = connected_components(D[np.ix_(idx, idx)] <= eps)      # 단일 연결 = 거리 ≤ ε 그래프의 연결 성분
+        nodes += [set(idx[lab == c]) for c in range(k)]
+    A = np.array([[bool(a & b) for b in nodes] for a in nodes])
+    k, lab = connected_components(A)
+    return [set().union(*[nodes[v] for v in np.where(lab == c)[0]]) for c in range(k)]
+def consensus(B):
+    D = squareform(pdist(B.astype(bool), "jaccard")); n0 = len(B); J = np.eye(n0) - 1 / n0
+    w, V = np.linalg.eigh(-0.5 * J @ (D**2) @ J)                     # 고전적 다차원척도
+    C = np.zeros((n0, n0)); runs = 0
+    for f in (V[:, -1], V[:, -2], D.mean(1)):
+        for n, g, e in itertools.product((6, 8, 10, 12), (0.3, 0.5), (0.45, 0.5, 0.55)):
+            for m in mapper_comps(D, f, n, g, e):
+                m = np.array(sorted(m)); C[np.ix_(m, m)] += 1
+            runs += 1
+    return C / runs
+C = consensus(B); print(len(vocab), (np.triu(C, 1) >= 0.8).sum())                 # 32, 268
+k, lab = connected_components(C >= 0.8)                                       # 안정 묶음(2곳 이상)
+for c in range(k):
+    m = [names[i] for i in np.where(lab == c)[0]]
+    if len(m) >= 2: print(len(m), m[:5])
+rng = np.random.default_rng(0)
+Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensus(Bn), 1) >= 0.8).sum())   # 섞은 태그</pre></details>
+
         </section>
 
       </div>
