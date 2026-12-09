@@ -975,6 +975,9 @@
       const xa = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], xb = [2, 1, 4, 3, 6, 5, 8, 7, 10, 9], ye = xa.map((v, i) => 1 + 0.5 * v + 2 * xb[i] + [0.1, -0.2, 0.05, 0.3, -0.1, 0.2, -0.3, 0.1, 0, -0.15][i]);
       const nf = XM.nestedF(xa.map((v) => [v]), xa.map((v, i) => [v, xb[i]]), ye);
       add(G, "겹친 회귀 F 검정: F = [(R²₁ − R²₀) ÷ q] ÷ [(1 − R²₁) ÷ (n − k₁)], 실제로 쓰인 변수를 더하면 p값이 아주 작음", nf && near(nf.F, ((nf.r2u - nf.r2r) / 1) / ((1 - nf.r2u) / (10 - 3)), 1e-9) && nf.p < 0.001 && nf.df1 === 1 && nf.df2 === 7, nf ? "F " + nf.F.toFixed(0) : "");
+      const Xs3 = A.map((r) => r.slice()), ys3 = A.map((r, i) => 0.3 * r[0] - r[1] + 0.8 * r[2] + [0.2, -0.1, 0.3, -0.25, 0.05, -0.2][i]);
+      const sh3 = XM.shapleyR2(Xs3, ys3), fw = XM.fwl(A.map((r) => r[0]), ys3, A.map((r) => [r[1], r[2]])), ol3 = XM.ols(Xs3, ys3, ["a", "b", "c"]);
+      add(G, "섀플리 R²: 몫의 합 = 전체 R², 프리시-워-러벨: 잔차끼리 기울기 = 전체 회귀의 계수", sh3 && near(sh3.share.reduce((a, b) => a + b, 0), sh3.total, 1e-12) && near(sh3.total, ol3.r2, 1e-9) && fw && near(fw.slope, ol3.b[1], 1e-9), sh3 ? "R² " + sh3.total.toFixed(3) : "");
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
