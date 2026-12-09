@@ -7,7 +7,7 @@
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
 node assets/checks.js           # 계산 엔진 검산 (현재 294개)
-node scripts/check-site.js      # 사이트 구성 검사 (현재 27개)
+node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 ```
 
 ## 사이트 구조 (2026-12-01 재분류)
@@ -15,7 +15,7 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 27개)
 - 메뉴: 리포트(기업·산업 분석 / 데이터 검증 연구 / 방법론 노트), 실무 도구(경영관리 / 투자·M&A), 연구과제(진행 중인 분석 / 아이디어). `site-map.json`의 페이지 순서가 중요도 순이고, `star`는 모음의 '먼저 볼 것' 6개, `research`는 아직 기초 단계인 연구과제(카드에 '연구과제' 표시).
 - 연구과제: mna-screen(점수 백테스트 전), equip-map(정성 점수), reading(요약 중심), ideas(실행 전 제안). 숫자로 검증되면 `research`를 빼고 해당 메뉴로 옮긴다.
 - 합친 페이지 4건: capex-kit ← post-review(네 번째 탭 `#post`), equip-map ← parts-map(2부 `#s-parts`, 겹치는 id는 `p-`·`s-p-` 접두사), charts ← deck(앞부분 `#s-pyr`, 점검표 `#s-deck-check`), ideas ← idea-vibe·stats·bold(`ideas.html?c=vibe|stats|bold`).
-- 옛 주소 6개는 `<meta name="moved-to">`가 있는 안내 페이지로 남겨 새 위치로 넘긴다. build-site.py는 이 파일을 건너뛰고, check-site.js는 noindex와 넘기는 곳이 실제로 있는지만 본다. 새로 링크할 때는 옛 주소를 쓰지 않는다.
+- 옛 주소 6개는 `<meta name="moved-to">`가 있는 안내 페이지로 남겨 새 위치로 넘긴다. build-site.py는 이 파일을 건너뛰고, check-site.js는 noindex와 넘기는 곳이 실제로 있는지, 그리고 다른 페이지·스크립트가 옛 주소를 가리키지 않는지 본다. 새로 링크할 때는 옛 주소를 쓰지 않는다.
 
 ## 페이지를 더하거나 뺄 때
 
@@ -58,3 +58,9 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 27개)
   - 대표 시나리오 5개, 상관을 넣은 몬테카를로(가우스 코퓰러), 주가 역산을 함께 보여 줍니다.
 - 모형을 고치기 전에 `docs/mem-scenario-model.md`를 먼저 읽습니다. 그 문서에 계산식, 변수 정의, 출처, 분기 갱신 순서, 한계가 있습니다.
 - 분기 실적이 나오면 `CO.skh/sec`의 `exit`·`costR`·`q3`·`bps0`·`shares`·`price`를 갱신합니다. 이때 화면의 기준일 문구도 함께 고칩니다.
+
+## 최근 변경: 전체 리뷰 수정 (2026-12-09)
+
+- Expert 29쪽의 숫자를 접어 둔 Python 코드 실행 결과와 대조하고, 틀린 문장·라벨을 고쳤다(cash-13w 기본 경로 확률, mbo-kpi 제곱합 라벨, reading 로그 증가율과 연평균 성장률, ma-valuation 소볼 해석).
+- holdco-nav의 ㈜LG 프리셋 법인세율을 26.4% → 27.5%로 바꿨다(2026년 이후 사업연도 최고 25% + 지방소득세, 2025.12 법인세법 개정). 매각·로열티 가치는 앞으로의 일이라 새 세율을 쓴다. capex-kit·ma-valuation 기본값 24.2%는 과세표준 200억~3,000억 구간의 새 세율(22% + 지방소득세)과 같아 그대로 둔다.
+
