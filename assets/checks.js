@@ -995,6 +995,10 @@
         const b0 = [150, 0.5, 0.5, 100], lnG = (u) => { const p = b0.map((v, i) => v * Math.exp(u[i])); return Math.log(p[0] / p[1] / (1 - p[2]) - p[3]); }, el = XM.gradient(lnG, [0, 0, 0, 0], 1e-5), Rr = 600, Gg = 500;
         add(G, "읽기 노트 Expert: 필요 매출 R = C ÷ s ÷ (1 − m)의 간극 탄력성(수치 기울기) = [R/G, −R/G, (R/G)·m/(1−m), −A/G]", [Rr / Gg, -Rr / Gg, Rr / Gg, -100 / Gg].every((v, i) => near(el[i], v, 1e-6)), el.map((v) => v.toFixed(2)).join(" · "));
       }
+      if (Three) {
+        const ty = Three.run(Three.DEFAULTS).years, fz = (y) => [y.r.margin, y.r.turnover, y.r.leverage], ls = XM.logSplit(fz(ty[0]), fz(ty[ty.length - 1]));
+        add(G, "세 재무제표 Expert E2: 해마다 ROE = 순이익률 × 총자산회전율 × 재무레버리지, 로그 분해의 합 = ln(ROE₂₀₃₀ ÷ ROE₂₀₂₆)", ty.every((y) => near(y.r.roe, y.r.margin * y.r.turnover * y.r.leverage, 1e-12)) && near(ls.dln.reduce((a, b) => a + b, 0), Math.log(ty[ty.length - 1].r.roe / ty[0].r.roe), 1e-12), (ls.total * 100).toFixed(1) + "%p");
+      }
       if (Sectors) {
         const CO = Sectors.companies, ok7 = Sectors.order.every((k) => { const I = CO[k].is, B = CO[k].bs, f = [I.ni["2025"] / I.rev["2025"], I.rev["2025"] / B.ta["2025"], B.ta["2025"] / B.te["2025"]]; return f.every((v) => v > 0) && near(Math.log(f[0] * f[1] * f[2]), Math.log(I.ni["2025"] / B.te["2025"]), 1e-12); });
         add(G, "업종별 재무제표 Expert E2: 7곳 모두 세 인수가 양수라 로그를 쓸 수 있고, ln 세 인수의 합 = ln ROE", ok7, "");
