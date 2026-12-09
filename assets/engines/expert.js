@@ -249,5 +249,20 @@
     }
     return { lines: on, cuts: cuts };
   }
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, Stats: Stats };
+  /* n개 표준정규의 최댓값의 기댓값 E[max] = ∫ x · n φ(x) Φ(x)ⁿ⁻¹ dx (사다리꼴 적분). 공통가치 경매의 승자의 저주 크기 */
+  function expMaxNormal(n) {
+    if (n <= 1) return 0;
+    let s = 0; const h = 0.002;
+    for (let x = -9; x <= 9; x += h) s += x * n * Stats.normPdf(x) * Math.pow(Stats.normCdf(x), n - 1) * h;
+    return s;
+  }
+  /* 로그정규 X(평균 F, 로그 표준편차 sg)의 콜 기댓값 E[(X − K)⁺] = F Φ(d₁) − K Φ(d₂) */
+  function lognormCall(F, sg, K) {
+    if (K <= 0) return F - K;
+    if (sg <= 0) return Math.max(F - K, 0);
+    const d1 = (Math.log(F / K) + sg * sg / 2) / sg;
+    return F * Stats.normCdf(d1) - K * Stats.normCdf(d1 - sg);
+  }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, Stats: Stats };
 });
