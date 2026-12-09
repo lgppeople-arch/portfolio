@@ -584,6 +584,12 @@
       add("원가관리", "표로 내보냈다가 다시 읽어도 같은 결과", back.errors.length === 0 && near(Costs.costModel(back.rows).post.a, m.post.a, 1e-9), back.rows.length + "개월");
     }
 
+    if (Post) {
+      const p = Object.assign({}, Post.PLAN_DEFAULTS), a = Post.sampleActual(p, 2), pp = Post.planPath(p), nv = (x) => Post.run(p, Post.actualPath(p, x)).npv;
+      const plan = Post.run(p, pp).npv, yb = a.util.reduce((s, u, t) => s + Math.log(u / 100 / pp.util[t]), 0) / a.k, w = Math.log(a.fUtil / p.util) / yb;
+      const back = nv(Object.assign({}, a, { fUtil: p.util, fCr: p.cr, fUvc: p.uvc, fFixed: p.fixed })), uNeed = a.fUtil + (plan - nv(a)) / (nv(Object.assign({}, a, { fUtil: a.fUtil + 1 })) - nv(a));
+      add("투자 사후관리", "숨은 신뢰도 w로 가동률을 되살리면 재추정과 같은 NPV, 정상 가동률은 NPV에 선형이라 기울기로 푼 회복 가동률에서 승인 NPV", near(nv(Object.assign({}, a, { fUtil: p.util * Math.exp(w * yb) })), nv(a), 1e-9) && near(nv(Object.assign({}, a, { fUtil: uNeed })), plan, 1e-9) && near((back - plan) + (nv(a) - back), nv(a) - plan, 1e-12), "w " + w.toFixed(3) + " · 회복 가동률 " + uNeed.toFixed(2) + "%");
+    }
     /* ---------- 설비투자 확률 분석 ---------- */
     if (CapexMc && Stats) {
       const p = clone(CapexMc.P0), base = CapexMc.project(p, {}).npv;

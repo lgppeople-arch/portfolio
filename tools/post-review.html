@@ -179,6 +179,80 @@
         <li>사후관리 기록은 다음 심의의 기준율이 됩니다. 플루비에르의 1만 6천여 개 대형 사업 자료에서 예산과 일정을 함께 지킨 사업은 8.5%였습니다(<a href="sources.html#i-mega">출처</a>). 우리 회사의 투자비·가동률 초과율 분포를 쌓아 두면 다음 투자안의 가정을 그 분포와 비교할 수 있습니다.</li>
       </ul>
     </div>
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 도구는 NPV 차이를 동인별로 나눕니다. 여기서는 사후관리에서 내려야 하는 두 판단, '남은 기간 재추정을 얼마나 낮출 것인가'와 '무엇을 얼마나 바꿔야 승인 때로 돌아가는가'를 숫자로 봅니다. 입력은 위 예시(경과 2년)이고, 위에서 바꾼 값은 반영하지 않습니다.</p>
+
+      <h3><span class="xn">E1</span>램프업 부진은 정상 가동률에 대해 무엇을 말하나: 로그 가동률의 신뢰도 가중</h3>
+      <p class="xq">1·2년차 가동률이 계획보다 12%p, 9%p 낮았는데 예시 재추정은 정상 가동률을 85%에서 84%로 1%p만 낮췄습니다. 이 재추정은 램프업 부진의 몇 %가 앞으로도 이어진다고 본 것이고, 그 가정은 얼마나 그럴듯할까?</p>
+      <div class="xeq">yₜ = ln(실적 가동률ₜ ÷ 계획 가동률ₜ) = ln kᵤ + eₜ        (kᵤ = 이어지는 수요 수준, eₜ = 그해만의 일시적 차이)
+ln kᵤ ~ N(0, σᵤ²),  eₜ ~ N(0, σₑ²)  ⇒  E[ln kᵤ | y] = w · ȳ,   w = kσᵤ² ÷ (kσᵤ² + σₑ²)        (k = 경과 연수)
+재추정 정상 가동률 = 계획 × e^(w ȳ)
+재추정 가동률 u'에 숨은 신뢰도  w = ln(u' ÷ 계획) ÷ ȳ,   σₑ ÷ σᵤ = √(k (1/w − 1))</div>
+      <div class="xstat" id="x-pr-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>신뢰도에 따른 재추정 NPV</h4><span class="muted" style="font-size: 12px"><b style="color: var(--neg)">●</b> 위 예시 재추정 <b style="color: var(--accent)">●</b> 잡음 크기별 베이즈 신뢰도</span></div><div class="fig-b"><div class="chart" id="x-pr-w"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>예시 재추정 84%는 램프업 부진의 6%만 이어진다고 본 것입니다.</b> 두 해 가동률은 로그로 평균 20.1% 낮았는데, 84%는 그중 1.2%만 반영합니다. 베이즈 식으로 되돌리면 이 신뢰도는 그해만의 일시적 차이가 수요 수준 자체의 불확실성(설비투자 키트의 σ 15%)보다 5.7배 클 때만 나옵니다. 램프업 지연이 그렇게 시끄러운 신호라고 볼 근거가 없다면 재추정이 낙관적입니다.</li>
+        <li><b>두 잡음이 같다고 보면(σₑ = σᵤ, w 0.67) 정상 가동률은 74.3%, 재추정 NPV는 −42.1억원입니다.</b> 일시적 차이가 두 배라고 봐도(w 0.33) 79.5%, −19.9억원입니다. 재추정 NPV가 0이 되는 w는 0.05로 예시 재추정(0.06)과 거의 같습니다. '본전 근처'라는 지금의 결론은 부진이 거의 이어지지 않는다는 가정 하나에 기대고 있습니다.</li>
+        <li><b>보고서에는 재추정 가동률과 함께 그 신뢰도 w를 적어 두면 좋습니다.</b> 다음 해 실적이 나오면 k가 3이 되어 같은 σₑ에서도 w가 커지므로, 부진이 이어질 때 재추정을 얼마나 내려야 하는지가 식으로 정해집니다.</li>
+        <li><b>한계:</b> 램프업 부진이 설비·공정 문제(일시적)인지 수요 문제(지속)인지는 가동률 숫자만으로 가릴 수 없습니다. 주문 잔고나 고객 인증 일정 같은 다른 자료가 σₑ를 정하는 근거가 되어야 합니다. 1년차와 2년차의 잡음 크기가 같다는 것도 가정입니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산</summary><pre>from math import log, exp, sqrt
+p = dict(capex=300, years=10, taxlife=8, maint=1.5, salvage=10, capa=200, util=85, ramp1=50, ramp2=75,
+         asp=130, cr=2, uvc=58, fixed=34, wc=15, tax=24.2, rate=8)              # 승인 당시 가정(위 도구 예시)
+a = dict(capex=324, util=[38, 66], asp=[131.3, 129.3], uvc=[59.2, 59.7], fixed=[36, 33],   # 예시 실적 2년
+         fUtil=84, fCr=2, fUvc=59.7, fFixed=33)                                  # 남은 기간 재추정
+def npv(a):                                                                      # 실적 + 재추정 경로의 NPV
+    N, r, tx, cap, k = p["years"], p["rate"] / 100, p["tax"] / 100, a["capex"], len(a["util"])
+    v, wp = -cap, 0
+    for t in range(1, N + 1):
+        if t &lt;= k: u, asp, uvc, fx = a["util"][t - 1] / 100, a["asp"][t - 1], a["uvc"][t - 1], a["fixed"][t - 1]
+        else: u, asp, uvc, fx = min(a["fUtil"] / 100, 1), a["asp"][k - 1] * (1 - a["fCr"] / 100) ** (t - k), a["fUvc"], a["fFixed"]
+        units = p["capa"] * u; rev = units * asp / 100; dep = cap / p["taxlife"] if t &lt;= p["taxlife"] else 0
+        ebit = rev - units * uvc / 100 - fx - dep; wc = rev * p["wc"] / 100
+        f = ebit * (1 - tx) + dep - cap * p["maint"] / 100 - (wc - wp); wp = wc
+        if t == N:
+            book = max(cap - cap / p["taxlife"] * min(N, p["taxlife"]), 0); sv = cap * p["salvage"] / 100
+            f += sv - (sv - book) * tx + wc
+        v += f / (1 + r) ** t
+    return v
+y = [log(38 / 50), log(66 / 75)]; yb = sum(y) / len(y)          # ln(실적 ÷ 계획) = ln kᵤ + eₜ
+k, sU = len(y), 0.15
+w_imp = log(a["fUtil"] / p["util"]) / yb                         # 재추정 84%에 숨은 신뢰도
+print(round(yb, 4), round(w_imp, 3), round(sqrt(k * (1 / w_imp - 1)), 2))   # σₑ ÷ σᵤ
+for ratio in [None, 2, 1, 0]:                                    # σₑ = ratio · σᵤ → w = k ÷ (k + ratio²)
+    w = w_imp if ratio is None else k / (k + ratio ** 2)
+    u = p["util"] * exp(w * yb)
+    print(ratio, round(w, 3), round(u, 1), round(npv(dict(a, fUtil=u)), 2))</pre></details>
+
+      <h3><span class="xn">E2</span>이미 확정된 몫과 승인 NPV로 돌아가는 거리</h3>
+      <p class="xq">승인 NPV 41.7억원이 재추정에서 −0.4억원이 됐습니다. 이 중 얼마가 이미 지나간 일(투자비와 지난 2년)이라 되돌릴 수 없고, 얼마가 남은 기간 가정에 달려 있을까? 남은 기간에 무엇을 얼마나 바꾸면 승인 NPV로 돌아갈까?</p>
+      <div class="xeq">확정된 몫     = NPV(실적, 재추정 가정 = 승인 값) − NPV(승인)       (투자비 초과, 지난 2년 실적, 2년차 단가 수준)
+재추정 가정의 몫 = NPV(실적, 재추정) − NPV(실적, 재추정 가정 = 승인 값)
+돌아가는 값 xᵢ*:  NPV(실적, 재추정, xᵢ = xᵢ*) = NPV(승인)             (입력 하나만 움직여 이분법으로 풂)
+기울기 ∂NPV/∂xᵢ ≈ NPV(xᵢ + 0.5) − NPV(xᵢ − 0.5)                        (입력 1단위당)</div>
+      <div class="xstat" id="x-pr-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>승인 NPV에서 재추정 NPV까지</h4><span class="muted" style="font-size: 12px">확정된 몫 = 재추정 가정을 승인 당시 값으로 되돌려도 남는 차이</span></div><div class="fig-b"><div class="chart" id="x-pr-gap"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>계획 NPV로 돌아가는 데 필요한 변화</h4><span class="muted" style="font-size: 12px">남은 기간 가정 하나만 움직일 때</span></div><div class="fig-b"><div class="chart" id="x-pr-lev"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>차이 42.1억원 중 30.7억원은 이미 확정됐습니다.</b> 투자비 초과 24억원이 21.4억원(위 기여도의 투자비 몫)이고, 나머지 9.3억원은 지난 2년의 가동률·원가·단가 차이를 합친 것입니다. 남은 기간 재추정을 모두 승인 값으로 되돌려도 NPV는 11.0억원에 그칩니다. 남은 기간 가정이 움직일 수 있는 것은 11.4억원뿐입니다.</li>
+        <li><b>가장 값이 큰 입력은 단가 인하율입니다.</b> 인하율 1%p는 NPV 30.1억원으로 정상 가동률 1%p(4.3억원)의 7배입니다. 해마다 2%씩 낮아지는 단가를 0.6%로 막으면(1.4%p) 승인 NPV로 돌아갑니다. 가동률로는 84%에서 93.7%까지, 단위 변동비로는 11%를 낮춰야 하고, 고정비로는 34%를 줄여야 해서 현실적이지 않습니다.</li>
+        <li><b>한계:</b> 입력 하나만 움직인 거리라, 여러 가지를 함께 개선하면 각각 덜 움직여도 됩니다(가동률과 단가·원가는 곱으로 엮여 있어 효과가 정확히 더해지지는 않습니다). 할인율과 세율은 승인 당시 값을 그대로 씁니다. 회복 거리는 E1과 함께 봐야 합니다. 부진이 이어진다면(w가 크면) 출발점부터 더 낮습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre># 위 블록의 p, a, npv를 먼저 실행해 둔다
+def plan_npv():                                                  # 실적을 계획과 똑같이 넣으면 승인 NPV
+    path = dict(capex=p["capex"], util=[p["ramp1"], p["ramp2"]], asp=[p["asp"], p["asp"] * (1 - p["cr"] / 100)],
+                uvc=[p["uvc"]] * 2, fixed=[p["fixed"]] * 2, fUtil=p["util"], fCr=p["cr"], fUvc=p["uvc"], fFixed=p["fixed"])
+    return npv(path)
+plan, cur = plan_npv(), npv(a)
+back = npv(dict(a, fUtil=p["util"], fCr=p["cr"], fUvc=p["uvc"], fFixed=p["fixed"]))   # 재추정만 승인 값으로
+print(round(plan, 2), round(back - plan, 2), round(cur - back, 2), round(cur, 2))
+from scipy.optimize import brentq
+for key, lo, hi in [("fUtil", 0, 100), ("fCr", -20, 20), ("fUvc", 0, 130), ("fFixed", -50, 100)]:
+    g = npv(dict(a, **{key: a[key] + 0.5})) - npv(dict(a, **{key: a[key] - 0.5}))     # 입력 1단위당 NPV
+    need = brentq(lambda v: npv(dict(a, **{key: v})) - plan, lo, hi)                   # 계획 NPV가 되는 값
+    print(key, round(g, 3), round(need, 2))</pre></details>
+    </section>
   </div>
 </main>
 
@@ -204,6 +278,10 @@
 
 <script src="../assets/fin.js"></script>
 <script src="../assets/engines/post.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-post-review.js"></script>
 <script>
 (function () {
   "use strict";
