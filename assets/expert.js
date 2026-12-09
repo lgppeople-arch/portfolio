@@ -73,8 +73,8 @@
       const cx = X(p.x), cy = Y(p.y);
       F.svgEl("circle", { cx: cx, cy: cy, r: p.r || 4, fill: p.color || F.css("--input"), "fill-opacity": 0.8 }, svg);
       if (p.label && opt.labels !== false) {
-        const w = p.label.length * 10, b = { x: cx + 6, y: cy - 7, w: w, h: 13 };
-        if (!boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y) && b.x + w < W) { boxes.push(b); F.svgText(svg, b.x, cy + 4, p.label, { class: "lab", "font-size": 10.5 }); }
+        const w = p.label.length * 10, left = cx + 6 + w >= W, b = { x: left ? cx - 6 - w : cx + 6, y: cy - 7, w: w, h: 13 };   /* 오른쪽에 자리가 없으면 점 왼쪽에 */
+        if (!boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y) && b.x >= 0) { boxes.push(b); F.svgText(svg, left ? cx - 6 : b.x, cy + 4, p.label, Object.assign({ class: "lab", "font-size": 10.5 }, left ? { "text-anchor": "end" } : {})); }
       }
       const h = F.svgEl("circle", { class: "hit", cx: cx, cy: cy, r: 8 }, svg);
       F.wireHit(h, fr.plot, tip, () => ({ title: p.title || p.label || "", rows: p.rows || [[opt.xName || "x", fmt(p.x, 3)], [opt.yName || "y", fmt(p.y, 3)]] }));

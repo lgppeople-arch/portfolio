@@ -6,7 +6,7 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 272개)
+node assets/checks.js           # 계산 엔진 검산 (현재 273개)
 node scripts/check-site.js      # 사이트 구성 검사 (현재 26개)
 ```
 
@@ -28,11 +28,11 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 26개)
 
 - 각 리포트·분석의 맨 아래(출처 구역 뒤)에 `<section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">`를 둔다.
 - 분석마다 질문(`.xq`) → 수식(`.xeq`, 행렬 표기) → 숫자 요약(`.xstat`) → 그림 → 해석(`.xread`, 한계 포함) → 같은 계산의 Python 코드(`details.xcode`) 순서로 쓴다.
-- 계산은 `assets/engines/expert.js`(ExpertMath: 표준화·상관행렬·고유분해·주성분·기울기·회귀·VIF·중간점 분해·로그 분해·분산 분해·코사인 유사도·자기상관 주기·야코비·겹친 회귀 F 검정·섀플리 R²·FWL·잔고 다리 섀플리·물량·믹스·비율 분해·노이만 급수, 회귀는 `assets/stats.js` 사용), 그림은 `assets/expert.js`(Expert: heatmap·coefPlot·scatter·biplot·bars), 페이지별 스크립트는 `assets/expert-<이름>.js`.
+- 계산은 `assets/engines/expert.js`(ExpertMath: 표준화·상관행렬·고유분해·주성분·기울기·회귀·VIF·중간점 분해·로그 분해·분산 분해·코사인 유사도·자기상관 주기·야코비·겹친 회귀 F 검정·섀플리 R²·FWL·잔고 다리 섀플리·물량·믹스·비율 분해·노이만 급수·영향점(지렛값·쿡의 거리)·관리도 평균 런 길이, 회귀는 `assets/stats.js` 사용), 그림은 `assets/expert.js`(Expert: heatmap·coefPlot·scatter·biplot·bars), 페이지별 스크립트는 `assets/expert-<이름>.js`.
 - 스타일은 `assets/site.css`의 Expert 블록(리포트·도구 공용, 도구 페이지용 그림 틀 포함). 페이지에 `stats.js` → `engines/expert.js` → `expert.js` 순서로 싣는다.
 - 해석 문구는 그림을 렌더링해 실제 모양을 확인한 뒤 쓴다(확인 없이 쓴 해석이 틀린 적이 있음).
-- 넣은 곳: semi-cos(태그 주성분, 이익률 회귀·잔차), mem-scenario(상관·촐레스키·고유값, 기울기 벡터와 선형 근사), equip-cos(지표 상관·주성분 바이플롯, 영업 레버리지 회귀), samsung(부문 이익 중간점 분해, 비용 회귀와 구조 변화, ROE 로그 분해), sectors(자산 구성 코사인 유사도·주성분, ROE 로그 분산 분해), semi-cycle(자기상관 주기와 시차 회귀·지속도, 탄력성 야코비와 고유분해), parts-map(수익성 가중치 몬테카를로 순위 안정성, 역량 인접성 행렬 겹침과 A p), equip-map(평가 점수 상관·주성분, 참여 행렬로 본 업체 노출과 겹침), trade-lead(여섯 계열 상관·주성분, 그레인저 인과 F 검정), capex-panel(프리시-워-러벨 부분 회귀·VIF, R² 섀플리 분해), mna-screen(일곱 지표 상관·고윳값 참여비, 지분과 EV/EBIT 부분 회귀), ma-case(합병비율 가치 이전 야코비, 수주잔고 다리 섀플리 분해), reading(전력 전망 로그 경로와 두 배 기간, 6,000억 달러 질문의 탄력성), fsa(세 재무제표 모형의 동인 탄력성 야코비, ROE 듀폰 로그 분해), kpi-tree(샤플리 값의 중간점 기울기 근사, 말단 지표 상호작용 행렬), plan-risk(델타 방법 분산·오일러 기여, 하위 5% 경로의 평균 충격), budget-opt(배낭의 LP 완화·쌍대 가격, 예산별 최적 조합의 비단조성), pl-report(물량·믹스·비율 분해, 추정 방식 이동 원점 백테스트), mgmt-kit(상호배부의 노이만 급수와 순이전 항등식, 경제적 주문량 비용 곡선의 평평함).
-- 남은 곳: 도구 페이지 12곳(메뉴 순서로 cost-stats부터).
+- 넣은 곳: semi-cos(태그 주성분, 이익률 회귀·잔차), mem-scenario(상관·촐레스키·고유값, 기울기 벡터와 선형 근사), equip-cos(지표 상관·주성분 바이플롯, 영업 레버리지 회귀), samsung(부문 이익 중간점 분해, 비용 회귀와 구조 변화, ROE 로그 분해), sectors(자산 구성 코사인 유사도·주성분, ROE 로그 분산 분해), semi-cycle(자기상관 주기와 시차 회귀·지속도, 탄력성 야코비와 고유분해), parts-map(수익성 가중치 몬테카를로 순위 안정성, 역량 인접성 행렬 겹침과 A p), equip-map(평가 점수 상관·주성분, 참여 행렬로 본 업체 노출과 겹침), trade-lead(여섯 계열 상관·주성분, 그레인저 인과 F 검정), capex-panel(프리시-워-러벨 부분 회귀·VIF, R² 섀플리 분해), mna-screen(일곱 지표 상관·고윳값 참여비, 지분과 EV/EBIT 부분 회귀), ma-case(합병비율 가치 이전 야코비, 수주잔고 다리 섀플리 분해), reading(전력 전망 로그 경로와 두 배 기간, 6,000억 달러 질문의 탄력성), fsa(세 재무제표 모형의 동인 탄력성 야코비, ROE 듀폰 로그 분해), kpi-tree(샤플리 값의 중간점 기울기 근사, 말단 지표 상호작용 행렬), plan-risk(델타 방법 분산·오일러 기여, 하위 5% 경로의 평균 충격), budget-opt(배낭의 LP 완화·쌍대 가격, 예산별 최적 조합의 비단조성), pl-report(물량·믹스·비율 분해, 추정 방식 이동 원점 백테스트), mgmt-kit(상호배부의 노이만 급수와 순이전 항등식, 경제적 주문량 비용 곡선의 평평함), cost-stats(원가 회귀의 지렛값·쿡의 거리와 증설 구조 변화, 슈하트 대 EWMA 평균 런 길이).
+- 남은 곳: 도구 페이지 11곳(메뉴 순서로 mbo-kpi부터).
 
 ## 최근 변경: 메모리 사이클 시나리오 가치평가 v2.3 (2026-11-27)
 

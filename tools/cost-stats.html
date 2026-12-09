@@ -204,6 +204,74 @@
         <li><b>정비 효과</b>: 정비 전후 불량 수를 합쳐 두 비율 z검정(합동 비율)을 하고, 차이의 95% 신뢰구간(비합동)에 최근 12개월 연환산 생산량과 불량 1개당 폐기비용을 곱해 연간 절감액 구간을 냅니다. 관리도에서 정비 뒤 아래쪽 이탈이 이어지면 좋은 쪽의 특수 원인이므로, 그 기간으로 기준선을 다시 정합니다.</li>
       </ul>
     </div>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>위 도구의 두 계산을 한 걸음 더 갑니다. 원가 회귀에서 어느 달이 기울기를 끌고 가는지 영향점 진단으로 재고, p 관리도와 EWMA가 불량률 변화를 평균 몇 달 만에 잡는지 평균 런 길이로 비교합니다. 숫자는 CSV를 바꾸기 전 예시 데이터(2024.01~2026.10, 34개월) 기준이고, 이 페이지가 <code>assets/engines/costs.js</code>로 계산하는 값과 같은 데이터를 씁니다.</p>
+
+      <h3><span class="xn">E1</span>어느 달이 변동비 추정을 끌고 가나: 지렛값과 쿡의 거리</h3>
+      <p class="xq">고저점법은 생산량이 가장 많은 달과 적은 달 두 점만 씁니다. 그 두 달은 회귀에서도 특별한 달일까? 그리고 한 달 한 달의 영향과 증설이라는 구조 변화의 영향은 어느 쪽이 클까?</p>
+      <div class="xeq">원가 = a + b · 생산량 + e,   X = [1  생산량],   H = X (XᵀX)⁻¹ Xᵀ
+지렛값 hᵢ = Hᵢᵢ = 1/n + (xᵢ − x̄)² ÷ Σ(x − x̄)²                  (생산량이 평균에서 먼 달일수록 큼)
+쿡의 거리 Dᵢ = eᵢ² hᵢ ÷ (p s² (1 − hᵢ)²)                       (i번째 달을 뺄 때 적합값 전체가 움직이는 정도, 기준 4/n)
+고저점법 기울기의 분산 = 2σ² ÷ (x고 − x저)²,  회귀 = σ² ÷ Σ(x − x̄)²     (같은 체제 안에서)</div>
+      <div class="xstat" id="x-cs-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>34개월의 지렛값과 쿡의 거리</h4><span class="muted" style="font-size: 12px"><b style="color: var(--input)">●</b> 증설 전 <b style="color: var(--accent)">●</b> 증설 후 · 큰 점 = 고저점법이 쓴 두 달</span></div><div class="fig-b"><div class="chart" id="x-cs-inf"><div class="plot-host"></div></div></div></div>
+      <div class="fig"><div class="fig-h"><h4>단위당 변동비 추정: 방법과 기간</h4><span class="muted" style="font-size: 12px">억원/만 개, 판매단가 0.9</span></div><div class="fig-b"><div class="chart" id="x-cs-slope"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>고저점법의 두 달은 회귀에서도 지렛값이 가장 큰 축입니다.</b> 2026.07(지렛값 0.128, 1위)과 2024.01(0.106, 3위)입니다. 생산량이 극단인 달은 원래 기울기를 많이 움직일 수 있는 자리라, 그 두 달의 잡음이 고저점법에는 그대로 들어갑니다. 같은 체제 안에서 고저점법 기울기의 표준오차는 회귀의 1.7~2.0배입니다.</li>
+        <li><b>그래도 한 달이 기울기를 좌우하지는 않습니다.</b> 쿡의 거리가 기준(4/34 = 0.12)을 넘는 달은 2026.07(0.23)과 2025.12(0.13) 두 달뿐이고, 어느 한 달을 빼도 기울기는 0.514에서 최대 0.524로 0.01만 움직입니다.</li>
+        <li><b>기울기를 끌고 가는 것은 증설이라는 한 덩어리입니다.</b> 증설 후 16개월을 빼면 기울기가 0.514에서 0.447로 내려가고, 증설 후만 보면 0.337입니다. 전체 한 직선의 기울기는 두 체제 어느 쪽보다도 큽니다. 증설로 고정비가 오른 시점에 생산량도 함께 늘어, 고정비 증가분이 변동비처럼 보이기 때문입니다. 한 점씩 보는 진단으로는 이런 구조 변화가 보이지 않으므로, 위의 Chow 검정과 전후 구분 회귀가 필요합니다.</li>
+        <li><b>한계:</b> 쿡의 거리는 한 번에 한 달을 빼는 진단이라 여러 달이 함께 움직이는 영향(증설, 계절)은 놓칩니다. 증설 후 16개월은 표본이 작아 기울기의 95% 구간이 넓습니다(표준오차 0.036).</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 예시 데이터 34개월(2024.01~2026.10): 생산량(만 개), 제조원가(억원). 앞 18개월 = 증설 전
+x = np.array([69.4,73,78.8,87.8,90,84.2,94.4,85.1,89.5,87.1,71.1,73.6,73,73.2,76.7,82.9,92.4,93.3,
+              113.4,110.9,103.9,100.2,98.2,101.5,104,101.5,112.8,110,120.9,118.2,123.7,111.4,115.4,101.8])
+y = np.array([68.03,67.68,70.8,74.35,78.8,73.76,78.46,74.32,75.49,74.23,68.42,69.12,69.82,69.21,69.46,72.18,78.52,77.55,
+              89.24,89.05,86.92,85.25,82.8,87.35,86.94,83.68,87.39,88.91,91.57,90.93,92.18,88.79,90.95,83.98])
+k = 18
+def influence(x, y):
+    X = np.column_stack([np.ones_like(x), x]); n, p = X.shape
+    XtXi = np.linalg.inv(X.T @ X); b = XtXi @ X.T @ y; e = y - X @ b
+    h = np.einsum("ij,jk,ik->i", X, XtXi, X); s2 = e @ e / (n - p)
+    return b, h, e**2 * h / (p * s2 * (1 - h)**2)
+hl_ratio = lambda v: np.sqrt(2 * ((v - v.mean())**2).sum()) / (v.max() - v.min())   # 고저점법 표준오차 ÷ 회귀 표준오차
+b, h, D = influence(x, y)
+print(round(b[1], 3), h.argsort()[::-1][:3], np.round(h[[30, 0]], 3), D.argmax(), round(D.max(), 3), round(4 / len(x), 3))
+loo = [np.polyfit(np.delete(x, i), np.delete(y, i), 1)[0] for i in range(len(x))]
+print(round(max(loo, key=lambda v: abs(v - b[1])), 3))
+print(round(influence(x[:k], y[:k])[0][1], 3), round(influence(x[k:], y[k:])[0][1], 3), round(hl_ratio(x[:k]), 1), round(hl_ratio(x[k:]), 1))</pre></details>
+
+      <h3><span class="xn">E2</span>관리도는 평균 몇 달 만에 알려 주나: 평균 런 길이</h3>
+      <p class="xq">EWMA가 작은 지속 변화를 먼저 잡는다고 적었습니다. 불량률이 1σ만큼 올라 그대로 머문다면 p 관리도의 3σ 선과 EWMA는 각각 평균 몇 달 뒤에 신호를 낼까? 아무 변화가 없을 때 잘못된 신호는 몇 달에 한 번일까?</p>
+      <div class="xeq">zₜ = (pₜ − p̄) ÷ √(p̄(1 − p̄) ÷ nₜ),   변화 뒤 zₜ ~ N(δ, 1)
+슈하트: ARL(δ) = 1 ÷ P(|zₜ| &gt; 3)
+EWMA: Eₜ = λ zₜ + (1 − λ) Eₜ₋₁,  한계 ±L √(λ ÷ (2 − λ))   (정상 상태)
+       한계 안을 m = 151칸으로 나눈 전이행렬 Q:  ARL = (I − Q)⁻¹ 1 의 가운데 칸      (브룩-에번스 마르코프 연쇄)</div>
+      <div class="xstat" id="x-cs-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>변화 크기별 평균 런 길이</h4><span class="muted" style="font-size: 12px">월 1회 판정, 값 = 평균 몇 달 뒤 첫 신호(작을수록 빠름, '변화 없음'은 클수록 좋음)</span></div><div class="fig-b"><div class="chart" id="x-cs-arl"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>1σ 변화에서 EWMA가 네 배 빠릅니다.</b> 이 데이터의 1σ는 불량률 0.28%p(평균 1.94%에서 2.22%로)입니다. 이만큼 올라 머물면 3σ 선만 보는 관리도는 평균 43.9개월 뒤에야 신호를 내지만, 이 페이지의 EWMA(λ 0.2, L 3)는 10.8개월이면 냅니다. 그러면서 잘못된 신호는 오히려 드뭅니다(370개월 대 559개월에 한 번).</li>
+        <li><b>실제 데이터에서도 그랬습니다.</b> 2025.02부터 다섯 달 동안 z가 1.3~1.9로 3σ 선 아래에 머물러 규칙 1은 한 번도 울리지 않았지만, EWMA는 넷째 달인 2025.05에 신호를 냈습니다. 넬슨 규칙 6(5개월 중 4개월이 1σ 밖)도 같은 달에 잡았는데, 규칙을 여럿 더하면 빨라지는 만큼 잘못된 신호도 늘어납니다.</li>
+        <li><b>λ는 잡고 싶은 변화의 크기로 고릅니다.</b> 잘못된 신호 간격을 330~560개월로 맞춘 다섯 가지 가운데 λ 0.05는 0.5σ 변화를 가장 빨리(28.8개월) 잡지만 3σ 같은 큰 충격에는 3.5개월이 걸려, 2.0개월이면 잡는 슈하트보다 느립니다. 큰 충격은 3σ 선, 작은 지속 변화는 EWMA로 나눠 맡기는 것이 두 관리도를 함께 쓰는 이유입니다.</li>
+        <li><b>한계:</b> 변화 뒤 z가 정규분포를 따르고 달마다 독립이라고 봤습니다. 실제 한계선은 검사 수와 초기 몇 달의 EWMA 폭에 따라 달라지고, 기준 기간에서 p̄를 추정한 오차도 ARL을 바꿉니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre>import numpy as np
+from scipy.stats import norm
+def shewhart_arl(d, L=3.0):
+    return 1 / (norm.cdf(-L - d) + norm.sf(L - d))
+def ewma_arl(lam, L, d, m=151):                        # 브룩-에번스: 한계 안을 m칸으로 나눈 마르코프 연쇄
+    h = L * np.sqrt(lam / (2 - lam)); w = 2 * h / m; c = -h + (np.arange(m) + 0.5) * w
+    lo = (c[None, :] - w / 2 - (1 - lam) * c[:, None]) / lam - d
+    hi = (c[None, :] + w / 2 - (1 - lam) * c[:, None]) / lam - d
+    Q = norm.cdf(hi) - norm.cdf(lo)
+    return np.linalg.solve(np.eye(m) - Q, np.ones(m))[m // 2]
+for name, f in [("슈하트 3σ", lambda d: shewhart_arl(d)), ("EWMA 0.2·3", lambda d: ewma_arl(0.2, 3, d)),
+                ("EWMA 0.2·2.86", lambda d: ewma_arl(0.2, 2.86, d)), ("EWMA 0.05·2.615", lambda d: ewma_arl(0.05, 2.615, d)),
+                ("EWMA 0.4·2.92", lambda d: ewma_arl(0.4, 2.92, d))]:
+    print(name, [round(float(f(d)), 1) for d in (0, 0.5, 1, 1.5, 2, 3)])</pre></details>
+    </section>
   </div>
 </main>
 
@@ -413,5 +481,8 @@
   F.onRedraw(render);
 })();
 </script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-cost-stats.js"></script>
 </body>
 </html>
