@@ -68,6 +68,14 @@ pages.forEach((p) => {
   });
 });
 add("링크", "사이트 안 링크와 #위치가 모두 실제로 있다", dead.length === 0, dead.slice(0, 6).join(" | "));
+/* 옛 주소(안내 페이지)는 남겨 두되 새로 가리키지 않는다: href뿐 아니라 스크립트 안의 "이름.html" 문자열까지 본다 */
+const assetJs = fs.readdirSync(path.join(root, "assets")).filter((f) => f.endsWith(".js")).map((f) => "assets/" + f);
+const toOld = [];
+pages.concat(assetJs).forEach((p) => {
+  const s = src[p] || read(p);
+  movedFiles.forEach((m) => { if (new RegExp('["\'/]' + m.replace(".", "\\.") + '(?:[#?"\'])').test(s)) toOld.push(p + " → " + m); });
+});
+add("링크", "옛 주소(합친 페이지의 안내 페이지)를 가리키는 링크·스크립트 문자열이 없다", toOld.length === 0, toOld.slice(0, 6).join(" | "));
 const abs404 = (src["404.html"].match(/(?:href|src)="(\/portfolio\/[^"#?]*)/g) || []).map((m) => m.replace(/^(?:href|src)="\/portfolio\//, "")).filter((f) => f && !has(f.endsWith("/") ? f + "index.html" : f));
 add("링크", "404 화면의 링크와 스타일 파일이 실제로 있다", abs404.length === 0, abs404.join(", "));
 

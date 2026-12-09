@@ -36,7 +36,7 @@
     X.bars($("x-mb-var"), [["본부 차이", shDiv], ["같은 본부 안 평가자 차이(생산 B·C)", shRater], ["팀 사이 나머지", 1 - nf.r2u]], { label: "점수 분산의 몫", f: (v) => (v * 100).toFixed(1) + "%" });
     X.bars($("x-mb-grad"), K.map((r) => [r.org.slice(0, 2) + " · " + r.k.name, r.gain]), { label: "하한~목표 폭의 10%만큼 좋아질 때 총점 변화(점)", f: (v) => v.toFixed(2) });
   }
-  $("x-mb-e1-stat").innerHTML = "<span>점수 분산 <b>" + sst.toFixed(0) + "</b> = 본부 <b>" + (shDiv * 100).toFixed(1) + "%</b> + 같은 본부 안 평가자 <b>" + (shRater * 100).toFixed(1) + "%</b> + 나머지 " + ((1 - nf.r2u) * 100).toFixed(1) + "%</span><span>평가자 효과 F 검정(본부 통제) <b>F " + nf.F.toFixed(2) + " · p " + nf.p.toFixed(3) + "</b></span><span>등급이 바뀐 팀 <b>" + d.changed + "</b> / " + d.n + " · 옮겨 간 인센티브 <b>" + moved.toFixed(2) + "억</b> / " + x.pool + "억</span>";
+  $("x-mb-e1-stat").innerHTML = "<span>점수 제곱합 <b>" + sst.toFixed(0) + "</b>(분산 " + (sst / (y.length - 1)).toFixed(1) + ") = 본부 <b>" + (shDiv * 100).toFixed(1) + "%</b> + 같은 본부 안 평가자 <b>" + (shRater * 100).toFixed(1) + "%</b> + 나머지 " + ((1 - nf.r2u) * 100).toFixed(1) + "%</span><span>평가자 효과 F 검정(본부 통제) <b>F " + nf.F.toFixed(2) + " · p " + nf.p.toFixed(3) + "</b></span><span>등급이 바뀐 팀 <b>" + d.changed + "</b> / " + d.n + " · 옮겨 간 인센티브 <b>" + moved.toFixed(2) + "억</b> / " + x.pool + "억</span>";
   $("x-mb-e2-stat").innerHTML = ev.orgs.map((g) => { const nx = up.find((q) => q.min > g.total); return "<span>" + g.name + " <b>" + g.total.toFixed(1) + " " + g.grade + "</b>" + (nx ? " → " + nx.g + "까지 " + (nx.min - g.total).toFixed(1) + "점" : "") + "</span>"; }).join("") + "<span>지표 하나로 다음 등급에 닿는 경우 <b>" + reach.length + "</b> / " + K.length + "개</span>";
   draw(); F.onRedraw(draw);
 })();
