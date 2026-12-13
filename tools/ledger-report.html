@@ -156,6 +156,38 @@
       </div>
     </section>
 
+    <section class="card" id="s4" aria-labelledby="h4t">
+      <h2 id="h4t"><span class="no">4</span>원가 행태: 고정비·변동비 회귀와 구조 변화 <span class="hint" id="s4-hint"></span></h2>
+      <div class="memo"><span class="label">읽은 것</span><p id="cb-memo"></p></div>
+      <div class="grid2">
+        <div><div class="chart" id="c-cb"><div class="plot-host"></div></div></div>
+        <div>
+          <div class="scroll" style="border: 0"><table class="t" id="t-cb"></table></div>
+          <div class="scroll" style="border: 0; margin-top: 12px"><table class="t" id="t-chow"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="s5" aria-labelledby="h5t">
+      <h2 id="h5t"><span class="no">5</span>거래처 수익성과 집중도 <span class="hint" id="s5-hint"></span></h2>
+      <div class="memo"><span class="label">읽은 것</span><p id="cu-memo"></p></div>
+      <div class="grid2">
+        <div><div class="chart" id="c-whale"><div class="plot-host"></div></div></div>
+        <div class="scroll" style="border: 0"><table class="t" id="t-cu"></table></div>
+      </div>
+    </section>
+
+    <section class="card" id="s6" aria-labelledby="h6t">
+      <h2 id="h6t"><span class="no">6</span>운전자본: 회전일·채권 연령·회수 지연 <span class="hint" id="s6-hint"></span></h2>
+      <div class="memo"><span class="label">읽은 것</span><p id="wc-memo"></p></div>
+      <div class="grid2">
+        <div class="scroll" style="border: 0"><table class="t" id="t-wc"></table></div>
+        <div class="scroll" style="border: 0"><table class="t" id="t-age"></table></div>
+      </div>
+      <h3 class="sub">거래처별 금액 가중 회수일 (매출채권이 생긴 날부터 지워진 날까지)</h3>
+      <div class="scroll" style="border: 0"><table class="t" id="t-col"></table></div>
+    </section>
+
     <div style="display: grid; gap: 14px; margin-top: 20px">
       <details class="fs">
         <summary>넣을 수 있는 파일 형식 <span class="sum-note">CSV · zip</span></summary>
@@ -175,6 +207,9 @@
         <li>ROE = 순이익 ÷ 기말 자본 = 순이익률 × 자산회전율(매출 ÷ 기말 자산) × 레버리지(기말 자산 ÷ 기말 자본). 두 해의 비율을 로그로 나누면 세 몫의 합이 ROE 로그 변화와 정확히 같습니다(<a href="fsa.html">재무제표 분석 프레임워크</a>의 Expert와 같은 방법). 순이익이 음수인 해가 끼면 나누지 않습니다.</li>
         <li>물량·믹스·가격·원가: 두 해 모두 수량이 있는 제품으로 물량 = 총수량 변화 × 전년 평균 단위이익, 믹스 = 올해 총수량 × (수량 비중 변화 × 전년 단위이익의 합), 가격 = 올해 수량 × 단가 변화, 원가 = −올해 수량 × 단위원가 변화. 한 해에만 있는 제품은 신규·단종, 수량이 없는 매출(용역, 제품은 있지만 수량이 없는 취소·선계상·할인 행)은 '수량 없는 매출·조정'으로 따로 둡니다. 모두 더하면 매출총이익 변화와 같습니다(<a href="pl-report.html">월 손익 보고</a>의 물량·믹스·비율 분해와 같은 틀).</li>
         <li>벤포드: 자동 대체 전표(원가대체·제품완성·매출원가·감가상각·자재출고·기초·결산마감)를 뺀 행의 금액 가운데 1만 원 이상의 첫자리 분포를 log₁₀(1 + 1/d)와 비교합니다. 표본이 크면 카이제곱 p값은 작은 차이에도 0에 가까워지므로 니그리니(Nigrini)의 평균절대편차(MAD) 기준(0.006 미만 가까운 일치, 0.012 미만 수용, 0.015 미만 경계)으로 판정합니다.</li>
+        <li>원가 행태: 월별 영업비용(매출원가 + 판관비) = a + b × 월 매출을 최소제곱으로 맞춥니다. a는 매출이 없어도 나가는 월 고정비, b는 매출 1원당 변동비입니다. 쿡의 거리가 4/n을 넘는 달은 회귀선을 혼자 움직이는 달로 표시합니다. 구조 변화는 해마다 1월을 경계로 Chow F 검정을 하고, 경계를 여러 개 본 만큼 p값에 경계 수를 곱합니다(본페로니). 더빈-왓슨이 2보다 많이 작으면 잔차가 달마다 이어져 t값이 과장됩니다(<a href="cost-stats.html">원가 행태·불량 관리도</a>와 같은 방법).</li>
+        <li>거래처 매출총이익 = 매출 − 판매 수량 × 그해 그 제품의 평균 단위원가. 원가를 거래처별로 따로 기록하지 않으므로 같은 제품이면 원가가 같다고 둡니다. 수량 없는 매출 행(선계상·할인·취소)은 원가 0으로 들어가므로 따로 표시합니다. 집중도 HHI = Σ(매출 몫)², 0.15를 넘으면 집중, 0.25를 넘으면 높은 집중으로 읽습니다. 고래 곡선은 이익률이 높은 거래처부터 이익을 쌓은 선이고, 100%를 넘는 꼭대기는 뒤쪽 거래처가 이익을 깎는다는 뜻입니다. 거래처 코드가 법인 코드와 같으면 계열사입니다.</li>
+        <li>회전일은 연말 잔액 기준입니다: 매출채권 회전일 = 매출채권 ÷ 매출 × 365, 재고 = 재고자산 ÷ 매출원가 × 365, 매입채무 = 매입채무 ÷ 매출원가 × 365, 현금전환주기 = 앞 둘의 합 − 매입채무 회전일. 채권 연령과 회수일은 매출채권 계정의 차변을 청구, 대변을 회수로 보고 거래처마다 먼저 생긴 청구부터 지웁니다(선입선출). 외화환산 같은 결산조정 행은 빼므로 연령표 합계가 재무상태표 잔액과 조금 다를 수 있습니다. 첫해 기초 잔액은 기초 전표 날짜에 생긴 것으로 봅니다.</li>
         <li>휴일은 토·일과 양력 고정 공휴일입니다(음력 공휴일 제외). 월말 자동 전표는 달력상 말일에 찍히므로 휴일 전표가 많아도 이상이 아닐 수 있어 유형별로 나눠 봅니다.</li>
       </ul>
     </div>

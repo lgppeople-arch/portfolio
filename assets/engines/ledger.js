@@ -446,6 +446,120 @@
     return out;
   }
 
+  /* ---------------------------------------------------------------- 4. 원가 행태: 월 영업비용 = a + b·매출 */
+  /* 매출과 영업비용(매출원가 + 판관비)을 월별로 모아 단순회귀. a는 월 고정비, b는 변동비율.
+     영향점: 지렛값 hᵢ = 1/n + (xᵢ − x̄)²/Sxx, 쿡의 거리 Dᵢ = eᵢ² hᵢ / (2 s² (1 − hᵢ)²) (> 4/n이면 표시).
+     구조 변화: 각 해 1월을 경계로 Chow F 검정, 여러 경계를 본 만큼 p값에 본페로니 보정(× 경계 수). */
+  function monthly(lines, ent) {
+    const m = new Map();
+    lines.forEach((l) => {
+      if (isClosing(l) || !l.k || !l.k.is || (ent !== "합산" && l.ent !== ent)) return;
+      const key = l.y * 100 + l.m, o = m.get(key) || m.set(key, { y: l.y, m: l.m, rev: 0, cogs: 0, sga: 0 }).get(key);
+      if (l.k.is === "rev") o.rev += l.cr - l.dr;
+      else if (l.k.is === "cogs") o.cogs += l.dr - l.cr;
+      else if (l.k.is === "sga") o.sga += l.dr - l.cr;
+    });
+    return Array.from(m.keys()).sort((a, b) => a - b).map((k) => m.get(k));
+  }
+  function costBehavior(lines, ent) {
+    const ms = monthly(lines, ent).filter((o) => o.rev !== 0 || o.cogs !== 0 || o.sga !== 0);
+    if (ms.length < 12 || !Stats) return null;
+    const x = ms.map((o) => o.rev), y = ms.map((o) => o.cogs + o.sga), n = x.length;
+    const r = Stats.linreg(x, y), mx = Stats.mean(x), sxx = x.reduce((s, v) => s + (v - mx) * (v - mx), 0), s2 = r.se * r.se;
+    const pts = ms.map((o, i) => {
+      const h = 1 / n + (x[i] - mx) * (x[i] - mx) / sxx, e = r.resid[i];
+      return { y: o.y, m: o.m, rev: x[i], cost: y[i], fit: r.fit[i], resid: e, h: h, cook: e * e * h / (2 * s2 * (1 - h) * (1 - h)) };
+    });
+    const breaks = [];
+    ms.forEach((o, i) => { if (o.m === 1 && i >= 6 && n - i >= 6) breaks.push(i); });
+    const tests = breaks.map((k) => {
+      const c = Stats.chow(x, y, k), a = Stats.linreg(x.slice(0, k), y.slice(0, k)), b = Stats.linreg(x.slice(k), y.slice(k));
+      return { at: ms[k].y, f: c.f, p: c.p, pAdj: Math.min(1, c.p * breaks.length), before: { a: a.a, b: a.b }, after: { a: b.a, b: b.b } };
+    });
+    const best = tests.slice().sort((p, q) => q.f - p.f)[0] || null;
+    return { n: n, a: r.a, b: r.b, r2: r.r2, se: r.se, seB: r.seB, pts: pts, tests: tests, best: best, cookCut: 4 / n,
+             dw: Stats.durbinWatson ? Stats.durbinWatson(r.resid) : NaN };
+  }
+
+  /* ---------------------------------------------------------------- 5. 거래처 수익성·집중도 */
+  /* 거래처 매출총이익 = 매출 − Σ 수량 × 그해 그 제품의 평균 단위원가(제품 매출원가 ÷ 판매수량).
+     수량 없는 매출 행은 원가 0으로 두고 따로 센다. 집중도는 HHI = Σ 몫², 고래 곡선은 이익률 높은 거래처부터 쌓은 누적 이익. */
+  function customers(lines, cube, ent, y) {
+    const cu = (cube[ent] || {})[y] || {}, unit = {};
+    Object.keys(cu).forEach((p) => { unit[p] = cu[p].q > 0 ? cu[p].cogs / cu[p].q : 0; });
+    const by = new Map();
+    lines.forEach((l) => {
+      if (l.ent !== ent || l.y !== y || isClosing(l) || !l.k || l.k.is !== "rev") return;
+      const key = l.partner || "(거래처 없음)", o = by.get(key) || by.set(key, { partner: key, rev: 0, cost: 0, noQtyRev: 0, prods: new Set() }).get(key);
+      const amt = l.cr - l.dr;
+      o.rev += amt;
+      if (l.prod) o.prods.add(l.prod);
+      if (l.prod && l.qty && unit[l.prod] != null) o.cost += (amt >= 0 ? 1 : -1) * Math.abs(l.qty) * unit[l.prod];
+      else o.noQtyRev += amt;
+    });
+    const rows = Array.from(by.values()).map((o) => ({ partner: o.partner, rev: o.rev, cost: o.cost, gp: o.rev - o.cost, gm: o.rev ? (o.rev - o.cost) / o.rev : NaN, noQtyRev: o.noQtyRev, prods: Array.from(o.prods).sort() }))
+      .filter((o) => Math.abs(o.rev) > 0.5).sort((a, b) => b.rev - a.rev);
+    const tot = rows.reduce((s, o) => s + o.rev, 0), gpTot = rows.reduce((s, o) => s + o.gp, 0);
+    const shares = rows.map((o) => Math.max(o.rev, 0) / (tot || 1));
+    const hhi = shares.reduce((s, v) => s + v * v, 0);
+    const whale = rows.slice().sort((a, b) => b.gm - a.gm), cum = [];
+    let c = 0;
+    whale.forEach((o) => { c += o.gp; cum.push({ partner: o.partner, cum: c, share: gpTot ? c / gpTot : NaN }); });
+    const peak = cum.reduce((a, o) => (o.cum > a.cum ? o : a), { cum: -Infinity });
+    return { rows: rows, total: tot, gp: gpTot, hhi: hhi, top: rows.slice(0, 5).reduce((s, o) => s + o.rev, 0) / (tot || 1), whale: cum, peak: peak };
+  }
+
+  /* ---------------------------------------------------------------- 6. 운전자본: 회전일과 채권 연령 */
+  /* 회전일(연말 잔액 기준): 매출채권 ÷ 매출 × 365, 재고 ÷ 매출원가 × 365, 매입채무 ÷ 매출원가 × 365, 현금전환주기 = 앞 둘 − 매입채무.
+     채권 연령: 매출채권 계정의 차변을 청구, 대변을 회수로 보고 거래처별 먼저 생긴 청구부터 지운다(FIFO).
+     결산조정(외화환산 등)·결산 마감 행은 빼고, 지운 금액 × 경과일로 거래처·연도별 금액 가중 회수일을 낸다. */
+  function workingCapital(lines, R, ent) {
+    const rows = R.years.map((y) => {
+      const I = R.IS[ent][y], L = R.BS[ent][y].line;
+      const ar = L["매출채권"] || 0, inv = L["재고자산"] || 0, ap = L["매입채무"] || 0;
+      const dso = I.rev ? ar / I.rev * 365 : NaN, dio = I.cogs ? inv / I.cogs * 365 : NaN, dpo = I.cogs ? ap / I.cogs * 365 : NaN;
+      return { y: y, ar: ar, inv: inv, ap: ap, dso: dso, dio: dio, dpo: dpo, ccc: dso + dio - dpo };
+    });
+    const ents = ent === "합산" ? R.ents : [ent], open = new Map(), col = new Map(), aging = {};
+    const BK = [30, 60, 90, 120];
+    const ages = (asOf) => {
+      const t = Date.parse(asOf), b = [0, 0, 0, 0, 0];
+      open.forEach((q) => q.forEach((it) => { const d = (t - it.t) / 864e5, k = BK.findIndex((v) => d <= v); b[k < 0 ? 4 : k] += it.amt; }));
+      return b;
+    };
+    const ar = lines.filter((l) => ents.indexOf(l.ent) >= 0 && l.k && l.k.line === "매출채권" && !isClosing(l) && l.typ !== "결산조정")
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (b.dr - b.cr) - (a.dr - a.cr)));
+    let yr = ar.length ? ar[0].y : 0;
+    ar.forEach((l) => {
+      while (l.y > yr) { aging[yr] = ages(yr + "-12-31"); yr++; }
+      const key = l.ent + "|" + (l.partner || "(없음)"), q = open.get(key) || open.set(key, []).get(key), t = Date.parse(l.date);
+      if (l.dr > 0) q.push({ t: t, amt: l.dr });
+      let rest = l.cr;
+      while (rest > 0.5 && q.length) {
+        const it = q[0], use = Math.min(it.amt, rest), days = (t - it.t) / 864e5;
+        const ck = key + "|" + l.y, c = col.get(ck) || col.set(ck, { ent: l.ent, partner: l.partner || "(없음)", y: l.y, amt: 0, wd: 0 }).get(ck);
+        c.amt += use; c.wd += use * days;
+        it.amt -= use; rest -= use;
+        if (it.amt <= 0.5) q.shift();
+      }
+    });
+    if (ar.length) aging[yr] = ages(yr + "-12-31");
+    const days = {};
+    col.forEach((c) => { const k = c.ent + "|" + c.partner; (days[k] = days[k] || { ent: c.ent, partner: c.partner, by: {} }).by[c.y] = { amt: c.amt, days: c.wd / c.amt }; });
+    const cust = Object.values(days).sort((a, b) => {
+      const s = (o) => Object.values(o.by).reduce((t, v) => t + v.amt, 0);
+      return s(b) - s(a);
+    });
+    /* 전년보다 금액 가중 회수일이 15일 넘게 늘어난 거래처(그해 회수액이 그 법인 회수액의 1% 이상) */
+    const slow = [];
+    cust.forEach((o) => R.years.forEach((y) => {
+      const a = o.by[y - 1], b = o.by[y];
+      if (a && b && b.days - a.days > 15) slow.push({ ent: o.ent, partner: o.partner, y: y, d0: a.days, d1: b.days, amt: b.amt });
+    }));
+    slow.sort((a, b) => b.amt * (b.d1 - b.d0) - a.amt * (a.d1 - a.d0));
+    return { rows: rows, aging: aging, buckets: ["30일 이하", "31~60일", "61~90일", "91~120일", "120일 초과"], cust: cust, slow: slow };
+  }
+
   /* ---------------------------------------------------------------- 전체 */
   function analyze(lines, master) {
     lines.forEach((l) => { l.k = classify(l.acct, l.name, master); });
@@ -487,5 +601,6 @@
 
   return { COLS: COLS, parseCsv: parseCsv, readJournal: readJournal, readAccounts: readAccounts, classify: classify, benford: benford, BENFORD: BENFORD,
            quality: quality, statements: statements, dupont: dupont, pvm: pvm, productCube: productCube, analyze: analyze, sample: sample,
+           monthly: monthly, costBehavior: costBehavior, customers: customers, workingCapital: workingCapital,
            IS_ORDER: IS_ORDER, BS_ORDER: BS_ORDER, isHoliday: isHoliday };
 });
