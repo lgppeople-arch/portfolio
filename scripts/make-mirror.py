@@ -16,8 +16,12 @@ KINDS = ("도구", "아이디어", "노트")
 EXCLUDE = {"mem-scenario.html"}          # 상장사 주가·적정주가를 다루는 페이지
 PAGES = [p for p in MAP["pages"] if p["kind"] in KINDS and p["file"] not in EXCLUDE]
 INC = {p["file"] for p in PAGES}
-GROUPS = [("경영관리 도구", MAP["menus"]["tools"][0][1]), ("투자·M&A 도구", MAP["menus"]["tools"][1][1]),
-          ("아이디어", MAP["menus"]["ideas"][0][1]), ("분석·보고 노트", MAP["menus"]["reports"][2][1])]
+def menu(name):                          # 메뉴 묶음을 이름으로 찾는다(2026-12-01 재분류로 아이디어가 '연구과제' 메뉴 안으로 옮겨 감)
+    return next(fs for groups in MAP["menus"].values() for g, fs in groups if g == name)
+
+
+GROUPS = [("경영관리 도구", menu("경영관리")), ("투자·M&A 도구", menu("투자·M&A")),
+          ("아이디어", menu("아이디어")), ("분석·보고 노트", menu("방법론 노트"))]
 GROUPS = [(g, [f for f in fs if f in INC]) for g, fs in GROUPS]
 BAN = re.compile(r"lgppeople|github\.io/portfolio|이력서|구직|이직|면접|경력 요약|제 경력")
 
@@ -57,6 +61,8 @@ def keep_href(href, in_tools):
         if path in INC:
             return True
         if path in ("../index.html", "index.html"):
+            return True
+        if path.startswith("../assets/data/"):   # 내려받기 자료(예: 전표 종합 분석의 예시 zip)는 함께 담는다
             return True
         return False
     return path.startswith("tools/") and path[6:] in INC
@@ -125,7 +131,7 @@ def main():
     ip = os.path.join(OUT, "assets", "engines", "ideas.js")
     if os.path.exists(ip):
         t = open(ip, encoding="utf-8").read()
-        t = re.sub(r'\["([a-z0-9-]+\.html)", "[^"]*"\](, )?', lambda m: m.group(0) if m.group(1) in INC else "", t)
+        t = re.sub(r'\["([a-z0-9-]+\.html)(?:#[^"]*)?", "[^"]*"\](, )?', lambda m: m.group(0) if m.group(1) in INC else "", t)
         t = re.sub(r", \]", "]", t)
         open(ip, "w", encoding="utf-8").write(t)
     up = os.path.join(OUT, "assets", "ideas.js")

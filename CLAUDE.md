@@ -6,7 +6,7 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 294개)
+node assets/checks.js           # 계산 엔진 검산 (현재 301개)
 node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 ```
 
@@ -70,3 +70,10 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 - `python3 examples/group/build.py` → `examples/group/out/*.csv`(저장소 밖), `assets/data/nuri-group.zip`(내려받기), `assets/data/nuri-group.js`(화면용 요약). 시드 고정이라 같은 결과가 나오고, 검산 418개 중 하나라도 어긋나면 `CHECK 실패`를 찍고 끝 코드 1.
 - 설정을 바꾸면(`examples/group/config.py`) 다시 실행해 zip·js를 함께 커밋한다. 재무제표 숫자는 반드시 전표에서 나오게 하고, 계열사 거래는 `Group.trade`로 양쪽 장부에 같이 쓴다.
 - 페이지에 붙일 때는 페이지마다 PR 하나(문서 6절의 순서 제안).
+
+## 전표 종합 분석 보고서 (2026-12-13, 진행 중)
+
+- `tools/ledger-report.html`: 전표 CSV·zip(전표 + 선택 계정과목표)을 넣으면 브라우저 안에서 분석 기법을 한꺼번에 적용한다. 처음 열면 `assets/data/nuri-group.zip`을 읽는다. 엔진 `assets/engines/ledger.js`(LedgerEngine, 검산 7개), 화면 `assets/ledger-report.js`.
+- 필수 열: 법인·일자·계정코드·차변·대변(머리글 별칭은 엔진의 COLS). 계정과목표가 없으면 계정코드 앞 세 자리 범위로 분류한다(현금흐름 구분은 계정과목표가 있어야 정확).
+- 구역 계획: 1 전표 품질·감사, 2 재무제표 재구성·듀폰, 3 물량·믹스·가격·원가 (여기까지 PR 1) → 4 원가 행태 회귀, 5 제품·거래처 수익성, 6 운전자본·채권 연령 (PR 2) → 7 ROIC KPI 트리, 8 내부거래 대사, 9 예산 대비 실적 (PR 3).
+- 가상 누리그룹 전표에 감사 시험용 이상 2건을 일부러 넣었다(`examples/group/config.py`의 `a_hook`): 2024년 5월 외주가공비 중복 지급(8월 환입), 2025-12-31 컷오프 매출(2026년 1월 역분개). 보고서가 이 두 건을 잡아야 한다.
