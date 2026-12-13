@@ -64,3 +64,9 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 - Expert 29쪽의 숫자를 접어 둔 Python 코드 실행 결과와 대조하고, 틀린 문장·라벨을 고쳤다(cash-13w 기본 경로 확률, mbo-kpi 제곱합 라벨, reading 로그 증가율과 연평균 성장률, ma-valuation 소볼 해석).
 - holdco-nav의 ㈜LG 프리셋 법인세율을 26.4% → 27.5%로 바꿨다(2026년 이후 사업연도 최고 25% + 지방소득세, 2025.12 법인세법 개정). 매각·로열티 가치는 앞으로의 일이라 새 세율을 쓴다. capex-kit·ma-valuation 기본값 24.2%는 과세표준 200억~3,000억 구간의 새 세율(22% + 지방소득세)과 같아 그대로 둔다.
 
+## 공용 데이터셋: 가상 누리그룹 5개년 전표 (2026-12-13)
+
+- 분석 페이지에 같은 회사 숫자를 쓰려고 만든 가상 그룹(지주사 + 종속기업 4곳 + 관계기업 1곳)의 2022~2026 월별 전표. 설계·파일 설명은 `docs/nuri-group-dataset.md`.
+- `python3 examples/group/build.py` → `examples/group/out/*.csv`(저장소 밖), `assets/data/nuri-group.zip`(내려받기), `assets/data/nuri-group.js`(화면용 요약). 시드 고정이라 같은 결과가 나오고, 검산 418개 중 하나라도 어긋나면 `CHECK 실패`를 찍고 끝 코드 1.
+- 설정을 바꾸면(`examples/group/config.py`) 다시 실행해 zip·js를 함께 커밋한다. 재무제표 숫자는 반드시 전표에서 나오게 하고, 계열사 거래는 `Group.trade`로 양쪽 장부에 같이 쓴다.
+- 페이지에 붙일 때는 페이지마다 PR 하나(문서 6절의 순서 제안).
