@@ -65,6 +65,35 @@ def m50_heads(y, m):
     return [10, 18, 26][k] if k < 3 else (35 if y == 2025 else 38)
 
 
+def a_hook(e, y, m):
+    """분석에서 찾아낼 이상 거래 두 건(문서 '심어 둔 이상 거래' 참고)"""
+    import datetime as _dt
+    from common import bday_on_or_after, bday_on_or_before
+    from engine import L
+    if (y, m) == (2024, 5):
+        # 외주가공비 송장을 이틀 사이 두 번 계상하고 둘 다 지급 → 8월에 돌려받음
+        amt, vat = 118_400_000, 11_840_000
+        for d in (_dt.date(2024, 5, 14), _dt.date(2024, 5, 16)):
+            e.post(d, "비용", "외주가공(정밀가공 추가분)", [L("53300", amt, dept="M20", partner="외주가공 협력사 A"), L("13500", vat, partner="외주가공 협력사 A"),
+                                                     L("25300", cr=amt + vat, partner="외주가공 협력사 A")])
+            e.payables.append({"vendor": "외주가공 협력사 A", "amt": amt + vat, "vat": vat, "acct": "25300", "due": bday_on_or_after(_dt.date(2024, 6, 10))})
+    if (y, m) == (2024, 8):
+        e.post(bday_on_or_after(_dt.date(2024, 8, 20)), "수금", "외주가공비 중복 지급 환입", [L("10300", 130_240_000, cf="영업", partner="외주가공 협력사 A"),
+                                                                                  L("53300", cr=118_400_000, dept="M20", partner="외주가공 협력사 A"),
+                                                                                  L("13500", cr=11_840_000, partner="외주가공 협력사 A")])
+    if (y, m) == (2025, 12):
+        # 연말 마지막 날 출고 전 매출 계상(기간 귀속 오류) → 1월 초 취소
+        sup, vat = 2_150_000_000, 215_000_000
+        e.post(_dt.date(2025, 12, 31), "매출", "국내 장비사 A 정전척(연말 선계상)", [L("10800", sup + vat, partner="AC03", ref="A-INV-CUTOFF"),
+                                                                       L("40400", cr=sup, prod="P1", partner="AC03", dept="S10"),
+                                                                       L("25500", cr=vat, partner="AC03", ref="A-INV-CUTOFF")], "A-INV-CUTOFF")
+    if (y, m) == (2026, 1):
+        sup, vat = 2_150_000_000, 215_000_000
+        e.post(bday_on_or_after(_dt.date(2026, 1, 5)), "매출", "국내 장비사 A 정전척 매출 취소(전기 선계상분)", [L("10800", cr=sup + vat, partner="AC03", ref="A-INV-CUTOFF"),
+                                                                                    L("40400", sup, prod="P1", partner="AC03", dept="S10"),
+                                                                                    L("25500", vat, partner="AC03", ref="A-INV-CUTOFF")], "A-INV-CUTOFF")
+
+
 A = {
     "code": "A", "name": "누리세라믹스", "industry": "반도체 장비 부품 제조", "sales_dept": "S10", "ic_terms": 60,
     "depts": {"M10": ("성형팀", "mfg"), "M20": ("정밀가공팀", "mfg"), "M30": ("석영·SiC팀", "mfg"), "M40": ("세정서비스팀", "mfg"),
@@ -179,7 +208,7 @@ A = {
     "loans": [{"lender": "은행B", "amt": 30_000_000_000, "rate": 0.043, "draw": (2025, 3, 15),
                "repay": [(2026 + (k + 1) // 4, [6, 9, 12, 3][k % 4], 1_875_000_000) for k in range(16)]}],
     "rates": RATES, "cash_band": (5_000_000_000, 20_000_000_000), "payout": 0.25, "holders": {"H": 0.55, "외부주주": 0.45},
-    "prior_ni": 14_000_000_000, "prior_tax": 3_600_000_000,
+    "prior_ni": 14_000_000_000, "prior_tax": 3_600_000_000, "hook": a_hook,
     "open": {"cash": 12_000_000_000, "deposit": 10_000_000_000, "st_loan": 10_000_000_000, "payable": 2_500_000_000, "withhold": 600_000_000,
              "vat": 1_500_000_000, "tax": 1_800_000_000, "bonus": 1_200_000_000, "capital": 5_000_000_000, "apic": 15_000_000_000,
              "cost_ratio": 0.62},
