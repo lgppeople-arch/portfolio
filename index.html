@@ -81,7 +81,11 @@
       <div><b class="num">30<small>억원/년</small></b><p>비용예산 증액 품의 담당. 한 해 동안 승인받는 증액 총액(자산투자 제외) 약 30억원</p></div>
       <div><b class="num">기각<small>→ 유지</small></b><p>매출 약 1조원 주력사업의 구조 전환안 검토. 사업부문별 손익 재추정과 수익성 밖 고려사항 6가지 정리 결과 전환안 기각, 기존 사업 유지</p></div>
     </div>
-
+    <nav class="floors" aria-label="층별 안내">
+      <a href="#brief"><span class="lv">LV.1</span><b>소개</b><small>3분 요약 · 경력</small></a>
+      <a href="#cases"><span class="lv">LV.2</span><b>실무</b><small>업무 사례 · 일하는 원칙</small></a>
+      <a href="#reports"><span class="lv">LV.3</span><b>분석·도구</b><small>분석 리포트 · 도구 만드는 방식 · 역량</small></a>
+    </nav>
   </div>
 
   <section class="block brief" id="brief">
@@ -266,8 +270,15 @@
         <div class="kicker">REPORTS</div>
         <div><h2>분석 리포트</h2><p>회사 자료를 공개할 수 없어, 같은 방식으로 공개 공시 원문을 읽고 검산한 리포트 두 편을 골랐습니다. 숫자마다 원문 쪽수를 적었습니다.</p></div>
       </div>
+      <div class="rfilter" role="group" aria-label="분야로 거르기" hidden>
+        <button type="button" aria-pressed="true" data-f="all">전체</button>
+        <button type="button" aria-pressed="false" data-f="co">기업·산업</button>
+        <button type="button" aria-pressed="false" data-f="data">데이터 검증</button>
+        <button type="button" aria-pressed="false" data-f="val">가치평가·M&amp;A</button>
+        <button type="button" aria-pressed="false" data-f="note">노트</button>
+      </div>
       <div class="reports">
-        <a class="rcard feature" href="tools/samsung.html">
+        <a class="rcard feature" data-cat="co" href="tools/samsung.html">
           <div class="rcover" data-art="money" aria-hidden="true"></div>
           <div class="rbody">
             <span class="rtag">Company report · 03</span>
@@ -276,7 +287,7 @@
             <span class="rmeta">공시 원문 분석 · 재무제표·부문·주석 검산 통과 <span class="arr">→</span></span>
           </div>
         </a>
-        <a class="rcard feature" href="tools/sectors.html">
+        <a class="rcard feature" data-cat="co" href="tools/sectors.html">
           <div class="rcover" data-art="duo" aria-hidden="true"></div>
           <div class="rbody">
             <span class="rtag">Sector guide · 05</span>
@@ -287,13 +298,13 @@
         </a>
       </div>
       <div class="more-grid">
-        <a class="mcard" href="tools/mna-screen.html"><span class="mk">개인 프로젝트 · 진행 중</span><b>경영권 거래 후보 스크리닝</b><span class="ml">상장사 1,200여 곳의 현금 창출력·성장성 대비 가치와 지분 구조로 후보와 업종별 볼트온 순위를 뽑았습니다</span></a>
-        <a class="mcard" href="tools/equip-cos.html"><span class="mk">기업 분석</span><b>장비사 심층 분석: 해외 5곳·국내 9곳</b><span class="ml">SEC·DART 원문으로 규모·수익성·사이클 내성 비교, 출처 대조표</span></a>
-        <a class="mcard" href="tools/capex-panel.html"><span class="mk">데이터 분석</span><b>투자를 늘린 제조업체는 3년 뒤 더 벌까</b><span class="ml">코스피 제조업 446곳 공시 패널로 통념 검증</span></a>
-        <a class="mcard" href="tools/trade-lead.html"><span class="mk">데이터 분석</span><b>장비 수출입으로 읽는 반도체 투자 사이클</b><span class="ml">무역 통계가 장비사 실적보다 먼저 움직이는지 검증</span></a>
-        <a class="mcard" href="tools/equip-map.html#s-parts"><span class="mk">산업 지도</span><b>반도체 장비 부품 세그먼트 지도</b><span class="ml">공정·제조기술·플레이어 유형을 잇는 탐색 지도</span></a>
-        <a class="mcard" href="tools/mem-scenario.html"><span class="mk">시나리오 가치평가</span><b>메모리 사이클 시나리오</b><span class="ml">변수 8개 × 5단계로 수급·가격·손익·적정주가</span></a>
-        <a class="mcard" href="tools/ideas.html?c=vibe"><span class="mk">아이디어 노트</span><b>AI로 비용이 낮아진 경영 아이디어 24가지</b><span class="ml">사내 도구·통계·공격적 전략, 외부 AI와 사내 구축 비용 비교</span></a>
+        <a class="mcard" data-cat="val" href="tools/mna-screen.html"><span class="mk">개인 프로젝트 · 진행 중</span><b>경영권 거래 후보 스크리닝</b><span class="ml">상장사 1,200여 곳의 현금 창출력·성장성 대비 가치와 지분 구조로 후보와 업종별 볼트온 순위를 뽑았습니다</span></a>
+        <a class="mcard" data-cat="co" href="tools/equip-cos.html"><span class="mk">기업 분석</span><b>장비사 심층 분석: 해외 5곳·국내 9곳</b><span class="ml">SEC·DART 원문으로 규모·수익성·사이클 내성 비교, 출처 대조표</span></a>
+        <a class="mcard" data-cat="data" href="tools/capex-panel.html"><span class="mk">데이터 분석</span><b>투자를 늘린 제조업체는 3년 뒤 더 벌까</b><span class="ml">코스피 제조업 446곳 공시 패널로 통념 검증</span></a>
+        <a class="mcard" data-cat="data" href="tools/trade-lead.html"><span class="mk">데이터 분석</span><b>장비 수출입으로 읽는 반도체 투자 사이클</b><span class="ml">무역 통계가 장비사 실적보다 먼저 움직이는지 검증</span></a>
+        <a class="mcard" data-cat="co" href="tools/equip-map.html#s-parts"><span class="mk">산업 지도</span><b>반도체 장비 부품 세그먼트 지도</b><span class="ml">공정·제조기술·플레이어 유형을 잇는 탐색 지도</span></a>
+        <a class="mcard" data-cat="val" href="tools/mem-scenario.html"><span class="mk">시나리오 가치평가</span><b>메모리 사이클 시나리오</b><span class="ml">변수 8개 × 5단계로 수급·가격·손익·적정주가</span></a>
+        <a class="mcard" data-cat="note" href="tools/ideas.html?c=vibe"><span class="mk">아이디어 노트</span><b>AI로 비용이 낮아진 경영 아이디어 24가지</b><span class="ml">사내 도구·통계·공격적 전략, 외부 AI와 사내 구축 비용 비교</span></a>
         <a class="mcard" href="tools/index.html"><span class="mk">전체</span><b>도구·리포트 모음</b><span class="ml">도구 17개, 리포트 12편, 노트 5편과 읽는 경로</span></a>
       </div>
     </div>
@@ -426,6 +437,18 @@
       else fallback();
     } catch (e) { fallback(); }
   });
+
+  /* 분석 리포트 분야 거르기: 스크립트가 없으면 단추를 숨긴 채 모두 보인다 */
+  const rf = document.querySelector(".rfilter");
+  if (rf) {
+    rf.hidden = false;
+    const cards = Array.from(document.querySelectorAll("#reports [data-cat]"));
+    rf.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-f]"); if (!b) return;
+      rf.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      cards.forEach((c) => c.classList.toggle("is-off", b.dataset.f !== "all" && c.dataset.cat !== b.dataset.f));
+    });
+  }
 })();
 </script>
 <script>

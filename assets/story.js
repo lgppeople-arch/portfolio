@@ -7,7 +7,7 @@
   const sec = document.getElementById("story");
   if (!sec || !("IntersectionObserver" in window)) return;
   const mqWide = window.matchMedia("(min-width: 900px)"), mqCalm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const A = "#E08A57", B = "#6E95FF", G = "#4FC59A", T = "#EEF1F4", M = "#9AA6B2", L = "#26323D", P = "#141C25";
+  const A = "#D49A72", B = "#8F8D86", G = "#7FA58C", T = "#EEEDE8", M = "#A3A198", L = "#2E2E2B", P = "#1F1F1D"; /* 에디토리얼 흑백: 구리색(현재)·회색(이전) */
   const a = (d, extra) => 'class="a' + (extra ? " " + extra : "") + '" style="--d:' + d + 's"';
   const tx = (x, y, s, o) => { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || T) + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 500) + '"' + (o.a ? ' text-anchor="' + o.a + '"' : "") + (o.cls ? " " + o.cls : "") + ">" + s + "</text>"; };
   const chip = (x, y, w, s, col, d) => '<g ' + a(d) + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="26" rx="13" fill="' + P + '" stroke="' + col + '" stroke-opacity=".7"/>' + tx(x + w / 2, y + 17.5, s, { s: 12.5, a: "middle" }) + "</g>";
@@ -67,7 +67,7 @@
         g += '<g ' + a(0.9) + ">" + tx(314, 236, "타당한 것만", { s: 12.5, a: "middle", c: B }) + "</g>";
         g += '<rect x="450" y="176" width="150" height="110" rx="8" fill="none" stroke="' + L + '" stroke-width="1.5"/>';
         g += '<rect ' + a(1.4, "gyu") + ' x="454" y="180" width="142" height="102" rx="5" fill="' + A + '"/>';
-        g += '<g ' + a(1.9) + ">" + tx(525, 228, "약 30억원", { s: 22, w: 800, a: "middle", c: "#0B1118" }) + tx(525, 250, "연간 승인 총액", { s: 12, a: "middle", c: "#0B1118" }) + "</g>";
+        g += '<g ' + a(1.9) + ">" + tx(525, 228, "약 30억원", { s: 22, w: 800, a: "middle", c: "#141414" }) + tx(525, 250, "연간 승인 총액", { s: 12, a: "middle", c: "#141414" }) + "</g>";
         g += '<g ' + a(2.1) + ">" + tx(525, 312, "자산투자 제외", { s: 12, a: "middle", c: M }) + tx(130, 312, "조각 크기는 개념도", { s: 11.5, a: "middle", c: M }) + "</g>";
         return g;
       } },
@@ -79,16 +79,16 @@
         g += '<g ' + a(0.3) + ">" + tx(50, 112, "이익 규모", { s: 13 }) + tx(50, 130, "부문별 재추정", { s: 11, c: M }) + "</g>";
         g += '<rect ' + a(0.4, "gx") + ' x="160" y="100" width="180" height="22" rx="4" fill="' + G + '"/>';
         g += '<rect ' + a(0.6, "gx") + ' x="390" y="100" width="118" height="22" rx="4" fill="' + M + '" fill-opacity=".6"/>';
-        g += '<g ' + a(0.9) + ">" + tx(516, 116, "줄어듦", { s: 12, c: "#F08C7E" }) + "</g>";
+        g += '<g ' + a(0.9) + ">" + tx(516, 116, "줄어듦", { s: 12, c: "#E3A193" }) + "</g>";
         g += '<line x1="50" x2="590" y1="150" y2="150" stroke="' + L + '"/>';
         g += '<g ' + a(1.0) + ">" + tx(50, 178, "수익성 밖", { s: 13 }) + tx(50, 196, "고려사항 6가지", { s: 11, c: M }) + "</g>";
         ["운영 주체 확보", "사업 연속성", "원재료 수급", "판매망 유지", "자산 가치평가", "부대자산 처리"].forEach((s, i) => {
           const cx = 160 + (i % 2) * 112, cy = 164 + Math.floor(i / 2) * 32;
           g += '<g ' + a(1.1 + i * 0.08) + '><rect x="' + cx + '" y="' + cy + '" width="104" height="24" rx="12" fill="' + P + '" stroke="' + L + '"/><path d="M' + (cx + 10) + " " + (cy + 12) + 'l4 4 7-8" fill="none" stroke="' + G + '" stroke-width="1.8"/>' + tx(cx + 28, cy + 16.5, s, { s: 11.5 }) + "</g>";
         });
-        g += '<g ' + a(1.7) + '><rect x="394" y="176" width="190" height="64" rx="8" fill="' + P + '" stroke="#F08C7E" stroke-opacity=".7" stroke-dasharray="5 4"/>' + tx(489, 204, "해결이 어려운", { s: 12.5, a: "middle", c: "#F08C7E" }) + tx(489, 223, "리스크가 남음", { s: 12.5, a: "middle", c: "#F08C7E" }) + "</g>";
+        g += '<g ' + a(1.7) + '><rect x="394" y="176" width="190" height="64" rx="8" fill="' + P + '" stroke="#E3A193" stroke-opacity=".7" stroke-dasharray="5 4"/>' + tx(489, 204, "해결이 어려운", { s: 12.5, a: "middle", c: "#E3A193" }) + tx(489, 223, "리스크가 남음", { s: 12.5, a: "middle", c: "#E3A193" }) + "</g>";
         g += '<line x1="50" x2="590" y1="276" y2="276" stroke="' + L + '" stroke-width="1.5"/>';
-        g += '<g ' + a(2.1) + '><rect x="160" y="298" width="180" height="50" rx="10" fill="' + G + '"/>' + tx(250, 329, "기존 사업 유지", { s: 16, w: 800, a: "middle", c: "#0B1118" }) + "</g>";
+        g += '<g ' + a(2.1) + '><rect x="160" y="298" width="180" height="50" rx="10" fill="' + G + '"/>' + tx(250, 329, "기존 사업 유지", { s: 16, w: 800, a: "middle", c: "#141414" }) + "</g>";
         g += '<g ' + a(2.3) + '><rect x="394" y="298" width="190" height="50" rx="10" fill="none" stroke="' + M + '" stroke-opacity=".6"/>' + tx(489, 329, "기각", { s: 16, w: 700, a: "middle", c: M }) + '<line x1="424" x2="554" y1="323" y2="323" stroke="' + M + '" stroke-opacity=".0"/></g>';
         g += tx(50, 329, "결정", { s: 13 }) + tx(590, 384, "막대 길이는 개념도", { s: 11, c: M, a: "end" });
         return g;

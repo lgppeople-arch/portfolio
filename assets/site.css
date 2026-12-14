@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap");
 /* Layout: 투자 의사결정 사이클(계획 → 심의 → 거래 → 자금 → 검증)을 뼈대로 한 다중 페이지 사이트.
    홈은 스위스식 12단 그리드, 도구 페이지는 재무모델 관행대로 입력값은 파란색, 계산값은 검정, 음수는 괄호와 적색. */
 :root {
@@ -899,3 +900,119 @@ ul.nums li b { display: block; font-family: var(--f-display); font-size: var(--s
 .tool-body .expert .fig-h h4 { margin: 0; font-size: var(--s-2); font-weight: 700; }
 .tool-body .expert .fig-h h4::before { content: "그림 " counter(fig) "  "; font-weight: 600; font-size: 12px; color: var(--accent); white-space: pre; }
 .tool-body .expert .fig-b { padding: 12px 18px 16px; }
+
+/* ==========================================================================
+   에디토리얼 스타일 (2026-12-14)
+   흑백 지면 + 세리프 제목 + 얇은 선 카드. 색은 눌러 놓은 구리색 하나만 강조에 쓴다.
+   위의 규칙을 지우지 않고 덮어쓴다. 되돌리려면 이 블록과 맨 위 @import만 빼면 된다.
+   ========================================================================== */
+:root {
+  --paper: #F4F3EF; --surface: #FBFAF7; --ink: #141414; --ink-2: #3A3A37; --muted: #5E5D58;
+  --rule: #D5D2CA; --rule-soft: #E5E2DB; --ledger: #ECEAE4; --tab: #E8E6E0;
+  --accent: #874A26;     /* 눌러 놓은 구리색: 링크·강조. 지면 위 대비 6:1 이상. 그림의 이익(녹)·손실(적) 색과 겹치지 않게 녹색 대신 이 색 */
+  --mark-muted: #A09D95; --total: #4A4A46;
+  --f-display: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", Georgia, serif;
+  --radius: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111210; --surface: #191A18; --ink: #ECEBE6; --ink-2: #BEBCB5; --muted: #9B9990;
+    --rule: #2F302C; --rule-soft: #232421; --ledger: #1C1D1A; --tab: #151613; --accent: #D9966B; --mark-muted: #5F5E58; --total: #B3B1AA;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111210; --surface: #191A18; --ink: #ECEBE6; --ink-2: #BEBCB5; --muted: #9B9990;
+  --rule: #2F302C; --rule-soft: #232421; --ledger: #1C1D1A; --tab: #151613; --accent: #D9966B; --mark-muted: #5F5E58; --total: #B3B1AA;
+}
+
+/* 세리프 제목: Noto Serif KR은 700까지만 받으므로 800 지정은 700으로 보인다 */
+h1, h2, h3 { letter-spacing: -0.015em; }
+.hero2 h1 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.16; }
+.hero2 h1 em { color: var(--ink); font-style: normal; background: linear-gradient(transparent 72%, color-mix(in srgb, var(--accent) 13%, transparent) 70%); }
+.tool-hero h1 { font-weight: 700; letter-spacing: -0.02em; }
+
+/* 머리: 위쪽 검은 선, 글자 로고 */
+.site-head { border-top: 3px solid var(--ink); }
+.brand .mono { width: auto; padding: 0 6px; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0; font-family: var(--f-display); font-weight: 700; letter-spacing: 0.02em; }
+.brand b { font-family: var(--f-display); font-weight: 700; }
+.site-nav a { letter-spacing: 0.01em; }
+.site-nav a[aria-current="page"], .site-nav a[aria-current="true"] { box-shadow: inset 0 -1px 0 var(--ink); }
+
+/* 단추: 알약 모양, 주 단추는 검정 */
+.btn { border-radius: 999px; border-color: var(--ink); background: transparent; padding: 9px 18px; letter-spacing: 0.01em; }
+.btn:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.chip { border-radius: 4px; background: transparent; border-color: var(--rule); }
+.eyebrow { color: var(--muted); }
+
+/* 홈 구역 머리: "01 / 구역" 번호 + 제목 뒤로 이어지는 가는 선 */
+main { counter-reset: sec; }
+.block-head { display: block; border-top: 0; padding-top: 0; margin-bottom: 30px; }
+.block-head .sec-art { display: none; }
+.block-head .kicker { margin-bottom: 8px; }
+main > section.block > .wrap > .block-head .kicker::before { counter-increment: sec; content: counter(sec, decimal-leading-zero) " / "; color: var(--ink); }
+.block-head h2 { display: flex; align-items: center; gap: 18px; font-weight: 700; }
+.block-head h2::after { content: ""; flex: 1 1 40px; min-width: 40px; height: 1px; background: var(--ink); }
+.block-head p { margin-top: 10px; }
+
+/* 층별 안내 (견본 2의 층 구조를 목차로만 빌림) */
+.floors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+.floors a { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; align-items: baseline; padding: 14px 18px; color: var(--ink); text-decoration: none; border-left: 1px solid var(--rule); transition: background .15s; }
+.floors a:first-child { border-left: 0; }
+.floors a:hover { background: var(--surface); }
+.floors .lv { grid-row: span 2; font-family: var(--f-num); font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+.floors b { font-family: var(--f-display); font-weight: 700; font-size: var(--s-3); }
+.floors small { color: var(--muted); font-size: var(--s-1); }
+@media (max-width: 760px) { .floors { grid-template-columns: minmax(0, 1fr); } .floors a { border-left: 0; border-top: 1px solid var(--rule); } .floors a:first-child { border-top: 0; } }
+
+/* 숫자 카드: 얇은 선 카드 + 세리프 큰 숫자 */
+.figures { border-block: 0; gap: 14px; }
+.figures > div, .figures > div:first-child { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 22px 20px 20px; }
+.figures b { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.02em; }
+.figures b small { font-family: var(--f-body); font-weight: 600; color: var(--ink-2); }
+@media (max-width: 900px) {
+  .figures > div:nth-child(3), .figures > div:nth-child(n+3) { border: 1px solid var(--rule); padding-left: 20px; }
+}
+
+/* 카드 공통: 얇은 선, 그림자 없음 */
+.brief3 > div { border-top: 1px solid var(--rule); }
+.brief3 h3, .case dt, .rtag, .mk { color: var(--muted); }
+.brief3 h3 { font-family: var(--f-num); font-weight: 500; text-transform: uppercase; }
+.case { border-color: var(--rule); }
+.case h3, .job2 h3, .rbody h3, .contact2 .big, .board-head h2, .detail-head h2, .lane-head h3, .stage h3, .cycle-head h2 { font-weight: 700; }
+.idcard { border-top: 1px solid var(--ink); }
+.id-av img { filter: grayscale(1) contrast(1.05); }
+
+/* 경력: 점과 세로선 타임라인 */
+.jobs2 { position: relative; }
+.job2 .when { position: relative; padding-left: 22px; }
+.job2 .when::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.job2 .when::after { content: ""; position: absolute; left: 4px; top: calc(0.5em + 14px); bottom: -48px; width: 1px; background: var(--rule); }
+.job2:last-child .when::after { display: none; }
+.job2 .when .num { font-weight: 600; }
+@media (max-width: 760px) { .job2 .when::after { display: none; } }
+
+/* 리포트 카드: 표지는 흑백 */
+.rcover, .rcover::after { background-color: #161616; }
+.rcover::after { background: linear-gradient(90deg, #161616 0%, rgba(22, 22, 22, 0.55) 35%, transparent 70%); }
+.rcover svg { filter: grayscale(1) contrast(1.15) brightness(1.15); }
+.rcard:hover { transform: none; box-shadow: none; border-color: var(--ink); }
+.mcard { border-color: var(--rule); }
+
+/* 프로젝트 거르기 */
+.rfilter { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 20px; }
+.rfilter button { font-family: var(--f-num); font-size: 12px; letter-spacing: .04em; padding: 5px 12px; border: 1px solid var(--rule); border-radius: 4px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.rfilter button::before { content: "[ "; color: var(--muted); }
+.rfilter button::after { content: " ]"; color: var(--muted); }
+.rfilter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.rfilter button[aria-pressed="true"]::before, .rfilter button[aria-pressed="true"]::after { color: inherit; }
+[data-cat].is-off { display: none; }
+
+/* 연락: 가운데 정렬한 세리프 문장 */
+#contact .contact2 .big { font-weight: 700; }
+
+/* 경력 이야기 그림판: 남색 대신 먹색 */
+.st-art { background: #161616; border-radius: var(--radius); box-shadow: none; }
+.st-kick { color: var(--muted); }
+.story.pinned .st-head::after { background: var(--ink); }
