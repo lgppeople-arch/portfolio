@@ -938,11 +938,12 @@
       const off = C.slice(); off[M.IDX.lta] = 4;
       add(G, "장기공급계약 무력화(5단계)면 범용 D램·낸드 실현가격 = 시장가격, 계약 비중 0", ["skh", "sec"].every((co) => M.evaluate(co, off).years.every((y) => ["conv", "nand"].every((p) => y.prod[p].pr === y.prod[p].pm && y.prod[p].lta === 0))), "");
       const mono = ["ai", "cons", "capex", "cxmt", "disc"].every((id) => ["skh", "sec"].every((co) => { const v = [0, 1, 2, 3, 4].map((k) => { const l = C.slice(); l[M.IDX[id]] = k; return M.evaluate(co, l).value; }); return v.every((x, i) => i === 0 || x <= v[i - 1] + 1e-9); }));
-      const r0 = M.PARAMS.realloc; M.PARAMS.realloc = 0;
+      const r0 = M.PARAMS.realloc, px0 = M.VARS[M.IDX.hbm].px; M.PARAMS.realloc = 0; M.VARS[M.IDX.hbm].px = px0.map((r) => r.map(() => 1));   /* 점유율 경로만 보려고 가격 경쟁을 잠시 끔 */
       const hb = [0, 1, 2, 3, 4].map((k) => { const l = C.slice(); l[M.IDX.hbm] = k; return [M.evaluate("skh", l).value, M.evaluate("sec", l).value]; });
       M.PARAMS.realloc = r0;
       const hb1 = [0, 4].map((k) => { const l = C.slice(); l[M.IDX.hbm] = k; return M.evaluate("skh", l).value; });
-      add(G, "AI 투자·범용 수요·증설·중국·할인율이 나빠질수록 두 회사 적정가 하락. HBM 구도는 웨이퍼 전환을 끄면 두 회사에 반대로 작용하고, 켜면(기본 50%) 하이닉스 적정가 폭이 줄어든다", mono && hb.every((v, i) => i === 0 || (v[0] < hb[i - 1][0] && v[1] > hb[i - 1][1])) && Math.abs(hb1[0] - hb1[1]) < hb[0][0] - hb[4][0], "");
+      M.VARS[M.IDX.hbm].px = px0;
+      add(G, "AI 투자·범용 수요·증설·중국·할인율이 나빠질수록 두 회사 적정가 하락. HBM 구도는 웨이퍼 전환을 끄면 두 회사에 반대로 작용하고, 켜면(기본 50%) 하이닉스 적정가 폭이 줄어든다(가격 경쟁을 끈 점유율 경로만)", mono && hb.every((v, i) => i === 0 || (v[0] < hb[i - 1][0] && v[1] > hb[i - 1][1])) && Math.abs(hb1[0] - hb1[1]) < hb[0][0] - hb[4][0], "");
       const bustLv = M.PRESETS.find((p) => p.id === "bust").lv, cmx = M.custMix(bustLv), cmc = M.custMix(C), vH = M.VARS[M.IDX.hbm], h = bustLv[M.IDX.hbm];
       const mixOk = cmx.every((m, t) => { const s0 = vH.skh[h][t], s1 = vH.sec[h][t], mu = 1 - s0 - s1, amp = 1 - M.PARAMS.ncW + M.PARAMS.ncW * M.PARAMS.ncK;
         const f = (n) => n * (1 + m.DN) + (1 - n) * (1 + m.DO), avg = s0 * f(M.CO.skh.nv) + s1 * f(M.CO.sec.nv) + mu * f(M.PARAMS.nvMu);
@@ -952,6 +953,11 @@
       const convOk = ys.every((y, t) => { const wc = Math.min(0.6, M.CO.skh.hbmW0 * I0[t].w / M.START.w); return near(y.convAdd, P0.realloc * wc * (1 - y.hbmShare / M.CO.skh.hbmShare0) / (1 - wc), 1e-12) && near(y.hbmShare, vH.skh[C[M.IDX.hbm]][t], 1e-12); });
       add(G, "고객 구성: 엔비디아·나머지 수요 변화의 가중합 = 업계 HBM 수요 변화, 엔비디아 = (1 − 네오클라우드 몫 + 몫 × 배수) × 나머지, 보정 후 점유율 합 유지, 중심이면 보정 없음. 남는 HBM 웨이퍼의 50%가 범용 D램 물량으로", mixOk && convOk, "AI 급랭 2028 점유율 배수 " + cmx[1].skh.toFixed(3) + " · " + cmx[1].sec.toFixed(3));
       const a = M.evaluate("skh", C).years[0].op, b = M.evaluate("sec", C).years[0].op;
+      const vHp = M.VARS[M.IDX.hbm].px, pxOk = vHp.every((r) => r[0] === 1) && vHp[2].every((v) => v === 1) && [1, 2].every((t) => vHp.every((r, k) => k === 0 || r[t] <= vHp[k - 1][t]));
+      const l5 = C.slice(); l5[M.IDX.hbm] = 4; const i5 = M.industry(l5), ic = M.industry(C);
+      add(G, "HBM 가격 경쟁(v2.5): 2027 배수 1(계약 확정)·중심 배수 1, 단계가 삼성 쪽일수록 배수가 작음, '삼성 독주'의 2028 HBM 가격 = 중심 × 0.82(물량 갭은 같음), 하이닉스 적정가는 단계와 함께 내림",
+        pxOk && near(i5[0].price.hbm, ic[0].price.hbm, 1e-12) && near(i5[1].price.hbm, ic[1].price.hbm * vHp[4][1], 1e-9) && [0, 1, 2, 3].every((k) => { const a1 = C.slice(), a2 = C.slice(); a1[M.IDX.hbm] = k; a2[M.IDX.hbm] = k + 1; return M.evaluate("skh", a1).value > M.evaluate("skh", a2).value; }),
+        "2028 ×" + vHp.map((r) => r[1]).join("·"));
       const med = (L) => { const v = L.map((q) => q[1]).sort((x, y) => x - y), n = v.length; return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
       const qa = M.q4("skh"), qb = M.q4("sec"), cra = a / med(M.CONS.y27.skh), crb = b / med(M.CONS.y27.sec);
       add(G, "출발점 보정(v2.5): 성과급 뒤 4Q26 영업이익이 컨센서스와 1조 안(하이닉스 102.6·삼성 DS 132.9조), 매출은 추정 범위 안. 중심 2027 영업이익은 컨센서스 중앙값의 0.8~1.3배(맞추지 않고 차이를 화면에 표시)",
