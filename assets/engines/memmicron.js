@@ -100,21 +100,35 @@
     }).map((r, i, a) => { ["skh", "sec"].forEach((co) => { r[co].dv = r[co].value / a[0][co].value - 1; }); return r; });
   }
 
-  /* 모형 가정과 대조할 표 */
-  function compare(M) {
-    const S = summary(), I = M.industry(M.CENTRAL), h = hbmTam(M), n = nandHold(M);
-    const q3m = (co) => M.CO[co].q3.op / M.CO[co].q3.rev;
-    const costR = M.CO.skh.costR;
+  /* HBM 시장 3배를 가격과 물량으로 나눔: θ = 가격이 맡는 몫(로그 기준). 가격 × need^θ, 물량 × need^(1−θ) */
+  function hbmSplit(M, lv) {
+    lv = lv || M.CENTRAL;
+    const h = hbmTam(M, lv), ind = M.industry(lv), base = { skh: M.evaluate("skh", lv, { ind: ind }).value, sec: M.evaluate("sec", lv, { ind: ind }).value };
+    return [1, 0.5, 0].map((th) => {
+      const px = Math.pow(h.need, th), q = Math.pow(h.need, 1 - th), opt = { ind: ind, pxPath: { hbm: [px, px, px] }, qPath: { hbm: [q, q, q] } };
+      const r = { theta: th, px: px, q: q, bits27: h.center.bits * q - 1, priceIdx: h.center.px * px };
+      ["skh", "sec"].forEach((co) => { const e = M.evaluate(co, lv, opt); r[co] = { value: e.value, dv: e.value / base[co] - 1, op27: e.years[0].op }; });
+      return r;
+    });
+  }
+
+  /* 제품 셋 × (가격, 수요·공급) 여섯 칸: 마이크론 발표, 모형 중심, 판정, 그 칸만 덧씌운 적정가 효과(덧씌우지 않으면 null) */
+  const NAND_Q = 0.5;   /* 낸드 수급 칸: 마이크론 '공급 제약'을 업계 2027 낸드 비트 공급 증가가 모형의 절반이라고 본 가정 */
+  function matrix(M, lv) {
+    lv = lv || M.CENTRAL;
+    const S = summary(), I = M.industry(lv), h = hbmTam(M, lv), n = nandHold(M, lv), ind = I;
+    const base = { skh: M.evaluate("skh", lv, { ind: ind }).value, sec: M.evaluate("sec", lv, { ind: ind }).value };
+    const eff = (opt) => { const o = {}; ["skh", "sec"].forEach((co) => { o[co] = M.evaluate(co, lv, Object.assign({ ind: ind }, opt)).value / base[co] - 1; }); return o; };
+    const H = [h.need, h.need, h.need], sN = I[0].s.nand, qn = (1 + sN * NAND_Q) / (1 + sN), pc = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
     return [
-      { k: "D램 가격(직전 분기 대비)", mu: "약 +" + Math.round(MU.dram.px * 100) + "%(9~11월)", model: "4Q26 계약가 +10~15%(TrendForce), 4Q26 = 1.00 출발", verdict: "맞음", dir: 0 },
-      { k: "다음 분기 매출 가이던스", mu: "+" + (S.guideQoq * 100).toFixed(1) + "%, 매출총이익률 약 " + Math.round(MU.guide.gm * 100) + "% 유지", model: "2027 범용 D램 닻 " + I[0].price.conv.toFixed(2) + "(1Q27 +5~10%부터 누적)", verdict: "맞음", dir: 0 },
-      { k: "2027 업계 HBM 시장", mu: "약 " + MU.hbmTam.mult + "배(2,000억 달러 근접)", model: h.center.mult.toFixed(2) + "배 = 비트 " + h.center.bits.toFixed(2) + "배 × 가격 " + h.center.px.toFixed(2) + "배", verdict: "모형이 낮음", dir: 1 },
-      { k: "낸드 가격·수급", mu: "가격 +20%대 초반, 2027·28 수요 > 공급", model: "2027 " + n.center[0].toFixed(2) + " → 2029 " + n.center[2].toFixed(2) + "(TrendForce 11.25: 2027 공급 과잉)", verdict: "시각이 갈림", dir: 1 },
-      { k: "D램 수급 2028", mu: "2028년까지 수요 > 공급", model: "중심 범용 갭 2027 " + (I[0].gap.conv * 100).toFixed(0) + "% · 2028 " + (I[1].gap.conv * 100).toFixed(0) + "%(부족 지속)", verdict: "맞음", dir: 0 },
-      { k: "제품별 이익률", mu: "HBM이 많은 클라우드 사업부 매출총이익률 " + Math.round(MU.seg[0].gm * 100) + "%, 나머지 " + Math.round(Math.min(MU.seg[1].gm, MU.seg[2].gm, MU.seg[3].gm) * 100) + "~" + Math.round(Math.max(MU.seg[1].gm, MU.seg[2].gm) * 100) + "%", model: "하이닉스 원가율 HBM " + Math.round(costR.hbm * 100) + "% > 범용 " + Math.round(costR.conv * 100) + "%(범용이 웨이퍼당 더 벌어 남는 웨이퍼를 범용으로 돌림)", verdict: "방향 맞음", dir: 0 },
-      { k: "영업이익률", mu: (S.om * 100).toFixed(1) + "%(비GAAP)", model: "3Q26 하이닉스 " + (q3m("skh") * 100).toFixed(1) + "% · 삼성 DS " + (q3m("sec") * 100).toFixed(1) + "%", verdict: "출발점 참고", dir: 0 }
+      { prod: "HBM", lens: "가격", mu: "2027년 가격·물량 확정, 2027 가격이 2026보다 크게 높음", model: "2027 HBM 가격 " + I[0].price.hbm.toFixed(2) + "(4Q26 = 1, " + pc(I[0].price.hbm - 1) + ")", verdict: "모형이 낮을 수 있음", how: "시장 3배를 모두 가격으로: ×" + h.need.toFixed(2), effect: eff({ pxPath: { hbm: H } }) },
+      { prod: "HBM", lens: "수요·공급", mu: "2027년 완판, 업계 HBM 시장 약 3배(2,000억 달러 근접)", model: "비트 공급 " + pc(I[0].s.hbm) + "·수요 " + pc(I[0].d.hbm) + ", 갭 " + (I[0].gap.hbm * 100).toFixed(0) + "%(부족)", verdict: "부족은 맞음, 물량은 웨이퍼가 막음", how: "시장 3배를 모두 물량으로: ×" + h.need.toFixed(2) + "(비트 " + pc(h.center.bits * h.need - 1) + ")", effect: eff({ qPath: { hbm: H } }) },
+      { prod: "범용 D램", lens: "가격", mu: "D램 가격 약 +" + Math.round(MU.dram.px * 100) + "%(9~11월), 다음 분기 매출 +" + (S.guideQoq * 100).toFixed(1) + "%·이익률 유지", model: "4Q26 계약가 +10~15% 출발, 2027 닻 " + I[0].price.conv.toFixed(2), verdict: "맞음", how: "덧씌우지 않음", effect: null },
+      { prod: "범용 D램", lens: "수요·공급", mu: "출하 " + MU.dram.bits + ", 2028년까지 수요 > 공급", model: "범용 공급 " + pc(I[0].s.conv) + "·수요 " + pc(I[0].d.conv) + ", 갭 2027 " + (I[0].gap.conv * 100).toFixed(0) + "%·2028 " + (I[1].gap.conv * 100).toFixed(0) + "%", verdict: "맞음", how: "덧씌우지 않음", effect: null },
+      { prod: "낸드", lens: "가격", mu: "가격 +20%대 초반(9~11월)", model: "2027 " + n.center[0].toFixed(2) + " → 2029 " + n.center[2].toFixed(2) + "(TrendForce 11.25: 2027 하락)", verdict: "시각이 갈림", how: "2027·2028년 4Q26 가격(1.00) 유지", effect: eff({ pxPath: { nand: n.mult } }) },
+      { prod: "낸드", lens: "수요·공급", mu: "출하 " + MU.nand.bits + ", 2027·28 수요 > 공급", model: "공급 " + pc(sN) + "·수요 " + pc(I[0].d.nand) + ", 갭 " + (I[0].gap.nand * 100).toFixed(0) + "% → 2029 " + (I[2].gap.nand * 100).toFixed(0) + "%(모형도 부족)", verdict: "방향은 같고 폭이 갈림(TrendForce: 공급 크게 증가)", how: "업계 2027 공급 증가를 절반으로(가정): 물량 ×" + qn.toFixed(3), effect: eff({ qPath: { nand: [qn, qn, qn] } }) }
     ];
   }
 
-  return { MU: MU, TF: TF, summary: summary, hbmTam: hbmTam, nandHold: nandHold, overlays: overlays, compare: compare };
+  return { MU: MU, TF: TF, NAND_Q: NAND_Q, summary: summary, hbmTam: hbmTam, nandHold: nandHold, overlays: overlays, hbmSplit: hbmSplit, matrix: matrix };
 });

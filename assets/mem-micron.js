@@ -23,14 +23,19 @@
   ];
   $("mu-pl").innerHTML = "<thead><tr><th scope='col'>항목(FQ1-27)</th><th scope='col'>값</th><th scope='col'>비교</th></tr></thead><tbody>" + rows.map((q) => "<tr><th scope='row'>" + q[0] + "</th><td class='n'>" + q[1] + "</td><td>" + q[2] + "</td></tr>").join("") + "</tbody>";
 
-  /* 모형 가정과 대조 */
-  $("mu-tb").innerHTML = "<thead><tr><th scope='col'>항목</th><th scope='col'>마이크론(12.17)</th><th scope='col'>모형 중심</th><th scope='col'>판정</th></tr></thead><tbody>" + U.compare(M).map((r) => "<tr><th scope='row'>" + r.k + "</th><td>" + r.mu + "</td><td>" + r.model + "</td><td>" + (r.dir ? "<b>" + r.verdict + "</b>" : r.verdict) + "</td></tr>").join("") + "</tbody>";
+  /* 제품 셋 × 가격·수요공급 여섯 칸 */
+  const MX = U.matrix(M), SP = U.hbmSplit(M);
+  $("mu-tb").innerHTML = "<thead><tr><th scope='col'>제품 · 구분</th><th scope='col'>마이크론(12.17)</th><th scope='col'>모형 중심</th><th scope='col'>판정</th><th scope='col'>이 칸만 바꾸면<br><small>덧씌운 내용 · 하이닉스 · 삼성</small></th></tr></thead><tbody>" + MX.map((r) => "<tr><th scope='row'>" + r.prod + "<br><small class='muted'>" + r.lens + "</small></th><td>" + r.mu + "</td><td>" + r.model + "</td><td>" + (r.effect ? "<b>" + r.verdict + "</b>" : r.verdict) + "</td><td>" + r.how + (r.effect ? "<br><span class='n'>" + pc(r.effect.skh, 1) + " · " + pc(r.effect.sec, 1) + "</span>" : "") + "</td></tr>").join("") + "</tbody>";
+
+  /* HBM 시장 3배를 가격과 물량으로 나누기 */
+  const lab = { 1: "모두 가격", 0.5: "반반(로그 기준)", 0: "모두 물량" };
+  $("mu-split").innerHTML = "<thead><tr><th scope='col'>시장 3배를 채우는 방법</th><th scope='col'>HBM 가격 배수 · 2027 가격 지수</th><th scope='col'>HBM 물량 배수 · 2027 비트 증가</th><th scope='col'>하이닉스</th><th scope='col'>삼성</th></tr></thead><tbody>" + SP.map((r) => "<tr><th scope='row'>" + lab[r.theta] + "</th><td class='n'>×" + r.px.toFixed(2) + " · " + r.priceIdx.toFixed(2) + "</td><td class='n'>×" + r.q.toFixed(2) + " · " + pc(r.bits27) + "</td><td class='n'>" + pc(r.skh.dv, 1) + "</td><td class='n'>" + pc(r.sec.dv, 1) + "</td></tr>").join("") + "</tbody>";
 
   /* 덧씌우기 결과 */
   $("mu-ov").innerHTML = "<thead><tr><th scope='col'>덧씌우기</th><th scope='col'>하이닉스 적정가</th><th scope='col'>삼성 적정가</th><th scope='col'>2027 영업이익<br><small>하이닉스 · 삼성</small></th></tr></thead><tbody>" + OV.map((r) => "<tr><th scope='row'>" + r.name + "</th><td class='n'>" + man(r.skh.value) + " <small>(" + (r.id === "base" ? "주가 대비 " + pc(r.skh.upside) : "중심 대비 " + pc(r.skh.dv, 1)) + ")</small></td><td class='n'>" + man(r.sec.value) + " <small>(" + (r.id === "base" ? "주가 대비 " + pc(r.sec.upside) : "중심 대비 " + pc(r.sec.dv, 1)) + ")</small></td><td class='n'>" + jo(r.skh.op27) + " · " + jo(r.sec.op27) + "</td></tr>").join("") + "</tbody>";
 
-  const both = OV.find((r) => r.id === "both"), hb = OV.find((r) => r.id === "hbm"), nd = OV.find((r) => r.id === "nand");
-  $("mu-out").textContent = "마이크론의 D램 가격(+" + Math.round(MU.dram.px * 100) + "%)과 다음 분기 가이던스(" + pc(S.guideQoq, 1) + ")는 모형 중심의 4Q26 출발점·2027 닻과 맞습니다. 어긋나는 곳은 두 군데입니다. ① 2027년 업계 HBM 시장을 마이크론은 약 " + MU.hbmTam.mult + "배로 보는데 모형 중심은 " + H.center.mult.toFixed(2) + "배이고, 이는 AI 투자 단계로 " + H.aiEq.toFixed(1) + "단계(1 = 가속, 중심 3)에 해당합니다. 물량은 두고 HBM 가격을 " + H.need.toFixed(2) + "배 올려 맞추면 적정가는 하이닉스 " + pc(hb.skh.dv, 1) + ", 삼성 " + pc(hb.sec.dv, 1) + "입니다. ② 낸드는 마이크론이 2028년까지 부족을, TrendForce(11.25)가 2027년 과잉을 봅니다. 마이크론 쪽을 따르면 " + pc(nd.skh.dv, 1) + "·" + pc(nd.sec.dv, 1) + "로 작습니다. 둘을 합친 '마이크론 시각'은 하이닉스 " + man(both.skh.value) + "(" + pc(both.skh.dv, 1) + "), 삼성 " + man(both.sec.value) + "(" + pc(both.sec.dv, 1) + ")입니다.";
+  const both = OV.find((r) => r.id === "both"), hp = MX[0], hq = MX[1], np = MX[4], nq = MX[5];
+  $("mu-out").textContent = "여섯 칸 중 범용 D램 두 칸(가격 +" + Math.round(MU.dram.px * 100) + "%, 2028년까지 부족)은 모형 중심과 맞아 덧씌우지 않았습니다. HBM은 마이크론이 2027년 시장을 약 " + MU.hbmTam.mult + "배로 보는데 모형은 " + H.center.mult.toFixed(2) + "배(AI 투자 " + H.aiEq.toFixed(1) + "단계에 해당)입니다. 이 차이를 가격으로 채우면 하이닉스 " + pc(hp.effect.skh, 1) + "·삼성 " + pc(hp.effect.sec, 1) + ", 물량으로 채우면 " + pc(hq.effect.skh, 1) + "·" + pc(hq.effect.sec, 1) + "입니다. 물량은 원가도 함께 늘어 같은 매출 증가라도 가격보다 가치가 덜 오르고, 2027년 HBM 비트 " + pc(SP[2].bits27) + "는 웨이퍼로 보아 어렵습니다. 낸드는 가격(4Q26 유지 " + pc(np.effect.skh, 1) + ")과 수급(업계 공급 증가 절반, 가격은 그대로 " + pc(nq.effect.skh, 1) + ")을 따로 보면 둘 다 작습니다. 가격 칸 둘(HBM·낸드)을 합친 '마이크론 시각'은 하이닉스 " + man(both.skh.value) + "(" + pc(both.skh.dv, 1) + "), 삼성 " + man(both.sec.value) + "(" + pc(both.sec.dv, 1) + ")입니다.";
 
   /* 그림: AI 투자 단계별 2027 HBM 시장 배수와 마이크론 3배 */
   function draw() {

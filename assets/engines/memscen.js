@@ -309,6 +309,7 @@
     const vL = VARS[IDX.lta], vT = VARS[IDX.trade], vF = VARS[IDX.fx], vH = VARS[IDX.hbm];
     const T = lv[IDX.lta], tr = lv[IDX.trade];
     /* v2.4 덧씌우기(opt): dCoe 자기자본비용 가감(수급·정책), dTax 법인세율 가감, pxPath = {conv:[3], nand:[3]} 연도별 시장가격 배수(가격 설명 방법) */
+    /* qPath = {hbm|conv|nand: [3]} 연도별 회사 출하 물량 배수(가격과 따로 움직여 보기) */
     const coe = c.coe + VARS[IDX.disc].dr[lv[IDX.disc]] + (opt.dCoe || 0), tax = c.tax + (opt.dTax || 0);
     const fxf = vF.rate[lv[IDX.fx]] / P.fxBase * vT.revf[tr];
     const ind = opt.ind || industry(lv);
@@ -327,6 +328,7 @@
         vol[p] *= 1 + I.s[p];
         let q = vol[p] * qm, pm = I.price[p] * mult * (opt.pxPath && opt.pxPath[p] ? opt.pxPath[p][t] : 1), pr = pm, Lk = 0, pc = null;
         if (p === "conv") q *= 1 + convAdd;
+        if (opt.qPath && opt.qPath[p]) q *= opt.qPath[p][t];   /* 물량 덧씌우기(마이크론 점검): 가격은 그대로, 매출·원가가 함께 움직임 */
         if (p === "hbm") q *= rH;
         else if (vL.on[T]) {
           /* 계약 물량은 계약가, 나머지는 시장가. 하락기 계약가 = φ·max(계단가, 하한) + (1 − φ)·계단가 */

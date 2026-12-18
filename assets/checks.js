@@ -1027,6 +1027,11 @@
       const N = U.nandHold(M), nOk = near(N.center[0] * N.mult[0], 1, 1e-12) && near(N.center[1] * N.mult[1], 1, 1e-12);
       add(G, "마이크론 덧씌우기: 배수 1이면 중심 적정가와 같음, HBM·낸드 가격을 올리면 두 회사 모두 상승하고 둘 다 넣은 값이 가장 큼, 낸드 경로는 2027·2028년 1.00",
         one && up && nOk, "하이닉스 " + (byId.both.skh.dv * 100).toFixed(1) + "% · 삼성 " + (byId.both.sec.dv * 100).toFixed(1) + "%");
+      const SP = U.hbmSplit(M), MX = U.matrix(M), q1 = ["skh", "sec"].every((co) => near(M.evaluate(co, C, { qPath: { hbm: [1, 1, 1], conv: [1, 1, 1], nand: [1, 1, 1] } }).value, M.evaluate(co, C).value, 1e-12));
+      const spOk = SP.every((r) => near(r.px * r.q, H.need, 1e-12)) && near(SP[0].skh.dv, byId.hbm.skh.dv, 1e-12) && SP[0].skh.dv > SP[1].skh.dv && SP[1].skh.dv > SP[2].skh.dv;
+      const mxOk = MX.length === 6 && MX.filter((r) => r.prod === "범용 D램").every((r) => r.effect === null) && near(MX[0].effect.skh, byId.hbm.skh.dv, 1e-12) && near(MX[4].effect.sec, byId.nand.sec.dv, 1e-12) && MX[1].effect.skh > 0 && MX[5].effect.skh < 0;
+      add(G, "제품별 가격·수요공급 분리: 물량 배수 1이면 중심과 같음, HBM 시장 3배의 가격 배수 × 물량 배수 = 필요한 배수, 같은 배수라도 가격으로 채울 때가 물량보다 크고(원가가 따라오지 않음), 여섯 칸 중 범용 D램 두 칸은 덧씌우지 않음",
+        q1 && spOk && mxOk, "가격 " + (SP[0].skh.dv * 100).toFixed(1) + "% · 물량 " + (SP[2].skh.dv * 100).toFixed(1) + "%");
     }
 
     /* ---------- Expert 구역 공용 계산(행렬·주성분·회귀) ---------- */

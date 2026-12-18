@@ -6,7 +6,7 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 297개)
+node assets/checks.js           # 계산 엔진 검산 (현재 298개)
 node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 ```
 
@@ -61,7 +61,8 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 
 ## 최근 변경: 마이크론 FQ1-27 실적 반영 (2026-12-18)
 
-- mem-scenario에 `#s-mu`(마이크론 실적 점검) 구역: 엔진 `assets/engines/memmicron.js`(자료 MU·대조표·HBM 시장 배수·낸드 유지 경로·덧씌우기), 화면 `assets/mem-micron.js`, 요약 카드 한 장(mem-scenario.js takeaways). 검산 3개(297개).
+- mem-scenario에 `#s-mu`(마이크론 실적 점검) 구역: 엔진 `assets/engines/memmicron.js`(자료 MU·대조표·HBM 시장 배수·낸드 유지 경로·덧씌우기), 화면 `assets/mem-micron.js`, 요약 카드 한 장(mem-scenario.js takeaways). 검산 4개(298개).
+- Paul 요청(12.18): HBM·범용 D램·낸드마다 가격과 수요·공급을 나눠 본다. `matrix()` 여섯 칸은 가격 칸 = `pxPath`(물량 그대로), 수요·공급 칸 = 새 `evaluate` 옵션 `qPath`(회사 출하 물량 배수, 가격 그대로, 원가 함께). `hbmSplit()`은 HBM 시장 3배를 가격·물량으로 나눔.
 - 중심 시나리오(`CENTRAL`, `CO`, `ANCHOR`)는 바꾸지 않았다. 마이크론 시각은 `evaluate`의 `pxPath`(hbm·nand) 덧씌우기로만 보인다: 하이닉스 +16.7%, 삼성 +12.4%.
 - samsung `#s-cycle` 끝에 마이크론 비교 목록과 `#s-watch` 항목 하나. 이 문단의 '+12%·+17%'는 손으로 옮긴 값이라 모형을 고치면 함께 고친다.
 - 다음 마이크론 실적(2027년 3월 말)이 나오면 `MU` 값만 바꾸면 표·문구·검산이 따라온다. 원문(8-K 첨부 99.1)에 없는 D램·낸드 수치는 보도 두 곳이 일치하는 값만 쓴다.
