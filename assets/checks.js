@@ -48,6 +48,7 @@
     MemFlows: require("./data/mem-flows.js"),
     MemDrivers: require("./engines/memdrivers.js"),
     MemDriversData: require("./data/mem-drivers.js"),
+    MemMicron: require("./engines/memmicron.js"),
     MnaData: require("./data/mna-screen.js"),
     SimMap: require("./engines/simmap.js"),
     SemiTags: require("./data/semi-tags.js"),
@@ -98,7 +99,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, MemMicron, SimMap, SemiTags, ExpertMath } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -1010,6 +1011,23 @@
     }
 
 
+
+    if (MemMicron && MemScen) {
+      const U = MemMicron, M = MemScen, G = "메모리 시나리오", C = M.CENTRAL, S = U.summary(), m = U.MU;
+      add(G, "마이크론 FQ1-27: 사업부 매출 합 ≈ 총매출(반올림 5백만 달러 안), 비GAAP 영업이익률 = 영업이익 ÷ 매출, 가이던스 증가율 = 가이던스 ÷ 매출 − 1, D램 + 낸드 몫 ≤ 1",
+        Math.abs(S.segSum - m.rev) <= 5 && near(S.om, m.opN / m.rev, 1e-12) && near(S.guideQoq, m.guide.rev / m.rev - 1, 1e-12) && S.dramShare + S.nandShare <= 1,
+        "영업이익률 " + (S.om * 100).toFixed(1) + "% · 가이던스 +" + (S.guideQoq * 100).toFixed(1) + "%");
+      const H = U.hbmTam(M), y0 = M.industry(C)[0], mono = H.byAi.every((q, i) => i === 0 || q.mult < H.byAi[i - 1].mult);
+      add(G, "마이크론 HBM 시장 3배: 모형 배수 = (1 + HBM 공급) × HBM 가격, 필요한 가격 배수를 곱하면 정확히 3배, AI 단계가 불리할수록 배수가 작고 동등 단계는 1~5 안",
+        near(H.center.mult, (1 + y0.s.hbm) * y0.price.hbm, 1e-12) && near(H.center.mult * H.need, m.hbmTam.mult, 1e-12) && mono && H.aiEq >= 1 && H.aiEq <= 5,
+        "중심 " + H.center.mult.toFixed(2) + "배 · 동등 단계 " + H.aiEq.toFixed(1));
+      const O = U.overlays(M), byId = {}; O.forEach((r) => { byId[r.id] = r; });
+      const one = ["skh", "sec"].every((co) => near(M.evaluate(co, C, { pxPath: { hbm: [1, 1, 1], nand: [1, 1, 1] } }).value, M.evaluate(co, C).value, 1e-12) && near(byId.base[co].value, M.evaluate(co, C).value, 1e-12));
+      const up = ["skh", "sec"].every((co) => byId.hbm[co].dv > 0 && byId.nand[co].dv > 0 && byId.both[co].value > Math.max(byId.hbm[co].value, byId.nand[co].value));
+      const N = U.nandHold(M), nOk = near(N.center[0] * N.mult[0], 1, 1e-12) && near(N.center[1] * N.mult[1], 1, 1e-12);
+      add(G, "마이크론 덧씌우기: 배수 1이면 중심 적정가와 같음, HBM·낸드 가격을 올리면 두 회사 모두 상승하고 둘 다 넣은 값이 가장 큼, 낸드 경로는 2027·2028년 1.00",
+        one && up && nOk, "하이닉스 " + (byId.both.skh.dv * 100).toFixed(1) + "% · 삼성 " + (byId.both.sec.dv * 100).toFixed(1) + "%");
+    }
 
     /* ---------- Expert 구역 공용 계산(행렬·주성분·회귀) ---------- */
     if (ExpertMath && Stats) {

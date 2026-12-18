@@ -6,7 +6,7 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 294개)
+node assets/checks.js           # 계산 엔진 검산 (현재 297개)
 node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
 ```
 
@@ -58,6 +58,13 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 28개)
   - 대표 시나리오 5개, 상관을 넣은 몬테카를로(가우스 코퓰러), 주가 역산을 함께 보여 줍니다.
 - 모형을 고치기 전에 `docs/mem-scenario-model.md`를 먼저 읽습니다. 그 문서에 계산식, 변수 정의, 출처, 분기 갱신 순서, 한계가 있습니다.
 - 분기 실적이 나오면 `CO.skh/sec`의 `exit`·`costR`·`q3`·`bps0`·`shares`·`price`를 갱신합니다. 이때 화면의 기준일 문구도 함께 고칩니다.
+
+## 최근 변경: 마이크론 FQ1-27 실적 반영 (2026-12-18)
+
+- mem-scenario에 `#s-mu`(마이크론 실적 점검) 구역: 엔진 `assets/engines/memmicron.js`(자료 MU·대조표·HBM 시장 배수·낸드 유지 경로·덧씌우기), 화면 `assets/mem-micron.js`, 요약 카드 한 장(mem-scenario.js takeaways). 검산 3개(297개).
+- 중심 시나리오(`CENTRAL`, `CO`, `ANCHOR`)는 바꾸지 않았다. 마이크론 시각은 `evaluate`의 `pxPath`(hbm·nand) 덧씌우기로만 보인다: 하이닉스 +16.7%, 삼성 +12.4%.
+- samsung `#s-cycle` 끝에 마이크론 비교 목록과 `#s-watch` 항목 하나. 이 문단의 '+12%·+17%'는 손으로 옮긴 값이라 모형을 고치면 함께 고친다.
+- 다음 마이크론 실적(2027년 3월 말)이 나오면 `MU` 값만 바꾸면 표·문구·검산이 따라온다. 원문(8-K 첨부 99.1)에 없는 D램·낸드 수치는 보도 두 곳이 일치하는 값만 쓴다.
 
 ## 최근 변경: 전체 리뷰 수정 (2026-12-09)
 

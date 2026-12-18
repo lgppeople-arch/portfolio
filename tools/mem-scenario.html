@@ -235,6 +235,26 @@
           <div id="pxm-read"></div>
         </section>
 
+        <section id="s-mu" data-toc="마이크론 실적 점검" data-group="가격">
+          <h2>마이크론 실적(2026.12.17)으로 다시 본 가정</h2>
+          <p>마이크론은 회계연도가 9월 초에 끝나 FQ1-27(2026.9.4~12.3)이 달력 4분기와 거의 겹칩니다. 그래서 하이닉스·삼성의 4분기 실적(1월 말)보다 한 달 이상 먼저, 이 모형의 출발점(4Q26 = 1.00)과 2027년 가정을 같은 업계 안에서 대조해 볼 수 있습니다. 손익은 회사 보도자료 원문(SEC 8-K)에서, 원문에 없는 D램·낸드 매출과 가격 변화·HBM 시장 전망은 실적 발표를 인용한 보도 두 곳이 같은 값을 적은 것만 썼습니다.</p>
+          <div class="tw" role="region" aria-label="마이크론 FQ1-27 손익 요약" tabindex="0"><table class="pick" id="mu-pl"></table></div>
+          <h3>모형 중심과 대조</h3>
+          <div class="tw" role="region" aria-label="마이크론 발표와 모형 가정 대조" tabindex="0"><table class="pick" id="mu-tb"></table></div>
+          <div class="readout" id="mu-out" aria-live="polite"></div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>2027년 업계 HBM 시장 배수: 모형의 AI 투자 단계별 값과 마이크론 전망</h4><span class="muted" style="font-size: 12px">(1 + HBM 비트 공급 증가) × HBM 가격 지수</span></div>
+            <div class="fig-b plotbox" id="f-mu"></div>
+            <div class="fig-s">모형의 HBM 가격 지수는 4Q26 = 1.00이고, HBM은 연 단위 계약이라 2026년 평균 가격이 4Q26과 비슷하다고 보고 2026년 시장 대비 배수로 읽었습니다. 마이크론의 '약 3배'는 달러 기준 업계 전체 값이라 환율·제품 구성 차이가 남습니다.</div>
+          </div>
+          <h3>마이크론 시각을 덧씌우면</h3>
+          <p>중심 조합(변수 9개)은 그대로 두고 가격 경로만 바꿨습니다. HBM은 2027년 물량(공급 +59%)을 두고 시장 3배가 되도록 가격을 올렸고, 2028년 이후는 모형대로 같은 세대 연 −8%와 갭 변화를 따릅니다. 낸드는 2027·2028년을 4Q26 가격(1.00)에 두고 2029년은 중심의 2028→2029 변화율을 따릅니다. 기준주가는 2026.11.25 종가 그대로입니다.</p>
+          <div class="tw" role="region" aria-label="마이크론 시각 덧씌우기 결과" tabindex="0"><table class="pick" id="mu-ov"></table></div>
+          <div class="asof" role="note" aria-label="마이크론 덧씌우기의 한계">
+            <p><b>읽는 법과 한계.</b> 마이크론은 파는 쪽이라 수급을 밝게 말할 이유가 있고, TrendForce는 중국 CSP의 2027년 기업용 SSD·서버 D램 주문 축소를 근거로 낸드 과잉을 봅니다. 그래서 중심 시나리오는 바꾸지 않고 덧씌우기로만 보였습니다. HBM 시장 3배를 모두 가격으로 돌린 것은 웨이퍼가 이미 정해진 2027년에는 물량보다 가격이 움직인다고 본 것이고, 같은 배수를 물량으로 채우면(AI 가속 단계) 서버 D램·SSD 수요도 함께 올라 적정가 변화가 더 큽니다. 마이크론은 HBM 매출과 회사별 점유율을 공개하지 않아, 삼성·하이닉스의 HBM 점유율 가정은 이번 실적으로 점검할 수 없습니다.</p>
+          </div>
+        </section>
+
         <section id="s-pl" data-toc="연도별 손익">
           <h2>연도별 손익과 적정주가</h2>
           <div class="fig" data-rv>
@@ -363,6 +383,7 @@
             <li>범용 D램·HBM·낸드를 나누고 HBM 웨이퍼 잠식, HBM 점유율 경쟁을 넣었습니다. 금리·밸류업은 할인율 한 변수로 합쳤습니다.</li>
             <li>v2.3: HBM 점유율 중심을 3Q26 실제(하이닉스 약 50%·삼성 30% 후반)와 2027 전망(UBS 40:40, 번스타인 삼성 46%·하이닉스 37%)에 맞췄고, 엔비디아·네오클라우드 고객 구성 보정과 웨이퍼 전환을 넣었습니다. 대표 시나리오에 '엔비디아·네오클라우드 충격'을 더했습니다.</li>
             <li>v2.4(2026.12.1): 세 요소를 정교화했습니다. ① 메모리 가격: Micron 10-K 20년 D램 가격으로 경험칙 네 가지·거미집·하강기 경험칙을 표본 밖 검증하고, 방법마다 2027~29 가격 경로를 같은 손익·가치 계산에 넣어 비교했습니다. ② 수급: 외국인 매매와 수익률을 금리·반도체 심리·변동성·환율에 회귀하고 섀플리 R²로 몫을 나눴으며, 한 달 수급 시나리오 5개를 넣었습니다. ③ 정부 정책: 증안펀드(단기 수급)와 증권거래세·배당 분리과세·법인세(적정가)를 따로 계산했습니다.</li>
+            <li>2026.12.18: 마이크론 FQ1-27 실적으로 출발점과 2027 가정을 대조하는 구역을 더했습니다. 중심 시나리오는 바꾸지 않고 HBM·낸드 가격 경로 덧씌우기로만 보였습니다.</li>
             <li>같은 무게 전수 분포 대신 상관을 넣은 몬테카를로, 대표 시나리오, 주가 역산을 넣었습니다. 기준주가를 2026.11.20 장중 값에서 2026.11.25 종가로 바꿨습니다.</li>
           </ul>
           <h3>한계</h3>
@@ -386,6 +407,7 @@
             <li>가격 이력(v2.4): Micron Technology 10-K(SEC EDGAR) FY2009·2010·2013·2016·2019·2021·2022·2023·2025·2026의 D램 평균판매가격 변화 표와 본문, FY2026은 <a href="https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm" rel="noopener">10-K(2026.10.9 제출)</a></li>
             <li>수급 요인(v2.4): Yahoo Finance 일별 종가(^TNX, ^SOX, ^VIX, KRW=X, ^KS11), <a href="https://www.investing.com/indices/kospi-volatility-historical-data" rel="noopener">Investing.com VKOSPI</a>(10.28~11.27)</li>
             <li>정책(v2.4): <a href="https://www.fnnews.com/news/202611250551182312" rel="noopener">증안펀드 10.76조 준비·F4 결정(파이낸셜뉴스 11.25)</a>, <a href="https://www.hankyung.com/article/202611259509i" rel="noopener">증안펀드 확대 추진(한국경제 11.25)</a>, <a href="https://www.hankyung.com/article/2026112503561" rel="noopener">코스피 6.16% 급락·자본시장연구원 보고서 인용(한국경제)</a>, <a href="https://biz.heraldcorp.com/article/10946018" rel="noopener">증안펀드도 안먹혔다(헤럴드경제 11.23)</a>, <a href="https://www.newsis.com/view/NISX20251202_0003425833" rel="noopener">배당소득 분리과세 최고 30%·법인세 1%p 인상 국회 통과(뉴시스 2025.12.2)</a>, <a href="https://v.daum.net/v/20251231105400803" rel="noopener">배당소득 분리과세 실시·증권거래세 0.05%p 상향(2025.12.31)</a>, <a href="https://fakt.co.kr/stock-transfer-capital-gains-tax-major-shareholder-50-2026/" rel="noopener">대주주 양도세 50억 원 기준</a></li>
+            <li>마이크론 실적(2026.12.17): <a href="https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm" rel="noopener">FQ1-27 보도자료(SEC 8-K 첨부 99.1)</a>, D램·낸드 매출과 가격·HBM 시장 전망은 <a href="https://www.stocktitan.net/articles/micron-q1-fiscal-2027-earnings-revenue-against-forecast" rel="noopener">StockTitan</a>·<a href="https://www.vlsi.kr/en/micron-q1-2027-earnings-12-facts-en/" rel="noopener">VLSI Korea</a>(두 곳 일치, 재고 일수는 VLSI Korea만). 반대 시각: <a href="https://trendforce.com/presscenter/news/20261125-13321.html" rel="noopener">TrendForce 2027 메모리 매출 전망 하향(2026.11.25)</a></li>
             <li>주가·상장주식수: 금융위원회 주식시세정보(공공데이터포털), 2026.11.25 종가. BPS: 메리츠증권(2026.11.6)</li>
           </ul>
           <p class="rpt-end">교육용 모형이며 투자 권유가 아닙니다. 공개 정보만 썼고 작성자가 속한 회사의 내부 정보나 전망이 들어 있지 않습니다. 가격 기준일 2026.11.24, 자료 확인 2026.11.25. 설계 기록은 저장소의 docs/mem-scenario-model.md에 있습니다.</p>
@@ -485,7 +507,7 @@ print(grad.round(0), b[1:].round(0), round(r2_lin, 3), round(r2_ols, 3))</pre></
 <!-- /build:flow -->
 
 <footer class="site-foot">
-  <div class="wrap wide"><span class="upd">페이지 수정 2026.11.30</span><span>교육용 시나리오 모형입니다. 공개 정보만 썼으며 투자 권유가 아닙니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.18</span><span>교육용 시나리오 모형입니다. 공개 정보만 썼으며 투자 권유가 아닙니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
 </footer>
 
 <script src="../assets/fin.js"></script>
@@ -493,12 +515,14 @@ print(grad.round(0), b[1:].round(0), round(r2_lin, 3), round(r2_ols, 3))</pre></
 <script src="../assets/data/mem-flows.js"></script>
 <script src="../assets/data/mem-drivers.js"></script>
 <script src="../assets/engines/memdrivers.js"></script>
+<script src="../assets/engines/memmicron.js"></script>
 <script src="../assets/report.js"></script>
 <script src="../assets/stats.js"></script>
 <script src="../assets/engines/expert.js"></script>
 <script src="../assets/expert.js"></script>
 <script src="../assets/mem-scenario.js"></script>
 <script src="../assets/mem-drivers.js"></script>
+<script src="../assets/mem-micron.js"></script>
 <script src="../assets/expert-mem.js"></script>
 </body>
 </html>

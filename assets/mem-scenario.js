@@ -42,6 +42,11 @@
       ["단기 주가는 외국인 수급이 먼저 움직였다", (window.MEM_FLOWS ? "59거래일 외국인 순매도 하이닉스 " + Math.abs(window.MEM_FLOWS["000660"].cumF).toFixed(0) + "조·삼성 " + Math.abs(window.MEM_FLOWS["005930"].cumF).toFixed(0) + "조 원, 일별 수익률 변동의 약 " + Math.round(window.MEM_FLOWS["000660"].r2 * 100) + "%가 같은 날 외국인 매매와 함께 움직였습니다. 회사 자사주 매입이 받아 주던 9월에는 버텼고, 그 매수가 줄자 같은 매도에 크게 빠졌습니다. " : "") + "상관을 넣은 분포에서 주가 이상일 확률은 하이닉스 " + Math.round(S.skh.above * 100) + "%, 삼성 " + Math.round(S.sec.above * 100) + "%(증설 확대·과잉 45% 가정)."],
       ["중심에 삼성 HBM 점유율 확대를 넣었다: 2027 하이닉스 " + Math.round(a.years[0].hbmShare * 100) + "%·삼성 " + Math.round(b.years[0].hbmShare * 100) + "%", "3Q26에 이미 하이닉스 약 50%·삼성 30% 후반이고, UBS는 2027 비트 기준 약 40:40, 번스타인은 삼성 46%·하이닉스 37%를 봅니다. 그래도 하이닉스 적정가는 거의 줄지 않습니다. 지금은 범용 D램이 웨이퍼당 더 벌기 때문에, HBM에 덜 쓰는 웨이퍼를 범용으로 돌리면 이익이 비슷하게 유지됩니다(UBS도 하이닉스가 범용에 생산능력을 더 배정했다고 봄). 네오클라우드 노출은 하이닉스 매출의 약 " + (M.CO.skh.exit.hbm / (M.CO.skh.exit.hbm + M.CO.skh.exit.conv + M.CO.skh.exit.nand) * M.CO.skh.nv * M.PARAMS.ncW * 100).toFixed(1) + "%로 작고, 더 큰 차이는 HBM 가격 민감도와 시장이 주는 할인(베타·외국인 매도)입니다."]
     ];
+    /* 마이크론 FQ1-27 점검(assets/engines/memmicron.js가 있을 때만) */
+    if (window.MemMicron) {
+      const U = window.MemMicron, Hm = U.hbmTam(M), bo = U.overlays(M).find((r) => r.id === "both");
+      items.splice(1, 0, ["마이크론 실적(12.17): 출발점은 맞고, 2027 HBM은 모형보다 밝게 본다", "D램 가격 +" + Math.round(U.MU.dram.px * 100) + "%와 다음 분기 매출 가이던스 +" + ((U.MU.guide.rev / U.MU.rev - 1) * 100).toFixed(1) + "%는 4Q26 출발점·2027 닻과 맞습니다. 마이크론은 2027년 업계 HBM 시장을 약 3배로 보는데 모형 중심은 " + Hm.center.mult.toFixed(2) + "배입니다. 이 차이와 낸드 부족 지속을 가격으로 덧씌우면 적정가는 하이닉스 " + pc(bo.skh.dv, 1) + "(" + man(bo.skh.value) + ")·삼성 " + pc(bo.sec.dv, 1) + "(" + man(bo.sec.value) + "). 파는 쪽의 전망이라 중심은 그대로 두었습니다."]);
+    }
     const tk = $("tk"); tk.textContent = "";
     items.forEach((q) => { const d = el("div"); d.appendChild(el("b", { text: q[0] })); d.appendChild(el("p", { text: q[1] })); tk.appendChild(d); });
     /* 근거 대조 */
