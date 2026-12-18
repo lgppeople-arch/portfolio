@@ -952,7 +952,11 @@
       const convOk = ys.every((y, t) => { const wc = Math.min(0.6, M.CO.skh.hbmW0 * I0[t].w / M.START.w); return near(y.convAdd, P0.realloc * wc * (1 - y.hbmShare / M.CO.skh.hbmShare0) / (1 - wc), 1e-12) && near(y.hbmShare, vH.skh[C[M.IDX.hbm]][t], 1e-12); });
       add(G, "고객 구성: 엔비디아·나머지 수요 변화의 가중합 = 업계 HBM 수요 변화, 엔비디아 = (1 − 네오클라우드 몫 + 몫 × 배수) × 나머지, 보정 후 점유율 합 유지, 중심이면 보정 없음. 남는 HBM 웨이퍼의 50%가 범용 D램 물량으로", mixOk && convOk, "AI 급랭 2028 점유율 배수 " + cmx[1].skh.toFixed(3) + " · " + cmx[1].sec.toFixed(3));
       const a = M.evaluate("skh", C).years[0].op, b = M.evaluate("sec", C).years[0].op;
-      add(G, "중심 시나리오 2027 영업이익이 증권가 추정 범위 안(하이닉스 350~500조: KB 389·iM 약 446, 삼성 350~640조: 키움 352·KB 575·iM 약 635)", a > 350 && a < 500 && b > 350 && b < 640, a.toFixed(0) + " / " + b.toFixed(0) + "조");
+      const med = (L) => { const v = L.map((q) => q[1]).sort((x, y) => x - y), n = v.length; return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
+      const qa = M.q4("skh"), qb = M.q4("sec"), cra = a / med(M.CONS.y27.skh), crb = b / med(M.CONS.y27.sec);
+      add(G, "출발점 보정(v2.5): 성과급 뒤 4Q26 영업이익이 컨센서스와 1조 안(하이닉스 102.6·삼성 DS 132.9조), 매출은 추정 범위 안. 중심 2027 영업이익은 컨센서스 중앙값의 0.8~1.3배(맞추지 않고 차이를 화면에 표시)",
+        Math.abs(qa.op - M.CONS.q4.skh.op) < 1 && Math.abs(qb.op - M.CONS.q4.sec.op) < 1 && qa.rev >= M.CONS.q4.skh.rev[0] && qa.rev <= M.CONS.q4.skh.rev[1] && cra > 0.8 && cra < 1.3 && crb > 0.8 && crb < 1.3,
+        "4Q " + qa.op.toFixed(1) + " · " + qb.op.toFixed(1) + "조, 2027 " + a.toFixed(0) + " · " + b.toFixed(0) + "조(" + cra.toFixed(2) + "·" + crb.toFixed(2) + "배)");
       const fa = off.slice(), fb = off.slice(); fa[M.IDX.fx] = 0; fb[M.IDX.fx] = 2;
       const ra = M.evaluate("skh", fa).years, rb = M.evaluate("skh", fb).years;
       add(G, "환율 단계를 바꾸면 메모리 매출이 환율 비율만큼 바뀐다(1,450 ÷ 1,335)", ra.every((y, t) => near(y.rev / rb[t].rev, 1450 / 1335, 1e-12)), (1450 / 1335).toFixed(4));
