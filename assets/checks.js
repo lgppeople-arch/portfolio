@@ -958,6 +958,15 @@
       add(G, "HBM 가격 경쟁(v2.5): 2027 배수 1(계약 확정)·중심 배수 1, 단계가 삼성 쪽일수록 배수가 작음, '삼성 독주'의 2028 HBM 가격 = 중심 × 0.82(물량 갭은 같음), 하이닉스 적정가는 단계와 함께 내림",
         pxOk && near(i5[0].price.hbm, ic[0].price.hbm, 1e-12) && near(i5[1].price.hbm, ic[1].price.hbm * vHp[4][1], 1e-9) && [0, 1, 2, 3].every((k) => { const a1 = C.slice(), a2 = C.slice(); a1[M.IDX.hbm] = k; a2[M.IDX.hbm] = k + 1; return M.evaluate("skh", a1).value > M.evaluate("skh", a2).value; }),
         "2028 ×" + vHp.map((r) => r[1]).join("·"));
+      {
+        const p1 = M.productPx("skh", C, { hbm: 1, conv: 1, nand: 1 }), hs = [0.8, 1, 1.5, 2].map((h) => M.productPx("skh", C, { hbm: h }).dv);
+        const mx = M.productMix("skh", C, 1), sh = mx.hbm.revShare + mx.conv.revShare + mx.nand.revShare;
+        const be = M.hbmBreakEven("sec", C, 0.7), bv = be && M.productPx("sec", C, { hbm: be, conv: 0.7, nand: 0.7 }).dv, run = M.PRESETS.find((q) => q.id === "hbmrun");
+        const ir = run && M.industry(run.lv), icc = M.industry(C);
+        add(G, "제품별 가격 따로 움직이기(v2.6): 배수 1이면 중심과 같고, HBM 배수에 단조 증가, 매출 몫 합 1, 손익분기 HBM 배수에서 적정가 변화 0, 'HBM 독주' 대표 시나리오는 2028 HBM 가격이 중심보다 높고 범용 D램·낸드는 낮음",
+          Math.abs(p1.dv) < 1e-12 && hs.every((v, i) => i === 0 || v > hs[i - 1]) && near(sh, 1, 1e-12) && be > 1 && Math.abs(bv) < 1e-6 && !!run && ir[1].price.hbm > icc[1].price.hbm && ir[1].price.conv < icc[1].price.conv && ir[1].price.nand < icc[1].price.nand,
+          "삼성 범용·낸드 ×0.7 손익분기 HBM ×" + (be ? be.toFixed(2) : "?"));
+      }
       const med = (L) => { const v = L.map((q) => q[1]).sort((x, y) => x - y), n = v.length; return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
       const qa = M.q4("skh"), qb = M.q4("sec"), cra = a / med(M.CONS.y27.skh), crb = b / med(M.CONS.y27.sec);
       add(G, "출발점 보정(v2.5): 성과급 뒤 4Q26 영업이익이 컨센서스와 1조 안(하이닉스 102.6·삼성 DS 132.9조), 매출은 추정 범위 안. 중심 2027 영업이익은 컨센서스 중앙값의 0.8~1.3배(맞추지 않고 차이를 화면에 표시)",

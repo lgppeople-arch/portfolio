@@ -229,7 +229,8 @@
     { id: "glut", name: "2028 공급 과잉", lv: [2, 2, 4, 2, 2, 2, 2, 1, 3], note: "모건스탠리형: 2027년 말 증설이 2028년에 몰림" },
     { id: "bust", name: "AI 투자 급랭", lv: [4, 3, 3, 2, 2, 3, 0, 2, 4], note: "AI 삭감 + 위험 회피(원화 약세가 일부 상쇄)" },
     { id: "china", name: "중국 물량 + 관세", lv: [2, 3, 2, 4, 2, 3, 2, 4, 3], note: "CXMT 물량 공세와 휴전 붕괴가 겹침" },
-    { id: "nvda", name: "엔비디아·네오클라우드 충격", lv: [3, 2, 2, 1, 3, 2, 2, 1, 3], note: "네오클라우드 자금난·루빈 사양 축소로 AI 투자 둔화, 엔비디아 물량이 구글·AMD로 분산(삼성 1위), 할인율 상승" }
+    { id: "nvda", name: "엔비디아·네오클라우드 충격", lv: [3, 2, 2, 1, 3, 2, 2, 1, 3], note: "네오클라우드 자금난·루빈 사양 축소로 AI 투자 둔화, 엔비디아 물량이 구글·AMD로 분산(삼성 1위), 할인율 상승" },
+    { id: "hbmrun", name: "HBM 독주", lv: [0, 4, 3, 1, 2, 2, 2, 1, 2], note: "AI 투자 가속, PC·스마트폰 수요 침체, 증설 확대: HBM 값은 오르고 범용 D램·낸드는 내린다" }
   ];
 
   /* 몬테카를로용 단계 확률(변수마다 1~5단계)과 잠재 변수 상관(양수 = 같이 불리해짐) */
@@ -442,10 +443,36 @@
     return { n: n, draws: D, skh: stat(res.skh, "skh"), sec: stat(res.sec, "sec"), raw: res };
   }
 
+  /* v2.6 제품별 가격 따로 움직이기: m = {hbm, conv, nand} 2028~29년 시장가격 배수(중심 경로 대비). 2027년은 계약 반영이 덜 돼 제곱근만 */
+  const pxPathOf = (m) => [Math.sqrt(m), m, m];
+  function productPx(coKey, lv, m) {
+    const base = evaluate(coKey, lv), o = {};
+    PRODUCTS.forEach((p) => { o[p] = pxPathOf(m[p] == null ? 1 : m[p]); });
+    const e = evaluate(coKey, lv, { pxPath: o });
+    return { value: e.value, upside: e.upside, dv: e.value / base.value - 1, op28: e.years[1].op, years: e.years };
+  }
+  /* 제품별 매출·이익 몫(연도 t) */
+  function productMix(coKey, lv, t) {
+    const y = evaluate(coKey, lv).years[t], rev = {}, gp = {};
+    let R = 0, G = 0;
+    PRODUCTS.forEach((p) => { rev[p] = y.prod[p].rev; gp[p] = y.prod[p].rev - y.prod[p].cost; R += rev[p]; G += gp[p]; });
+    const out = {};
+    PRODUCTS.forEach((p) => { out[p] = { rev: rev[p], gp: gp[p], revShare: rev[p] / R, gpShare: gp[p] / G }; });
+    return out;
+  }
+  /* 범용 D램·낸드가 d배일 때 적정가를 중심과 같게 만드는 HBM 배수(이분법, 없으면 null) */
+  function hbmBreakEven(coKey, lv, d) {
+    const f = (h) => productPx(coKey, lv, { hbm: h, conv: d, nand: d }).dv;
+    let lo = 0.3, hi = 4;
+    if (f(lo) > 0 || f(hi) < 0) return null;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (f(mid) < 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+
   function decode(n) { const lv = new Array(NV); for (let i = NV - 1; i >= 0; i--) { lv[i] = n % NL; n = Math.floor(n / NL); } return lv; }
   function encode(lv) { return lv.reduce((n, k) => n * NL + k, 0); }
   const code = (lv) => lv.map((k) => k + 1).join("");
 
   return { CONS, q4, YEARS, ASOF, PRODUCTS, PNAME, K, BOUND, bounded, ANCHOR, gaps, START, CO, PARAMS, VARS, NV, NL, TOTAL, IDX, CENTRAL, PRESETS, PROB, CORR,
-    priceOfGap, gapOfPrice, industry, custMix, evaluate, tornado, implied, chol, ncdf, draws, simulate, decode, encode, code };
+    priceOfGap, gapOfPrice, industry, custMix, evaluate, tornado, implied, chol, ncdf, draws, simulate, decode, encode, code, pxPathOf, productPx, productMix, hbmBreakEven };
 });

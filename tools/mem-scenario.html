@@ -272,10 +272,35 @@
           <p>시장 규모 = 비트 × 가격이라 마이크론의 '약 3배'만으로는 둘을 가를 수 없습니다. v2.5 중심(비트 +59%, 가격 1.70: TrendForce 2027 HBM 평균가 +121% 반영)도 2.7배로 조금 모자라고, 남은 배수를 가격과 물량에 어떻게 나누느냐에 따라 적정가가 달라집니다. 마이크론이 '가격과 물량을 확정했고 2027 가격이 크게 높다'고 한 점, 2027년 웨이퍼가 이미 정해진 점을 보면 가격 쪽에 가깝다고 봅니다.</p>
           <div class="tw" role="region" aria-label="HBM 시장 3배의 가격·물량 분해" tabindex="0"><table class="pick" id="mu-split"></table></div>
           <h3>가격 칸을 합치면: 마이크론 시각</h3>
-          <p>중심 조합(변수 9개)은 그대로 두고 어긋난 가격 칸 둘만 합쳤습니다. HBM은 2027년 물량(공급 +59%)을 두고 시장 3배가 되도록 가격을 올렸고, 2028년 이후는 모형대로 같은 세대 연 −8%와 갭 변화를 따릅니다. 낸드는 2027·2028년을 4Q26 가격(1.00)에 두고 2029년은 중심의 2028→2029 변화율을 따릅니다. 기준주가는 2026.11.25 종가 그대로입니다.</p>
+          <p>중심 조합(변수 9개)은 그대로 두고 어긋난 가격 칸 둘만 합쳤습니다. HBM은 2027년 물량(공급 +59%)을 두고 시장 3배가 되도록 가격을 올렸고, 2028년 이후는 모형대로 같은 세대 연 −8%와 갭 변화를 따릅니다. 낸드는 2027·2028년을 4Q26 가격(1.00)에 두고 2029년은 중심의 2028→2029 변화율을 따릅니다. 기준주가는 2026.12.17 종가입니다.</p>
           <div class="tw" role="region" aria-label="마이크론 시각 덧씌우기 결과" tabindex="0"><table class="pick" id="mu-ov"></table></div>
           <div class="asof" role="note" aria-label="마이크론 덧씌우기의 한계">
             <p><b>읽는 법과 한계.</b> 마이크론은 파는 쪽이라 수급을 밝게 말할 이유가 있고, TrendForce는 중국 CSP의 2027년 기업용 SSD·서버 D램 주문 축소를 근거로 낸드 과잉을 봅니다. 그래서 중심 시나리오는 바꾸지 않고 덧씌우기로만 보였습니다. 수요·공급 칸의 물량 덧씌우기는 가격 반응을 일부러 끈 것이라, 실제로 공급이 모자라면 가격 칸과 함께 움직입니다. AI 투자 단계 자체를 올리면 서버 D램·SSD 수요까지 함께 올라 칸을 나눈 효과보다 큽니다(AI 2단계: 하이닉스 +43%). 낸드 수급 칸의 '공급 증가 절반'은 마이크론의 '공급 제약'을 숫자로 옮긴 가정입니다. 마이크론은 HBM 매출과 회사별 점유율을 공개하지 않아, 삼성·하이닉스의 HBM 점유율 가정은 이번 실적으로 점검할 수 없습니다.</p>
+          </div>
+        </section>
+
+        <section id="s-px" data-toc="HBM 독주: 제품별 가격" data-group="가격">
+          <h2>HBM만 오르고 범용 D램·낸드는 내리면</h2>
+          <p>모형에서 HBM 가격은 HBM 수급(AI 투자·HBM 경쟁)으로, 범용 D램·낸드 가격은 각자의 수급(범용 수요·업계 증설·중국)으로 정해져 이미 따로 움직입니다. 다만 HBM이 적정가를 움직이는 힘은 회사 이익에서 HBM이 차지하는 몫만큼입니다. 아래는 그 몫을 먼저 보이고, 세 제품 가격을 손으로 따로 움직여 봅니다.</p>
+          <div class="tw" role="region" aria-label="2028년 제품별 매출·이익 몫" tabindex="0"><table class="pick" id="px-mix"></table></div>
+          <h3>세 가격을 따로 움직여 보기</h3>
+          <p>중심 조합(변수 9개)의 가격 경로에 제품마다 배수를 곱합니다. 2028~29년에 고른 배수를 다 곱하고, 2027년은 계약으로 많이 정해져 있어 제곱근만 곱합니다(×0.49면 2027년 ×0.7). 물량과 원가는 그대로라 가격 효과만 봅니다. 범용 D램·낸드가 내리면 장기공급계약 하한이 일부를 막습니다.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0">
+            <label class="range-row"><span class="top"><span>HBM 가격(2028~)</span><b id="px-hv"></b></span><input type="range" id="px-h" min="0.6" max="2.5" step="0.05" value="1" aria-label="HBM 가격 배수"></label>
+            <label class="range-row"><span class="top"><span>범용 D램 가격(2028~)</span><b id="px-cv"></b></span><input type="range" id="px-c" min="0.4" max="1.5" step="0.05" value="1" aria-label="범용 D램 가격 배수"></label>
+            <label class="range-row"><span class="top"><span>낸드 가격(2028~)</span><b id="px-nv"></b></span><input type="range" id="px-n" min="0.4" max="1.5" step="0.05" value="1" aria-label="낸드 가격 배수"></label>
+          </div>
+          <div class="ctl-row" style="margin:6px 0"><div class="seg" id="px-pre" role="group" aria-label="예시 경로"></div></div>
+          <div class="tw" role="region" aria-label="제품별 가격 조절 결과" tabindex="0"><table class="pick" id="px-out"></table></div>
+          <h3>HBM × 범용 D램·낸드 가격 격자</h3>
+          <p>칸은 중심 적정가 대비 변화(하이닉스 / 삼성)입니다. 범용 D램과 낸드는 같은 배수로 움직였습니다. 굵은 칸은 '범용·낸드가 내리고 HBM이 오르는' 영역입니다.</p>
+          <div class="tw" role="region" aria-label="HBM과 범용 가격 격자" tabindex="0"><table class="pick" id="px-grid"></table></div>
+          <div class="readout" id="px-read" aria-live="polite"></div>
+          <h3>변수 9개로 만든 'HBM 독주' 대표 시나리오</h3>
+          <p>손으로 곱하지 않고 모형의 변수로도 같은 그림이 나옵니다. AI 투자 가속 + 범용 수요 침체 + 업계 증설 확대를 고르면 HBM은 비싸지고 범용 D램·낸드는 싸집니다. 대표 시나리오 목록에 'HBM 독주'로 넣었습니다. 손으로 가격만 곱한 격자보다 결과가 좋은 것은 AI 투자 가속이 HBM 물량과 서버 D램 수요까지 함께 늘리기 때문입니다.</p>
+          <div class="tw" role="region" aria-label="HBM 독주 시나리오의 가격과 이익" tabindex="0"><table class="pick" id="px-run"></table></div>
+          <div class="asof" role="note" aria-label="제품별 가격 조절의 한계">
+            <p><b>읽는 법과 한계.</b> 가격 조절은 물량을 묶어 둔 것이라 '가격이 오르면 고객이 덜 사는' 반응이 없습니다. 이익 몫은 4Q26 출발 매출(하이닉스 HBM 연 120조·범용 270조·낸드 120조, 삼성 87·401·184조)과 원가율에서 나오는데, 회사들은 HBM 매출을 따로 공개하지 않아 추정으로 나눈 값입니다(참고로 Counterpoint 2026.12.11: 3Q26 HBM 매출 점유율 하이닉스 44%·삼성 35%·마이크론 21%). HBM 몫을 더 크게 보면 HBM 배수의 효과도 그만큼 커집니다. 모형의 4Q26 원가율은 HBM이 범용 D램보다 높아(범용 값이 더 빨리 올랐음) HBM의 이익 몫이 매출 몫보다 조금 작습니다.</p>
           </div>
         </section>
 
@@ -408,6 +433,7 @@
             <li>v2.3: HBM 점유율 중심을 3Q26 실제(하이닉스 약 50%·삼성 30% 후반)와 2027 전망(UBS 40:40, 번스타인 삼성 46%·하이닉스 37%)에 맞췄고, 엔비디아·네오클라우드 고객 구성 보정과 웨이퍼 전환을 넣었습니다. 대표 시나리오에 '엔비디아·네오클라우드 충격'을 더했습니다.</li>
             <li>v2.4(2026.12.1): 세 요소를 정교화했습니다. ① 메모리 가격: Micron 10-K 20년 D램 가격으로 경험칙 네 가지·거미집·하강기 경험칙을 표본 밖 검증하고, 방법마다 2027~29 가격 경로를 같은 손익·가치 계산에 넣어 비교했습니다. ② 수급: 외국인 매매와 수익률을 금리·반도체 심리·변동성·환율에 회귀하고 섀플리 R²로 몫을 나눴으며, 한 달 수급 시나리오 5개를 넣었습니다. ③ 정부 정책: 증안펀드(단기 수급)와 증권거래세·배당 분리과세·법인세(적정가)를 따로 계산했습니다.</li>
             <li>v2.5(2026.12.18): 출발점 이익률 오류(성과급 이중 차감) 수정, 2027 HBM 가격을 TrendForce +121%에 맞춤, 하이닉스 LTA 상한, 기준주가 12.17, 모형 기초 검증 구역.</li>
+            <li>v2.6(2026.12.18): 'HBM만 오르고 범용 D램·낸드는 내리면' 구역(제품별 가격 조절기·격자·손익분기 HBM 배수)과 대표 시나리오 'HBM 독주'.</li>
             <li>2026.12.18: 마이크론 FQ1-27 실적으로 출발점과 2027 가정을 대조하는 구역을 더했습니다. 중심 시나리오는 바꾸지 않고 HBM·낸드 가격 경로 덧씌우기로만 보였습니다.</li>
             <li>같은 무게 전수 분포 대신 상관을 넣은 몬테카를로, 대표 시나리오, 주가 역산을 넣었습니다. 기준주가를 2026.11.20 장중 값에서 2026.11.25 종가로 바꿨습니다.</li>
           </ul>
@@ -550,6 +576,7 @@ print(grad.round(0), b[1:].round(0), round(r2_lin, 3), round(r2_ols, 3))</pre></
 <script src="../assets/mem-drivers.js"></script>
 <script src="../assets/mem-micron.js"></script>
 <script src="../assets/mem-verify.js"></script>
+<script src="../assets/mem-px.js"></script>
 <script src="../assets/expert-mem.js"></script>
 </body>
 </html>
