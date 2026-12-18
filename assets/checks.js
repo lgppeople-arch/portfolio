@@ -48,6 +48,7 @@
     MemFlows: require("./data/mem-flows.js"),
     MemDrivers: require("./engines/memdrivers.js"),
     MemDriversData: require("./data/mem-drivers.js"),
+    MemMicron: require("./engines/memmicron.js"),
     MnaData: require("./data/mna-screen.js"),
     SimMap: require("./engines/simmap.js"),
     SemiTags: require("./data/semi-tags.js"),
@@ -98,7 +99,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, MemMicron, SimMap, SemiTags, ExpertMath } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -937,11 +938,12 @@
       const off = C.slice(); off[M.IDX.lta] = 4;
       add(G, "장기공급계약 무력화(5단계)면 범용 D램·낸드 실현가격 = 시장가격, 계약 비중 0", ["skh", "sec"].every((co) => M.evaluate(co, off).years.every((y) => ["conv", "nand"].every((p) => y.prod[p].pr === y.prod[p].pm && y.prod[p].lta === 0))), "");
       const mono = ["ai", "cons", "capex", "cxmt", "disc"].every((id) => ["skh", "sec"].every((co) => { const v = [0, 1, 2, 3, 4].map((k) => { const l = C.slice(); l[M.IDX[id]] = k; return M.evaluate(co, l).value; }); return v.every((x, i) => i === 0 || x <= v[i - 1] + 1e-9); }));
-      const r0 = M.PARAMS.realloc; M.PARAMS.realloc = 0;
+      const r0 = M.PARAMS.realloc, px0 = M.VARS[M.IDX.hbm].px; M.PARAMS.realloc = 0; M.VARS[M.IDX.hbm].px = px0.map((r) => r.map(() => 1));   /* 점유율 경로만 보려고 가격 경쟁을 잠시 끔 */
       const hb = [0, 1, 2, 3, 4].map((k) => { const l = C.slice(); l[M.IDX.hbm] = k; return [M.evaluate("skh", l).value, M.evaluate("sec", l).value]; });
       M.PARAMS.realloc = r0;
       const hb1 = [0, 4].map((k) => { const l = C.slice(); l[M.IDX.hbm] = k; return M.evaluate("skh", l).value; });
-      add(G, "AI 투자·범용 수요·증설·중국·할인율이 나빠질수록 두 회사 적정가 하락. HBM 구도는 웨이퍼 전환을 끄면 두 회사에 반대로 작용하고, 켜면(기본 50%) 하이닉스 적정가 폭이 줄어든다", mono && hb.every((v, i) => i === 0 || (v[0] < hb[i - 1][0] && v[1] > hb[i - 1][1])) && Math.abs(hb1[0] - hb1[1]) < hb[0][0] - hb[4][0], "");
+      M.VARS[M.IDX.hbm].px = px0;
+      add(G, "AI 투자·범용 수요·증설·중국·할인율이 나빠질수록 두 회사 적정가 하락. HBM 구도는 웨이퍼 전환을 끄면 두 회사에 반대로 작용하고, 켜면(기본 50%) 하이닉스 적정가 폭이 줄어든다(가격 경쟁을 끈 점유율 경로만)", mono && hb.every((v, i) => i === 0 || (v[0] < hb[i - 1][0] && v[1] > hb[i - 1][1])) && Math.abs(hb1[0] - hb1[1]) < hb[0][0] - hb[4][0], "");
       const bustLv = M.PRESETS.find((p) => p.id === "bust").lv, cmx = M.custMix(bustLv), cmc = M.custMix(C), vH = M.VARS[M.IDX.hbm], h = bustLv[M.IDX.hbm];
       const mixOk = cmx.every((m, t) => { const s0 = vH.skh[h][t], s1 = vH.sec[h][t], mu = 1 - s0 - s1, amp = 1 - M.PARAMS.ncW + M.PARAMS.ncW * M.PARAMS.ncK;
         const f = (n) => n * (1 + m.DN) + (1 - n) * (1 + m.DO), avg = s0 * f(M.CO.skh.nv) + s1 * f(M.CO.sec.nv) + mu * f(M.PARAMS.nvMu);
@@ -951,7 +953,25 @@
       const convOk = ys.every((y, t) => { const wc = Math.min(0.6, M.CO.skh.hbmW0 * I0[t].w / M.START.w); return near(y.convAdd, P0.realloc * wc * (1 - y.hbmShare / M.CO.skh.hbmShare0) / (1 - wc), 1e-12) && near(y.hbmShare, vH.skh[C[M.IDX.hbm]][t], 1e-12); });
       add(G, "고객 구성: 엔비디아·나머지 수요 변화의 가중합 = 업계 HBM 수요 변화, 엔비디아 = (1 − 네오클라우드 몫 + 몫 × 배수) × 나머지, 보정 후 점유율 합 유지, 중심이면 보정 없음. 남는 HBM 웨이퍼의 50%가 범용 D램 물량으로", mixOk && convOk, "AI 급랭 2028 점유율 배수 " + cmx[1].skh.toFixed(3) + " · " + cmx[1].sec.toFixed(3));
       const a = M.evaluate("skh", C).years[0].op, b = M.evaluate("sec", C).years[0].op;
-      add(G, "중심 시나리오 2027 영업이익이 증권가 추정 범위 안(하이닉스 350~500조: KB 389·iM 약 446, 삼성 350~640조: 키움 352·KB 575·iM 약 635)", a > 350 && a < 500 && b > 350 && b < 640, a.toFixed(0) + " / " + b.toFixed(0) + "조");
+      const vHp = M.VARS[M.IDX.hbm].px, pxOk = vHp.every((r) => r[0] === 1) && vHp[2].every((v) => v === 1) && [1, 2].every((t) => vHp.every((r, k) => k === 0 || r[t] <= vHp[k - 1][t]));
+      const l5 = C.slice(); l5[M.IDX.hbm] = 4; const i5 = M.industry(l5), ic = M.industry(C);
+      add(G, "HBM 가격 경쟁(v2.5): 2027 배수 1(계약 확정)·중심 배수 1, 단계가 삼성 쪽일수록 배수가 작음, '삼성 독주'의 2028 HBM 가격 = 중심 × 0.82(물량 갭은 같음), 하이닉스 적정가는 단계와 함께 내림",
+        pxOk && near(i5[0].price.hbm, ic[0].price.hbm, 1e-12) && near(i5[1].price.hbm, ic[1].price.hbm * vHp[4][1], 1e-9) && [0, 1, 2, 3].every((k) => { const a1 = C.slice(), a2 = C.slice(); a1[M.IDX.hbm] = k; a2[M.IDX.hbm] = k + 1; return M.evaluate("skh", a1).value > M.evaluate("skh", a2).value; }),
+        "2028 ×" + vHp.map((r) => r[1]).join("·"));
+      {
+        const p1 = M.productPx("skh", C, { hbm: 1, conv: 1, nand: 1 }), hs = [0.8, 1, 1.5, 2].map((h) => M.productPx("skh", C, { hbm: h }).dv);
+        const mx = M.productMix("skh", C, 1), sh = mx.hbm.revShare + mx.conv.revShare + mx.nand.revShare;
+        const be = M.hbmBreakEven("sec", C, 0.7), bv = be && M.productPx("sec", C, { hbm: be, conv: 0.7, nand: 0.7 }).dv, run = M.PRESETS.find((q) => q.id === "hbmrun");
+        const ir = run && M.industry(run.lv), icc = M.industry(C);
+        add(G, "제품별 가격 따로 움직이기(v2.6): 배수 1이면 중심과 같고, HBM 배수에 단조 증가, 매출 몫 합 1, 손익분기 HBM 배수에서 적정가 변화 0, 'HBM 독주' 대표 시나리오는 2028 HBM 가격이 중심보다 높고 범용 D램·낸드는 낮음",
+          Math.abs(p1.dv) < 1e-12 && hs.every((v, i) => i === 0 || v > hs[i - 1]) && near(sh, 1, 1e-12) && be > 1 && Math.abs(bv) < 1e-6 && !!run && ir[1].price.hbm > icc[1].price.hbm && ir[1].price.conv < icc[1].price.conv && ir[1].price.nand < icc[1].price.nand,
+          "삼성 범용·낸드 ×0.7 손익분기 HBM ×" + (be ? be.toFixed(2) : "?"));
+      }
+      const med = (L) => { const v = L.map((q) => q[1]).sort((x, y) => x - y), n = v.length; return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; };
+      const qa = M.q4("skh"), qb = M.q4("sec"), cra = a / med(M.CONS.y27.skh), crb = b / med(M.CONS.y27.sec);
+      add(G, "출발점 보정(v2.5): 성과급 뒤 4Q26 영업이익이 컨센서스와 1조 안(하이닉스 102.6·삼성 DS 132.9조), 매출은 추정 범위 안. 중심 2027 영업이익은 컨센서스 중앙값의 0.8~1.3배(맞추지 않고 차이를 화면에 표시)",
+        Math.abs(qa.op - M.CONS.q4.skh.op) < 1 && Math.abs(qb.op - M.CONS.q4.sec.op) < 1 && qa.rev >= M.CONS.q4.skh.rev[0] && qa.rev <= M.CONS.q4.skh.rev[1] && cra > 0.8 && cra < 1.3 && crb > 0.8 && crb < 1.3,
+        "4Q " + qa.op.toFixed(1) + " · " + qb.op.toFixed(1) + "조, 2027 " + a.toFixed(0) + " · " + b.toFixed(0) + "조(" + cra.toFixed(2) + "·" + crb.toFixed(2) + "배)");
       const fa = off.slice(), fb = off.slice(); fa[M.IDX.fx] = 0; fb[M.IDX.fx] = 2;
       const ra = M.evaluate("skh", fa).years, rb = M.evaluate("skh", fb).years;
       add(G, "환율 단계를 바꾸면 메모리 매출이 환율 비율만큼 바뀐다(1,450 ÷ 1,335)", ra.every((y, t) => near(y.rev / rb[t].rev, 1450 / 1335, 1e-12)), (1450 / 1335).toFixed(4));
@@ -1010,6 +1030,28 @@
     }
 
 
+
+    if (MemMicron && MemScen) {
+      const U = MemMicron, M = MemScen, G = "메모리 시나리오", C = M.CENTRAL, S = U.summary(), m = U.MU;
+      add(G, "마이크론 FQ1-27: 사업부 매출 합 ≈ 총매출(반올림 5백만 달러 안), 비GAAP 영업이익률 = 영업이익 ÷ 매출, 가이던스 증가율 = 가이던스 ÷ 매출 − 1, D램 + 낸드 몫 ≤ 1",
+        Math.abs(S.segSum - m.rev) <= 5 && near(S.om, m.opN / m.rev, 1e-12) && near(S.guideQoq, m.guide.rev / m.rev - 1, 1e-12) && S.dramShare + S.nandShare <= 1,
+        "영업이익률 " + (S.om * 100).toFixed(1) + "% · 가이던스 +" + (S.guideQoq * 100).toFixed(1) + "%");
+      const H = U.hbmTam(M), y0 = M.industry(C)[0], mono = H.byAi.every((q, i) => i === 0 || q.mult < H.byAi[i - 1].mult);
+      add(G, "마이크론 HBM 시장 3배: 모형 배수 = (1 + HBM 공급) × HBM 가격, 필요한 가격 배수를 곱하면 정확히 3배, AI 단계가 불리할수록 배수가 작고 동등 단계는 1~5 안",
+        near(H.center.mult, (1 + y0.s.hbm) * y0.price.hbm, 1e-12) && near(H.center.mult * H.need, m.hbmTam.mult, 1e-12) && mono && H.aiEq >= 1 && H.aiEq <= 5,
+        "중심 " + H.center.mult.toFixed(2) + "배 · 동등 단계 " + H.aiEq.toFixed(1));
+      const O = U.overlays(M), byId = {}; O.forEach((r) => { byId[r.id] = r; });
+      const one = ["skh", "sec"].every((co) => near(M.evaluate(co, C, { pxPath: { hbm: [1, 1, 1], nand: [1, 1, 1] } }).value, M.evaluate(co, C).value, 1e-12) && near(byId.base[co].value, M.evaluate(co, C).value, 1e-12));
+      const up = ["skh", "sec"].every((co) => byId.hbm[co].dv > 0 && byId.nand[co].dv > 0 && byId.both[co].value > Math.max(byId.hbm[co].value, byId.nand[co].value));
+      const N = U.nandHold(M), nOk = near(N.center[0] * N.mult[0], 1, 1e-12) && near(N.center[1] * N.mult[1], 1, 1e-12);
+      add(G, "마이크론 덧씌우기: 배수 1이면 중심 적정가와 같음, HBM·낸드 가격을 올리면 두 회사 모두 상승하고 둘 다 넣은 값이 가장 큼, 낸드 경로는 2027·2028년 1.00",
+        one && up && nOk, "하이닉스 " + (byId.both.skh.dv * 100).toFixed(1) + "% · 삼성 " + (byId.both.sec.dv * 100).toFixed(1) + "%");
+      const SP = U.hbmSplit(M), MX = U.matrix(M), q1 = ["skh", "sec"].every((co) => near(M.evaluate(co, C, { qPath: { hbm: [1, 1, 1], conv: [1, 1, 1], nand: [1, 1, 1] } }).value, M.evaluate(co, C).value, 1e-12));
+      const spOk = SP.every((r) => near(r.px * r.q, H.need, 1e-12)) && near(SP[0].skh.dv, byId.hbm.skh.dv, 1e-12) && SP[0].skh.dv > SP[1].skh.dv && SP[1].skh.dv > SP[2].skh.dv;
+      const mxOk = MX.length === 6 && MX.filter((r) => r.prod === "범용 D램").every((r) => r.effect === null) && near(MX[0].effect.skh, byId.hbm.skh.dv, 1e-12) && near(MX[4].effect.sec, byId.nand.sec.dv, 1e-12) && MX[1].effect.skh > 0 && MX[5].effect.skh < 0;
+      add(G, "제품별 가격·수요공급 분리: 물량 배수 1이면 중심과 같음, HBM 시장 3배의 가격 배수 × 물량 배수 = 필요한 배수, 같은 배수라도 가격으로 채울 때가 물량보다 크고(원가가 따라오지 않음), 여섯 칸 중 범용 D램 두 칸은 덧씌우지 않음",
+        q1 && spOk && mxOk, "가격 " + (SP[0].skh.dv * 100).toFixed(1) + "% · 물량 " + (SP[2].skh.dv * 100).toFixed(1) + "%");
+    }
 
     /* ---------- Expert 구역 공용 계산(행렬·주성분·회귀) ---------- */
     if (ExpertMath && Stats) {
