@@ -5,7 +5,7 @@ SAVE_AS에 적힌 질의의 결과는 다음 질의가 쓰도록 같은 이름�
 import json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENGINES = ["coclose"]
+ENGINES = ["coclose", "forecast"]
 try:
     if os.environ.get("SQL_ENGINE") == "sqlite":
         raise ImportError

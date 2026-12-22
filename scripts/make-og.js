@@ -20,6 +20,7 @@ const PAGES = [
   ["tools/budget-opt.html", "budget-opt", { kick: FPA, label: "실무 도구" }],
   ["tools/pl-report.html", "pl-report", { kick: FPA, label: "실무 도구" }],
   ["tools/co-close.html", "co-close", { kick: "Management accounting · SAP CO · SQL", label: "실무 도구" }],
+  ["tools/forecast.html", "forecast", { kick: "Management accounting · Forecast · SQL", label: "실무 도구" }],
   ["tools/mgmt-kit.html", "mgmt-kit", { kick: FPA, label: "실무 도구" }],
   ["tools/cost-stats.html", "cost-stats", { kick: FPA, label: "실무 도구" }],
   ["tools/mbo-kpi.html", "mbo-kpi", { kick: FPA, label: "실무 도구" }],

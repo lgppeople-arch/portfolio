@@ -292,5 +292,18 @@
     return { rate: r, rate0: r0, idle: F * (1 - q / q0), elasticity: -(F / q) / r };
   }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, allocShift, capacityRate, Stats: Stats };
+  /* 두 요인 곱 f = a·b의 차이 나누기: 순서 1(a 먼저: Δa·b₀ + a₁·Δb), 순서 2(b 먼저: a₀·Δb + Δa·b₁), 섀플리(두 순서 평균).
+     두 순서의 차이 = 상호작용 Δa·Δb, 섀플리는 반씩 나눈다 */
+  function twoFactorSplit(a0, a1, b0, b1) {
+    const da = a1 - a0, db = b1 - b0;
+    return { aFirst: [da * b0, a1 * db], bFirst: [da * b1, a0 * db], shapley: [da * (b0 + b1) / 2, db * (a0 + a1) / 2], interaction: da * db, total: a1 * b1 - a0 * b0 };
+  }
+  /* 추정 오차 요약: 평균(편향)·표준편차·t = 평균 ÷ (표준편차/√n), 테일의 U = RMSE(추정) ÷ RMSE(순진한 추정), FVA = MAPE(순진) − MAPE(추정) */
+  function forecastStats(e, en) {
+    const n = e.length, m = mean(e), s = n > 1 ? Math.sqrt(e.reduce((a, x) => a + (x - m) * (x - m), 0) / (n - 1)) : 0;
+    const rmse = (v) => Math.sqrt(v.reduce((a, x) => a + x * x, 0) / v.length), mape = (v) => v.reduce((a, x) => a + Math.abs(x), 0) / v.length;
+    return { n: n, bias: m, sd: s, t: s > 0 ? m / (s / Math.sqrt(n)) : Infinity, mape: mape(e), theilU: rmse(e) / rmse(en), fva: mape(en) - mape(e) };
+  }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, allocShift, capacityRate, twoFactorSplit, forecastStats, Stats: Stats };
 });

@@ -52,7 +52,8 @@
     SimMap: require("./engines/simmap.js"),
     SemiTags: require("./data/semi-tags.js"),
     ExpertMath: require("./engines/expert.js"),
-    CoClose: require("./engines/coclose.js")
+    CoClose: require("./engines/coclose.js"),
+    Forecast: require("./engines/forecast.js")
   } : null;
   const api = factory();
   if (node) {
@@ -99,7 +100,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath, CoClose } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath, CoClose, Forecast } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -1218,6 +1219,23 @@
       if (ExpertMath) {
         const sh = ExpertMath.allocShift(315, abc.copa.rows.map((x) => x.sgaAbc), C.DATA.sales.map((x) => x.revenue)), cp = ExpertMath.capacityRate(100, 2, 80, 100);
         add(G, "배부 기준 이동 Σ Δ = 0, 옮긴 총액 = P × TV = ½ Σ|Δ|, 유휴 원가 = F(1 − q/q₀) = (r − r₀)q", near(sh.delta.reduce((s, d) => s + d, 0), 0, 1e-9) && near(sh.moved, sh.delta.reduce((s, d) => s + Math.abs(d), 0) / 2, 1e-9) && near(cp.idle, 20, 1e-9) && near(cp.idle, (cp.rate - cp.rate0) * 80, 1e-9), sh.moved.toFixed(1));
+      }
+    }
+
+    /* ---------- 손익추정·롤링 포캐스트 ---------- */
+    if (Forecast) {
+      const FE = Forecast, G = "손익추정", B = FE.bridge(), e = B.effects, O = FE.outlook();
+      add(G, "예실 차이 일곱 효과(물량·믹스·단가·재료비·가공비·환율·고정비)의 합 = 실적 − 계획 영업이익(1~9월)", near(e.total, B.diff, 1e-9), e.total.toFixed(1));
+      const pb = Object.keys(B.byProduct).reduce((s, k) => s + B.byProduct[k].volume + B.byProduct[k].mix, 0), vm = FE.DATA.actual.reduce((s, a) => { const b = FE.DATA.plan.find((r) => r.month === a.month && r.product === a.product); return s + a.qty * ((b.price_usd - b.mat_usd) * FE.FX_PLAN / 1e6 - b.conv_krw / 1e3); }, 0) - FE.DATA.plan.filter((r) => r.month <= 9).reduce((s, b) => s + b.qty * ((b.price_usd - b.mat_usd) * FE.FX_PLAN / 1e6 - b.conv_krw / 1e3), 0);
+      add(G, "물량 + 믹스 = 실적 수량 × 계획 단위 공헌이익 − 계획 공헌이익, 제품별 합 = 전체", near(e.volume + e.mix, vm, 1e-9) && near(pb, vm, 1e-9), vm.toFixed(1));
+      const same = FE.outlook(null, { fxF: 1420 }), up = FE.outlook(null, { fxF: 1520 }), d = up.outlook.op - same.outlook.op;
+      const exp = O.rolling.slice(0, 3).reduce((s, m) => s + m.rows.reduce((t, r) => t + r.qty * (r.price_usd - r.mat_usd), 0), 0) * 100 / 1e6;
+      add(G, "연간 전망 = 1~9월 실적 + 10~12월 추정, 10월 이후 환율 +100원의 전망 변화 = 10~12월 달러 순노출 × 100", near(O.outlook.op, O.ytd.op + O.rolling.slice(0, 3).reduce((s, m) => s + m.op, 0), 1e-9) && near(d, exp, 1e-6), d.toFixed(1));
+      const A = FE.accuracy(), okLag = A.byLag.every((l) => l.n === A.rows.filter((r) => r.lag === l.lag).length) && A.byLag[0].n === 6 && A.byLag[2].n === 4;
+      add(G, "추정 정확도: 빈티지 15건(시차 1·2·3개월 6·5·4건), MAPE ≥ |편향|", okLag && A.byLag.every((l) => l.mape >= Math.abs(l.bias) - 1e-12), A.rows.length + "건");
+      if (ExpertMath) {
+        const t = ExpertMath.twoFactorSplit(400, 410, 1350, 1430), fs = ExpertMath.forecastStats([0.01, 0.03, 0.02], [0.02, 0.02, 0.02]);
+        add(G, "두 요인 분해: 두 순서의 차이 = 상호작용 Δa·Δb, 각 순서·섀플리 합 = 전체 차이, 테일의 U·t 값 손계산과 일치", near(t.aFirst[0] + t.aFirst[1], t.total, 1e-9) && near(t.bFirst[0] + t.bFirst[1], t.total, 1e-9) && near(t.shapley[0] + t.shapley[1], t.total, 1e-9) && near(t.aFirst[1] - t.bFirst[1], t.interaction, 1e-9) && near(fs.t, 0.02 / (0.01 / Math.sqrt(3)), 1e-9) && near(fs.theilU, Math.sqrt((1 + 9 + 4) / 3) / 2, 1e-9), t.interaction.toFixed(0));
       }
     }
 
