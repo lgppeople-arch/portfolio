@@ -106,7 +106,7 @@ def line(cur):
             "cur" if f == cur else "done" if i < k else "", f, html.escape(short(f), quote=True), ' aria-current="step"' if f == cur else "", esc(short(f))) for i, f in enumerate(fs))
         nxt = '<a class="ln-n" href="%s"><span>다음</span> %s →</a>' % (fs[k + 1], esc(short(fs[k + 1]))) if k + 1 < len(fs) else '<a class="ln-n" href="index.html#map">다른 경로 →</a>'
         right = '<div class="ln-p"><a class="ln-pn" href="index.html#path-%s">%s <b>%d/%d</b></a><ol>%s</ol>%s</div>' % (x["id"], esc(x["name"]), k + 1, len(fs), dots, nxt)
-    return '<div class="rline%s"><div class="wrap wide">%s%s</div></div>' % (" r-" + r["id"] if r else "", left, right)
+    return '<nav class="rline%s" aria-label="직무와 읽는 경로"><div class="wrap wide">%s%s</div></nav>' % (" r-" + r["id"] if r else "", left, right)
 
 
 # ---------- 2. 모음 ----------
@@ -292,7 +292,7 @@ for rel in ["tools/index.html", "index.html", "scripts/intro.html"]:
 
 # 찾기 창(assets/ui.js)이 읽는 목록
 idx = {"roles": [{"id": r["id"], "name": r["name"], "groups": [[h, g] for h, g in r["groups"]]} for r in MAP["roles"]],
-       "pages": {p["file"]: {"t": p["title"], "s": p.get("short", p["title"]), "k": p["kind"], "w": " ".join(p.get("kw", [])), "d": description(p["file"])} for p in MAP["pages"]}}
+       "pages": {p["file"]: {"t": p["title"], "s": p.get("short", p["title"]), "k": p["kind"], "w": " ".join(p.get("kw", []) + ([p["find"]] if p.get("find") else [])), "d": description(p["file"])} for p in MAP["pages"]}}
 path = os.path.join(ROOT, "assets", "site-index.js")
 s0 = read(path) if os.path.exists(path) else ""
 write(path, s0, "/* scripts/build-site.py가 만든다. 직접 고치지 않는다 */\nwindow.SITE_INDEX = " + json.dumps(idx, ensure_ascii=False, separators=(",", ":")) + ";\n")

@@ -133,7 +133,7 @@
         <button type="button" role="tab" id="ct-research" aria-controls="case-research" aria-selected="false" tabindex="-1"><b>50<small>pages, every quarter</small></b><span>Competitor filings research</span></button>
       </div>
       <div class="cases cases3" id="case-panels">
-        <article class="case" id="case-gumi" role="tabpanel" aria-labelledby="ct-gumi">
+        <div class="case" id="case-gumi" role="tabpanel" aria-labelledby="ct-gumi">
           <div><h3>Gumi production site and buildings</h3><div class="meta">Semiconductor-parts maker · disclosed in 2026 · Financial Planning</div></div>
           <dl class="srnr">
             <div><dt>Situation</dt><dd>The company decided to acquire a production site and buildings in Gumi. It was the largest asset investment of the year for a company with about KRW 300 billion in revenue, so it needed a document explaining the rationale and an investment and payback plan for borrowing.</dd></div>
@@ -141,23 +141,23 @@
             <div><dt>Numbers</dt><dd><ul class="nums"><li><b>~KRW 150bn</b>acquisition</li><li><b>~KRW 300bn</b>company revenue</li><li><b>Largest</b>asset investment of the year</li></ul></dd></div>
             <div><dt>Result</dt><dd>The acquisition was disclosed in 2026. The same framework (NPV, IRR, payback, sensitivity) is rebuilt with illustrative numbers in the <a href="tools/capex-kit.html" lang="ko">capex appraisal kit</a>.</dd></div>
           </dl>
-        </article>
-        <article class="case" id="case-restructure" role="tabpanel" aria-labelledby="ct-restructure">
+        </div>
+        <div class="case" id="case-restructure" role="tabpanel" aria-labelledby="ct-restructure">
           <div><h3>Restructuring review of a core business</h3><div class="meta">Building-materials maker · 2022</div></div>
           <dl class="srnr">
             <div><dt>Situation</dt><dd>The group asked whether to keep the core manufacturing business as it was or restructure how it was run.</dd></div>
             <div><dt>What I did</dt><dd>Re-estimated segment revenue and operating profit under both cases, then set out six factors that profitability alone could not settle: operator, business continuity, raw-material supply, sales network, asset value and ancillary assets.</dd></div>
             <div><dt>Result</dt><dd>The restructuring case showed lower profit and risks that were hard to resolve; it was rejected and the business retained.</dd></div>
           </dl>
-        </article>
-        <article class="case" id="case-research" role="tabpanel" aria-labelledby="ct-research">
+        </div>
+        <div class="case" id="case-research" role="tabpanel" aria-labelledby="ct-research">
           <div><h3>Competitor filings research</h3><div class="meta">Semiconductor-parts maker · Financial Planning</div></div>
           <dl class="srnr">
             <div><dt>Method</dt><dd>Read a Chinese listed competitor's prospectus and quarterly filings in the original, organised along five lenses (business, cost structure, capex, customers, financials) and updated every quarter.</dd></div>
             <div><dt>Output</dt><dd>A 50-page research booklet circulated to management through the division head.</dd></div>
             <div><dt>Public version</dt><dd>The same method applied to Samsung Electronics and seven other Korean companies (see Reports).</dd></div>
           </dl>
-        </article>
+        </div>
       </div>
       <details class="more-cases">
         <summary>Two more <span>Governance and systems · In-house capex appraisal tool</span></summary>
@@ -362,7 +362,7 @@
   /* 테마 버튼 글자를 영어로 */
   const btn = document.getElementById("theme-btn");
   const fix = () => { const l = btn && btn.querySelector(".lbl"); if (!l) return; const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    l.textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"); };
+    l.textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Light mode" : "Dark mode"); };
   /* theme.js가 DOMContentLoaded에서 한국어로 칠하므로 그 뒤에 다시 쓴다 */
   if (btn) { document.addEventListener("DOMContentLoaded", fix); fix(); btn.addEventListener("click", () => setTimeout(fix, 0)); }
   const copy = document.getElementById("copy-mail"), out = document.getElementById("copied");

@@ -107,7 +107,7 @@ def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, "tools"))
-    need = {"assets/site.css", "assets/report.css", "assets/theme.js", "assets/art.js", "assets/ui.js", "assets/hub.css", "assets/favicon-64.png", "assets/apple-touch-icon.png"}
+    need = {"assets/site.css", "assets/report.css", "assets/theme.js", "assets/ui.js", "assets/hub.css", "assets/favicon-64.png", "assets/apple-touch-icon.png"}
     need |= {"assets/thumb/%s.webp" % f[:-5] for f in INC if os.path.exists(os.path.join(ROOT, "assets", "thumb", f[:-5] + ".webp"))}
     problems = []
     for p in PAGES:

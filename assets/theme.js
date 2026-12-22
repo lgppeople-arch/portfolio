@@ -15,7 +15,7 @@
   function paint(btn) {
     var dark = root.getAttribute("data-theme") === "dark";
     btn.innerHTML = (dark ? SUN : MOON) + '<span class="lbl">' + (dark ? "밝게" : "어둡게") + "</span>";
-    btn.setAttribute("aria-label", dark ? "밝은 화면으로 바꾸기" : "어두운 화면으로 바꾸기");
+    btn.setAttribute("aria-label", dark ? "밝게 보기" : "어둡게 보기"); /* 보이는 글자를 포함해야 음성 명령으로도 누를 수 있다 */
     btn.setAttribute("aria-pressed", dark ? "true" : "false");
   }
   function wire() {
@@ -67,12 +67,12 @@
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
     document.addEventListener("click", later); /* 탭을 바꾸면 보이는 제목이 달라진다 */
   }
-  /* 장식 그림(art.js)과 화면 틀 동작(ui.js: 찾기, 접기, 도구 손잡이, 리포트 핵심 보기)은 본문이 그려진 뒤에 불러온다 */
-  function loadArt() {
+  /* 화면 틀 동작(ui.js: 찾기, 접기, 도구 손잡이, 리포트 핵심 보기)은 본문이 그려진 뒤에 불러온다 */
+  function loadUI() {
     if (!SELF) return;
-    ["art.js", "ui.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = SELF.replace(/theme\.js(\?.*)?$/, f); sc.async = false; document.body.appendChild(sc); });
+    var sc = document.createElement("script"); sc.src = SELF.replace(/theme\.js(\?.*)?$/, "ui.js"); document.body.appendChild(sc);
   }
-  function ready() { wire(); watchTables(); loadArt(); }
+  function ready() { wire(); watchTables(); loadUI(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
 })();

@@ -30,32 +30,32 @@
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 18px; }
   .controls .grp { display: flex; align-items: center; gap: 10px; font-size: var(--s-1); color: var(--ink-2); }
   .controls select { font: inherit; font-size: var(--s-1); padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); }
-  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; display: grid; gap: 14px; margin-top: 18px; }
-  .card h2 { font-size: var(--s-4); margin: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-  .card h2 .no { font-family: var(--f-num); color: var(--accent); }
-  .card h3 { font-size: var(--s-2); margin: 6px 0 0; }
-  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .card { border-top: 2px solid var(--ink); padding: 26px 0 0; display: grid; gap: 18px; margin-top: 64px; }
+  .card h2 { font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -.02em; line-height: 1.25; margin: 0; } .card h2 .no { color: var(--rc, var(--accent)); margin-right: 12px; } .card h2 .hint { font-size: 15px; font-weight: 500; letter-spacing: 0; margin-left: 8px; }
+  .card h3 { font-size: 18px; margin: 18px 0 6px; } .card h3 .muted { font-size: 14px; font-weight: 500; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 56px; align-items: start; }
   .grid2 > * { min-width: 0; }
   @media (max-width: 1080px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
-  table.t { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-  table.t th, table.t td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; font-family: var(--f-num); }
+  table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.t th, table.t td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; font-family: var(--f-num); }
   table.t thead th { color: var(--muted); font-weight: 500; font-family: var(--f-body); border-bottom: 1px solid var(--rule); }
   table.t tbody th { text-align: left; font-weight: 500; color: var(--ink-2); font-family: var(--f-body); }
-  table.t td.txt { font-family: var(--f-body); text-align: left; white-space: normal; }
+  table.t td.txt { font-family: var(--f-body); text-align: left; white-space: normal; word-break: keep-all; min-width: 7.5em; }
   table.t tr.key th, table.t tr.key td { font-weight: 700; background: var(--ledger); }
   table.t td.bad { color: var(--neg-ink); font-weight: 600; }
   table.t td.ok { color: var(--pos); }
-  .flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-  .flags > div { border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 4px; }
-  .flags .l { font-size: 12px; color: var(--muted); }
-  .flags .v { font-family: var(--f-num); font-size: 19px; font-weight: 600; }
-  .flags .s { font-size: 12px; color: var(--ink-2); }
+  .flags { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-bottom: 1px solid var(--rule); }
+  .flags > div { padding: 4px 16px 18px; border-left: 1px solid var(--rule); display: grid; gap: 4px; align-content: start; } .flags > div:first-child { padding-left: 0; border-left: 0; }
+  .flags .l { font-size: 14px; color: var(--muted); }
+  .flags .v { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+  .flags .s { font-size: 13px; color: var(--ink-2); }
+  @media (max-width: 1080px) { .flags { grid-template-columns: repeat(2, minmax(0, 1fr)); } .flags > div { padding: 14px 14px 14px 0; border-left: 0; border-top: 1px solid var(--rule); } .flags > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
   .flags .warn .v { color: var(--neg-ink); }
   .memo p { margin: 0; line-height: 1.7; }
   .errs { margin: 0; padding-left: 1.1em; font-size: var(--s-1); color: var(--neg-ink); display: grid; gap: 2px; }
   .status { font-size: var(--s-1); color: var(--ink-2); }
   input[type=file] { font: inherit; font-size: var(--s-1); }
-  @media print { .controls, .site-head, .trail, .site-foot, details.fs { display: none !important; } .card { break-inside: avoid; } }
+  @media print { .controls, .site-head, .trail, .site-foot, details.fs { display: none !important; } .card { break-inside: auto; } }
 </style>
 </head>
 <body>
@@ -77,7 +77,7 @@
     <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
   </div>
 </header>
-<!-- build:line --><div class="rline r-mgmt"><div class="wrap wide"><a class="ln-r" href="index.html#line-mgmt"><i></i>경영관리</a><span class="ln-g">실적·보고</span><div class="ln-p"><a class="ln-pn" href="index.html#path-year">경영관리 한 해 <b>11/11</b></a><ol><li class="done"><a href="plan-risk.html" title="계획 달성 확률"><span class="sr">계획 달성 확률</span></a></li><li class="done"><a href="budget-opt.html" title="예산 우선순위"><span class="sr">예산 우선순위</span></a></li><li class="done"><a href="pl-report.html" title="월 손익 보고"><span class="sr">월 손익 보고</span></a></li><li class="done"><a href="forecast.html" title="롤링 포캐스트"><span class="sr">롤링 포캐스트</span></a></li><li class="done"><a href="cashflow.html" title="이익과 현금"><span class="sr">이익과 현금</span></a></li><li class="done"><a href="co-close.html" title="SAP CO 월마감"><span class="sr">SAP CO 월마감</span></a></li><li class="done"><a href="mgmt-kit.html" title="관리회계 키트"><span class="sr">관리회계 키트</span></a></li><li class="done"><a href="cost-stats.html" title="원가·불량 통계"><span class="sr">원가·불량 통계</span></a></li><li class="done"><a href="kpi-tree.html" title="KPI 트리"><span class="sr">KPI 트리</span></a></li><li class="done"><a href="mbo-kpi.html" title="MBO·KPI 평가"><span class="sr">MBO·KPI 평가</span></a></li><li class="cur"><a href="ledger-report.html" title="전표 종합 분석" aria-current="step"><span class="sr">전표 종합 분석</span></a></li></ol><a class="ln-n" href="index.html#map">다른 경로 →</a></div></div></div><!-- /build:line -->
+<!-- build:line --><nav class="rline r-mgmt" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-mgmt"><i></i>경영관리</a><span class="ln-g">실적·보고</span><div class="ln-p"><a class="ln-pn" href="index.html#path-year">경영관리 한 해 <b>11/11</b></a><ol><li class="done"><a href="plan-risk.html" title="계획 달성 확률"><span class="sr">계획 달성 확률</span></a></li><li class="done"><a href="budget-opt.html" title="예산 우선순위"><span class="sr">예산 우선순위</span></a></li><li class="done"><a href="pl-report.html" title="월 손익 보고"><span class="sr">월 손익 보고</span></a></li><li class="done"><a href="forecast.html" title="롤링 포캐스트"><span class="sr">롤링 포캐스트</span></a></li><li class="done"><a href="cashflow.html" title="이익과 현금"><span class="sr">이익과 현금</span></a></li><li class="done"><a href="co-close.html" title="SAP CO 월마감"><span class="sr">SAP CO 월마감</span></a></li><li class="done"><a href="mgmt-kit.html" title="관리회계 키트"><span class="sr">관리회계 키트</span></a></li><li class="done"><a href="cost-stats.html" title="원가·불량 통계"><span class="sr">원가·불량 통계</span></a></li><li class="done"><a href="kpi-tree.html" title="KPI 트리"><span class="sr">KPI 트리</span></a></li><li class="done"><a href="mbo-kpi.html" title="MBO·KPI 평가"><span class="sr">MBO·KPI 평가</span></a></li><li class="cur"><a href="ledger-report.html" title="전표 종합 분석" aria-current="step"><span class="sr">전표 종합 분석</span></a></li></ol><a class="ln-n" href="index.html#map">다른 경로 →</a></div></div></nav><!-- /build:line -->
 
 <main>
   <div class="tool-hero">
@@ -202,7 +202,7 @@
 <!-- /build:flow -->
 
 <footer class="site-foot">
-  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.13</span><span>예시 수치는 모두 가상입니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.22</span><span>예시 수치는 모두 가상입니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
 </footer>
 
 <script src="../assets/fin.js"></script>

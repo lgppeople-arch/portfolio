@@ -178,7 +178,7 @@
   const NSHORT = { pl_jp: "일본 종합 세라믹", pl_west: "미·유럽 소재 전문", pl_oem: "장비사 계열·내재화", pl_qz: "쿼츠 전문", pl_svc: "코팅·재생 서비스", pl_chem: "원료 화학사", pl_kr: "한국 부품 전문", pl_cn: "중국 신흥 업체" };
   const GRP = {}; Object.keys(E.GROUPS).forEach((g) => { GRP[g] = { name: E.GROUPS[g], css: GCOL[g] }; });
   const profOf = (id) => E.profit(byId[id], W);
-  const LM = window.LinkMapUI.mount($("lm-parts"), E.lmSpec(), { label: (n) => (n.col === "seg" ? SHORT[n.seg] : NSHORT[n.id] || n.name), itemName: (id) => SHORT[id], groups: GRP, score: profOf, scoreName: "수익성", itemWord: "부품", itemCol: "seg" });
+  const LM = window.LinkMapUI.mount($("lm-parts"), E.lmSpec(), { name: "부품 ", label: (n) => (n.col === "seg" ? SHORT[n.seg] : NSHORT[n.id] || n.name), itemName: (id) => SHORT[id], groups: GRP, score: profOf, scoreName: "수익성", itemWord: "부품", itemCol: "seg" });
   function drawFlow() { LM.setScore(); }
 
   function all() { drawEval(); drawAdj(); }

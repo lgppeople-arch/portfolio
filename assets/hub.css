@@ -4,7 +4,7 @@
 .hub-head p { color: var(--ink-2); font-size: 17px; line-height: 1.7; margin: 0; max-width: 62ch; }
 @media (max-width: 900px) { .hub-head { grid-template-columns: minmax(0, 1fr); padding: 28px 0 18px; } .hub-head p { font-size: 16px; } }
 
-.hub-head .hero-art, .hub-head canvas, #analytics .sec-art { display: none; }
+.hub-head canvas { display: none; }
 
 /* 노선도 */
 .metro { background: var(--band); border-radius: 18px; padding: 20px 28px 28px; scroll-margin-top: 76px; }

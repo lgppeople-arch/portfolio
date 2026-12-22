@@ -1,11 +1,14 @@
 /* 화면 점검: 모든 페이지를 실제 브라우저로 열어 본다. Playwright 필요.
    실행: node scripts/qa.js            오류, 가로 넘침, 비어 있는 숫자 자리 (넓은 화면·휴대폰 × 밝은·어두운 화면)
+         node scripts/qa.js --shard=1/4 페이지를 네 묶음으로 나눈 첫 묶음만(여러 개를 동시에 돌릴 때)
          node scripts/qa.js --axe      접근성 자동 검사까지(axe-core 필요: npm i --no-save axe-core)
    실패가 있으면 종료 코드 1 */
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, "..");
-const files = ["index.html", "en.html"].concat(fs.readdirSync(path.join(root, "tools")).filter((f) => f.endsWith(".html")).sort().map((f) => "tools/" + f));
+const all = ["index.html", "en.html"].concat(fs.readdirSync(path.join(root, "tools")).filter((f) => f.endsWith(".html")).sort().map((f) => "tools/" + f));
+const shard = (process.argv.find((a) => a.startsWith("--shard=")) || "--shard=1/1").slice(8).split("/").map(Number);
+const files = all.filter((f, i) => i % shard[1] === shard[0] - 1);
 const withAxe = process.argv.includes("--axe");
 let axeSrc = null;
 if (withAxe) {
@@ -13,7 +16,16 @@ if (withAxe) {
   catch (e) { console.error("axe-core가 없습니다. 먼저: npm i --no-save axe-core"); process.exit(2); }
 }
 
+/* 전표 보고서처럼 자료 파일을 읽는 페이지가 있어 작은 서버로 연다 */
+const TYPE = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".zip": "application/zip" };
+const srv = require("http").createServer((q, r) => {
+  const f = path.join(root, decodeURIComponent(q.url.split("?")[0]));
+  if (!f.startsWith(root)) { r.writeHead(403); return r.end(); }
+  fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": TYPE[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : d); });
+});
+
 (async () => {
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
   const b = await chromium.launch();
   const bad = [], a11y = {};
   for (const w of [1360, 390]) for (const theme of ["light", "dark"]) {
@@ -23,7 +35,7 @@ if (withAxe) {
       const p = await ctx.newPage(), errs = [];
       p.on("pageerror", (e) => errs.push(e.message));
       p.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
-      await p.goto("file://" + path.join(root, f));
+      await p.goto("http://127.0.0.1:" + srv.address().port + "/" + f);
       await p.waitForTimeout(800);
       const r = await p.evaluate(() => ({
         theme: document.documentElement.getAttribute("data-theme"),
@@ -48,7 +60,7 @@ if (withAxe) {
     }
     await ctx.close();
   }
-  await b.close();
+  await b.close(); srv.close();
   console.log(bad.length ? bad.join("\n") : "화면 점검 통과: " + files.length + "개 페이지 × 4 (넓은 화면·휴대폰 × 밝은·어두운 화면)");
   if (withAxe) {
     const keys = Object.keys(a11y);

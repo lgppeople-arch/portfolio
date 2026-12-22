@@ -22,6 +22,15 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 
 - 합친 페이지 4건: capex-kit ← post-review(네 번째 탭 `#post`), equip-map ← parts-map(2부 `#s-parts`, 겹치는 id는 `p-`·`s-p-` 접두사), charts ← deck(앞부분 `#s-pyr`, 점검표 `#s-deck-check`), ideas ← idea-vibe·stats·bold(`ideas.html?c=vibe|stats|bold`).
 - 옛 주소 6개는 `<meta name="moved-to">`가 있는 안내 페이지로 남겨 새 위치로 넘긴다. build-site.py는 이 파일을 건너뛰고, check-site.js는 noindex와 넘기는 곳이 실제로 있는지, 그리고 다른 페이지·스크립트가 옛 주소를 가리키지 않는지 본다. 새로 링크할 때는 옛 주소를 쓰지 않는다.
 
+## 화면 디자인 v3 (2026-12-22)
+
+- 기준: 색이나 글꼴만 바꾸는 개편은 하지 않는다. 그림은 장식이 아니라 그 페이지의 실제 숫자로 그린다.
+- 파일: 공통 틀은 `site.css`(끝의 v3 블록)와 `ui.js`(찾기, 접기, 손잡이, 따라오는 결과 줄, 핵심만 보기), 모음은 `hub.css/js`, 홈·영문 홈은 `home.css/js`, 리포트는 `report.css/js`. `theme.js`가 `ui.js`를 불러온다. 직무 색은 `--c-strategy/finance/mgmt/mgmtacct/plus`와 `r-<갈래 id>` 클래스로만 쓴다.
+- 모음의 노선도·읽는 경로, 페이지 위의 노선 띠(`build:line`), 찾기 목록(`assets/site-index.js`)은 build-site.py가 site-map.json으로 만든다. 노선도에는 짧은 이름 `short`(8자 안팎)를 쓰고, 없으면 `nav`나 `title`을 쓴다. 제목에 없는 말로도 찾게 하려면 `find`에 적는다.
+- 리포트 표지는 `Report.heroFig(hero, {type: "bars"|"rows"|"lines", title, unit, data|series, dec, note})`로 그 리포트의 결론을 보여 주는 숫자 하나를 그린다. 값은 페이지의 자료나 엔진에서 읽고 손으로 옮기지 않는다. `Report.flows`(장식 물결)는 새로 쓰지 않는다.
+- 카드 그림 `assets/thumb/<이름>.webp`: `NODE_PATH=/opt/node-tools/node_modules node scripts/make-thumbs.js <이름>`. 첫 그래프가 알맞지 않으면 스크립트의 `PICK`에 선택자를 적는다. 그림이 없으면 카드와 영문 목록은 글만 나온다.
+- 접힌 구역(영어 요약·계산 기준·Expert)은 `display: none` 대신 높이만 0으로 둔다(안의 그래프가 폭을 재기 때문). 인쇄·PDF·`?open=all`에서는 `UI.openAll()`이 모두 편다.
+
 ## 화면의 SQL (2026-12-09 시작)
 
 - 관리회계 페이지는 단계마다 같은 결과를 내는 SQL을 `<details class="sqlq" data-q="q1">`로 붙인다. SQL 문과 표(DATA)는 엔진에 두고(`SQL`, `SAVE_AS`, `expected()`), 화면은 `assets/sqlrun.js`가 sql.js(`assets/vendor/sql-wasm-inline.js`, MIT, 첫 실행 때만 불러옴)로 돌려 엔진과 대조한다.
@@ -31,7 +40,7 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 
 ## 페이지를 더하거나 뺄 때
 
 1. `scripts/site-map.json`에 페이지 항목, 메뉴, 읽는 경로를 넣는다. 메뉴와 경로를 직접 HTML에서 고치지 않는다.
-2. `scripts/make-og.js`와 `scripts/export-pdf.js`의 목록에 넣고, 미리보기 이미지 `assets/og/<이름>.png`를 만든다.
+2. 카드 그림을 `make-thumbs.js <이름>`으로 먼저 만들고, `scripts/make-og.js`와 `scripts/export-pdf.js`의 목록에 넣어 미리보기 이미지 `assets/og/<이름>.png`를 만든다. site-map 항목에는 노선도용 `short`를 적는다.
 3. 계산이 있으면 엔진은 `assets/engines/`에 UMD로 두고, `assets/checks.js`와 `tools/checks.html`에 검산을 단다.
 4. `README.md` 표와 `scripts/profile.html`의 개수 문구를 맞춘다.
 

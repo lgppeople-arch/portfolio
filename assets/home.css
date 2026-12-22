@@ -1,6 +1,5 @@
 /* 홈(index.html): 첫 화면 계산기, 이력 띠, 3분 요약, 사례 탭, 경력 시간 축, 리포트 그림, 검산 띠 */
-.sec-art, .duty-ic { display: none; }
-.block { padding-block: clamp(56px, 7vw, 96px) 0; } .block-head, .block-head:has(.sec-art) { display: block; min-height: 0; border: 0; padding: 0; margin-bottom: 30px; }
+.block { padding-block: clamp(56px, 7vw, 96px) 0; } .block-head { display: block; min-height: 0; border: 0; padding: 0; margin-bottom: 30px; }
 .block-head h2, .b-l h2 { font-size: clamp(30px, 3.6vw, 46px); letter-spacing: -.025em; line-height: 1.15; font-family: var(--f-display); font-weight: 800; padding: 0 !important; } .block-head p { font-size: 17px; max-width: 68ch; }
 
 .site-nav:not(.grouped) { align-items: center; }

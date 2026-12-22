@@ -190,6 +190,18 @@
     }
   };
 
-  function start() { UI.report(); setTimeout(UI.tool, 60); }
+  /* ---------- 5. 긴 페이지의 읽기 진행 막대 ---------- */
+  UI.progress = function () {
+    var root = D.documentElement; if (root.scrollHeight <= innerHeight * 2.5) return;
+    var bar = el("div", "read-bar"), raf = 0; bar.setAttribute("aria-hidden", "true"); body.appendChild(bar);
+    var upd = function () { raf = 0; var max = root.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(4) + ")"; };
+    var later = function () { if (!raf) raf = requestAnimationFrame(upd); };
+    window.addEventListener("scroll", later, { passive: true }); window.addEventListener("resize", later); upd();
+  };
+
+  /* 가로로 미는 표는 키보드로도 밀 수 있게 초점을 준다 */
+  UI.scrollers = function () { $$(".scroll, .etable-wrap").forEach(function (b) { if (b.tabIndex < 0 && b.scrollWidth > b.clientWidth + 1 && !b.querySelector("a[href], button, input, select, [tabindex]")) b.tabIndex = 0; }); };
+
+  function start() { UI.scrollers(); UI.progress(); UI.report(); setTimeout(UI.tool, 60); }
   if (D.readyState === "complete") start(); else window.addEventListener("load", start);
 })();

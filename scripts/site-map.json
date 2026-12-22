@@ -300,7 +300,8 @@
         ]
       ],
       "star": true,
-      "short": "설비투자 키트"
+      "short": "설비투자 키트",
+      "find": "NPV IRR 회수기간 할인율 ROI 증설"
     },
     {
       "file": "samsung.html",
@@ -351,7 +352,8 @@
         ]
       ],
       "star": true,
-      "short": "메모리 시나리오"
+      "short": "메모리 시나리오",
+      "find": "HBM D램 하이닉스 마이크론 주가"
     },
     {
       "file": "sectors.html",
@@ -369,7 +371,8 @@
         ]
       ],
       "star": true,
-      "short": "업종별 재무제표"
+      "short": "업종별 재무제표",
+      "find": "지주사 조선 자동차 배터리 네이버"
     },
     {
       "file": "plan-risk.html",
@@ -388,7 +391,8 @@
         ]
       ],
       "star": true,
-      "short": "계획 달성 확률"
+      "short": "계획 달성 확률",
+      "find": "예산 EaR 시뮬레이션"
     },
     {
       "file": "kpi-tree.html",
@@ -407,7 +411,8 @@
         ]
       ],
       "star": true,
-      "short": "KPI 트리"
+      "short": "KPI 트리",
+      "find": "ROIC 가치동인 BSC"
     },
     {
       "file": "semi-cycle.html",
@@ -495,7 +500,8 @@
           "M&A 절차 지도"
         ]
       ],
-      "short": "조선 합병 사례"
+      "short": "조선 합병 사례",
+      "find": "HD현대 조선 합병비율"
     },
     {
       "file": "trade-lead.html",
@@ -672,7 +678,8 @@
           "원가 행태와 조업도"
         ]
       ],
-      "short": "SAP CO 월마감"
+      "short": "SAP CO 월마감",
+      "find": "ABC 배부 원가 SAP"
     },
     {
       "file": "forecast.html",
@@ -795,7 +802,8 @@
           "적정 부채와 파산 위험"
         ]
       ],
-      "short": "13주 자금"
+      "short": "13주 자금",
+      "find": "유동성 자금계획 캐시"
     },
     {
       "file": "capital.html",
@@ -814,7 +822,8 @@
           "업종별 재무제표 읽기"
         ]
       ],
-      "short": "적정 부채"
+      "short": "적정 부채",
+      "find": "부채비율 차입 WACC 신용등급"
     },
     {
       "file": "mbo-kpi.html",
@@ -832,7 +841,8 @@
           "통계 기법: 평균으로의 회귀"
         ]
       ],
-      "short": "MBO·KPI 평가"
+      "short": "MBO·KPI 평가",
+      "find": "인사평가 인센티브 성과급"
     },
     {
       "file": "doa.html",
@@ -843,7 +853,8 @@
         "규정·전결"
       ],
       "career": "정관·이사회규정·위임전결규정 개정안 작성, 이사회 안건·의사록과 주주총회 준비 지원",
-      "short": "위임전결 점검"
+      "short": "위임전결 점검",
+      "find": "전결 결재 이사회 상법"
     },
     {
       "file": "ma-valuation.html",
@@ -862,7 +873,8 @@
           "환리스크 헤지(인수대금)"
         ]
       ],
-      "short": "M&A 가치평가"
+      "short": "M&A 가치평가",
+      "find": "DCF EBITDA 멀티플 인수가격"
     },
     {
       "file": "holdco-nav.html",
@@ -879,7 +891,8 @@
           "업종별 재무제표 읽기(지주회사 ㈜LG)"
         ]
       ],
-      "short": "지주사 가치"
+      "short": "지주사 가치",
+      "find": "지주회사 NAV 할인율 LG"
     },
     {
       "file": "asset-kit.html",
@@ -905,7 +918,8 @@
           "KPI 트리(ROIC 동인)"
         ]
       ],
-      "short": "손상·운전자본"
+      "short": "손상·운전자본",
+      "find": "손상검사 매출채권 재고 CCC"
     },
     {
       "file": "ma-process.html",
@@ -934,7 +948,8 @@
           "M&A 가치평가"
         ]
       ],
-      "short": "환헤지"
+      "short": "환헤지",
+      "find": "환율 외환 FX 선물환 옵션"
     },
     {
       "file": "fsa.html",
@@ -951,7 +966,8 @@
           "업종별 재무제표 읽기"
         ]
       ],
-      "short": "재무제표 읽는 틀"
+      "short": "재무제표 읽는 틀",
+      "find": "듀폰 ROE 현금흐름표"
     },
     {
       "file": "ai-workflow.html",
@@ -1001,7 +1017,8 @@
           "원가 행태·불량 관리도"
         ]
       ],
-      "short": "통계 기법"
+      "short": "통계 기법",
+      "find": "회귀 몬테카를로 t검정"
     },
     {
       "file": "pro-methods.html",
@@ -1023,7 +1040,8 @@
           "통계 기법과 활용"
         ]
       ],
-      "short": "추정·가치 기법"
+      "short": "추정·가치 기법",
+      "find": "역DCF 의사결정나무 경험곡선"
     },
     {
       "file": "charts.html",
@@ -1065,7 +1083,8 @@
           "위임전결 기준 점검"
         ]
       ],
-      "short": "세제·공시 제도"
+      "short": "세제·공시 제도",
+      "find": "세액공제 내부회계 ESG 지속가능성"
     },
     {
       "file": "sources.html",
