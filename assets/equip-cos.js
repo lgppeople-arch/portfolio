@@ -23,7 +23,7 @@
   const chinaDrop = A.filter((a) => a.chinaSeries.length >= 2 && a.chinaSeries[a.chinaSeries.length - 1].v < Math.max.apply(null, a.chinaSeries.map((q) => q.v)) - 3);
   const tk = $("tk");
   [["검사·노광이 가장 많이 남긴다", "최근 회계연도 영업이익률은 " + hiOpm.name + " " + pc(hiOpm.last.opm) + "로 가장 높고, 5곳 모두 25% 이상입니다. 공급자가 적은 장비(검사, EUV 노광)를 파는 회사의 매출총이익률이 특히 높습니다(KLA " + pc(A.find((a) => a.id === "KLAC").last.gpm) + ", ASML " + pc(A.find((a) => a.id === "ASML").last.gpm) + ")."],
-   ["하강기 체력은 서비스보다 '무엇을 파는지'가 갈랐다", hiSvc.name + "는 매출의 " + pc(hiSvc.svc) + "가 설치 기반 서비스에서 나오지만, 6년 중 매출이 가장 크게 줄어든 해(" + sg(A.find((a) => a.id === "LRCX").drawdown) + ")를 피하지 못했습니다. 메모리 비중이 큰 Lam·Tokyo Electron이 크게 흔들렸고, 대체재가 없는 장비를 파는 ASML·KLA는 덜 흔들렸습니다."],
+   ["하강기 체력은 서비스보다 '무엇을 파는지'가 갈랐다", hiSvc.name + "는 매출의 " + pc(hiSvc.svc) + "가 설치 기반 서비스에서 나오지만 2024 회계연도에 매출이 " + pc(Math.abs(A.find((a) => a.id === "LRCX").drawdown)) + " 줄었습니다. 메모리 비중이 큰 Lam·Tokyo Electron(최대 " + sg(A.find((a) => a.id === "TEL").drawdown) + ")이 크게 흔들렸고, 대체재가 없는 장비를 파는 ASML·KLA는 덜 흔들렸습니다."],
    ["중국은 여전히 가장 큰 지역이지만 줄고 있다", "최근 회계연도 중국 매출 비중은 " + A.map((a) => a.name.split(" ")[0] + " " + pc(a.china, 0)).join(", ") + "입니다. " + (chinaDrop.length ? chinaDrop.map((a) => a.name.split(" ")[0]).join("·") + "는 최근 3년 중 최고치보다 3%p 이상 낮아졌습니다. " : "") + "중국 장비 국산화(2025년 23.2%)와 수출통제가 같은 방향을 가리킵니다."]
   ].forEach((q) => { const d = el("div"); d.appendChild(el("b", { text: q[0] })); d.appendChild(el("p", { text: q[1] })); tk.appendChild(d); });
 
@@ -45,6 +45,18 @@
     row("중국 매출 비중", (a) => pc(a.china));
     row("서비스(설치 기반) 매출 비중", (a) => pc(a.svc));
     tb.appendChild(body);
+  })();
+
+  /* ---------- 최근 분기 ---------- */
+  (function () {
+    const R = E.recent(D), tb = $("rec-tb"); if (!tb || !R.length) return;
+    tb.appendChild(el("thead", null, [el("tr", null, ["회사", "기간", "매출", "전년 같은 기간 대비", "영업이익률(전년)", "증분 이익률", "회사가 낸 다음 매출 전망"].map((h) => el("th", { text: h, scope: "col" })))]));
+    const body = el("tbody"), big = { EUR: "억 유로", USD: "억 달러", JPY: "억 엔" };
+    R.forEach((r) => { const co = byId[r.id], tr = el("tr"), th = el("th", { scope: "row" }); th.appendChild(el("a", { href: r.url, text: co.name, target: "_blank", rel: "noopener" })); tr.appendChild(th);
+      [r.period, fmt(r.rev / 100, 1) + big[co.cur], sg(r.growth), pc(r.opm) + " (" + pc(r.opmPy) + ")", pc(r.incr, 0), r.next].forEach((v) => tr.appendChild(el("td", { text: v }))); body.appendChild(tr); });
+    tb.appendChild(body);
+    const by = (f) => R.slice().sort((x, y) => f(y) - f(x)), inc = by((r) => r.incr), n = (r) => byId[r.id].name;
+    $("rec-note").textContent = "매출은 다섯 곳 모두 " + fmt(Math.min.apply(null, R.map((r) => r.growth)), 0) + "~" + fmt(Math.max.apply(null, R.map((r) => r.growth)), 0) + "% 늘었고, 늘어난 매출의 " + fmt(inc[inc.length - 1].incr, 0) + "~" + fmt(inc[0].incr, 0) + "%가 영업이익으로 남았습니다. 증분 이익률은 " + n(inc[0]) + "이 가장 높고 " + n(inc[inc.length - 1]) + "이 가장 낮습니다. 회사 전망대로면 다음 기간에도 매출이 더 늘어납니다. 고정비가 큰 사업이라 투자가 줄면 이익은 매출보다 더 크게 빠집니다. 증분 이익률은 호황의 크기이면서 다음 하강기에 잃을 수 있는 이익을 가늠하는 숫자이기도 합니다. 기간이 회사마다 한 달씩 어긋나고, Tokyo Electron은 반기 숫자이며, 표의 링크가 각 숫자의 출처입니다(2026.12.22 확인).";
   })();
 
   /* ---------- 6년 추이 ---------- */
@@ -206,7 +218,7 @@
     ["원문 숫자와 표준화 숫자를 함께 썼습니다.", " 미국 상장 4곳의 손익·현금흐름은 SEC EDGAR XBRL 원문 값이고, 세그먼트(지역·서비스·사업 구성)는 Fiscal.ai 표준화 값입니다. 회사가 발표하는 조정(Non-GAAP) 이익률과는 다를 수 있습니다. 자사주 매입은 원천징수 납부를 뺀 순수 매입입니다."],
     ["Tokyo Electron은 일부 항목을 다른 문서에서 옮겼습니다.", " 2021·2022 회계연도 영업현금흐름은 결산 설명회 자료의 분기 값을 더했고, 설비투자는 회사가 발표한 설비투자액(다른 4곳은 현금흐름표의 유형자산 취득)입니다. 2021 회계연도 매출총이익은 매출에 공시된 매출총이익률을 곱해 구했습니다."],
     ["달러 환산은 근사입니다.", " 미 연준 G.5A 연평균 환율(2025년 1유로 1.1306달러, 1달러 149.57엔)을 썼고, 3월 결산인 Tokyo Electron은 회계연도 대부분이 걸친 앞 해의 환율로 근사했습니다. 비율 지표는 환산과 무관합니다."],
-    ["전망은 담지 않았습니다.", " 각사의 다음 해 가이던스와 시장 전망은 바뀌기 쉬워 넣지 않았습니다. 공시 숫자는 정정될 수 있으므로 중요한 판단 전에 원문을 다시 확인해야 합니다."]
+    ["전망은 회사가 발표한 다음 기간 매출만 적었습니다.", " 시장 전망과 증권사 추정은 바뀌기 쉬워 넣지 않았습니다. 공시 숫자는 정정될 수 있으므로 중요한 판단 전에 원문을 다시 확인해야 합니다."]
   ]);
 
   function all() { drawTr(); drawCyc(); drawGeo(); drawKr(); drawCo(); }
