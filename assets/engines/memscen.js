@@ -23,7 +23,7 @@
   "use strict";
 
   const YEARS = [2027, 2028, 2029];
-  const ASOF = "2026-11-25";
+  const ASOF = "2026-12-17";
   const PRODUCTS = ["conv", "hbm", "nand"];
   const PNAME = { conv: "범용 D램", hbm: "HBM", nand: "낸드" };
 
@@ -32,7 +32,7 @@
   const kOf = (p, dg) => (p === "nand" ? K.nand : p === "hbm" ? K.hbm : dg > 0 ? K.over : K.short);
   /* 가격 반응의 상·하한: 갭이 커져도 수요 파괴(위)와 감산(아래) 때문에 가격이 끝없이 가지 않는다.
      log 가격을 A·tanh(log 가격 / A)로 눌러 4Q26 대비 상한·하한에 부드럽게 붙인다. 하한은 과거 고점 대비 최대 하락(약 −70%) */
-  const BOUND = { conv: [1.8, 0.3], nand: [1.6, 0.3], hbm: [2.2, 0.35] };
+  const BOUND = { conv: [1.8, 0.3], nand: [1.6, 0.3], hbm: [3.0, 0.35] };   /* v2.5: HBM 상한 2.2 → 3.0(2027 중심이 1.70이라 2.2면 가속 단계가 눌림) */
   function bounded(p, lp) {   /* 한도의 절반까지는 그대로, 그 위는 tanh로 한도에 붙인다(중심 닻 근처의 가격을 바꾸지 않음) */
     const A = lp > 0 ? Math.log(BOUND[p][0]) : -Math.log(BOUND[p][1]), h = A / 2, x = Math.abs(lp);
     return Math.exp(Math.sign(lp) * (x <= h ? x : h + h * Math.tanh((x - h) / h)));
@@ -54,7 +54,7 @@
     skh: {
       name: "SK하이닉스", short: "하이닉스",
       exit: { hbm: 120, conv: 270, nand: 120 },        /* 4Q26E 분기 약 128조 × 4. 3Q26 D램 78.2·낸드 26.0 + 가이던스(D램 출하 +20%대 중반) */
-      costR: { hbm: 0.30, conv: 0.15, nand: 0.32 },   /* 제품별 원가율(4Q26E, 성과급 전) */
+      costR: { hbm: 0.148, conv: 0.074, nand: 0.158 },   /* 제품별 원가율(4Q26E, 성과급 전). v2.5: 성과급(이익의 10%)을 뺀 4Q26 영업이익률이 컨센서스 80%(102조/128조)가 되게 v2.4 값(0.30·0.15·0.32)을 같은 비율(×0.493)로 낮춤. v2.4는 성과급 뒤 70%라 3Q26 실제 79.7%보다 낮았음 */
       hbmShare0: 0.50,      /* 3Q26 HBM 비트 점유율(추정): 서울경제 2026.10.29 "하이닉스 약 50%" */
       hbmW0: 0.35,          /* 자사 D램 웨이퍼 중 HBM 비중(추정) = 업계 23% × HBM 점유율 50% ÷ D램 점유율 약 33% */
       nv: 0.65,             /* HBM 중 엔비디아 몫: 2026 HBM 출하 약 200억 Gb의 3분의 2(ZDNet 2026.3) */
@@ -64,14 +64,14 @@
       shares: 0.665,        /* 십억 주: 상장 7.07억 주에서 2026년 40조 원 자사주 매입분 소각 후 추정 */
       bps0: 488978,         /* 2026E BPS, 메리츠증권(2026.11.6) */
       coe: 0.114, payout: 0.5,   /* 4.2%(국고채 10년, 2026 하반기 4.1~4.4%) + 베타 1.47 × 한국 ERP 4.87%(Damodaran). 베타는 3년 일별 수익률을 국내 상장 428곳 시가총액 가중 수익률에 회귀 */
-      price: 1030000,       /* 2026.11.25 한국거래소 종가(금융위원회 주식시세정보) */
+      price: 1224000,       /* 2026.12.17 한국거래소 종가(KIS 시세, v2.4는 11.25 종가 1,030,000원) */
       q3: { rev: 104.6, op: 83.3, dram: 78.2, nand: 26.0 },
-      lta: { cov: [0.55, 0.55, 0.50], floor: 0.65, phi: 0.7, cap: null }
+      lta: { cov: [0.55, 0.55, 0.50], floor: 0.65, phi: 0.7, cap: 1.10 }   /* v2.5: 상승기 상한 1.10(삼성과 같게). LTA가 2027 매출의 약 50%이고 가격 인상을 합의 범위 안에서 나눔(한국투자증권 2026.11.3, 하나증권 2026.12.14) */
     },
     sec: {
       name: "삼성전자", short: "삼성",
-      exit: { hbm: 80, conv: 370, nand: 170 },         /* 메모리 4Q26E 분기 약 155조 × 4. 3Q26 DS 147.1(메모리 약 135) */
-      costR: { hbm: 0.42, conv: 0.18, nand: 0.36 },
+      exit: { hbm: 87, conv: 401, nand: 184 },         /* 메모리 4Q26E 분기 약 155조 × 4. 3Q26 DS 147.1(메모리 약 135) */
+      costR: { hbm: 0.197, conv: 0.085, nand: 0.169 },   /* v2.5: 4Q26 DS 영업이익 컨센서스 133조(CEO스코어 2026.12.7)를 메모리 이익률 79%(3Q26 수준)로 나눈 매출 168조에 맞춰 exit ×1.085, 원가율 ×0.470 */
       hbmShare0: 0.38,      /* 3Q26 추정: 회사 "D램 점유율(2Q 38%)과 같은 HBM 점유율 달성", 서울경제 "30% 후반" */
       hbmW0: 0.23,          /* HBM 점유율 ≈ D램 점유율이라 업계 평균과 같다고 봄 */
       nv: 0.35,             /* HBM 출하의 약 65%가 엔비디아 밖(구글 TPU·브로드컴·AMD, KB증권 추정) */
@@ -83,11 +83,26 @@
       shares: 6.649,        /* 보통주 58.46억 + 우선주 8.02억 주(2026.11.24 상장주식수). 우선주도 같은 값으로 셈 */
       bps0: 106052,
       coe: 0.101, payout: 0.45,  /* 4.2% + 베타 1.22 × 4.87% */
-      price: 170700,        /* 2026.11.25 종가 */
+      price: 179000,        /* 2026.12.17 종가(v2.4는 11.25 종가 170,700원) */
       q3: { rev: 147.1, op: 106.5, dram: null, nand: null },
       lta: { cov: [0.60, 0.65, 0.65], floor: 0.80, phi: 0.5, cap: 1.10 }
     }
   };
+
+  /* v2.5 점검 기준: 4Q26 컨센서스(출발점 보정)와 2027 영업이익 추정(조원). 중심을 여기에 맞추지는 않고 차이를 보여 준다 */
+  const CONS = {
+    asof: "2026-12-17",
+    q4: { skh: { op: 102.6, rev: [126.2, 136.3], src: "컨센서스 102.6조(CEO스코어 2026.12.7), 매출 교보 126.2·한국투자 136.3조" },
+          sec: { op: 132.9, rev: null, src: "DS 컨센서스 132.9조(CEO스코어 2026.12.7), 키움은 전사 124조로 하향" } },
+    y27: { skh: [["컨센서스", 461], ["하나", 465], ["메리츠", 481], ["한국투자", 508]],
+           sec: [["DS 컨센서스", 629], ["하나(전사)", 624], ["메리츠(전사)", 654]] }
+  };
+  /* 4Q26 출발점: 연환산 제품 매출 ÷ 4, 성과급 뒤 영업이익 ÷ 4(삼성은 메모리만) */
+  function q4(coKey) {
+    const c = CO[coKey]; let rev = 0, pre = 0;
+    PRODUCTS.forEach((p) => { rev += c.exit[p]; pre += c.exit[p] * (1 - c.costR[p]); });
+    return { rev: rev / 4, op: pre * (1 - c.bonus) / 4, margin: pre * (1 - c.bonus) / rev };
+  }
 
   const PARAMS = {
     costDown: { conv: 0.88, nand: 0.88, hbm: 0.92 },   /* 비트당 원가 연간 변화 */
@@ -112,7 +127,8 @@
       srv: [[0.70, 0.52, 0.32], [0.65, 0.48, 0.28], [0.60, 0.45, 0.25], [0.40, 0.25, 0.15], [0.20, 0.05, 0.08]],
       ssd: [[0.45, 0.30, 0.25], [0.36, 0.25, 0.20], [0.28, 0.20, 0.16], [0.15, 0.08, 0.10], [0.03, -0.03, 0.06]],
       w: [[0.30, 0.35, 0.39], [0.29, 0.33, 0.36], [0.285, 0.31, 0.33], [0.27, 0.28, 0.29], [0.25, 0.24, 0.24]],
-      uplift: [0.55, 0.40, 0.25, 0.08, -0.10],   /* 2027년 HBM 평균 가격(HBM4 비중 확대 포함, 4Q26 대비). TrendForce: HBM4 Gb당 $2.05 → $3~5.5 */
+      uplift: [1.11, 0.90, 0.70, 0.47, 0.22],   /* 2027년 HBM 평균 가격(HBM4 비중 확대 포함, 4Q26 대비). TrendForce: HBM4 Gb당 $2.05 → $3~5.5 */
+      /* v2.5: TrendForce(2026.9.29) 2027 HBM 혼합 평균가 전년 대비 +121%. 4Q26 HBM 가격이 2026 평균의 약 1.3배(한국투자증권: HBM4 비중으로 3Q26 HBM ASP +29%)라 보면 4Q26 대비 약 1.70배 = 중심. v2.4 중심 +25%는 HBM4 단가만 보고 혼합 평균 상향을 놓쳤음. 2027 물량·가격은 계약으로 확정(마이크론 12.17)이라 AI 급랭에서도 +22% */
       levels: [
         { tag: "가속", note: "서버 D램 +70%, HBM +80%. 2027 하이퍼스케일러 설비투자 1.6조 달러(모건스탠리) 이상" },
         { tag: "강세", note: "서버 D램 +65%, HBM +65%" },
@@ -148,18 +164,22 @@
         { tag: "공격적", note: "+2.5%p/년. HBM 진입 가속" },
         { tag: "물량 공세", note: "+4.5%p/년. 범용 D램 저가 공급" }
       ] },
-    { id: "hbm", name: "HBM 경쟁 구도", what: "HBM 비트 점유율(2027~29). 출발점은 3Q26 하이닉스 약 50%·삼성 30% 후반. 하이닉스에 유리하면 삼성에 불리하다",
+    { id: "hbm", name: "HBM 경쟁 구도", what: "HBM 비트 점유율(2027~29)과 점유율 다툼에 따른 업계 HBM 가격(2028부터). 출발점은 3Q26 하이닉스 약 50%·삼성 30% 후반. 하이닉스에 유리하면 삼성에 불리하다",
       /* 중심 근거: UBS(2026.5) 2027 비트 삼성 230억 Gb·하이닉스 231억 Gb → 약 40%:40%:20%(마이크론).
          번스타인(2026.6) 2027 삼성 46%·하이닉스 37%·마이크론 18%. 삼성 3Q26 실적발표 "D램 점유율(2Q 38%)과 같은 HBM 점유율을 3분기에 달성".
          UBS: 하이닉스가 고객 요청으로 DDR5·LPDDR5X에 생산능력을 더 배정, 엔비디아 수요 비중 60% → 41%, 구글 18% → 30%, AMD 7% → 13% */
       skh: [[0.52, 0.52, 0.51], [0.47, 0.46, 0.45], [0.42, 0.41, 0.40], [0.37, 0.36, 0.35], [0.33, 0.31, 0.30]],
+      /* v2.5 가격 경쟁(Paul 12.18 선택): 점유율 다툼이 업계 HBM 단가를 깎는 배수(중심 = 1). 2027은 계약 확정(마이크론 12.17 '가격·물량 확정')이라 1,
+         2028부터. 근거: 삼성 HBM3E 12단 최대 30% 인하로 진입(Digitimes 2025.10.27), HBM4 첫 견적 하이닉스·마이크론보다 6~8% 낮음(같은 보도),
+         경쟁이 세지면 하이닉스 HBM4 인상 폭 60~70% → 약 20%. 하이닉스 우위는 단가 규율(+). 폭은 가정 */
+      px: [[1, 1.05, 1.05], [1, 1.02, 1.02], [1, 1, 1], [1, 0.92, 0.92], [1, 0.82, 0.80]],
       sec: [[0.33, 0.33, 0.33], [0.36, 0.37, 0.37], [0.40, 0.41, 0.41], [0.45, 0.46, 0.46], [0.48, 0.49, 0.50]],
       levels: [
-        { tag: "하이닉스 우위 유지", note: "하이닉스 52%, 삼성 33%: 2026 HBM4 엔비디아 물량 하이닉스 55%(대신·카운터포인트)가 그대로 이어짐" },
-        { tag: "하이닉스 근소 우위", note: "하이닉스 47%, 삼성 36%" },
-        { tag: "중심: 대등", note: "2027 하이닉스 42%, 삼성 40%(UBS 비트 기준 약 40:40). 엔비디아 비중 축소·구글 TPU 확대, 하이닉스 범용 배정" },
-        { tag: "삼성 1위", note: "하이닉스 37%, 삼성 45%(번스타인 2027 46:37)" },
-        { tag: "삼성 독주", note: "하이닉스 33%, 삼성 48%. HBM4E에서도 삼성 1c 공정·4나노 로직 다이 우위" }
+        { tag: "하이닉스 우위 유지", note: "하이닉스 52%, 삼성 33%: 2026 HBM4 엔비디아 물량 하이닉스 55%(대신·카운터포인트)가 그대로 이어짐. 단가 규율로 2028부터 HBM 가격 ×1.05" },
+        { tag: "하이닉스 근소 우위", note: "하이닉스 47%, 삼성 36%. 2028부터 HBM 가격 ×1.02" },
+        { tag: "중심: 대등", note: "2027 하이닉스 42%, 삼성 40%(UBS 비트 기준 약 40:40). 엔비디아 비중 축소·구글 TPU 확대, 하이닉스 범용 배정. HBM 가격 경쟁 없음(×1.00)" },
+        { tag: "삼성 1위", note: "하이닉스 37%, 삼성 45%(번스타인 2027 46:37). 2028부터 HBM 가격 ×0.92(삼성 HBM4 첫 견적 6~8% 낮음)" },
+        { tag: "삼성 독주", note: "하이닉스 33%, 삼성 48%. HBM4E에서도 삼성 1c 공정·4나노 로직 다이 우위. 점유율 다툼으로 2028 HBM 가격 ×0.82·2029 ×0.80(삼성 HBM3E 최대 30% 인하 진입의 절반 남짓)" }
       ] },
     { id: "lta", name: "장기공급계약", what: "계약 물량·가격 하한이 하락기에 실제로 지켜지는 정도(범용 D램·낸드)",
       on: [true, true, true, true, false], covAdd: [0.10, 0, 0, 0, 0],
@@ -209,7 +229,8 @@
     { id: "glut", name: "2028 공급 과잉", lv: [2, 2, 4, 2, 2, 2, 2, 1, 3], note: "모건스탠리형: 2027년 말 증설이 2028년에 몰림" },
     { id: "bust", name: "AI 투자 급랭", lv: [4, 3, 3, 2, 2, 3, 0, 2, 4], note: "AI 삭감 + 위험 회피(원화 약세가 일부 상쇄)" },
     { id: "china", name: "중국 물량 + 관세", lv: [2, 3, 2, 4, 2, 3, 2, 4, 3], note: "CXMT 물량 공세와 휴전 붕괴가 겹침" },
-    { id: "nvda", name: "엔비디아·네오클라우드 충격", lv: [3, 2, 2, 1, 3, 2, 2, 1, 3], note: "네오클라우드 자금난·루빈 사양 축소로 AI 투자 둔화, 엔비디아 물량이 구글·AMD로 분산(삼성 1위), 할인율 상승" }
+    { id: "nvda", name: "엔비디아·네오클라우드 충격", lv: [3, 2, 2, 1, 3, 2, 2, 1, 3], note: "네오클라우드 자금난·루빈 사양 축소로 AI 투자 둔화, 엔비디아 물량이 구글·AMD로 분산(삼성 1위), 할인율 상승" },
+    { id: "hbmrun", name: "HBM 독주", lv: [0, 4, 3, 1, 2, 2, 2, 1, 2], note: "AI 투자 가속, PC·스마트폰 수요 침체, 증설 확대: HBM 값은 오르고 범용 D램·낸드는 내린다" }
   ];
 
   /* 몬테카를로용 단계 확률(변수마다 1~5단계)과 잠재 변수 상관(양수 = 같이 불리해짐) */
@@ -278,7 +299,7 @@
       const price = {};
       ["conv", "nand"].forEach((p) => { const dg = y.gap[p] - g27[p]; price[p] = bounded(p, Math.log(ANCHOR[p]) - kOf(p, dg) * dg); });
       ph = t === 0 ? (1 + vA.uplift[a]) * Math.exp(-K.hbm * (y.gap.hbm - g27.hbm)) : ph * PARAMS.hbmLike * Math.exp(-K.hbm * (y.gap.hbm - out[t - 1].gap.hbm));
-      price.hbm = bounded("hbm", Math.log(ph));
+      price.hbm = bounded("hbm", Math.log(ph * VARS[IDX.hbm].px[lv[IDX.hbm]][t]));   /* 가격 경쟁 배수는 그해에만 곱함(ph에 누적하지 않음) */
       y.price = price;
     });
     return out;
@@ -309,6 +330,7 @@
     const vL = VARS[IDX.lta], vT = VARS[IDX.trade], vF = VARS[IDX.fx], vH = VARS[IDX.hbm];
     const T = lv[IDX.lta], tr = lv[IDX.trade];
     /* v2.4 덧씌우기(opt): dCoe 자기자본비용 가감(수급·정책), dTax 법인세율 가감, pxPath = {conv:[3], nand:[3]} 연도별 시장가격 배수(가격 설명 방법) */
+    /* qPath = {hbm|conv|nand: [3]} 연도별 회사 출하 물량 배수(가격과 따로 움직여 보기) */
     const coe = c.coe + VARS[IDX.disc].dr[lv[IDX.disc]] + (opt.dCoe || 0), tax = c.tax + (opt.dTax || 0);
     const fxf = vF.rate[lv[IDX.fx]] / P.fxBase * vT.revf[tr];
     const ind = opt.ind || industry(lv);
@@ -327,6 +349,7 @@
         vol[p] *= 1 + I.s[p];
         let q = vol[p] * qm, pm = I.price[p] * mult * (opt.pxPath && opt.pxPath[p] ? opt.pxPath[p][t] : 1), pr = pm, Lk = 0, pc = null;
         if (p === "conv") q *= 1 + convAdd;
+        if (opt.qPath && opt.qPath[p]) q *= opt.qPath[p][t];   /* 물량 덧씌우기(마이크론 점검): 가격은 그대로, 매출·원가가 함께 움직임 */
         if (p === "hbm") q *= rH;
         else if (vL.on[T]) {
           /* 계약 물량은 계약가, 나머지는 시장가. 하락기 계약가 = φ·max(계단가, 하한) + (1 − φ)·계단가 */
@@ -420,10 +443,36 @@
     return { n: n, draws: D, skh: stat(res.skh, "skh"), sec: stat(res.sec, "sec"), raw: res };
   }
 
+  /* v2.6 제품별 가격 따로 움직이기: m = {hbm, conv, nand} 2028~29년 시장가격 배수(중심 경로 대비). 2027년은 계약 반영이 덜 돼 제곱근만 */
+  const pxPathOf = (m) => [Math.sqrt(m), m, m];
+  function productPx(coKey, lv, m) {
+    const base = evaluate(coKey, lv), o = {};
+    PRODUCTS.forEach((p) => { o[p] = pxPathOf(m[p] == null ? 1 : m[p]); });
+    const e = evaluate(coKey, lv, { pxPath: o });
+    return { value: e.value, upside: e.upside, dv: e.value / base.value - 1, op28: e.years[1].op, years: e.years };
+  }
+  /* 제품별 매출·이익 몫(연도 t) */
+  function productMix(coKey, lv, t) {
+    const y = evaluate(coKey, lv).years[t], rev = {}, gp = {};
+    let R = 0, G = 0;
+    PRODUCTS.forEach((p) => { rev[p] = y.prod[p].rev; gp[p] = y.prod[p].rev - y.prod[p].cost; R += rev[p]; G += gp[p]; });
+    const out = {};
+    PRODUCTS.forEach((p) => { out[p] = { rev: rev[p], gp: gp[p], revShare: rev[p] / R, gpShare: gp[p] / G }; });
+    return out;
+  }
+  /* 범용 D램·낸드가 d배일 때 적정가를 중심과 같게 만드는 HBM 배수(이분법, 없으면 null) */
+  function hbmBreakEven(coKey, lv, d) {
+    const f = (h) => productPx(coKey, lv, { hbm: h, conv: d, nand: d }).dv;
+    let lo = 0.3, hi = 4;
+    if (f(lo) > 0 || f(hi) < 0) return null;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (f(mid) < 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+
   function decode(n) { const lv = new Array(NV); for (let i = NV - 1; i >= 0; i--) { lv[i] = n % NL; n = Math.floor(n / NL); } return lv; }
   function encode(lv) { return lv.reduce((n, k) => n * NL + k, 0); }
   const code = (lv) => lv.map((k) => k + 1).join("");
 
-  return { YEARS, ASOF, PRODUCTS, PNAME, K, BOUND, bounded, ANCHOR, gaps, START, CO, PARAMS, VARS, NV, NL, TOTAL, IDX, CENTRAL, PRESETS, PROB, CORR,
-    priceOfGap, gapOfPrice, industry, custMix, evaluate, tornado, implied, chol, ncdf, draws, simulate, decode, encode, code };
+  return { CONS, q4, YEARS, ASOF, PRODUCTS, PNAME, K, BOUND, bounded, ANCHOR, gaps, START, CO, PARAMS, VARS, NV, NL, TOTAL, IDX, CENTRAL, PRESETS, PROB, CORR,
+    priceOfGap, gapOfPrice, industry, custMix, evaluate, tornado, implied, chol, ncdf, draws, simulate, decode, encode, code, pxPathOf, productPx, productMix, hbmBreakEven };
 });
