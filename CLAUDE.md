@@ -6,7 +6,7 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 311개)
+node assets/checks.js           # 계산 엔진 검산 (현재 324개)
 node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 SQL 대조·검산 개수 문구 포함)
 ```
 
@@ -16,7 +16,7 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 
 - `tools/roles.html`(직무별 역량 지도)의 표는 build-site.py가 `roles[].kw`(키워드, 홈에 공개한 경력 근거)와 페이지 `kw`에서 만든다. 경력 근거 칸에는 홈에 이미 공개한 문장만 쓰고, 없으면 빈 문자열로 둔다(표에 '보강할 곳'·'구현만'으로 나온다). 키워드는 그 페이지에서 실제로 계산·분석한 것에만 붙인다.
 - `pages` 순서가 중요도 순이고, `star`는 모음의 '먼저 볼 것' 6개, `research`는 아직 기초 단계인 연구과제(카드에 '연구과제' 표시).
 - 컨설팅 방식 사례 `case-capex.html`(전략, 2026-12-09): 관리회계 세 도구(forecast·co-close·cashflow)의 가상 회사를 한 회사로 묶어 가설을 판정한다. 근거 숫자는 화면에서 세 엔진으로 다시 계산하므로, 세 엔진의 자료를 바꾸면 이 페이지의 문장(권고 1~3, Expert 해석)도 다시 확인한다. 컨설팅 회사 경력으로 읽히지 않게 첫머리의 '이 페이지의 성격' 상자를 둔다.
-- AI 활용 사례 `ai-workflow.html`(플러스알파 노트, 2026-12-09): 검산 개수(311·30)·Python 블록 72·커밋 112·PR 39는 기준일 숫자다. 검산을 더하면 이 페이지의 숫자와 기준일도 고친다. 3절 표에는 저장소에서 실제로 있었던 일만 쓴다.
+- AI 활용 사례 `ai-workflow.html`(플러스알파 노트, 2026-12-09): 검산 개수(324·30)·Python 블록 72·커밋 112·PR 39는 기준일 숫자다. 검산을 더하면 이 페이지의 숫자와 기준일도 고친다. 3절 표에는 저장소에서 실제로 있었던 일만 쓴다.
 - 영어 요약(2026-12-09): 주요 페이지 10곳(먼저 볼 것 6개 + co-close·forecast·cashflow·case-capex)의 첫머리에 `<aside class="en-sum" id="s-en" lang="en">`를 둔다(스타일은 site.css 끝). 숫자를 바꾸면 영어 요약의 숫자도 고치고, `en.html` 목록도 함께 맞춘다.
 - 연구과제: mna-screen(점수 백테스트 전), equip-map(정성 점수), reading(요약 중심), ideas(실행 전 제안). 숫자로 검증되면 `research`를 빼고 해당 메뉴로 옮긴다.
 - 합친 페이지 4건: capex-kit ← post-review(네 번째 탭 `#post`), equip-map ← parts-map(2부 `#s-parts`, 겹치는 id는 `p-`·`s-p-` 접두사), charts ← deck(앞부분 `#s-pyr`, 점검표 `#s-deck-check`), ideas ← idea-vibe·stats·bold(`ideas.html?c=vibe|stats|bold`).
