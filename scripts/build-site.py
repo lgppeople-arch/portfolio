@@ -2,8 +2,9 @@
 실행: python3 scripts/build-site.py        (--check 를 붙이면 고치지 않고, 고칠 것이 있으면 1로 끝난다)
 
 만드는 것
-  1. tools/*.html 상단 메뉴(리포트·도구·연구과제 드롭다운, 현재 페이지 표시)
-  2. tools/index.html 도구·리포트 모음: 카드, 개수 문구, 읽는 경로
+  1. tools/*.html 상단 메뉴(직무 다섯 갈래 드롭다운: 전략·재무·경영관리·관리회계·플러스알파, 현재 페이지 표시)
+  2. tools/index.html 도구·리포트 모음: 직무 버튼, 카드(직무·키워드), 개수 문구, 읽는 경로
+  2-1. tools/roles.html 직무별 역량 지도: 직무 × 공고 키워드 × 경력 근거·사이트 근거 표
   3. tools/*.html 하단 '이어서 볼 것': 읽는 경로의 이전·다음, 제 경력과의 연결, 함께 보면 좋은 것, 만든 사람
   4. 404.html 의 비슷한 주소 제안 목록
 카드 설명은 각 페이지의 meta description을 그대로 쓴다. 합친 페이지의 옛 주소(<meta name="moved-to">)는 건드리지 않는다. 새 페이지를 만들면 site-map.json에 한 줄을 더하고 이 스크립트를 돌린다."""
@@ -57,24 +58,24 @@ def description(f):
 
 
 # ---------- 1. 상단 메뉴 ----------
-def menu(label, groups, cur, two=False):
+def menu(label, groups, cur):
     files = [f for _, g in groups for f in g]
     cls = "nav-g cur" if cur in files else "nav-g"
+    wide = {1: "", 2: " two"}.get(len(groups), " three")
     cols = "".join(
         '<div><span class="nav-h">%s</span>%s</div>' % (
             esc(h), "".join('<a href="%s"%s>%s</a>' % (f, ' aria-current="page"' if f == cur else "", esc(nav_title(f))) for f in g))
         for h, g in groups)
-    allx = '<a class="nav-all" href="index.html"%s>도구·리포트 전체 모음 →</a>' % (' aria-current="page"' if cur == "index.html" else "")
-    return '      <details class="%s"><summary>%s</summary><div class="nav-m%s">%s%s</div></details>\n' % (cls, label, " two" if two else "", cols, allx)
+    allx = ('<a class="nav-all" href="roles.html"%s>직무별 역량 지도 →</a>' % (' aria-current="page"' if cur == "roles.html" else "")
+            + '<a class="nav-all" href="index.html"%s>전체 모음 →</a>' % (' aria-current="page"' if cur == "index.html" else ""))
+    return '      <details class="%s"><summary>%s</summary><div class="nav-m%s">%s%s</div></details>\n' % (cls, label, wide, cols, allx)
 
 
 def nav(cur):
     a = lambda f, t: '      <a href="%s"%s>%s</a>\n' % (f, ' aria-current="page"' if f == cur else "", t)
     return ('    <nav class="site-nav grouped" aria-label="사이트">\n' + a("../index.html", "홈")
-            + menu("리포트", MAP["menus"]["reports"], cur)
-            + menu('<span class="wide-only">실무 </span>도구', MAP["menus"]["tools"], cur, True)
-            + menu("연구과제", MAP["menus"]["research"], cur, True)
-            + a("guide.html", '<span class="wide-only">쉬운 </span>가이드') + a("checks.html", "검산")
+            + "".join(menu(esc(r["name"]), r["groups"], cur) for r in MAP["roles"])
+            + a("roles.html", '직무<span class="wide-only"> 지도</span>') + a("checks.html", "검산")
             + '      <a href="../en.html" lang="en">EN</a>\n    </nav>\n')
 
 
@@ -82,12 +83,49 @@ def nav(cur):
 def hub_cards():
     out = []
     for p in MAP["pages"]:
-        tags = "".join('<span class="ht">%s</span>' % esc(x) for x in p["fields"])
+        tags = "".join('<span class="ht">%s</span>' % esc(x) for x in p.get("kw", []))
         star = ' <b class="star">먼저 볼 것</b>' if p.get("star") else ""
         star += ' <b class="wip">연구과제</b>' if p.get("research") else ""
-        out.append('        <a class="hcard" href="%s" data-f="%s" data-k="%s">\n          <span class="hk">%s%s</span>\n          <h3>%s</h3>\n          <p>%s</p>\n          <span class="hts">%s</span>\n        </a>' % (
-            p["file"], html.escape("|".join(p["fields"]), quote=True), p["kind"], p["kind"], star, esc(p["title"]), html.escape(description(p["file"]), quote=True), tags))
+        role = (esc(p["role"]) + " · ") if p.get("role") else ""
+        out.append('        <a class="hcard" href="%s" data-f="%s" data-k="%s">\n          <span class="hk">%s%s%s</span>\n          <h3>%s</h3>\n          <p>%s</p>\n          <span class="hts">%s</span>\n        </a>' % (
+            p["file"], html.escape(p.get("role", ""), quote=True), p["kind"], role, p["kind"], star, esc(p["title"]), html.escape(description(p["file"]), quote=True), tags))
     return "\n" + "\n".join(out) + "\n    "
+
+
+def hub_chips():
+    b = lambda f, t, on: '        <button type="button" data-f="%s" aria-pressed="%s">%s</button>\n' % (html.escape(f, quote=True), on, esc(t))
+    return "\n" + b("", "전체", "true") + "".join(b(r["name"], r["name"], "false") for r in MAP["roles"]) + "      "
+
+
+def kw_pages(k):
+    return [p["file"] for p in MAP["pages"] if k in p.get("kw", [])]
+
+
+def roles_matrix():
+    """roles.html: 직무 다섯 갈래 × 공고 키워드 × (공개한 경력 근거, 포트폴리오 근거)."""
+    out = []
+    for r in MAP["roles"]:
+        rows = []
+        for k, career in r["kw"]:
+            fs = kw_pages(k)
+            if career and fs:
+                st, cls = "경력 + 구현", "both"
+            elif career:
+                st, cls = "경력만", "career"
+            elif fs:
+                st, cls = "구현만", "built"
+            else:
+                st, cls = "보강할 곳", "gap"
+            links = "".join('<a href="%s">%s</a>' % (f, esc(nav_title(f))) for f in fs) or '<span class="none">아직 없음</span>'
+            rows.append('<tr class="%s"><th scope="row">%s</th><td class="st"><span>%s</span></td><td>%s</td><td class="lk">%s</td></tr>' % (
+                cls, esc(k), st, esc(career) if career else '<span class="none">공개한 경력에 없음</span>', links))
+        groups = "".join('<li><b>%s</b> %s</li>' % (esc(h), " · ".join('<a href="%s">%s</a>' % (f, esc(nav_title(f))) for f in g)) for h, g in r["groups"])
+        out.append(
+            '      <section class="role" id="role-%s" aria-labelledby="role-%s-h">\n        <div class="role-h"><span class="rk">%s · <span lang="en">%s</span></span><h2 id="role-%s-h">%s</h2><p>%s</p></div>\n'
+            '        <div class="scroll"><table class="rmx"><thead><tr><th scope="col">공고 키워드</th><th scope="col">근거</th><th scope="col">실무 경력(홈에 공개한 것)</th><th scope="col">이 사이트에서 해 본 것</th></tr></thead><tbody>%s</tbody></table></div>\n'
+            '        <ul class="role-g">%s</ul>\n      </section>' % (
+                r["id"], r["id"], esc(r["job"]), esc(r["en"]), r["id"], esc(r["name"]), esc(r["ask"]), "".join(rows), groups))
+    return "\n" + "\n".join(out) + "\n      "
 
 
 def hub_paths():
@@ -157,10 +195,13 @@ for f in on_disk:
     s = s[:m.start()] + nav(f) + s[m.end():]
     if f == "index.html":
         s = between(s, "cards", hub_cards(), f)
+        s = between(s, "chips", hub_chips(), f)
         s = between(s, "paths", hub_paths(), f)
         s = between(s, "counts", "실무 도구 %d개, 분석 리포트 %d편, 분석·보고 노트 %d편, 아이디어 노트 %d편(이 가운데 아직 진행 중인 연구과제 %d편)" % (count("도구"), count("리포트"), count("노트"), count("아이디어"), sum(1 for p in MAP["pages"] if p.get("research"))), f)
         s = between(s, "total", str(len(MAP["pages"])), f)
     else:
+        if f == "roles.html":
+            s = between(s, "roles", roles_matrix(), f)
         a, b = "<!-- build:flow -->", "<!-- /build:flow -->"
         if a in s:
             s = between(s, "flow", flow(f), f)

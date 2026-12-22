@@ -50,6 +50,7 @@ const PAGES = [
   ["tools/fx-hedge.html", "31_환리스크_헤지", "환리스크 헤지"],
   ["tools/mem-scenario.html", "30a_메모리_사이클_시나리오_가치평가", "메모리 사이클 시나리오 가치평가"],
   ["tools/ideas.html", "31a_아이디어_노트", "아이디어 노트"],
+  ["tools/roles.html", "00a_직무별_역량_지도", "직무별 역량 지도"],
   ["tools/checks.html", "32_계산_검산", "계산 검산"],
   ["tools/guide.html", "33_쉬운_가이드", "쉬운 가이드"],
   ["en.html", "34_English_summary", "English summary"]
