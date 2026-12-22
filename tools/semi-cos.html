@@ -323,8 +323,12 @@ C  = V Λ Vᵀ                   고유분해: V의 열 = 주성분 방향, Λ =
             <li><b>PC2는 '설비투자 연동·전공정' 대 '반복 매출·소모성 부품·테스트'</b>로, 지도의 세로축(상관 약 −0.93)입니다. 부호가 반대인 것은 고유벡터의 방향(±)이 임의라서이고 뜻은 같습니다.</li>
             <li><b>두 축이 합쳐 약 37%</b>만 설명합니다. 세 번째 이후 주성분(메모리 대 로직 고객, 디스플레이 연관 등)도 무시하기 어려워, 2차원 지도에서 가까워 보이는 두 회사가 실제로는 다를 수 있습니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
-# tags_by_company: {"원익IPS": ["dep", "heat", "front", ...], ...}  (assets/data/semi-tags.js)
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import json, subprocess
+import numpy as np
+# 저장소 맨 위 폴더에서 실행합니다(자료가 자바스크립트라 node로 읽음).
+CO = json.loads(subprocess.run(["node", "-p", "JSON.stringify(require('./assets/data/semi-tags.js').CO)"],
+                               capture_output=True, text=True, check=True).stdout)
+tags_by_company = {c[0]: c[3] for c in CO if c[1] == "kr"}     # {"원익IPS": ["dep", "heat", "front", ...], ...}
 names = list(tags_by_company)
 vocab = sorted({t for ts in tags_by_company.values() for t in ts})
 X = np.array([[1.0 if t in tags_by_company[n] else 0.0 for t in vocab] for n in names])
@@ -358,7 +362,13 @@ VIFⱼ = 1 ÷ (1 − Rⱼ²)            설명변수끼리 겹침(Rⱼ²: xⱼ�
             <li><b>반대쪽(넥스틴 −20%p, 테크윙 −18%p, 하나마이크론 −12%p)</b>은 고객 투자 공백이나 물량 중심 구조가 같은 범주 평균보다 이익률을 끌어내린 경우입니다.</li>
             <li>표본이 21곳이라 계수 하나하나보다 '설명되지 않는다'는 결론과 잔차의 순서를 읽는 것이 맞습니다. 점유율·고객 수·제품 단가 같은 변수를 더하면 설명력이 오를 수 있습니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre># 위 E1 코드에 이어서 실행합니다(tags_by_company를 그대로 씀).
+import re
+import numpy as np
+D = json.loads(re.search(r"const D = (\{.*?\});\n", open("assets/data/semi-kr.js", encoding="utf-8").read(), re.S).group(1))
+has = lambda n, t: 1.0 if t in tags_by_company.get(n, []) else 0.0
+rows = [(c["name"], c["rev25"], c["op25"], has(c["name"], "recur"), has(c["name"], "hbm"), has(c["name"], "back"))
+        for c in D["cos"] if c["code"] not in ("005930", "000660")]      # 삼성전자·SK하이닉스 제외
 # rows: [(이름, 2025 매출(억), 2025 영업이익, 반복매출 0/1, HBM 0/1, 후공정 0/1), ...]
 y = np.array([op / rev for _, rev, op, *_ in rows])
 X = np.column_stack([np.ones(len(rows)),

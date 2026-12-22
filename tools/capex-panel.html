@@ -245,8 +245,20 @@ VIFⱼ = 1 ÷ (1 − Rⱼ²)</div>
             <li><b>VIF가 모두 1.2 아래</b>라 통제변수끼리 거의 겹치지 않습니다. 투자율 계수가 작은 것은 다른 변수와 설명력을 나눠 가져서가 아니라 원래 작기 때문입니다.</li>
             <li><b>한계:</b> 같은 회사가 여러 해 들어가고 3년 구간이 겹쳐, 한데 모은 회귀의 표준오차는 실제보다 작게 나옵니다. 그래서 유의성은 본문의 파마-맥베스·뉴이-웨스트 t값(−2.28)으로 판단하고, 여기서는 계수의 크기와 모양만 봅니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
-# Z: 연도 × 업종 평균을 뺀 표 (열: droa, inv, roa0, size, g0) — assets/engines/capexpanel.js의 prep 후 처리와 같음
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import json, re
+import numpy as np
+# 저장소 맨 위 폴더에서 실행합니다. Z: 연도 × 업종 평균을 뺀 표 (열: droa, inv, roa0, size, g0)
+D = json.loads(re.search(r"const D = (\{.*?\});\n", open("assets/data/capex-panel.js", encoding="utf-8").read(), re.S).group(1))
+A = np.array(D["rows"], float); col = {k: A[:, i].copy() for i, k in enumerate(D["cols"])}
+grp = np.zeros(len(A))
+for t in np.unique(col["year"]):                       # 연도 안에서 위아래 1% 절단, 5곳 미만 업종은 '기타'
+    m = col["year"] == t; n = m.sum()
+    for k in ("roa0", "roa3", "inv", "g0"):
+        s = np.sort(col[k][m]); col[k][m] = np.clip(col[k][m], s[int(0.01 * (n - 1))], s[int(np.ceil(0.99 * (n - 1)))])
+    for g in np.unique(col["ind"][m]):
+        q = m &amp; (col["ind"] == g); grp[q] = t * 1000 + (g if q.sum() &gt;= 5 else 0)
+Z = np.column_stack([col["roa3"] - col["roa0"], col["inv"], col["roa0"], col["size"], col["g0"]])
+for g in np.unique(grp): Z[grp == g] -= Z[grp == g].mean(0)
 y, x = Z[:, 0], Z[:, 1]
 W = Z[:, 2:5]
 
@@ -256,11 +268,11 @@ def resid(A, b):
 
 full = np.linalg.lstsq(np.column_stack([np.ones(len(y)), x, W]), y, rcond=None)[0]
 xt, yt = resid(W, x), resid(W, y)
-print(full[1], (xt @ yt) / (xt @ xt))          # 둘이 같다(FWL)
+print(full[1].round(4), ((xt @ yt) / (xt @ xt)).round(4))   # 둘이 같다(FWL)
 
 order = np.argsort(xt)
 bins = np.array_split(order, 20)
-print([(xt[b].mean() * 100, yt[b].mean() * 100) for b in bins])</pre></details>
+for b in bins: print(f"{xt[b].mean() * 100:6.1f} {yt[b].mean() * 100:6.2f}")</pre></details>
 
           <h3><span class="xn">E2</span>ROA 변화를 설명하는 힘의 몇 %가 투자율인가: R²의 섀플리 분해</h3>
           <p class="xq">네 변수로 3년 뒤 ROA 변화의 25%를 설명합니다. 그 25% 가운데 투자율의 몫은 얼마일까? 변수를 넣는 순서에 따라 몫이 달라지지 않게 나눌 수 있을까?</p>
@@ -276,7 +288,8 @@ print([(xt[b].mean() * 100, yt[b].mean() * 100) for b in bins])</pre></details>
             <li><b>실무로 옮기면:</b> 투자 심의에서 '투자를 많이 한 회사가 3년 뒤 더 벌었다/덜 벌었다'는 업계 평균 이야기는 개별 회사의 3년 뒤를 가르는 데 거의 정보를 주지 않습니다. 본문 '실무에서 쓰는 법'의 '업종 평균의 경향일 뿐 개별 안건의 답이 아니다'를 숫자로 보인 것이고, 사전 확률(기준선)로만 쓰는 이유입니다.</li>
             <li><b>한계:</b> 섀플리 몫은 변수끼리 상관이 낮을 때(여기서는 VIF 1.2 아래) 해석이 안정적입니다. 선형 모형 안의 몫이라, 비선형 효과나 업종별로 다른 효과는 담지 않습니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre># 위 E1 코드에 이어서 실행합니다(Z를 그대로 씀).
+import numpy as np
 from itertools import combinations
 from math import factorial
 

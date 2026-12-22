@@ -215,7 +215,7 @@ print(round(sum(b for _, b in split(0, 4)), 1), round(sum(b for _, b in split(0,
         <li><b>분기별로 쪼개 더하면 한 번에 계산한 값과 다릅니다.</b> 24.4Q → 26.3Q를 한 번에 나누면 일수 효과 −1,213.4이지만, 일곱 분기를 따로 나눠 더하면 −880입니다. 일수가 늘었다가 줄어드는 동안 하루 금액이 계속 커졌기 때문이며(경로 의존), 월·분기 보고를 누적할 때는 '분기 합'인지 '기간 한 번'인지 밝혀야 합니다.</li>
         <li><b>한계:</b> 일수를 기말 잔액으로 계산했습니다. 평균 잔액(기초와 기말의 평균)을 쓰면 일수 수준이 달라지고, 분기 안의 계절성(분기 말 밀어내기 매출)은 이 자료로 볼 수 없습니다.</li>
       </ul>
-      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>위 E1 코드의 split(3, 7, order)과 split(0, 4), split(0, 7)이 이 숫자입니다(세 번째 print부터).</pre></details>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre># 위 E1 코드의 split(3, 7, order)과 split(0, 4), split(0, 7)이 이 숫자입니다(세 번째 print부터).</pre></details>
     </section>
   </div>
 </main>
