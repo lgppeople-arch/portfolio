@@ -1,6 +1,7 @@
 /* 화면 점검: 모든 페이지를 실제 브라우저로 열어 본다. Playwright 필요.
    실행: node scripts/qa.js            오류, 가로 넘침, 비어 있는 숫자 자리 (넓은 화면·휴대폰 × 밝은·어두운 화면)
          node scripts/qa.js --shard=1/4 페이지를 네 묶음으로 나눈 첫 묶음만(여러 개를 동시에 돌릴 때)
+         node scripts/qa.js samsung en.html 이름이 들어간 페이지만
          node scripts/qa.js --axe      접근성 자동 검사까지(axe-core 필요: npm i --no-save axe-core)
    실패가 있으면 종료 코드 1 */
 const { chromium } = require("playwright");
@@ -8,7 +9,8 @@ const fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, "..");
 const all = ["index.html", "en.html"].concat(fs.readdirSync(path.join(root, "tools")).filter((f) => f.endsWith(".html")).sort().map((f) => "tools/" + f));
 const shard = (process.argv.find((a) => a.startsWith("--shard=")) || "--shard=1/1").slice(8).split("/").map(Number);
-const files = all.filter((f, i) => i % shard[1] === shard[0] - 1);
+const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const files = all.filter((f, i) => i % shard[1] === shard[0] - 1 && (!only.length || only.some((n) => f.includes(n))));
 const withAxe = process.argv.includes("--axe");
 let axeSrc = null;
 if (withAxe) {

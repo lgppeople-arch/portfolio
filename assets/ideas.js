@@ -37,7 +37,7 @@
     tx(s, r2, bot + 32, "실행 용이성 → (5 = 쉬움)", { "text-anchor": "end", "font-size": 10.5, fill: c("--muted") }); tx(s, l, top - 2, "효과 ↑", { "font-size": 10.5, fill: c("--muted") });
     const cells = {}; items.forEach((it) => { const k = it.ease + "_" + it.impact; (cells[k] = cells[k] || []).push(it); });
     Object.keys(cells).forEach((k) => { const g = cells[k]; g.forEach((it, i) => { const px = x(it.ease) + (i - (g.length - 1) / 2) * (nar ? 22 : 30), py = y(it.impact), r = 6 + it.ai * (nar ? 1.6 : 2.2);
-      const a = sv("a", { href: "#idea-" + it.id, "aria-label": num[it.id] + "번 " + it.title + " (효과 " + it.impact + ", 용이성 " + it.ease + ", 위험 " + it.risk + ")" }, s);
+      const a = sv("a", { href: "#idea-" + it.id, "aria-label": num[it.id] + ". " + it.title + " (효과 " + it.impact + ", 용이성 " + it.ease + ", 위험 " + it.risk + ")" }, s);
       sv("circle", { cx: px, cy: py, r: r, fill: riskCol(it.risk), opacity: 0.3, stroke: riskCol(it.risk), "stroke-width": 1.6 }, a);
       tx(a, px, py + 4, String(num[it.id]), { "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: c("--ink"), class: "n" }); }); });
   }

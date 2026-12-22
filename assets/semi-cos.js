@@ -174,7 +174,7 @@
       t[2].forEach((c) => {
         const on = techReg === "all" || techReg === c[1];
         const st = SEC_STAKE[c[0]] ? " · 삼성 지분" : "";
-        const b = el("button", { type: "button", class: "tchip r-" + c[1] + (on ? "" : " dim") + (st ? " stake" : ""), "aria-label": c[0] + "(" + REGN[c[1]] + st + ") 설명으로 이동" }, [c[0], el("small", { text: REGN[c[1]] + st })]);
+        const b = el("button", { type: "button", class: "tchip r-" + c[1] + (on ? "" : " dim") + (st ? " stake" : ""), title: "설명으로 이동" }, [c[0], el("small", { text: REGN[c[1]] + st })]);
         b.addEventListener("click", () => goCo(c[0], c[1], c[2]));
         chips.appendChild(b);
       });
