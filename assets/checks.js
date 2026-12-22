@@ -368,6 +368,14 @@
       add("삼성전자 공시", "충당부채 변동표: 기초 + 전입 + 사용 + 기타 = 기말 = 유동 + 비유동 충당부채", pvOk, "기술사용료 " + F_(pv["2025"].close[1] / 1e6) + " → " + F_(pv["2026H1"].close[1] / 1e6) + "조원");
       const pp = N.ppe, ppOk = ["2024", "2025"].every((p) => { const x = pp[p]; return x.open + x.acq + x.bc + x.dep + x.disp + x.imp + x.other === x.close && x.close === B.ppe[p] && x.gross + x.acc === x.close && x.dep_cogs + x.dep_sga === -x.dep; });
       add("삼성전자 공시", "유형자산 변동표와 감가상각비 배분이 재무상태표와 맞는다", ppOk && pp["2025"].dep === -S.seg["2025"].dep.total, "");
+      if (S.q3) {
+        const q = S.q3, i3 = q.is, b3 = q.bs, c9 = q.cf9m, per = ["3Q26", "2026M9", "3Q25", "2025M9"];
+        const isOk = per.every((p) => i3.gp[p] === i3.rev[p] - i3.cogs[p] && i3.op[p] === i3.gp[p] - i3.sga[p] && i3.ebt[p] === i3.op[p] + i3.oi[p] - i3.oexp[p] + i3.eq[p] + i3.fin[p] - i3.fcost[p] && i3.ni[p] === i3.ebt[p] - i3.tax[p] && i3.ni[p] === i3.nip[p] + i3.ninci[p]);
+        const bsOk = b3.ta === b3.ca + b3.nca && b3.tl === b3.cl + b3.ncl && b3.te === b3.pe + b3.nci && b3.ta === b3.tl + b3.te && c9.close === b3.cash && c9.close - c9.open === c9.cfo + c9.cfi + c9.cff + c9.fx;
+        add("삼성전자 공시", "3분기보고서: 손익 소계(4개 기간)·대차·현금 증감·기말현금이 백만원까지 맞는다", isOk && bsOk, "3분기 영업이익 " + F_(i3.op["3Q26"] / 1e6) + "조원");
+        const ties = ["rev", "cogs", "sga", "op", "fin", "fcost", "tax", "nip"].every((k) => i3[k]["2026M9"] - i3[k]["3Q26"] === I[k]["2026H1"]), seg = q.press.seg, segSum = Object.keys(seg).reduce((a, k) => a + seg[k][1], 0);
+        add("삼성전자 공시", "3분기보고서의 9개월 누적 − 3분기 = 반기보고서 누적(8개 항목), 실적 발표의 부문 이익 합 = 연결 영업이익", ties && Math.abs(segSum - i3.op["3Q26"] / 1e6) < 0.11, "부문 합 " + segSum.toFixed(1) + "조원");
+      }
       const eq = N.equity, mv = eq.h1Moves;
       const shOk = eq.outstanding["2025"].common - mv.bought + mv.granted === eq.outstanding["2026H1"].common &&
         eq.treasury["2025"].common + mv.bought - mv.granted - mv.cancelledCommon === eq.treasury["2026H1"].common &&
