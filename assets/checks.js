@@ -1285,6 +1285,8 @@
       add(G, "CO-PA 세그먼트 이익 합계 = 매출 − 1차 원가 − 재료 = 영업이익(ABC·매출 비율 모두), 공헌이익 I ≥ II ≥ 세그먼트 이익", near(sAbc, op, 1e-9) && near(sRev, op, 1e-9) && near(op, 610, 1e-9) && abc.copa.rows.every((x) => x.cm1 >= x.cm2 && x.cm2 >= x.profit), op.toFixed(1));
       const t1 = C.close(null, { tpMethod: "cost", markup: 0.2 }).tp, k2 = abc.copa.rows.filter((x) => x.via === 1).reduce((s, x) => s + x.profit, 0);
       add(G, "이전가격: 원가가산법·재판매가격법 모두 공장 이익 + 법인 이익 = K2 세그먼트 이익, 가산율을 올리면 공장 이익만 는다", near(t1.cost_plus.total, k2, 1e-9) && near(t1.resale.total, k2, 1e-9) && t1.cost_plus.factory > abc.tp.cost_plus.factory, k2.toFixed(1));
+      const X = C.exitOptions(r), noK3 = r.copa.rows.filter((x) => x.customer.indexOf("K3") < 0).reduce((s, x) => s + x.cm1, 0) - r.copa.rows.reduce((s, x) => s + x.fixCost + x.sga, 0);
+      add(G, "K3 선택지: 고정비를 그대로 두고 접은 이익 변화 = K3를 뺀 손익 − 지금 영업이익, 손익분기 비율에서 변화 0", near(noK3 - r.opProfit, X.closeKeep, 1e-9) && near(X.breakEven * X.loaded - X.row.cm1, 0, 1e-9), X.closeKeep.toFixed(1));
       const E = C.expected(), same = Object.keys(E).every((k) => C.SQL.some((q) => q.id === k)) && C.SQL.length === 5;
       add(G, "화면의 SQL 다섯 개마다 엔진 기대 결과가 있다(실제 실행 대조는 scripts/check-sql.py)", same, C.SQL.length + "개");
       if (ExpertMath) {
@@ -1303,6 +1305,9 @@
       const exp = O.rolling.slice(0, 3).reduce((s, m) => s + m.rows.reduce((t, r) => t + r.qty * (r.price_usd - r.mat_usd), 0), 0) * 100 / 1e6;
       add(G, "연간 전망 = 1~9월 실적 + 10~12월 추정, 10월 이후 환율 +100원의 전망 변화 = 10~12월 달러 순노출 × 100", near(O.outlook.op, O.ytd.op + O.rolling.slice(0, 3).reduce((s, m) => s + m.op, 0), 1e-9) && near(d, exp, 1e-6), d.toFixed(1));
       const A = FE.accuracy(), okLag = A.byLag.every((l) => l.n === A.rows.filter((r) => r.lag === l.lag).length) && A.byLag[0].n === 6 && A.byLag[2].n === 4;
+      const nowFc = FE.PRODUCTS.map((p) => { const h = FE.DATA.actual.filter((x) => x.product === p.product && x.month >= 6 && x.month <= 8), l = h[h.length - 1]; return h.reduce((s, x) => s + x.qty, 0) / (FE.SEASON[5] + FE.SEASON[6] + FE.SEASON[7]) * FE.SEASON[8] * l.price_usd * 1415 / 1e6; }).reduce((s, v) => s + v, 0);
+      const r89 = A.rows.find((r) => r.made === 8 && r.target === 9);
+      add(G, "드라이버 방식을 8월 말로 되돌린 9월 추정 = 손계산, 시차 셋 모두 편향이 부서 추정과 순진한 추정 MAPE보다 작다", near(r89.driver, nowFc, 1e-9) && A.byLag.every((l) => Math.abs(l.biasDriver) < l.bias && l.mapeDriver < l.mapeNaive), r89.driver.toFixed(1));
       add(G, "추정 정확도: 빈티지 15건(시차 1·2·3개월 6·5·4건), MAPE ≥ |편향|", okLag && A.byLag.every((l) => l.mape >= Math.abs(l.bias) - 1e-12), A.rows.length + "건");
       if (ExpertMath) {
         const t = ExpertMath.twoFactorSplit(400, 410, 1350, 1430), fs = ExpertMath.forecastStats([0.01, 0.03, 0.02], [0.02, 0.02, 0.02]);
