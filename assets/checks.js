@@ -51,7 +51,8 @@
     MnaData: require("./data/mna-screen.js"),
     SimMap: require("./engines/simmap.js"),
     SemiTags: require("./data/semi-tags.js"),
-    ExpertMath: require("./engines/expert.js")
+    ExpertMath: require("./engines/expert.js"),
+    CoClose: require("./engines/coclose.js")
   } : null;
   const api = factory();
   if (node) {
@@ -98,7 +99,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath, CoClose } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -1196,6 +1197,27 @@
         const same = L1.X.every((x, i) => x[0] === L2.X[i][0] && x[1] === L2.X[i][1]), nb = M.neighbors(L1.S, 0, 5);
         const nbOk = nb.length === 5 && nb.every((x, k) => x[0] !== 0 && (k === 0 || x[1] <= nb[k - 1][1]));
         add(G, "기술 태그: 회사 이름이 겹치지 않고 모든 태그가 사전에 있음, 같은 입력이면 같은 좌표, 이웃 목록은 자기 자신 없이 유사도 내림차순", names.size === C.length && tagsOk && same && nbOk, kr.length + "곳 · 두 축 " + Math.round((L1.explained[0] + L1.explained[1]) * 100) + "%");
+      }
+    }
+
+    /* ---------- SAP CO 월마감 ---------- */
+    if (CoClose) {
+      const C = CoClose, G = "SAP CO 마감", r = C.close(), cyc = r.cycle, ccs = Object.keys(cyc.final);
+      const zero = ["9000", "4200", "4100"].every((c) => Math.abs(cyc.final[c].V + cyc.final[c].F) < 1e-9);
+      add(G, "배부 사이클(단계배부 3단계) 전후 원가 합계 보존, 공통·보조 원가센터 잔액 0", near(cyc.total, cyc.totalAfter, 1e-9) && zero && near(cyc.total, 2610, 1e-9), cyc.total.toFixed(1));
+      const conv = r.products.reduce((s, p) => s + p.conv, 0), prod = ["2100", "2200", "2300"].reduce((s, c) => s + cyc.final[c].V + cyc.final[c].F, 0);
+      const rateOk = r.rates.every((x) => near(x.rate, x.rateV + x.rateF, 1e-12) && near(x.rate * x.qty, x.cost, 1e-9));
+      add(G, "실제 활동단가 = 변동 + 고정 단가, 단가 × 실제 활동량 = 원가센터 원가, 오더 가공비 합계 = 생산 원가센터 원가", rateOk && near(conv, prod, 1e-9), conv.toFixed(1));
+      const abc = C.close(null, { sgaMethod: "abc" }), rev = C.close(null, { sgaMethod: "rev" }), op = r.opProfit;
+      const sAbc = abc.copa.rows.reduce((s, x) => s + x.profit, 0), sRev = rev.copa.rows.reduce((s, x) => s + x.profit, 0);
+      add(G, "CO-PA 세그먼트 이익 합계 = 매출 − 1차 원가 − 재료 = 영업이익(ABC·매출 비율 모두), 공헌이익 I ≥ II ≥ 세그먼트 이익", near(sAbc, op, 1e-9) && near(sRev, op, 1e-9) && near(op, 610, 1e-9) && abc.copa.rows.every((x) => x.cm1 >= x.cm2 && x.cm2 >= x.profit), op.toFixed(1));
+      const t1 = C.close(null, { tpMethod: "cost", markup: 0.2 }).tp, k2 = abc.copa.rows.filter((x) => x.via === 1).reduce((s, x) => s + x.profit, 0);
+      add(G, "이전가격: 원가가산법·재판매가격법 모두 공장 이익 + 법인 이익 = K2 세그먼트 이익, 가산율을 올리면 공장 이익만 는다", near(t1.cost_plus.total, k2, 1e-9) && near(t1.resale.total, k2, 1e-9) && t1.cost_plus.factory > abc.tp.cost_plus.factory, k2.toFixed(1));
+      const E = C.expected(), same = Object.keys(E).every((k) => C.SQL.some((q) => q.id === k)) && C.SQL.length === 5;
+      add(G, "화면의 SQL 다섯 개마다 엔진 기대 결과가 있다(실제 실행 대조는 scripts/check-sql.py)", same, C.SQL.length + "개");
+      if (ExpertMath) {
+        const sh = ExpertMath.allocShift(315, abc.copa.rows.map((x) => x.sgaAbc), C.DATA.sales.map((x) => x.revenue)), cp = ExpertMath.capacityRate(100, 2, 80, 100);
+        add(G, "배부 기준 이동 Σ Δ = 0, 옮긴 총액 = P × TV = ½ Σ|Δ|, 유휴 원가 = F(1 − q/q₀) = (r − r₀)q", near(sh.delta.reduce((s, d) => s + d, 0), 0, 1e-9) && near(sh.moved, sh.delta.reduce((s, d) => s + Math.abs(d), 0) / 2, 1e-9) && near(cp.idle, 20, 1e-9) && near(cp.idle, (cp.rate - cp.rate0) * 80, 1e-9), sh.moved.toFixed(1));
       }
     }
 

@@ -168,6 +168,7 @@
         [
           "원가·배부",
           [
+            "co-close.html",
             "mgmt-kit.html",
             "cost-stats.html"
           ]
@@ -560,6 +561,34 @@
         [
           "stats-notes.html#s-bayes",
           "통계 기법: 베이지안 갱신"
+        ]
+      ]
+    },
+    {
+      "file": "co-close.html",
+      "title": "SAP CO 월마감 재현",
+      "nav": "SAP CO 월마감 재현",
+      "kind": "도구",
+      "role": "관리회계",
+      "kw": [
+        "SAP CO 마감",
+        "원가·배부",
+        "사업부 손익",
+        "SQL"
+      ],
+      "career": "SAP CO로 사업부 관리손익 월 마감, 공장·제품별 원가 산출과 사업부별 구분회계",
+      "more": [
+        [
+          "mgmt-kit.html",
+          "관리회계 키트(보조부문 상호배부·사업부 손익)"
+        ],
+        [
+          "pl-report.html",
+          "월 손익 보고(SAP 조회 형식)"
+        ],
+        [
+          "cost-stats.html",
+          "원가 행태와 조업도"
         ]
       ]
     },
@@ -1017,6 +1046,10 @@
         [
           "pl-report.html",
           "월 손익"
+        ],
+        [
+          "co-close.html",
+          "월마감"
         ],
         [
           "mgmt-kit.html",

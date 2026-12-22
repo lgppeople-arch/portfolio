@@ -278,5 +278,19 @@
     return { S: S, V: V, mean: m };
   }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, Stats: Stats };
+  /* 배부 기준이 만드는 교차보조: 같은 풀 P를 두 기준의 몫 a, b로 나눌 때 대상별 이익 이동 Δᵢ = P(aᵢ − bᵢ)(몫은 합 1로 맞춤).
+     Σ Δ = 0(회사 합계는 그대로), 옮겨진 총액 = ½ Σ|Δᵢ| = P × 총변동거리 TV(a, b) */
+  function allocShift(P, a, b) {
+    const sa = a.reduce((s, x) => s + x, 0), sb = b.reduce((s, x) => s + x, 0);
+    const delta = a.map((x, i) => P * (x / sa - b[i] / sb)), tv = delta.reduce((s, d) => s + Math.abs(d), 0) / 2 / P;
+    return { delta: delta, tv: tv, moved: P * tv };
+  }
+  /* 조업도와 활동단가: 실제 단가 r(q) = v + F/q, 정상 조업도 단가 r₀ = v + F/q₀, 유휴 원가 = F(1 − q/q₀) = (r − r₀)·q,
+     탄력성 d ln r / d ln q = −(F/q) / r (고정비 비중이 클수록 조업도에 민감) */
+  function capacityRate(F, v, q, q0) {
+    const r = v + F / q, r0 = v + F / q0;
+    return { rate: r, rate0: r0, idle: F * (1 - q / q0), elasticity: -(F / q) / r };
+  }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, allocShift, capacityRate, Stats: Stats };
 });
