@@ -124,6 +124,7 @@
           "실적·보고",
           [
             "pl-report.html",
+            "ledger-report.html",
             "charts.html"
           ]
         ],
@@ -171,8 +172,7 @@
           [
             "co-close.html",
             "mgmt-kit.html",
-            "cost-stats.html",
-            "ledger-report.html"
+            "cost-stats.html"
           ]
         ],
         [
@@ -611,6 +611,10 @@
       "file": "ledger-report.html",
       "title": "전표 종합 분석 보고서",
       "kind": "도구",
+      "role": "경영관리",
+      "kw": [
+        "경영보고"
+      ],
       "career": "",
       "more": [
         [
@@ -622,12 +626,6 @@
           "재무제표 분석(듀폰 분해)"
         ]
       ],
-      "role": "관리회계",
-      "kw": [
-        "원가·배부",
-        "사업부 손익"
-      ],
-      "nav": "전표 종합 분석 보고서",
       "short": "전표 종합 분석"
     },
     {
