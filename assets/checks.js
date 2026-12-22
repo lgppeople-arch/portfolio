@@ -1326,6 +1326,8 @@
         const g0 = ExpertMath.selfFundGrowth(lr.ebitda - tax, -lr.capex, nwc), g20 = ExpertMath.selfFundGrowth(lr.ebitda - tax, -lr.capex * 0.8, nwc), gr = Math.pow(D.pl[7].revenue / D.pl[4].revenue, 1 / 3) - 1;
         const a = CoClose.DATA.activity.find((x) => x.cc === "2200"), t90 = ExpertMath.periodsTo(a.actual_qty / a.plan_qty, 0.9, gr);
         add("컨설팅 사례", "자체 조달 성장률: 지금 0.28%, 설비투자 20% 감속 3.89% ≈ 최근 성장률 3.90%, 병목 가동률 90%까지 2.0분기(사례 문장과 같음)", Math.abs(g0 - 0.00284) < 5e-5 && Math.abs(g20 - 0.0389) < 5e-4 && Math.abs(gr - 0.039) < 5e-4 && Math.abs(t90 - 2.01) < 0.01 && near(ExpertMath.periodsTo(0.5, 1, 1), 1, 1e-12), (g20 * 100).toFixed(2) + "%");
+        const c0 = lr.ebitda - tax, p4 = Math.pow(1 + gr, 4), closed = (x) => c0 * (1 + gr) * (p4 - 1) / gr - 4 * x - nwc * (p4 - 1), sim = (x) => ExpertMath.fcfPath(c0, x, nwc, gr, 4).sum;
+        add("컨설팅 사례", "선택지 비교: 분기별로 더한 4분기 누계 FCF = 등비수열 닫힌 식, 지금대로는 마이너스·20% 감속은 플러스", [-lr.capex, -lr.capex * 0.8, 1500, 0].every((x) => near(sim(x), closed(x), 1e-9)) && sim(-lr.capex) < 0 && sim(-lr.capex * 0.8) > 0, sim(-lr.capex).toFixed(0) + " → " + sim(-lr.capex * 0.8).toFixed(0));
       }
       if (ExpertMath) {
         const r = S.rows[0], t = ExpertMath.twoFactorSplit(r.days0, r.days1, r.perDay0, r.perDay1);

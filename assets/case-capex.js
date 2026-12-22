@@ -25,4 +25,9 @@
     H.map((h) => "<tr><td><b>" + h[0] + "</b></td><td class=\"wrap\">" + h[1] + "</td><td class=\"wrap\">" + h[2] + ' · <a href="' + h[5] + '">근거</a></td><td>' + h[3] + "</td><td class=\"wrap\">" + h[4] + "</td></tr>").join("") + "</tbody>";
   $("k-h").innerHTML = [["자체 조달 성장률(지금)", pc(gs, 2), "분기, 설비투자 " + n0(-last.capex)], ["20% 감속하면", pc(E.selfFundGrowth(last.ebitda - tax, -last.capex * 0.8, nwc), 1), "최근 성장률 " + pc(g)], ["환율 제외 초과달성", sg(B.diff - e.fx), "1~9월 영업이익"], ["병목 공정 가동률", pc(umax, 1), "90%까지 " + F.num(E.periodsTo(umax, 0.9, g), 1) + "분기"]]
     .map((k) => '<div class="kpi"><div class="label">' + k[0] + '</div><div class="v num">' + k[1] + '</div><div class="sub">' + k[2] + "</div></div>").join("");
+  /* 선택지 비교: 앞으로 4분기 누계 FCF(성장 최근 속도 · 2%) */
+  const opts = [["지금대로", -last.capex, "성장이 이어질수록 현금이 더 빠짐. 외부 자금이 필요", V.no], ["20% 감속(권고)", -last.capex * 0.8, "병목 가동률 90%에서 다음 단계를 승인해야 제때 들어옴", '<span class="verdict part">채택</span>'],
+    ["2025년 초 수준", 1500, "현금은 남지만 약 5분기 뒤 병목을 풀 설비가 늦어질 수 있음", V.no], ["중단", 0, "교체·유지 투자까지 끊기고, 약 5분기 뒤부터 매출을 놓침", V.no]];
+  $("t-opt").innerHTML = "<thead><tr><th>선택지</th><th>분기 설비투자</th><th>자체 조달 성장률</th><th>4분기 누계 FCF<br>성장 " + pc(g) + "</th><th>4분기 누계 FCF<br>성장 2%</th><th class=\"wrap\">남는 위험</th><th>판단</th></tr></thead><tbody>" +
+    opts.map((o) => { const c0 = last.ebitda - tax; return "<tr><td><b>" + o[0] + "</b></td><td class=\"num\">" + n0(o[1]) + "</td><td class=\"num\">" + pc(E.selfFundGrowth(c0, o[1], nwc)) + "</td><td class=\"num\">" + sg(E.fcfPath(c0, o[1], nwc, g, 4).sum) + "</td><td class=\"num\">" + sg(E.fcfPath(c0, o[1], nwc, 0.02, 4).sum) + "</td><td class=\"wrap\">" + o[2] + "</td><td>" + o[3] + "</td></tr>"; }).join("") + "</tbody>";
 })();
