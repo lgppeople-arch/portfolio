@@ -17,11 +17,12 @@
     tr.appendChild(F.el("td", { text: "직전 3년 연평균을 넘는 투자액의 " + R.ADD + "%, 기본공제의 " + R.ADD_CAP + "배 한도", colspan: 4 })); tb.appendChild(tr);
     R.KINDS.forEach((k) => $("tx-kind").appendChild(F.el("option", { value: k[0], text: k[1] })));
     R.SIZES.forEach((s) => $("tx-size").appendChild(F.el("option", { value: s[0], text: s[1] })));
-    $("tx-kind").value = R.EX.kind; $("tx-size").value = R.EX.size;
+    R.REGIONS.forEach((s) => $("tx-region").appendChild(F.el("option", { value: s[0], text: s[1] })));
+    $("tx-region").value = R.EX.region; $("tx-kind").value = R.EX.kind; $("tx-size").value = R.EX.size;
   })();
 
   function drawTax() {
-    const p = { inv: +$("tx-i").value, avg3: +$("tx-a").value, kind: $("tx-kind").value, size: $("tx-size").value, cap: +$("tx-c").value, r: +$("tx-r").value };
+    const p = { inv: +$("tx-i").value, avg3: +$("tx-a").value, kind: $("tx-kind").value, size: $("tx-size").value, region: $("tx-region").value, cap: +$("tx-c").value, r: +$("tx-r").value };
     const C = R.credit(p), U = R.usage(C.total, p.cap, p.r);
     $("tx-iv").textContent = fmt(p.inv) + "억"; $("tx-av").textContent = fmt(p.avg3) + "억"; $("tx-cv").textContent = fmt(p.cap) + "억/년"; $("tx-rv").textContent = fmt(p.r, 1) + "%";
     const out = $("tx-out"); out.textContent = "";
@@ -29,6 +30,8 @@
     out.append(U.years <= 1 ? "올해 세액으로 모두 쓰므로 현재가치는 " : U.years + "년에 나눠 쓰게 되어 현재가치는 ", F.el("b", { text: fmt(U.pv, 1) + "억원(액면의 " + fmt(U.pvShare * 100, 0) + "%)" }), "입니다.");
     if (U.lost > 1e-9) out.append(" 10년 이월 기간에도 다 못 써 ", F.el("b", { text: fmt(U.lost, 1) + "억원" }), "이 소멸합니다.");
     out.append(" 투자액 대비 실질 지원은 " + fmt(U.pv / p.inv * 100, 1) + "%입니다.");
+    const far = p.region === "r4" ? "r1" : "r4", C2 = R.credit(Object.assign({}, p, { region: far })), U2 = R.usage(C2.total, p.cap, p.r);
+    out.append(" 같은 투자를 " + (far === "r4" ? "4권역" : "1권역") + "에 하면 공제액 " + fmt(C2.total, 1) + "억원, 현재가치 " + fmt(U2.pv, 1) + "억원입니다.");
 
     const fr = frame("tx-fig", 240, "연도별 공제 사용액과 누적 현재가치"), s = fr.svg, l = 44, r = fr.W - 14, n = U.rows.length, x = lin(0.5, n + 0.5, l, r), bw = (r - l) / n * 0.62;
     const top = Math.max(C.total, 1) * 1.08, y = lin(0, top, 196, 14);
@@ -85,7 +88,7 @@
 
   function all() { drawTax(); drawEsg(); }
   all();
-  ["tx-i", "tx-a", "tx-c", "tx-r", "tx-kind", "tx-size"].forEach((id) => { $(id).addEventListener("input", drawTax); $(id).addEventListener("change", drawTax); });
+  ["tx-i", "tx-a", "tx-c", "tx-r", "tx-kind", "tx-size", "tx-region"].forEach((id) => { $(id).addEventListener("input", drawTax); $(id).addEventListener("change", drawTax); });
   F.onRedraw(all);
   if (window.Report) {
     Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },

@@ -1320,6 +1320,8 @@
       add(G, "공제율 표 = 조특법 제24조 원문(16칸), 추가공제 10%·기본공제 2배 한도, 이월 10년", Object.keys(law).every((k) => R.SIZES.every((sz, i) => R.RATE[k][sz[0]] === law[k][i])) && R.ADD === 10 && R.ADD_CAP === 2 && R.CARRY_YEARS === 10, "16칸");
       const c0 = R.credit(R.EX), big = R.credit({ inv: 1000, avg3: 0, kind: "gen", size: "large" }), low = R.credit({ inv: 100, avg3: 300, kind: "new", size: "mid" });
       add(G, "공제액 = 기본(투자액 × 공제율) + 추가(min(초과분 × 10%, 기본 × 2)), 투자가 평균 이하면 추가 0", near(c0.base, 60, 1e-12) && near(c0.add, 10, 1e-12) && near(big.add, 20, 1e-12) && big.capped && low.add === 0 && near(low.base, 6, 1e-12), c0.total.toFixed(1) + "억원");
+      const r4 = R.credit(Object.assign({}, R.EX, { region: "r4" })), kk = { r1: 1, r2: 1.1, r3: 1.3, r4: 1.5 };
+      add(G, "지방우대계수(2027.1.1 시행)는 기본공제에만 곱한다: 1·1.1·1.3·1.5, 추가공제는 그대로", R.REGIONS.every((g) => g[2] === kk[g[0]]) && near(r4.base, 300 * 0.2 * 1.5, 1e-9) && near(r4.add, c0.add, 1e-12) && near(R.credit(Object.assign({}, R.EX, { region: undefined })).total, c0.total, 1e-12), c0.total.toFixed(0) + " → " + r4.total.toFixed(0) + "억원");
       const u = R.usage(c0.total, R.EX.cap, R.EX.r), all = R.usage(c0.total, 1e9, R.EX.r), tight = R.usage(c0.total, 5, R.EX.r);
       add(G, "이월: 사용액 + 소멸액 = 공제액, 한 해에 다 쓰면 현재가치 = 공제액 ÷ (1 + 할인율), 11년(당해 + 10년) 뒤 남은 몫은 소멸", near(u.used + u.lost, c0.total, 1e-9) && near(all.pv, c0.total / 1.08, 1e-9) && near(tight.lost, c0.total - 5 * 11, 1e-9) && u.pv < c0.total, u.pv.toFixed(1) + " / 소멸 " + tight.lost.toFixed(0));
     }
