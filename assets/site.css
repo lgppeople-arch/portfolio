@@ -901,3 +901,8 @@ ul.nums li b { display: block; font-family: var(--f-display); font-size: var(--s
 .tool-body .expert .fig-h h4 { margin: 0; font-size: var(--s-2); font-weight: 700; }
 .tool-body .expert .fig-h h4::before { content: "그림 " counter(fig) "  "; font-weight: 600; font-size: 12px; color: var(--accent); white-space: pre; }
 .tool-body .expert .fig-b { padding: 12px 18px 16px; }
+
+/* 주요 페이지의 영어 요약(2026-12-09) */
+.en-sum { display: block; margin: 0 0 20px; padding: 12px 16px; border-left: 3px solid var(--input); background: var(--surface); border-radius: var(--radius); font-size: 13.5px; line-height: 1.7; color: var(--ink-2); max-width: 110ch; }
+.en-sum b.k { display: block; font-size: 11px; letter-spacing: 0.08em; color: var(--input); margin-bottom: 2px; font-family: var(--f-num); }
+.en-sum b { color: var(--ink); }
