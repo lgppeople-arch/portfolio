@@ -205,5 +205,20 @@
     });
   }
 
-  root.Report = { flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
+  /* ---------- 표지 그래프: 이 리포트의 결론을 보여 주는 실제 값 막대 ---------- */
+  /* spec: { title, unit, dec, data: [{ l: 가로축 이름, v: 값, hi: 강조 }], max(선택) }. 캔버스 그림 대신 쓴다 */
+  function heroBars(hero, spec) {
+    const fmt = new Intl.NumberFormat("ko-KR", { minimumFractionDigits: spec.dec || 0, maximumFractionDigits: spec.dec || 0 });
+    const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+    const top = spec.max || Math.max.apply(null, spec.data.map((d) => d.v)) * 1.16;
+    const f = mk("figure", "hero-fig"), cap = mk("figcaption"), bars = mk("div", "hf-bars"), x = mk("div", "hf-x");
+    cap.append(mk("b", "", spec.title), mk("span", "", spec.unit));
+    spec.data.forEach((d, i) => { const c = mk("div", d.hi ? "hi" : ""), b = mk("i"); b.style.setProperty("--h", Math.max(0, d.v) / top * 100); b.style.animationDelay = i * 0.07 + "s"; c.append(mk("b", "", fmt.format(d.v)), b); bars.append(c); x.append(mk("span", "", d.l)); });
+    bars.setAttribute("role", "img"); bars.setAttribute("aria-label", spec.title + ": " + spec.data.map((d) => d.l + " " + fmt.format(d.v)).join(", ") + " (" + spec.unit + ")");
+    f.append(cap, bars, x);
+    hero.querySelectorAll("canvas, .shade").forEach((n) => n.remove());
+    const w = hero.querySelector(".wrap"), m = w.querySelector(".rpt-meta"); w.insertBefore(f, m); hero.classList.add("has-fig");
+  }
+
+  root.Report = { heroBars: heroBars, flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
 })(typeof self !== "undefined" ? self : this);
