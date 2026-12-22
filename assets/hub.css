@@ -111,3 +111,10 @@
   .mline li:has(em) { padding-top: 24px; } .mline li:has(em)::before { top: 46px; } .mline li em { top: 8px; left: 36px; }
 }
 @media print { .trips, .hub-bar, .mt-svg { display: none; } .js-trip .pcard:not(.sel) { display: grid; } }
+
+/* 두 자리 역 번호가 줄바꿈되지 않게 */
+.mline li i { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+.has-trip .mline li.on i { border-width: 0; font-size: 13px; letter-spacing: -.02em; }
+
+/* 이름이 옆 칸 경계에 닿으면 노선에 가리므로 두 줄로 접는다 */
+@media (min-width: 981px) { .mline li span { max-width: calc(100% - 16px); padding: 0; } }

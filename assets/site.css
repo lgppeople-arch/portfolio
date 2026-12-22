@@ -1105,3 +1105,9 @@ pre, code, .xeq, .method2 code, .expert details.xcode pre, .sqlq pre, .sqlq text
 
 /* ---------- 하단 '이어서' ---------- */
 .trail { border-top: 0; background: var(--band); margin-top: 88px; }
+
+/* 파일 고르기: 좁은 화면에서 이름표가 세로로 접히지 않게 */
+label[for="file"] { white-space: nowrap; }
+input[type="file"] { max-width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--muted); }
+input[type="file"]::file-selector-button { font: 600 14px/1 var(--f-body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 10px 14px; margin-right: 10px; cursor: pointer; }
+@media (max-width: 720px) { .grp:has(> input[type="file"]) { flex-wrap: wrap; width: 100%; } }
