@@ -1250,6 +1250,13 @@
       add(G, "CCC = DSO + DIO − DPO, DSO × 분기 매출 ÷ 91.25 = 매출채권 잔액", dy.every((d) => near(d.ccc, d.dso + d.dio - d.dpo, 1e-9)) && near(last.dso * pl.revenue / CF.DAYS, b(Q[Q.length - 1], "매출채권"), 1e-9), last.ccc.toFixed(1) + "일");
       const S = CF.split(null, "2025Q3", "2026Q3"), qs = Q.slice(1).map((q, i) => CF.split(null, Q[i], q));
       add(G, "성장 효과 + 일수 효과 = 잔액 증감(계정별), 분기별 분해의 현금 합 = 세 계정 증감 누계", S.rows.every((r) => near(r.growth + r.days, r.delta, 1e-9)) && near(qs.reduce((s, x) => s + x.cash, 0), T.ar + T.inv + T.ap, 1e-9), S.cashDays.toFixed(1));
+      if (ExpertMath && CoClose) {
+        const lq = Q[Q.length - 1], nwc = b(lq, "매출채권") + b(lq, "재고자산") - b(lq, "매입채무"), lr = B.rows[B.rows.length - 1];
+        const tax = D.cash.filter((c) => c.quarter.slice(0, 4) === "2026").reduce((s, c, _, a) => s + c.tax_paid / a.length, 0);
+        const g0 = ExpertMath.selfFundGrowth(lr.ebitda - tax, -lr.capex, nwc), g20 = ExpertMath.selfFundGrowth(lr.ebitda - tax, -lr.capex * 0.8, nwc), gr = Math.pow(D.pl[7].revenue / D.pl[4].revenue, 1 / 3) - 1;
+        const a = CoClose.DATA.activity.find((x) => x.cc === "2200"), t90 = ExpertMath.periodsTo(a.actual_qty / a.plan_qty, 0.9, gr);
+        add("컨설팅 사례", "자체 조달 성장률: 지금 0.28%, 설비투자 20% 감속 3.89% ≈ 최근 성장률 3.90%, 병목 가동률 90%까지 2.0분기(사례 문장과 같음)", Math.abs(g0 - 0.00284) < 5e-5 && Math.abs(g20 - 0.0389) < 5e-4 && Math.abs(gr - 0.039) < 5e-4 && Math.abs(t90 - 2.01) < 0.01 && near(ExpertMath.periodsTo(0.5, 1, 1), 1, 1e-12), (g20 * 100).toFixed(2) + "%");
+      }
       if (ExpertMath) {
         const r = S.rows[0], t = ExpertMath.twoFactorSplit(r.days0, r.days1, r.perDay0, r.perDay1);
         add(G, "성장 먼저 분해 = 두 요인 분해의 '하루 금액 먼저' 순서, 두 순서 차이 = Δ일수 × Δ하루 금액", near(t.bFirst[0], r.days, 1e-9) && near(t.bFirst[1], r.growth, 1e-9) && near(t.aFirst[1] - t.bFirst[1], (r.days1 - r.days0) * (r.perDay1 - r.perDay0), 1e-9), t.interaction.toFixed(1));

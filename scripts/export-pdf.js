@@ -39,6 +39,7 @@ const PAGES = [
   ["tools/co-close.html", "18a_SAP_CO_월마감_재현", "SAP CO 월마감 재현"],
   ["tools/forecast.html", "18b_손익추정_롤링_포캐스트", "손익추정·롤링 포캐스트"],
   ["tools/cashflow.html", "18c_캐시플로우_분석", "캐시플로우 분석"],
+  ["tools/case-capex.html", "18d_컨설팅_방식_사례", "컨설팅 방식 사례: 설비투자"],
   ["tools/mgmt-kit.html", "19_관리회계_키트", "관리회계 키트"],
   ["tools/cost-stats.html", "20_원가_행태와_불량_관리도", "원가 행태와 불량 관리도"],
   ["tools/mbo-kpi.html", "21_성과평가_MBO_KPI", "성과평가 MBO·KPI"],

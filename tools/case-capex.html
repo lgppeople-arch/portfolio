@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}  .scq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  @media (max-width: 900px) { .scq { grid-template-columns: minmax(0, 1fr); } }
+  .scq > div { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: var(--radius); padding: 12px 14px; font-size: var(--s-1); line-height: 1.7; color: var(--ink-2); }
+  .scq > div b.h { display: block; color: var(--ink); font-size: 13.5px; margin-bottom: 4px; }
+  .scq > div.q { border-top-color: var(--accent); }
+  .answer { background: var(--ink); color: var(--paper); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; line-height: 1.75; font-size: var(--s-2, 16px); }
+  .answer small { display: block; font-size: 12px; opacity: .75; margin-bottom: 4px; letter-spacing: .04em; }
+  .answer ol { margin: 8px 0 0; padding-left: 20px; font-size: var(--s-1); }
+  .itree { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 0; margin: 14px 0; font-size: 13.5px; }
+  .itree .root { background: var(--ink); color: var(--paper); padding: 14px; border-radius: var(--radius) 0 0 var(--radius); display: flex; align-items: center; font-weight: 700; line-height: 1.5; }
+  .itree .br { display: grid; gap: 6px; padding-left: 14px; border-left: 3px solid var(--rule); }
+  .itree .br > div { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 9px 12px; line-height: 1.55; color: var(--ink-2); }
+  .itree .br b { color: var(--ink); }
+  .itree .br .hid { font-family: var(--f-num); color: var(--accent); font-weight: 700; margin-right: 6px; }
+  @media (max-width: 760px) { .itree { grid-template-columns: minmax(0, 1fr); } .itree .root { border-radius: var(--radius); margin-bottom: 8px; } .itree .br { padding-left: 0; border-left: 0; } }
+  .verdict { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .verdict.no { background: color-mix(in srgb, var(--neg) 14%, var(--surface)); color: var(--neg-ink); }
+  .verdict.part { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
+  table.mt td.wrap, table.mt th.wrap { white-space: normal; text-align: left; min-width: 180px; line-height: 1.55; }
+  .rec { display: grid; gap: 10px; margin: 12px 0; }
+  .rec > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; }
+  .rec .n { font-family: var(--f-num); font-size: 22px; font-weight: 700; color: var(--accent); }
+  .rec h3 { margin: 0 0 4px; font-size: 15px; }
+  .rec p { margin: 0; font-size: var(--s-1); line-height: 1.7; color: var(--ink-2); }
+  .honest { border: 1px dashed var(--rule); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; line-height: 1.7; color: var(--ink-2); margin: 10px 0; background: var(--surface); }
+</style>
+<title>컨설팅 방식 사례: 설비투자를 계속할까 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="가상의 반도체 부품 회사가 분기 2,500의 설비투자를 계속할지를 컨설팅 방식(상황·문제·질문, 이슈 트리, 가설 검증, 결론부터 쓰는 권고)으로 푼 연습. 손익추정·SAP CO 월마감·캐시플로우 도구의 숫자를 근거로 가설 네 개를 판정하고, 자체 조달 성장률과 병목 가동률로 조건부 단계 투자를 권고">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="컨설팅 방식 사례: 설비투자를 계속할까 · 이기표">
+<meta property="og:description" content="가상의 반도체 부품 회사가 분기 2,500의 설비투자를 계속할지를 컨설팅 방식(상황·문제·질문, 이슈 트리, 가설 검증, 결론부터 쓰는 권고)으로 푼 연습. 손익추정·SAP CO 월마감·캐시플로우 도구의 숫자를 근거로 가설 네 개를 판정하고, 자체 조달 성장률과 병목 가동률로 조건부 단계 투자를 권고">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/case-capex.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/case-capex.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="설비투자를 계속할까: 컨설팅 방식으로 푼 사례">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/case-capex.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .wf text { font-size: 11.5px; }
+  .kpis.k4 .v small { font-size: 12px; }
+  .coflow { list-style: none; margin: 18px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; counter-reset: cf; }
+  @media (max-width: 1100px) { .coflow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .coflow { grid-template-columns: minmax(0, 1fr); } }
+  .coflow li { counter-increment: cf; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: var(--radius); padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .coflow li a { color: var(--ink); font-weight: 700; font-size: 13.5px; text-decoration: none; display: block; }
+  .coflow li a::before { content: counter(cf) ". "; color: var(--accent); }
+  .coflow code { font-size: 11.5px; color: var(--accent); }
+  .costep { margin: 34px 0 10px; scroll-margin-top: 80px; }
+  .costep > h2 { font-size: var(--s-5, 24px); font-weight: 800; margin: 0 0 4px; }
+  .costep > h2 small { font-family: var(--f-num); font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 8px; }
+  .costep > p { color: var(--ink-2); max-width: 82ch; line-height: 1.75; margin: 0 0 12px; font-size: var(--s-1); }
+  .scroll { overflow-x: auto; }
+  table.mt { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--surface); }
+  table.mt th, table.mt td { padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); text-align: right; white-space: nowrap; }
+  table.mt th:first-child, table.mt td:first-child { text-align: left; }
+  table.mt thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--tab); }
+  table.mt tr.sum td, table.mt tr.sum th { font-weight: 700; border-top: 1px solid var(--ink-2); }
+  table.mt td.neg { color: var(--neg-ink); }
+  table.mt td.l { text-align: left; }
+  table.mt .zero { color: var(--muted); }
+  .two2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 980px) { .two2 { grid-template-columns: minmax(0, 1fr); } }
+  .two2 > * { min-width: 0; }
+  .seg2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; font-size: var(--s-1); color: var(--ink-2); }
+  .seg2 button { font: inherit; font-size: var(--s-1); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg2 button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .seg2 label { display: inline-flex; gap: 6px; align-items: center; margin-left: 10px; }
+  .seg2 input { width: 64px; font-family: var(--f-num); font-size: var(--s-1); text-align: right; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); }
+  .callout2 { padding: 12px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--input) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--input) 25%, var(--rule)); font-size: var(--s-1); line-height: 1.7; margin: 12px 0; }
+  .plotbox svg { display: block; width: 100%; height: auto; }
+  .plotbox svg text { font-family: var(--f-body); font-size: 12px; fill: var(--ink-2); }
+  details.sqlq { margin: 12px 0 4px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  details.sqlq > summary { cursor: pointer; padding: 10px 14px; font-size: var(--s-1); font-weight: 600; }
+  details.sqlq > summary code { font-size: 12px; color: var(--accent); margin-right: 6px; }
+  details.sqlq pre.sqltext { margin: 0; padding: 12px 14px; background: var(--tab); border-top: 1px solid var(--rule-soft); font-family: var(--f-num); font-size: 12.5px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+  .sqlbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+  .sqlbtn { padding: 6px 12px; font-size: 12px; }
+  .sqlnote { font-size: 12.5px; color: var(--ink-2); }
+  .sqlnote .okv { color: color-mix(in srgb, var(--pos) 80%, var(--ink)); } .sqlnote .bad { color: var(--neg-ink); }
+  .sqlout { padding: 0 14px 12px; }
+  .idbox { display: grid; gap: 4px; font-size: 13px; }
+  .idbox div { display: flex; gap: 8px; align-items: baseline; } .idbox b { font-family: var(--f-num); }
+  .idbox .ok { color: color-mix(in srgb, var(--pos) 80%, var(--ink)); font-weight: 700; } .idbox .bad { color: var(--neg-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g cur"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html" aria-current="page">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+
+<main>
+  <div class="tool-hero">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 전략 / 컨설팅 방식 사례</div>
+      <h1>설비투자를 계속할까: 컨설팅 방식으로 푼 사례</h1>
+      <p>관리회계 도구 세 개(손익추정, SAP CO 월마감, 캐시플로우)에 같은 가상의 반도체 부품 회사가 나옵니다. 이 회사의 CFO가 "2027년에도 분기 2,500씩 설비투자를 계속해도 되나"라고 묻는다고 두고, 컨설팅에서 쓰는 순서(상황·문제·질문 → 이슈 트리 → 가설 → 검증 → 결론부터 쓰는 권고)로 답을 만듭니다.</p>
+      <div class="legend-inputs"><span>금액 백만원 · 성장률은 분기 기준</span><span>가상 자료: 세 도구의 예시 회사(2026년 9월·3분기 기준)</span></div>
+    </div>
+  </div>
+
+  <div class="wrap wide tool-body">
+    <span class="sample"><span>예시: 가상의 회사 · 모든 수치는 가상 · 근거 숫자는 세 도구의 계산 엔진에서 다시 계산</span></span>
+    <div class="honest"><b>이 페이지의 성격.</b> 컨설팅 회사에서 일한 경험을 보여 주는 페이지가 아닙니다. 컨설팅의 문제 해결 순서를 가상 자료에 적용한 연습입니다. 제 실제 경력 중 이 방식에 가장 가까운 일은 홈에 적은 "주력사업(매출 약 1조원) 구조 전환안 검토"로, 두 안의 부문 손익을 다시 추정하고 수익성 밖 고려사항 6가지를 정리했습니다.</div>
+
+    <section class="costep" id="s-0" aria-labelledby="s-0-h">
+      <h2 id="s-0-h">답부터: 한 장 요약</h2>
+      <div class="answer"><small>권고</small>설비투자를 멈추지 말고 <b>분기 2,000으로 늦추되, 병목 공정 가동률이 90%에 닿으면 다음 단계를 승인하는 조건부 단계 투자</b>로 바꿉니다. 지금 속도(분기 2,500)로는 매출이 분기 0.3%만 늘어도 잉여현금흐름이 마이너스이고, 이익 증가의 대부분은 환율 덕분이며, 공장에는 아직 17~20%의 여유가 있습니다.
+        <ol>
+          <li>설비투자 20% 감속 + 가동률 조건부 승인: 자체 조달 성장률 분기 0.3% → 3.9%, 최근 성장 속도(3.9%)와 같아짐</li>
+          <li>매출채권 일수를 1년 전 수준(63일)으로: 한 번에 약 700이 풀림</li>
+          <li>경영보고에 '환율 제외 영업이익'과 '믹스 효과'를 따로 둠: 체력과 운을 나눠 보고</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="costep" id="s-1" aria-labelledby="s-1-h">
+      <h2 id="s-1-h">1. 문제 정의: 상황 · 문제 · 질문</h2>
+      <div class="scq">
+        <div><b class="h">상황(Situation)</b>매출이 일곱 분기 동안 8,600에서 12,900으로 50% 늘었고, 영업이익도 매 분기 늘었습니다. 회사는 수요가 계속 늘 것으로 보고 분기 설비투자를 1,500에서 2,500까지 올렸습니다.</div>
+        <div><b class="h">문제(Complication)</b>그런데 잉여현금흐름은 일곱 분기 중 여섯 분기가 마이너스이고 누계 −3,094입니다. 1~9월 영업이익은 계획을 넘었지만 영업 추정은 계속 실적보다 높게 나왔습니다.</div>
+        <div class="q"><b class="h">핵심 질문(Question)</b>2027년에도 분기 2,500의 설비투자를 계속해야 하는가? 아니라면 얼마로, 어떤 조건에서 다시 늘리는가?</div>
+      </div>
+      <div class="scroll"><table class="mt">
+        <thead><tr><th>정해 둔 것</th><th class="wrap">내용</th></tr></thead>
+        <tbody>
+          <tr><td>의사결정자</td><td class="wrap">CFO(설비투자 예산 승인), 경영회의</td></tr>
+          <tr><td>성공 기준</td><td class="wrap">외부 자금 없이 지금 성장 속도를 감당하면서, 생산능력이 모자라 매출을 놓치지 않을 것</td></tr>
+          <tr><td>범위 밖</td><td class="wrap">신규 사업·인수, 제품 가격 전략, 차입 구조 변경(필요하면 <a href="capital.html">적정 부채</a>에서 따로 봄)</td></tr>
+          <tr><td>쓰는 자료</td><td class="wrap"><a href="forecast.html">손익추정</a>(예실 차이·추정 정확도), <a href="co-close.html">SAP CO 월마감</a>(활동량·유휴 원가), <a href="cashflow.html">캐시플로우</a>(이익 → 현금, 회전일수)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="costep" id="s-2" aria-labelledby="s-2-h">
+      <h2 id="s-2-h">2. 이슈 트리와 가설</h2>
+      <p>질문을 서로 겹치지 않고 빠짐없는(MECE) 네 갈래로 나눕니다. 설비투자를 정당화하려면 수요가 늘고, 늘어난 수요가 돈이 되고, 그 돈으로 투자를 감당할 수 있고, 지금 설비로는 그 수요를 못 받아야 합니다. 갈래마다 "계속해도 된다" 쪽의 가설을 세우고, 하나라도 기각되면 투자 방식을 바꿔야 합니다.</p>
+      <div class="itree">
+        <div class="root">분기 2,500의 설비투자를 계속해야 하는가</div>
+        <div class="br">
+          <div><span class="hid">H1</span><b>수요:</b> 영업 추정대로 수요가 계속 는다</div>
+          <div><span class="hid">H2</span><b>수익성:</b> 이익 증가는 회사의 체력(물량·가격)에서 왔다</div>
+          <div><span class="hid">H3</span><b>현금:</b> 지금 성장과 투자를 영업현금으로 감당할 수 있다</div>
+          <div><span class="hid">H4</span><b>생산능력:</b> 지금 설비로는 늘어나는 수요를 못 받는다</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="costep" id="s-3" aria-labelledby="s-3-h">
+      <h2 id="s-3-h">3. 가설 검증</h2>
+      <p>가설마다 무엇을 보면 판정할 수 있는지 먼저 정하고(분석 계획), 그다음 숫자를 봅니다. 아래 숫자는 각 도구의 계산 엔진에서 이 화면을 열 때 다시 계산한 값입니다.</p>
+      <div class="scroll"><table class="mt" id="t-h"></table></div>
+      <div class="kpis k4" id="k-h" style="margin-top: 14px"></div>
+    </section>
+
+    <section class="costep" id="s-4" aria-labelledby="s-4-h">
+      <h2 id="s-4-h">4. 권고와 효과의 크기</h2>
+      <div class="rec">
+        <div><span class="n">1</span><div><h3>설비투자를 분기 2,000으로 늦추고, 가동률을 승인 조건으로</h3><p>H3·H4가 기각되었으므로 지금은 능력보다 현금이 먼저 모자랍니다. 20%를 늦추면 자체 조달 성장률이 분기 0.3%에서 3.9%로 올라 최근 성장 속도와 같아집니다. 다만 H4의 반론(Expert E2)처럼 병목인 로·가공 공정은 지금 속도면 약 2분기 뒤 가동률 90%에 닿으므로, 멈추는 것이 아니라 '병목 가동률 90% 도달'을 다음 단계 승인 조건으로 둡니다. 설비 발주에서 가동까지 걸리는 기간이 2분기보다 길면 조건을 85%로 당깁니다.</p></div></div>
+        <div><span class="n">2</span><div><h3>매출채권 일수를 68일에서 63일로</h3><p>1년 사이 5일 늘어 약 700이 묶였습니다. 되돌리면 한 번에 약 700이 풀리고, 이는 권고 1로 줄이는 설비투자 1.4분기 치입니다. 성장 여력(g*)은 거의 바꾸지 못하므로(Expert E1) 권고 1을 대신할 수는 없습니다. 고객별 연체·결제 조건부터 봅니다(<a href="cashflow.html#s-4">일수 목표 계산</a>).</p></div></div>
+        <div><span class="n">3</span><div><h3>경영보고에서 환율과 믹스를 따로 보고</h3><p>1~9월 초과달성 754 중 818이 환율이었고 믹스가 531을 깎았습니다. 환율 제외 영업이익과 믹스 효과를 월 보고의 고정 항목으로 두면, 환율이 되돌아갈 때 투자 판단이 늦지 않습니다(<a href="forecast.html#s-2">예실 브리지</a>). 영업 추정에는 시차별 과거 편향을 함께 붙입니다.</p></div></div>
+      </div>
+      <h3 style="margin-top: 22px">실행 순서</h3>
+      <div class="scroll"><table class="mt">
+        <thead><tr><th>시점</th><th class="wrap">할 일</th><th class="wrap">확인할 숫자</th></tr></thead>
+        <tbody>
+          <tr><td>30일</td><td class="wrap">2027년 설비투자 계획을 단계로 나누고 단계별 승인 조건(병목 가동률)을 정함. 고객별 매출채권 연령 분석</td><td class="wrap">공정별 월 가동률, 연체 30일 이상 채권</td></tr>
+          <tr><td>60일</td><td class="wrap">월 경영보고에 환율 제외 영업이익·믹스 효과 추가, 영업 추정에 시차별 편향 표시</td><td class="wrap">환율 효과, 3개월 앞 추정 편향</td></tr>
+          <tr><td>90일</td><td class="wrap">첫 분기 결과로 권고를 다시 판정. 수요가 추정만큼 늘어 가동률이 90%에 닿으면 다음 단계 승인</td><td class="wrap">FCF, DSO, 병목 가동률</td></tr>
+        </tbody>
+      </table></div>
+      <h3 style="margin-top: 22px">이 권고가 틀릴 수 있는 곳</h3>
+      <ul class="xread" style="max-width: 82ch">
+        <li><b>수요가 추정보다 빨리 늘 때:</b> 증설이 늦어 매출을 놓치는 비용이 현금 부족 비용보다 클 수 있습니다. 그래서 투자를 멈추지 않고 가동률 조건을 둡니다.</li>
+        <li><b>진행 중인 투자가 이미 능력을 늘리고 있을 때:</b> 이 자료에는 집행 중인 설비가 언제 얼마의 능력을 더하는지가 없습니다. 실제라면 설비별 가동 일정부터 받아야 합니다.</li>
+        <li><b>외부 자금이 싸고 충분할 때:</b> 차입 여력이 크면 현금 부족은 제약이 아닐 수 있습니다. 이 경우 질문은 '감당할 수 있나'가 아니라 '투자 수익률이 자본비용을 넘나'가 됩니다(<a href="capex-kit.html">설비투자 분석 키트</a>).</li>
+      </ul>
+    </section>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 권고 뒤의 수학</h2>
+      <p>권고 1의 두 숫자(감속 폭과 승인 조건)를 식으로 정합니다. 숫자는 <code>assets/engines/cashflow.js</code>·<code>coclose.js</code>와 같은 자료입니다.</p>
+
+      <h3><span class="xn">E1</span>설비투자를 얼마나 늦춰야 지금 속도로 클 수 있나</h3>
+      <p class="xq">자체 조달 성장률 g*는 설비투자 감속 폭과 매출채권 일수에 따라 어떻게 움직일까? 둘 중 어느 쪽이 성장 여력을 더 바꿀까?</p>
+      <div class="xeq">g*(c, Δd) = (EBITDA − 법인세 − (1 − c)·설비투자) ÷ (NWC + Δd · S/91.25)
+c = 설비투자 감속 비율,  Δd = 매출채권 일수 변화,  S = 분기 매출
+∂g*/∂c = 설비투자 ÷ NWC ≈ 18.0%p (감속 1당),   Δd는 분모만 바꾼다(한 번 풀리는 현금은 별도)</div>
+      <div class="xstat" id="x-cc-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>자체 조달 성장률 지도(분기 %)</h4><span class="muted" style="font-size: 12px">행: 매출채권 일수 변화 · 열: 설비투자 감속 비율 · 2026년 3분기 기준</span></div><div class="fig-b"><div class="chart" id="x-cc-map"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>성장 여력은 거의 설비투자 속도가 정합니다.</b> 지도를 가로로 읽으면 감속 10%마다 g*가 약 1.8%p씩 오르고(0.3 → 2.1 → 3.9 → 5.7 → 7.5), 세로로 읽으면 매출채권 일수를 10일 줄여도 0.4%p 안팎만 바뀝니다. 20% 감속에서 g* 3.9%가 최근 분기 평균 성장률 3.9%와 같아지므로 권고 1의 폭을 20%로 정했습니다.</li>
+        <li><b>일수 개선은 '한 번'의 돈입니다.</b> DSO 5일 단축은 약 700을 한 번 풀지만, 그 뒤 성장 여력은 분모가 조금 작아지는 만큼만 늘어납니다(20% 감속 기준 3.9% → 4.1%). 그래서 권고 2는 권고 1을 대신하지 못하고 시간을 버는 수단입니다.</li>
+        <li><b>한계:</b> 다음 분기의 EBITDA와 법인세가 2026년 수준이라는 1차 근사입니다. 감속한 설비투자가 나중에 이익을 덜 만드는 효과, 성장으로 EBITDA가 함께 커지는 효과는 넣지 않았습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>import math
+D = 91.25
+ebitda, tax, capex = 3156, (1200 + 0 + 650) / 3, 2500     # 2026Q3, 2026년 분기 평균 법인세
+S, nwc, dso = 12900, 13859, 68.0                          # 2026Q3 분기 매출, 순운전자본(채권+재고−채무), DSO
+g_now = (S / 11500) ** (1 / 3) - 1                        # 2026년 분기 평균 성장률
+def gstar(cut, d_dso):
+    n = nwc + d_dso * S / D
+    return (ebitda - tax - capex * (1 - cut)) / n
+print(round(g_now * 100, 2), round(gstar(0, 0) * 100, 2), round(gstar(0.2, -5) * 100, 2), round(gstar(0.2, 0) * 100, 2), round(gstar(0, -5) * 100, 2))
+for d in (5, 0, -5, -10):
+    print(d, [round(gstar(c, d) * 100, 1) for c in (0, 0.1, 0.2, 0.3, 0.4)])
+# 가동률이 목표에 닿는 분기 수 = ln(목표 ÷ 현재) ÷ ln(1 + g)
+u = {"2100 기계시간": 8000 / 10000, "2200 로 가동": 3000 / 3600, "2300 가공": 10000 / 12000}
+for g in (0.02, g_now):
+    print(round(g * 100, 1), {k: (round(math.log(0.9 / v) / math.log(1 + g), 1), round(math.log(1 / v) / math.log(1 + g), 1)) for k, v in u.items()})</pre></details>
+
+      <h3><span class="xn">E2</span>멈추면 언제 능력이 모자라나: 병목 가동률이 90%에 닿는 시점</h3>
+      <p class="xq">H4는 '지금은 여유가 있다'로 기각했지만, 성장이 계속되면 언제 여유가 사라질까? 그 시점이 승인 조건의 근거가 됩니다.</p>
+      <div class="xeq">가동률 uₜ = u₀ (1 + g)ᵗ   →   목표 u*에 닿는 분기 수  t* = ln(u*/u₀) ÷ ln(1 + g)
+u₀ = 실제 활동량 ÷ 계획 활동량(9월, SAP CO 월마감의 활동 표)</div>
+      <div class="xstat" id="x-cc-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>공정별 가동률 90% · 100%까지 남은 분기</h4><span class="muted" style="font-size: 12px">분기 성장률 2%와 3.9%(2026년 평균)</span></div><div class="fig-b"><div class="chart" id="x-cc-cap"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>병목은 로 가동(2200)과 가공(2300)입니다.</b> 두 공정의 9월 가동률이 83.3%로 기계(2100) 80%보다 높습니다. 분기 3.9% 성장이면 약 2.0분기 뒤 90%, 4.8분기 뒤 100%에 닿고, 성장이 2%로 느려지면 3.9분기, 9.2분기로 늘어납니다.</li>
+        <li><b>그래서 '멈춤'이 아니라 '조건부'입니다.</b> 지금 속도면 반년 안에 병목이 90%를 넘으므로 설비투자를 끊으면 1년 남짓 뒤 매출을 놓칩니다. 발주에서 가동까지 2분기가 걸린다면 90%에서 승인해도 100% 전에 들어옵니다(2.0 + 2 &lt; 4.8). 리드타임이 더 길면 조건을 낮춰야 합니다.</li>
+        <li><b>한계:</b> 9월 한 달의 가동률이고 계획 활동량을 능력으로 보았습니다. 제품 구성이 바뀌면 공정별 부하가 달라지고, 진행 중인 투자의 가동 일정은 자료에 없습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>위 E1 코드의 마지막 반복문이 이 표입니다(가동률이 목표에 닿는 분기 수).</pre></details>
+    </section>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-invest">투자 한 건</a> <b>2</b> / 9</span>
+        <ol class="fsteps"><li><a href="capex-kit.html">타당성</a></li><li class="cur" aria-current="step"><span>사례 풀기</span></li><li><a href="rules-note.html">세금·제도</a></li><li><a href="doa.html">승인 권한</a></li><li><a href="capital.html">차입 여력</a></li><li><a href="cash-13w.html">자금 일정</a></li><li><a href="fx-hedge.html">외화 대금</a></li><li><a href="capex-panel.html">업계 평균 검증</a></li><li><a href="asset-kit.html">손상·운전자본</a></li></ol>
+        <div class="fnav"><a class="fprev" href="capex-kit.html"><small>← 이전 단계</small>설비투자 분석 키트</a><a class="fnext" href="rules-note.html"><small>다음 단계 →</small>세액공제·내부회계·지속가능성 공시</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>주력사업(매출 약 1조원) 구조 전환안 검토: 두 안의 부문 손익 재추정과 수익성 밖 고려사항 6가지</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="cashflow.html">캐시플로우 분석(자체 조달 성장률)</a></li><li><a href="forecast.html">손익추정(예실 브리지·추정 편향)</a></li><li><a href="co-close.html">SAP CO 월마감(가동률·유휴 원가)</a></li><li><a href="capex-kit.html">설비투자 분석 키트</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.09</span><span>예시 수치는 모두 가상입니다. 근거 숫자는 세 관리회계 도구의 엔진에서 화면을 열 때마다 다시 계산하고, <a href="checks.html">검산 페이지</a>가 확인합니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/forecast.js"></script>
+<script src="../assets/engines/coclose.js"></script>
+<script src="../assets/engines/cashflow.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/case-capex.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-case-capex.js"></script>
+</body>
+</html>
