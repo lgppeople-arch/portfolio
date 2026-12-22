@@ -278,5 +278,37 @@
     return { S: S, V: V, mean: m };
   }
 
-  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, Stats: Stats };
+  /* 배부 기준이 만드는 교차보조: 같은 풀 P를 두 기준의 몫 a, b로 나눌 때 대상별 이익 이동 Δᵢ = P(aᵢ − bᵢ)(몫은 합 1로 맞춤).
+     Σ Δ = 0(회사 합계는 그대로), 옮겨진 총액 = ½ Σ|Δᵢ| = P × 총변동거리 TV(a, b) */
+  function allocShift(P, a, b) {
+    const sa = a.reduce((s, x) => s + x, 0), sb = b.reduce((s, x) => s + x, 0);
+    const delta = a.map((x, i) => P * (x / sa - b[i] / sb)), tv = delta.reduce((s, d) => s + Math.abs(d), 0) / 2 / P;
+    return { delta: delta, tv: tv, moved: P * tv };
+  }
+  /* 조업도와 활동단가: 실제 단가 r(q) = v + F/q, 정상 조업도 단가 r₀ = v + F/q₀, 유휴 원가 = F(1 − q/q₀) = (r − r₀)·q,
+     탄력성 d ln r / d ln q = −(F/q) / r (고정비 비중이 클수록 조업도에 민감) */
+  function capacityRate(F, v, q, q0) {
+    const r = v + F / q, r0 = v + F / q0;
+    return { rate: r, rate0: r0, idle: F * (1 - q / q0), elasticity: -(F / q) / r };
+  }
+
+  /* 두 요인 곱 f = a·b의 차이 나누기: 순서 1(a 먼저: Δa·b₀ + a₁·Δb), 순서 2(b 먼저: a₀·Δb + Δa·b₁), 섀플리(두 순서 평균).
+     두 순서의 차이 = 상호작용 Δa·Δb, 섀플리는 반씩 나눈다 */
+  function twoFactorSplit(a0, a1, b0, b1) {
+    const da = a1 - a0, db = b1 - b0;
+    return { aFirst: [da * b0, a1 * db], bFirst: [da * b1, a0 * db], shapley: [da * (b0 + b1) / 2, db * (a0 + a1) / 2], interaction: da * db, total: a1 * b1 - a0 * b0 };
+  }
+  /* 추정 오차 요약: 평균(편향)·표준편차·t = 평균 ÷ (표준편차/√n), 테일의 U = RMSE(추정) ÷ RMSE(순진한 추정), FVA = MAPE(순진) − MAPE(추정) */
+  function forecastStats(e, en) {
+    const n = e.length, m = mean(e), s = n > 1 ? Math.sqrt(e.reduce((a, x) => a + (x - m) * (x - m), 0) / (n - 1)) : 0;
+    const rmse = (v) => Math.sqrt(v.reduce((a, x) => a + x * x, 0) / v.length), mape = (v) => v.reduce((a, x) => a + Math.abs(x), 0) / v.length;
+    return { n: n, bias: m, sd: s, t: s > 0 ? m / (s / Math.sqrt(n)) : Infinity, mape: mape(e), theilU: rmse(e) / rmse(en), fva: mape(en) - mape(e) };
+  }
+
+  /* 자체 조달 성장률: 일수가 고정이면 운전자본이 매출과 같은 비율로 늘므로 g* = (운전자본 전 현금 − 설비투자) ÷ 순운전자본 */
+  function selfFundGrowth(cashBeforeWc, capex, nwc) { return (cashBeforeWc - capex) / nwc; }
+  /* 성장률 g로 가동률 u0가 u1에 닿기까지의 기간 수: ln(u1/u0) ÷ ln(1 + g) */
+  function periodsTo(u0, u1, g) { return Math.log(u1 / u0) / Math.log(1 + g); }
+
+  return { T, mul, eye, mean, sd, standardize, corrMatrix, covMatrix, eig, pca, gradient, ols, vif, midpointSplit, logSplit, varShare, cosineMatrix, acf, acfPeriod, jacobian, nestedF, shapleyR2, fwl, bridgeShapley, mixSplit, neumann, influence, shewhartArl, ewmaArl, mapper, mapperConsensus, mds, jaccard, lognormShare, envelopeCuts, expMaxNormal, lognormCall, sobolFirst, allocShift, capacityRate, twoFactorSplit, forecastStats, selfFundGrowth, periodsTo, Stats: Stats };
 });
