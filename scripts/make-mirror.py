@@ -13,12 +13,13 @@ OUT = os.path.join(ROOT, "dist", "mirror")
 ZIP = os.path.join(ROOT, "dist", "업무도구_아이디어_모음.zip")
 MAP = json.load(open(os.path.join(ROOT, "scripts", "site-map.json"), encoding="utf-8"))
 KINDS = ("도구", "아이디어", "노트")
-EXCLUDE = {"mem-scenario.html"}          # 상장사 주가·적정주가를 다루는 페이지
+EXCLUDE = {"mem-scenario.html", "ai-workflow.html"}   # 상장사 주가·적정주가를 다루는 페이지, 이 저장소를 설명하는 페이지
 PAGES = [p for p in MAP["pages"] if p["kind"] in KINDS and p["file"] not in EXCLUDE]
 INC = {p["file"] for p in PAGES}
-GROUPS = [("경영관리 도구", MAP["menus"]["tools"][0][1]), ("투자·M&A 도구", MAP["menus"]["tools"][1][1]),
-          ("아이디어", MAP["menus"]["ideas"][0][1]), ("분석·보고 노트", MAP["menus"]["reports"][2][1])]
+# 메뉴 묶음 = 직무 갈래(2026-12-09 재분류로 menus가 roles[].groups로 바뀜). 도구·아이디어·노트만 남긴다
+GROUPS = [(r["name"], [f for _, fs in r["groups"] for f in fs]) for r in MAP["roles"]]
 GROUPS = [(g, [f for f in fs if f in INC]) for g, fs in GROUPS]
+GROUPS = [(g, fs) for g, fs in GROUPS if fs]
 BAN = re.compile(r"lgppeople|github\.io/portfolio|이력서|구직|이직|면접|경력 요약|제 경력")
 
 
@@ -57,6 +58,8 @@ def keep_href(href, in_tools):
         if path in INC:
             return True
         if path in ("../index.html", "index.html"):
+            return True
+        if path.startswith("../assets/data/"):   # 내려받기 자료(예: 전표 종합 분석의 예시 zip)는 함께 담는다
             return True
         return False
     return path.startswith("tools/") and path[6:] in INC
@@ -125,7 +128,7 @@ def main():
     ip = os.path.join(OUT, "assets", "engines", "ideas.js")
     if os.path.exists(ip):
         t = open(ip, encoding="utf-8").read()
-        t = re.sub(r'\["([a-z0-9-]+\.html)", "[^"]*"\](, )?', lambda m: m.group(0) if m.group(1) in INC else "", t)
+        t = re.sub(r'\["([a-z0-9-]+\.html)(?:#[^"]*)?", "[^"]*"\](, )?', lambda m: m.group(0) if m.group(1) in INC else "", t)
         t = re.sub(r", \]", "]", t)
         open(ip, "w", encoding="utf-8").write(t)
     up = os.path.join(OUT, "assets", "ideas.js")
@@ -175,7 +178,7 @@ def write_index():
             p = next(x for x in PAGES if x["file"] == f)
             m = re.search(r'<meta name="description" content="([^"]*)"', open(os.path.join(ROOT, "tools", f), encoding="utf-8").read())
             d = html.unescape(m.group(1)) if m else ""
-            tags = "".join('<span class="ht">%s</span>' % esc(t) for t in p["fields"])
+            tags = "".join('<span class="ht">%s</span>' % esc(t) for t in p.get("kw", []))
             items.append('        <a class="hcard" href="tools/%s"><span class="hk">%s</span><h3>%s</h3><p>%s</p><span class="hts">%s</span></a>' % (f, esc(p["kind"]), esc(p["title"]), esc(d), tags))
         cards.append('    <h2 class="hub-h2" id="g%d">%s <small>%d</small></h2>\n    <div class="hub-grid">\n%s\n    </div>' % (len(cards), esc(g), len(fs), "\n".join(items)))
     body = '''<body>
