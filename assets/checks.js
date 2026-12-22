@@ -419,6 +419,11 @@
         Math.abs(O.before / sh0 - 0.7411) < 5e-5 && Math.abs(O.after / sh1 - 0.6923) < 5e-5, Fin.num(sh0, 0) + " → " + Fin.num(sh1, 0) + "주");
       const P = Deal.proforma;
       add("M&A 사례", "합병 전후 요약 재무상태표: 두 회사 단순합 = 합병 후(원문 단수차이 1백만원 이내)", ["ta", "tl", "te"].every((k) => Math.abs(P.hhi[k] + P.mipo[k] - P.after[k]) <= 1), Fin.num(P.after.ta, 0) + "백만원");
+      const Y = Deal.yearLater;
+      add("M&A 사례", "합병 1년 뒤 비교표: 상반기 + 3분기 = 9개월(두 회사·올해, 단수차이 1백만원 이내), 존속회사 숫자는 업종별 리포트와 같다",
+        ["rev", "op"].every((m) => ["py", "mipo", "now"].every((c) => Math.abs(Y.H1[m][c] + Y.Q3[m][c] - Y.M9[m][c]) <= 1)) &&
+        (!Sectors || ["rev", "op"].every((m) => Math.abs(Sectors.companies.hhi.is[m]["2026H1"] / 1e6 - Y.H1[m].now) <= 1 && Math.abs(Sectors.companies.hhi.is[m]["2025H1"] / 1e6 - Y.H1[m].py) <= 1)),
+        "9개월 매출 " + Fin.pctSigned(Y.M9.rev.now / Y.M9.rev.py - 1) + " → 미포 포함 비교 " + Fin.pctSigned(Y.M9.rev.now / (Y.M9.rev.py + Y.M9.rev.mipo) - 1));
       if (Sectors && Sectors.companies.hhi) add("M&A 사례", "수주잔고 합병분이 업종별 리포트 데이터(같은 공시)와 같다", Sectors.companies.hhi.notes.backlog.merger === Deal.backlogAdded * 1e6, Fin.num(Deal.backlogAdded, 0) + "백만원");
     }
 
