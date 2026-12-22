@@ -773,10 +773,13 @@
     if (TradeLead && TradeSemi) {
       const T = TradeLead, D = TradeSemi, P = D.py, A = T.analyze(D), G = "데이터 분석";
       const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-      add(G, "Python(examples/trade/analyze.py)과 브라우저 엔진이 같은 답: 시차·상관·검정 기준·예측 오차·적중률 14개", P.level_lag === A.peak.lag && P.diff_lag === A.peakD.lag && P.n_bt === A.bt2.n && [[P.level_r, A.peak.r], [P.diff_r, A.peakD.r], [P.h1_r, A.h1.r], [P.h1_thr, A.h1.thr], [P.h2_thr, A.h2.thr], [P.bt1_mae, A.bt1.maeModel], [P.bt1_naive, A.bt1.maeNaive], [P.bt1_hit, A.bt1.hit], [P.bt2_mae, A.bt2.maeModel], [P.bt2_naive, A.bt2.maeNaive], [P.bt2_hit, A.bt2.hit]].every((q) => same(q[0], q[1])), "시차 " + A.peakD.lag + "개월 · r " + A.peakD.r.toFixed(3));
+      add(G, "Python(examples/trade/analyze.py)과 브라우저 엔진이 같은 답: 시차·상관·검정 기준·예측 오차·적중률, 기간 나누기·시차 고르기 보정·평균 회귀 기준 23개", P.pre_lag === A.split[0].peakL.lag && P.post_lag === A.split[1].peakL.lag && P.level_lag === A.peak.lag && P.diff_lag === A.peakD.lag && P.n_bt === A.bt2.n && [[P.level_r, A.peak.r], [P.diff_r, A.peakD.r], [P.h1_r, A.h1.r], [P.h1_thr, A.h1.thr], [P.h2_thr, A.h2.thr], [P.bt1_mae, A.bt1.maeModel], [P.bt1_naive, A.bt1.maeNaive], [P.bt1_hit, A.bt1.hit], [P.bt2_mae, A.bt2.maeModel], [P.bt2_naive, A.bt2.maeNaive], [P.bt2_hit, A.bt2.hit], [P.pre_r, A.split[0].peakL.r], [P.post_r, A.split[1].peakL.r], [P.post_r6, A.split[1].level.find((q) => q.lag === -6).r], [P.shift_p, A.shiftL.p], [P.shift_pd, A.shiftD.p], [P.bt2_mean_mae, A.bt2.maeMean], [P.bt2_mean_hit, A.bt2.hitMean]].every((q) => same(q[0], q[1])), "시차 " + A.peakD.lag + "개월 · r " + A.peakD.r.toFixed(3));
       const v = [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260], g = T.yoy3(v), s2 = [1, 3, 2, 5, 4, 6], lag = [null, null].concat(s2);
       const xc = T.xcorr(s2.concat([7, 9, 8]), [0, 0].concat(s2, [7]), 3).find((q) => q.lag === 2);
       add(G, "3개월 합계 증가율 손계산과 일치, 2개월 밀어 둔 같은 계열의 상관은 그 시차에서 1, 표본 밖 예측은 미래 자료를 쓰지 않음", near(g[14], ((240 + 230 + 220) / (120 + 110 + 100) - 1) * 100, 1e-12) && g[13] === null && near(xc.r, 1, 1e-12) && A.bt2.rows.every((r) => r.t + 6 < D.months.length), "");
+      /* 시차 고르기 보정: 3개월 밀어 둔 같은 난수 계열은 p가 최솟값, 서로 상관없는 난수 계열은 p가 작지 않다 */
+      let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, z1 = Array.from({ length: 90 }, rnd), z2 = Array.from({ length: 90 }, rnd), z3 = z1.map((_, i) => (i < 3 ? null : z1[i - 3])), st = T.shiftTest(z1, z3, 6), s0 = T.shiftTest(z1, z2, 6);
+      add(G, "시차 고르기 보정: 3개월 밀어 둔 같은 계열은 우연 확률이 가장 작은 값 1 ÷ (이동 수 + 1), 관계없는 두 난수 계열은 5%보다 큼", near(st.obs, 1, 1e-12) && near(st.p, 1 / (st.m + 1), 1e-12) && s0.p > 0.05, "p " + st.p.toFixed(3) + " / " + s0.p.toFixed(2));
     }
 
     /* ---------- 데이터 분석: 공시 패널(투자와 3년 뒤 수익성) ---------- */

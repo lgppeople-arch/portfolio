@@ -6,7 +6,7 @@
 
 질문
  Q1 한국 메모리 수출(HS 854232)과 한국 장비 수입(HS 8486) 중 어느 쪽이 몇 달 앞서는가
-    (처음 가설: 메모리가 앞선다. 결과: 반대로 장비가 약 6개월 앞섰다)
+    (처음 가설: 메모리가 앞선다. 결과: 전체로는 장비가 약 6개월 앞서지만, 2020년까지의 관계이고 2021년부터는 사라졌다)
  Q2 앞서는 쪽으로 6개월 뒤를 예측하면 '지금 값 유지(나이브)'보다 나은가 (과거 구간 표본 밖 검증, 두 방향 모두)
  Q3 세계 장비 수요에서 중국과 한국 수입의 몫은 어떻게 바뀌었나
 
@@ -88,12 +88,13 @@ def backtest(x, y, lag, horizon, start):
         xi = t + horizon - lag
         if len(tr) < 24 or xi > t or x[xi] is None or y[t + horizon] is None or y[t] is None: continue
         a, b = ols([p[0] for p in tr], [p[1] for p in tr])
-        out.append({"t": t, "actual": y[t + horizon], "model": a + b * x[xi], "naive": y[t]})
+        past = [v for v in y[:t + 1] if v is not None]
+        out.append({"t": t, "actual": y[t + horizon], "model": a + b * x[xi], "naive": y[t], "mean": sum(past) / len(past)})
     def score(key):
         e = [abs(r[key] - r["actual"]) for r in out]
         hit = [((r[key] - r["naive"]) * (r["actual"] - r["naive"]) > 0) if key != "naive" else None for r in out]
         return {"mae": sum(e) / len(e), "hit": (sum(1 for h in hit if h) / len(hit)) if key != "naive" else None}
-    return {"n": len(out), "model": score("model"), "naive": score("naive"), "rows": out}
+    return {"n": len(out), "model": score("model"), "naive": score("naive"), "mean": score("mean"), "rows": out}
 
 
 def diff1(v):
@@ -105,6 +106,25 @@ def sig_test(x, y, k):
     p = pairs(x, y, k); a1, a2 = ac1(x), ac1(y)
     n_eff = len(p) * (1 - a1 * a2) / (1 + a1 * a2)
     return {"lag": k, "r": corr([q[0] for q in p], [q[1] for q in p]), "n": len(p), "ac1": [a1, a2], "n_eff": n_eff, "thr": 2 / math.sqrt(max(n_eff, 3))}
+
+
+def shift_test(x, y, maxlag):
+    """시차 고르기 보정: y를 원처럼 이어 붙여 s개월씩 밀면 자기상관은 남고 두 계열의 시점 관계만 끊긴다.
+    밀 때마다 −maxlag~+maxlag에서 가장 큰 상관을 다시 찾아, 관측한 최댓값 이상이 나온 비율을 p로 쓴다."""
+    idx = [i for i in range(len(x)) if x[i] is not None and y[i] is not None]
+    a, b = [x[i] for i in idx], [y[i] for i in idx]; n = len(a)
+    top = lambda u, v: max(r["r"] for r in xcorr(u, v, maxlag))
+    obs = top(a, b); sims = [top(a, [b[(i - s) % n] for i in range(n)]) for s in range(maxlag + 1, n - maxlag)]
+    return {"obs": obs, "m": len(sims), "p": (1 + sum(1 for v in sims if v >= obs)) / (1 + len(sims))}
+
+
+def split_lead(x, y, cut):
+    """기간을 cut에서 나눠 각각 가장 큰 시차 상관과 −6개월 상관을 구한다."""
+    out = []
+    for lo, hi in ((0, cut), (cut, len(x))):
+        r = xcorr(x[lo:hi], y[lo:hi], 12); p = max(r, key=lambda q: q["r"])
+        out.append({"lag": p["lag"], "r": p["r"], "n": p["n"], "r_m6": next(q["r"] for q in r if q["lag"] == -6)})
+    return out
 
 
 def main():
@@ -130,6 +150,8 @@ def main():
     lead = abs(peak_d["lag"])
     bt1 = backtest(mem, eq, 6, 6, start)        # 메모리 → 6개월 뒤 장비
     bt2 = backtest(eq, mem, max(lead, 6), 6, start)  # 장비 → 6개월 뒤 메모리
+    split = split_lead(mem, eq, ms.index("202101"))
+    shift_l, shift_d = shift_test(mem, eq, 12), shift_test(dm, de, 12)
     sup = ["JPN_X_8486", "NLD_X_8486", "USA_X_8486"]
     def year_sum(k, yr): return sum(v for m, v in s.get(k, {}).items() if m.startswith(str(yr)))
     comp = []
@@ -139,11 +161,12 @@ def main():
         comp.append({"year": yr, "chn": year_sum("CHN_M_8486", yr) / supply * 100, "kor": year_sum("KOR_M_8486", yr) / supply * 100})
     slim = lambda b: {k: v for k, v in b.items() if k != "rows"}
     res = {"months": [ms[0], ms[-1]], "n_months": len(ms), "level_peak": peak, "diff_peak": peak_d, "test_h1": test_h1, "test_h2": test_h2,
-           "xcorr": xc, "xcorr_diff": xcd, "bt_mem_to_eq": slim(bt1), "bt_eq_to_mem": slim(bt2), "comp": comp}
+           "xcorr": xc, "xcorr_diff": xcd, "bt_mem_to_eq": slim(bt1), "bt_eq_to_mem": slim(bt2), "split_202101": split, "shift_level": shift_l, "shift_diff": shift_d, "comp": comp}
     json.dump(res, open(os.path.join(HERE, "result.json"), "w"), ensure_ascii=False, indent=1)
     # 화면용 데이터: 월별 원자료(백만 달러)
     keys = ["KOR_X_854232", "KOR_M_8486", "CHN_M_8486", "JPN_X_8486", "NLD_X_8486", "USA_X_8486"]
     py = {"level_lag": peak["lag"], "level_r": peak["r"], "diff_lag": peak_d["lag"], "diff_r": peak_d["r"], "h1_r": test_h1["r"], "h1_thr": test_h1["thr"], "h2_thr": test_h2["thr"], "bt1_mae": bt1["model"]["mae"], "bt1_naive": bt1["naive"]["mae"], "bt1_hit": bt1["model"]["hit"], "bt2_mae": bt2["model"]["mae"], "bt2_naive": bt2["naive"]["mae"], "bt2_hit": bt2["model"]["hit"], "n_bt": bt2["n"]}
+    py.update({"pre_lag": split[0]["lag"], "pre_r": split[0]["r"], "post_lag": split[1]["lag"], "post_r": split[1]["r"], "post_r6": split[1]["r_m6"], "shift_p": shift_l["p"], "shift_pd": shift_d["p"], "bt2_mean_mae": bt2["mean"]["mae"], "bt2_mean_hit": bt2["mean"]["hit"]})
     data = {"py": py, "months": ms, "series": {k: ser.get(k, [None] * len(ms)) for k in keys}}
     with open(os.path.join(ROOT, "assets", "data", "trade-semi.js"), "w") as f:
         f.write("/* UN Comtrade 월별 교역액(백만 달러). examples/trade/fetch_comtrade.py → analyze.py로 만듦. 손으로 고치지 않는다. */\n")
