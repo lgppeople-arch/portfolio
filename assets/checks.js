@@ -53,7 +53,8 @@
     SemiTags: require("./data/semi-tags.js"),
     ExpertMath: require("./engines/expert.js"),
     CoClose: require("./engines/coclose.js"),
-    Forecast: require("./engines/forecast.js")
+    Forecast: require("./engines/forecast.js"),
+    Cashflow: require("./engines/cashflow.js")
   } : null;
   const api = factory();
   if (node) {
@@ -100,7 +101,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath, CoClose, Forecast } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, SimMap, SemiTags, ExpertMath, CoClose, Forecast, Cashflow } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -1236,6 +1237,22 @@
       if (ExpertMath) {
         const t = ExpertMath.twoFactorSplit(400, 410, 1350, 1430), fs = ExpertMath.forecastStats([0.01, 0.03, 0.02], [0.02, 0.02, 0.02]);
         add(G, "두 요인 분해: 두 순서의 차이 = 상호작용 Δa·Δb, 각 순서·섀플리 합 = 전체 차이, 테일의 U·t 값 손계산과 일치", near(t.aFirst[0] + t.aFirst[1], t.total, 1e-9) && near(t.bFirst[0] + t.bFirst[1], t.total, 1e-9) && near(t.shapley[0] + t.shapley[1], t.total, 1e-9) && near(t.aFirst[1] - t.bFirst[1], t.interaction, 1e-9) && near(fs.t, 0.02 / (0.01 / Math.sqrt(3)), 1e-9) && near(fs.theilU, Math.sqrt((1 + 9 + 4) / 3) / 2, 1e-9), t.interaction.toFixed(0));
+      }
+    }
+
+    /* ---------- 캐시플로우 분석 ---------- */
+    if (Cashflow) {
+      const CF = Cashflow, G = "캐시플로우", B = CF.bridge(), T = B.total, D = CF.DATA;
+      add(G, "분기마다 EBITDA + 운전자본 증감 − 법인세 = OCF, OCF − 설비투자 = FCF, 누계 = 분기 합", B.rows.every((r) => r.ocf === r.ebitda + r.ar + r.inv + r.ap + r.cl + r.tax && r.fcf === r.ocf + r.capex) && T.fcf === B.rows.reduce((s, r) => s + r.fcf, 0), "FCF " + T.fcf);
+      const b = (q, a) => D.bs.find((r) => r.quarter === q && r.account === a).balance, Q = CF.Q, nw = (q) => b(q, "매출채권") + b(q, "재고자산") - b(q, "매입채무") - b(q, "계약부채");
+      add(G, "운전자본 증감 누계 = −(기말 순운전자본 − 기초 순운전자본)", T.wc === -(nw(Q[Q.length - 1]) - nw(Q[0])), T.wc + "");
+      const dy = CF.days(), last = dy[dy.length - 1], pl = D.pl[D.pl.length - 1];
+      add(G, "CCC = DSO + DIO − DPO, DSO × 분기 매출 ÷ 91.25 = 매출채권 잔액", dy.every((d) => near(d.ccc, d.dso + d.dio - d.dpo, 1e-9)) && near(last.dso * pl.revenue / CF.DAYS, b(Q[Q.length - 1], "매출채권"), 1e-9), last.ccc.toFixed(1) + "일");
+      const S = CF.split(null, "2025Q3", "2026Q3"), qs = Q.slice(1).map((q, i) => CF.split(null, Q[i], q));
+      add(G, "성장 효과 + 일수 효과 = 잔액 증감(계정별), 분기별 분해의 현금 합 = 세 계정 증감 누계", S.rows.every((r) => near(r.growth + r.days, r.delta, 1e-9)) && near(qs.reduce((s, x) => s + x.cash, 0), T.ar + T.inv + T.ap, 1e-9), S.cashDays.toFixed(1));
+      if (ExpertMath) {
+        const r = S.rows[0], t = ExpertMath.twoFactorSplit(r.days0, r.days1, r.perDay0, r.perDay1);
+        add(G, "성장 먼저 분해 = 두 요인 분해의 '하루 금액 먼저' 순서, 두 순서 차이 = Δ일수 × Δ하루 금액", near(t.bFirst[0], r.days, 1e-9) && near(t.bFirst[1], r.growth, 1e-9) && near(t.aFirst[1] - t.bFirst[1], (r.days1 - r.days0) * (r.perDay1 - r.perDay0), 1e-9), t.interaction.toFixed(1));
       }
     }
 

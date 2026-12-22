@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>이익과 현금의 차이: 캐시플로우 분석 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="분기 손익과 재무상태표로 영업이익 → EBITDA → 운전자본 → 영업현금흐름 → 잉여현금흐름 다리를 놓고, 매출채권·재고·매입채무 회전일수(DSO·DIO·DPO·CCC)를 추적하며, 운전자본이 쓴 현금을 성장 효과와 일수 효과로 나누는 도구. 단계마다 같은 결과를 내는 SQL 포함">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="이익과 현금의 차이: 캐시플로우 분석 · 이기표">
+<meta property="og:description" content="분기 손익과 재무상태표로 영업이익 → EBITDA → 운전자본 → 영업현금흐름 → 잉여현금흐름 다리를 놓고, 매출채권·재고·매입채무 회전일수(DSO·DIO·DPO·CCC)를 추적하며, 운전자본이 쓴 현금을 성장 효과와 일수 효과로 나누는 도구. 단계마다 같은 결과를 내는 SQL 포함">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/cashflow.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/cashflow.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="이익은 나는데 현금은 왜 모자랄까">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/cashflow.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .wf text { font-size: 11.5px; }
+  .kpis.k4 .v small { font-size: 12px; }
+  .coflow { list-style: none; margin: 18px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; counter-reset: cf; }
+  @media (max-width: 1100px) { .coflow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .coflow { grid-template-columns: minmax(0, 1fr); } }
+  .coflow li { counter-increment: cf; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: var(--radius); padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .coflow li a { color: var(--ink); font-weight: 700; font-size: 13.5px; text-decoration: none; display: block; }
+  .coflow li a::before { content: counter(cf) ". "; color: var(--accent); }
+  .coflow code { font-size: 11.5px; color: var(--accent); }
+  .costep { margin: 34px 0 10px; scroll-margin-top: 80px; }
+  .costep > h2 { font-size: var(--s-5, 24px); font-weight: 800; margin: 0 0 4px; }
+  .costep > h2 small { font-family: var(--f-num); font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 8px; }
+  .costep > p { color: var(--ink-2); max-width: 82ch; line-height: 1.75; margin: 0 0 12px; font-size: var(--s-1); }
+  .scroll { overflow-x: auto; }
+  table.mt { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--surface); }
+  table.mt th, table.mt td { padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); text-align: right; white-space: nowrap; }
+  table.mt th:first-child, table.mt td:first-child { text-align: left; }
+  table.mt thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--tab); }
+  table.mt tr.sum td, table.mt tr.sum th { font-weight: 700; border-top: 1px solid var(--ink-2); }
+  table.mt td.neg { color: var(--neg-ink); }
+  table.mt td.l { text-align: left; }
+  table.mt .zero { color: var(--muted); }
+  .two2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 980px) { .two2 { grid-template-columns: minmax(0, 1fr); } }
+  .two2 > * { min-width: 0; }
+  .seg2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; font-size: var(--s-1); color: var(--ink-2); }
+  .seg2 button { font: inherit; font-size: var(--s-1); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg2 button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .seg2 label { display: inline-flex; gap: 6px; align-items: center; margin-left: 10px; }
+  .seg2 input { width: 64px; font-family: var(--f-num); font-size: var(--s-1); text-align: right; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); }
+  .callout2 { padding: 12px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--input) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--input) 25%, var(--rule)); font-size: var(--s-1); line-height: 1.7; margin: 12px 0; }
+  .plotbox svg { display: block; width: 100%; height: auto; }
+  .plotbox svg text { font-family: var(--f-body); font-size: 12px; fill: var(--ink-2); }
+  details.sqlq { margin: 12px 0 4px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  details.sqlq > summary { cursor: pointer; padding: 10px 14px; font-size: var(--s-1); font-weight: 600; }
+  details.sqlq > summary code { font-size: 12px; color: var(--accent); margin-right: 6px; }
+  details.sqlq pre.sqltext { margin: 0; padding: 12px 14px; background: var(--tab); border-top: 1px solid var(--rule-soft); font-family: var(--f-num); font-size: 12.5px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+  .sqlbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+  .sqlbtn { padding: 6px 12px; font-size: 12px; }
+  .sqlnote { font-size: 12.5px; color: var(--ink-2); }
+  .sqlnote .okv { color: color-mix(in srgb, var(--pos) 80%, var(--ink)); } .sqlnote .bad { color: var(--neg-ink); }
+  .sqlout { padding: 0 14px 12px; }
+  .idbox { display: grid; gap: 4px; font-size: 13px; }
+  .idbox div { display: flex; gap: 8px; align-items: baseline; } .idbox b { font-family: var(--f-num); }
+  .idbox .ok { color: color-mix(in srgb, var(--pos) 80%, var(--ink)); font-weight: 700; } .idbox .bad { color: var(--neg-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g cur"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html" aria-current="page">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+
+<main>
+  <div class="tool-hero">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 관리회계 / 캐시플로우 분석</div>
+      <h1>이익은 나는데 현금은 왜 모자랄까</h1>
+      <p>매출이 일곱 분기 만에 50% 늘고 영업이익도 매 분기 늘었는데, 잉여현금흐름은 일곱 분기 중 여섯 분기가 마이너스입니다. 영업이익에서 현금까지의 다리를 놓고, 운전자본 회전일수를 추적하고, 운전자본이 쓴 현금을 '많이 팔아서'(성장)와 '늦게 받고 많이 쌓아서'(일수)로 나눕니다. 단계마다 같은 결과를 내는 SQL을 붙였습니다.</p>
+      <div class="legend-inputs"><span><i style="color: var(--input)">123</i> 바꿀 수 있는 입력값</span><span>금액 백만원 · 일수는 분기(91.25일) 기준</span><span>가상 자료: 반도체 부품 회사, 2024년 4분기 기초 + 2025년 1분기~2026년 3분기</span></div>
+    </div>
+  </div>
+
+  <div class="wrap wide tool-body">
+    <span class="sample"><span>예시: 가상의 반도체 부품 회사 · 모든 수치는 가상 · 표는 손익(pl), 운전자본 잔액(bs), 세금·설비투자(cash) 세 개</span></span>
+
+    <section class="costep" id="s-1" aria-labelledby="s-1-h">
+      <h2 id="s-1-h">1. 이익 → 현금 다리(간접법)</h2>
+      <p>영업이익에 감가상각비를 더하면 EBITDA, 여기서 매출채권·재고 증가를 빼고 매입채무·선수금(계약부채) 증가를 더하고 법인세를 내면 영업현금흐름(OCF), 설비투자를 빼면 잉여현금흐름(FCF)입니다. 현금 전환율 = OCF ÷ EBITDA. 위 단추로 7분기 누계와 분기를 바꿔 봅니다.</p>
+      <div class="seg2" role="group" aria-label="기간" id="b-seg"></div>
+      <div class="kpis k4" id="k1"></div>
+      <div class="plotbox wf" id="p1" aria-label="이익에서 현금까지 다리" style="max-width: 860px; margin-top: 14px"></div>
+      <div class="scroll" style="margin-top: 14px"><table class="mt" id="t1"></table></div>
+      <div class="idbox" id="id1" style="margin-top: 8px"></div>
+      <details class="sqlq" data-q="q1"><summary><code>SQL</code>분기별 이익 → 현금 다리(LAG로 운전자본 증감)</summary><pre class="sqltext"></pre><div class="sqlbar"></div><div class="sqlout"></div></details>
+    </section>
+
+    <section class="costep" id="s-2" aria-labelledby="s-2-h">
+      <h2 id="s-2-h">2. 운전자본 회전일수: DSO·DIO·DPO·CCC</h2>
+      <p>DSO = 매출채권 ÷ 분기 매출 × 91.25(팔고 돈 받기까지), DIO = 재고 ÷ 분기 매출원가 × 91.25(사서 팔기까지), DPO = 매입채무 ÷ 분기 매출원가 × 91.25(사고 돈 내기까지), 현금 전환 주기 CCC = DSO + DIO − DPO. CCC가 길수록 매출 1원을 늘릴 때 더 많은 현금이 묶입니다.</p>
+      <div class="two2">
+        <div class="plotbox" id="p2" aria-label="분기별 회전일수"></div>
+        <div class="scroll"><table class="mt" id="t2"></table></div>
+      </div>
+      <details class="sqlq" data-q="q2"><summary><code>SQL</code>분기별 운전자본 일수(DSO·DIO·DPO·CCC)</summary><pre class="sqltext"></pre><div class="sqlbar"></div><div class="sqlout"></div></details>
+    </section>
+
+    <section class="costep" id="s-3" aria-labelledby="s-3-h">
+      <h2 id="s-3-h">3. 운전자본이 쓴 현금: 성장 효과 대 일수 효과</h2>
+      <p>잔액 = 일수 × 하루 금액(분기 매출 또는 매출원가 ÷ 91.25)이므로 잔액 증가 = 성장 효과(기초 일수 × 하루 금액 증가) + 일수 효과(일수 변화 × 기말 하루 금액)입니다. 성장 효과는 장사가 커지면 피할 수 없는 몫이고, 일수 효과는 관리로 줄일 수 있는 몫입니다. 순서를 바꾸면 숫자가 얼마나 달라지는지는 Expert E2에서 봅니다.</p>
+      <div class="seg2" role="group" aria-label="비교 기간" id="s-seg"></div>
+      <div class="two2">
+        <div class="scroll"><table class="mt" id="t3"></table></div>
+        <div><div class="callout2" id="c3"></div><div class="idbox" id="id3"></div></div>
+      </div>
+      <details class="sqlq" data-q="q3"><summary><code>SQL</code>운전자본이 쓴 현금: 성장 효과 대 일수 효과(2025Q3 → 2026Q3)</summary><pre class="sqltext"></pre><div class="sqlbar"></div><div class="sqlout"></div></details>
+    </section>
+
+    <section class="costep" id="s-4" aria-labelledby="s-4-h">
+      <h2 id="s-4-h">4. 일수 목표를 맞추면 풀리는 현금</h2>
+      <p>2026년 3분기 매출·매출원가 수준에서 일수만 바꾸면 운전자본이 얼마나 줄어드는지 봅니다. 하루의 값은 매출채권이 분기 매출 ÷ 91.25, 재고·매입채무가 분기 매출원가 ÷ 91.25입니다. 한 번 풀리는 현금이고, 매 분기 반복되는 현금이 아닙니다.</p>
+      <div class="seg2" role="group" aria-label="일수 목표">
+        <label>DSO <input id="g-dso" type="number" step="1" min="-30" max="30" value="-5">일</label>
+        <label>DIO <input id="g-dio" type="number" step="1" min="-30" max="30" value="-5">일</label>
+        <label>DPO <input id="g-dpo" type="number" step="1" min="-30" max="30" value="0">일</label>
+        <button type="button" class="btn sqlbtn" id="g-reset">기본값</button>
+      </div>
+      <div class="kpis k4" id="k4"></div>
+      <div class="callout2" id="c4"></div>
+    </section>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>성장이 현금을 얼마나 먹는지, 그리고 성장·일수 분해가 계산 순서와 비교 기간에 얼마나 흔들리는지 식으로 확인합니다. 숫자는 <code>assets/engines/cashflow.js</code>와 같은 자료입니다.</p>
+      <h3><span class="xn">E1</span>이 회사는 분기 몇 %까지 스스로 성장할 수 있나</h3>
+      <p class="xq">회전일수가 그대로라면 운전자본은 매출과 같은 비율로 늘어납니다. 지금의 EBITDA·법인세·설비투자 수준에서 잉여현금흐름이 0이 되는 성장률(자체 조달 성장률)은 얼마이고, 최근 성장 속도를 일수 관리만으로 메우려면 며칠을 줄여야 할까?</p>
+      <div class="xeq">운전자본 NWC = (DSO·S + DIO·C − DPO·C) ÷ 91.25         (S = 분기 매출, C = 분기 매출원가)
+일수 고정이면  ΔNWC = g · NWC                               (g = 분기 매출 성장률)
+FCF(g) = EBITDA − 법인세 − 설비투자 − g · NWC   →   g*(FCF = 0) = (EBITDA − 법인세 − 설비투자) ÷ NWC
+g*(OCF = 0) = (EBITDA − 법인세) ÷ NWC,    DSO 하루 = S ÷ 91.25</div>
+      <div class="xstat" id="x-cf-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>분기별 운전자본이 쓴 현금: 성장 효과와 일수 효과</h4><span class="muted" style="font-size: 12px">백만원 · 매출채권·재고·매입채무 · 음수 = 현금 유출</span></div><div class="fig-b"><div class="chart" id="x-cf-q"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>자체 조달 성장률은 분기 0.28%, 1년에 약 1%입니다.</b> 2026년 3분기 운전자본이 13,859라 분기 성장률 1%마다 약 139가 묶입니다. EBITDA 3,156에서 2026년 분기 평균 법인세 617과 설비투자 2,500을 빼면 39만 남아, 성장률이 0.28%를 넘는 순간 잉여현금흐름이 마이너스가 됩니다. 설비투자를 0으로 두어도 OCF가 0이 되는 성장률은 18.3%로 멀지만, 이 회사의 현금을 쥐고 있는 것은 설비투자와 운전자본의 합입니다.</li>
+        <li><b>최근 성장 속도를 일수로 메우기는 어렵습니다.</b> 2026년 분기 평균 성장률 3.9%에는 분기마다 약 541이 들고, 이는 DSO 3.8일에 해당합니다. 매 분기 3.8일씩 줄일 수는 없으므로 성장을 이어 가려면 차입·증자 같은 외부 자금이나 설비투자 속도 조절이 필요합니다. 이것이 '이익은 나는데 현금이 모자란' 이유입니다.</li>
+        <li><b>그림에서 2025년과 2026년이 갈립니다.</b> 2025년 네 분기는 성장 효과와 일수 효과가 모두 마이너스였지만(일수 효과 −269 ~ −398), 2026년에는 일수 효과가 +16, +250, +162로 돌아섰습니다. 재고 일수가 100일에서 92일로 줄고 지급 일수가 늘어난 덕분이며, 7분기 합계로는 성장 효과 −4,528, 일수 효과 −880입니다.</li>
+        <li><b>한계:</b> 성장하면 EBITDA도 함께 늘어나는 효과는 넣지 않은 1차 근사입니다(다음 분기 성장분의 이익만큼 g*가 조금 높아진다). 법인세는 납부 시기가 분기마다 달라 2026년 평균을 썼고, 선수금(계약부채)은 매출에 비례하지 않아 NWC에서 뺐습니다. 선수금이 분기 평균 약 90씩 늘어 실제 자체 조달 여력은 이보다 조금 큽니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>D = 91.25
+rev = [8600, 9000, 9800, 10600, 11500, 11800, 12400, 12900]
+cogsR = [0.72, 0.72, 0.715, 0.71, 0.705, 0.71, 0.71, 0.715]
+dso = [58, 60, 61, 63, 64, 66, 67, 68]; dio = [88, 90, 93, 96, 100, 98, 95, 92]; dpo = [44, 45, 45, 46, 48, 49, 50, 50]
+cogs = [round(r * c) for r, c in zip(rev, cogsR)]
+ar = [round(d * r / D) for d, r in zip(dso, rev)]
+inv = [round(d * c / D) for d, c in zip(dio, cogs)]
+ap = [round(d * c / D) for d, c in zip(dpo, cogs)]
+# E1: 일수를 고정하면 운전자본은 매출과 같은 비율로 는다 → ΔNWC = g × NWC
+nwc = ar[-1] + inv[-1] - ap[-1]
+ebitda, tax, capex = 3156, (1200 + 0 + 650) / 3, 2500          # 2026Q3 EBITDA, 2026년 분기 평균 법인세, 2026Q3 설비투자
+print(nwc, round(nwc / 100, 1), round((ebitda - tax) / nwc * 100, 1), round((ebitda - tax - capex) / nwc * 100, 2))
+g = (rev[-1] / rev[4]) ** (1 / 3) - 1                          # 2026년 분기 평균 성장률
+print(round(g * 100, 2), round(g * nwc), round(g * nwc / (rev[-1] / D), 1))
+# 분기별 성장 효과·일수 효과(현금 부호, 매출채권·재고·매입채무)
+def split(i0, i1, order="growth"):
+    out = []
+    for B, base, s in ((ar, rev, -1), (inv, cogs, -1), (ap, cogs, 1)):
+        s0, s1 = base[i0] / D, base[i1] / D; d0, d1 = B[i0] / s0, B[i1] / s1
+        if order == "growth": gr, dy = d0 * (s1 - s0), (d1 - d0) * s1
+        elif order == "days": gr, dy = d1 * (s1 - s0), (d1 - d0) * s0
+        else: gr, dy = (d0 + d1) / 2 * (s1 - s0), (d1 - d0) * (s0 + s1) / 2
+        out.append((s * gr, s * dy))
+    return out
+qs = [split(i - 1, i) for i in range(1, 8)]
+print([round(sum(a for a, _ in q)) for q in qs], [round(sum(b for _, b in q)) for q in qs])
+print(round(sum(sum(a for a, _ in q) for q in qs)), round(sum(sum(b for _, b in q) for q in qs)))
+# E2: 순서와 기간
+for o in ("growth", "days", "shapley"):
+    r = split(3, 7, o); print(o, [round(b, 1) for _, b in r], round(sum(b for _, b in r), 1))
+print(round(sum(b for _, b in split(0, 4)), 1), round(sum(b for _, b in split(0, 7)), 1))</pre></details>
+
+      <h3><span class="xn">E2</span>일수 효과 +101은 계산 순서와 기간을 바꿔도 같은가</h3>
+      <p class="xq">3절의 분해는 '성장 먼저' 순서입니다. 일수를 먼저 계산하거나 섀플리로 반씩 나누면 숫자가 얼마나 바뀔까? 그리고 기간을 한 번에 보느냐 분기별로 쪼개 더하느냐도 결과를 바꿀까?</p>
+      <div class="xeq">잔액 B = d · s   (d = 일수, s = 하루 금액)
+성장 먼저: d₀·Δs + Δd·s₁      일수 먼저: d₁·Δs + Δd·s₀      섀플리: d̄·Δs + Δd·s̄
+두 순서의 차이 = Δd · Δs (상호작용)
+분기별로 쪼개 더하면  Σₜ Δdₜ·sₜ  ≠  (d_T − d₀)·s_T   (경로 의존)</div>
+      <div class="xstat" id="x-cf-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>계정별 일수 효과: 순서 셋(2025Q3 → 2026Q3)</h4><span class="muted" style="font-size: 12px">백만원 · 현금 부호(음수 = 일수 변화가 현금을 묶음)</span></div><div class="fig-b"><div class="chart" id="x-cf-order"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>순서는 크기를 바꾸지만 결론은 바꾸지 않습니다.</b> 최근 1년 일수 효과 합계는 성장 먼저 +101.3, 일수 먼저 +78.6, 섀플리 +89.9입니다. 매출채권만 보면 −707.1, −581.1, −644.1로 세 순서 모두 현금을 묶었고, 재고·매입채무가 +330 ~ +404씩 풀어 합계를 플러스로 만들었습니다. '채권 회수가 나빠지는 것을 재고와 지급 조건이 가렸다'는 읽기는 순서와 상관없이 같습니다.</li>
+        <li><b>기간 선택이 순서보다 훨씬 큽니다.</b> 같은 성장 먼저 순서로 2025년(24.4Q → 25.4Q)의 일수 효과는 −1,467.6, 최근 1년은 +101.3입니다. 보고서가 어느 기간을 고르느냐에 따라 '운전자본 관리 실패'도 '개선'도 될 수 있으므로, 기간과 순서를 표 머리에 적어야 합니다.</li>
+        <li><b>분기별로 쪼개 더하면 한 번에 계산한 값과 다릅니다.</b> 24.4Q → 26.3Q를 한 번에 나누면 일수 효과 −1,213.4이지만, 일곱 분기를 따로 나눠 더하면 −880입니다. 일수가 늘었다가 줄어드는 동안 하루 금액이 계속 커졌기 때문이며(경로 의존), 월·분기 보고를 누적할 때는 '분기 합'인지 '기간 한 번'인지 밝혀야 합니다.</li>
+        <li><b>한계:</b> 일수를 기말 잔액으로 계산했습니다. 평균 잔액(기초와 기말의 평균)을 쓰면 일수 수준이 달라지고, 분기 안의 계절성(분기 말 밀어내기 매출)은 이 자료로 볼 수 없습니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>위 E1 코드의 split(3, 7, order)과 split(0, 4), split(0, 7)이 이 숫자입니다(세 번째 print부터).</pre></details>
+    </section>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-year">경영관리 한 해</a> <b>5</b> / 10</span>
+        <ol class="fsteps"><li><a href="plan-risk.html">계획</a></li><li><a href="budget-opt.html">예산</a></li><li><a href="pl-report.html">월 손익</a></li><li><a href="forecast.html">추정·전망</a></li><li class="cur" aria-current="step"><span>현금</span></li><li><a href="co-close.html">월마감</a></li><li><a href="mgmt-kit.html">원가 차이·사업부</a></li><li><a href="cost-stats.html">원가</a></li><li><a href="kpi-tree.html">지표</a></li><li><a href="mbo-kpi.html">평가·보상</a></li></ol>
+        <div class="fnav"><a class="fprev" href="forecast.html"><small>← 이전 단계</small>손익추정·롤링 포캐스트</a><a class="fnext" href="co-close.html"><small>다음 단계 →</small>SAP CO 월마감 재현</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>금융기관 차입용 투자·회수 현금흐름 계획 공동 작성</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="cash-13w.html">13주 자금수지(주 단위 현금)</a></li><li><a href="asset-kit.html">자산 손상·운전자본(ROIC와 성장)</a></li><li><a href="fsa.html">재무제표 분석 프레임워크(현금흐름표)</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.09</span><span>예시 수치는 모두 가상입니다. SQL은 <code>scripts/check-sql.py</code>가 DuckDB·SQLite로, 계산은 <a href="checks.html">검산 페이지</a>가 확인합니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/cashflow.js"></script>
+<script src="../assets/sqlrun.js"></script>
+<script src="../assets/cashflow.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-cashflow.js"></script>
+</body>
+</html>
