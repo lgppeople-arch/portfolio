@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}  .scq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  @media (max-width: 900px) { .scq { grid-template-columns: minmax(0, 1fr); } }
+  .scq > div { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: var(--radius); padding: 12px 14px; font-size: var(--s-1); line-height: 1.7; color: var(--ink-2); }
+  .scq > div b.h { display: block; color: var(--ink); font-size: 13.5px; margin-bottom: 4px; }
+  .scq > div.q { border-top-color: var(--accent); }
+  .answer { background: var(--ink); color: var(--paper); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; line-height: 1.75; font-size: var(--s-2, 16px); }
+  .answer small { display: block; font-size: 12px; opacity: .75; margin-bottom: 4px; letter-spacing: .04em; }
+  .answer ol { margin: 8px 0 0; padding-left: 20px; font-size: var(--s-1); }
+  .itree { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 0; margin: 14px 0; font-size: 13.5px; }
+  .itree .root { background: var(--ink); color: var(--paper); padding: 14px; border-radius: var(--radius) 0 0 var(--radius); display: flex; align-items: center; font-weight: 700; line-height: 1.5; }
+  .itree .br { display: grid; gap: 6px; padding-left: 14px; border-left: 3px solid var(--rule); }
+  .itree .br > div { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 9px 12px; line-height: 1.55; color: var(--ink-2); }
+  .itree .br b { color: var(--ink); }
+  .itree .br .hid { font-family: var(--f-num); color: var(--accent); font-weight: 700; margin-right: 6px; }
+  @media (max-width: 760px) { .itree { grid-template-columns: minmax(0, 1fr); } .itree .root { border-radius: var(--radius); margin-bottom: 8px; } .itree .br { padding-left: 0; border-left: 0; } }
+  .verdict { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .verdict.no { background: color-mix(in srgb, var(--neg) 14%, var(--surface)); color: var(--neg-ink); }
+  .verdict.part { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
+  table.mt td.wrap, table.mt th.wrap { white-space: normal; text-align: left; min-width: 180px; line-height: 1.55; }
+  .rec { display: grid; gap: 10px; margin: 12px 0; }
+  .rec > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; }
+  .rec .n { font-family: var(--f-num); font-size: 22px; font-weight: 700; color: var(--accent); }
+  .rec h3 { margin: 0 0 4px; font-size: 15px; }
+  .rec p { margin: 0; font-size: var(--s-1); line-height: 1.7; color: var(--ink-2); }
+  .honest { border: 1px dashed var(--rule); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; line-height: 1.7; color: var(--ink-2); margin: 10px 0; background: var(--surface); }
+</style>
+<title>AI로 만들고 기계로 검산하기: 이 포트폴리오를 만든 방식 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="재무 분석 도구 20개와 리포트 13편을 AI 코딩 도구와 함께 만들면서 쓴 역할 분담, 다섯 겹의 검산 장치(항등식 검산 311개, 사이트 검사 30개, SQL 세 엔진 대조, 접어 둔 Python 재계산, 렌더링 확인), AI가 틀렸고 검산이 잡은 실제 사례, 회사 업무에 옮길 때의 원칙">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="AI로 만들고 기계로 검산하기: 이 포트폴리오를 만든 방식 · 이기표">
+<meta property="og:description" content="재무 분석 도구 20개와 리포트 13편을 AI 코딩 도구와 함께 만들면서 쓴 역할 분담, 다섯 겹의 검산 장치(항등식 검산 311개, 사이트 검사 30개, SQL 세 엔진 대조, 접어 둔 Python 재계산, 렌더링 확인), AI가 틀렸고 검산이 잡은 실제 사례, 회사 업무에 옮길 때의 원칙">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/ai-workflow.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/ai-workflow.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI로 만들고, 기계로 검산하고, 사람이 판단한다">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/ai-workflow.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .wf text { font-size: 11.5px; }
+  .kpis.k4 .v small { font-size: 12px; }
+  .coflow { list-style: none; margin: 18px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; counter-reset: cf; }
+  @media (max-width: 1100px) { .coflow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .coflow { grid-template-columns: minmax(0, 1fr); } }
+  .coflow li { counter-increment: cf; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: var(--radius); padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .coflow li a { color: var(--ink); font-weight: 700; font-size: 13.5px; text-decoration: none; display: block; }
+  .coflow li a::before { content: counter(cf) ". "; color: var(--accent); }
+  .coflow code { font-size: 11.5px; color: var(--accent); }
+  .costep { margin: 34px 0 10px; scroll-margin-top: 80px; }
+  .costep > h2 { font-size: var(--s-5, 24px); font-weight: 800; margin: 0 0 4px; }
+  .costep > h2 small { font-family: var(--f-num); font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 8px; }
+  .costep > p { color: var(--ink-2); max-width: 82ch; line-height: 1.75; margin: 0 0 12px; font-size: var(--s-1); }
+  .scroll { overflow-x: auto; }
+  table.mt { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--surface); }
+  table.mt th, table.mt td { padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); text-align: right; white-space: nowrap; }
+  table.mt th:first-child, table.mt td:first-child { text-align: left; }
+  table.mt thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--tab); }
+  table.mt tr.sum td, table.mt tr.sum th { font-weight: 700; border-top: 1px solid var(--ink-2); }
+  table.mt td.neg { color: var(--neg-ink); }
+  table.mt td.l { text-align: left; }
+  table.mt .zero { color: var(--muted); }
+  .two2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 980px) { .two2 { grid-template-columns: minmax(0, 1fr); } }
+  .two2 > * { min-width: 0; }
+  .seg2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; font-size: var(--s-1); color: var(--ink-2); }
+  .seg2 button { font: inherit; font-size: var(--s-1); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg2 button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .seg2 label { display: inline-flex; gap: 6px; align-items: center; margin-left: 10px; }
+  .seg2 input { width: 64px; font-family: var(--f-num); font-size: var(--s-1); text-align: right; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); }
+  .callout2 { padding: 12px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--input) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--input) 25%, var(--rule)); font-size: var(--s-1); line-height: 1.7; margin: 12px 0; }
+  .plotbox svg { display: block; width: 100%; height: auto; }
+  .plotbox svg text { font-family: var(--f-body); font-size: 12px; fill: var(--ink-2); }
+  details.sqlq { margin: 12px 0 4px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  details.sqlq > summary { cursor: pointer; padding: 10px 14px; font-size: var(--s-1); font-weight: 600; }
+  details.sqlq > summary code { font-size: 12px; color: var(--accent); margin-right: 6px; }
+  details.sqlq pre.sqltext { margin: 0; padding: 12px 14px; background: var(--tab); border-top: 1px solid var(--rule-soft); font-family: var(--f-num); font-size: 12.5px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+  .sqlbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+  .sqlbtn { padding: 6px 12px; font-size: 12px; }
+  .sqlnote { font-size: 12.5px; color: var(--ink-2); }
+  .sqlnote .okv { color: color-mix(in srgb, var(--pos) 80%, var(--ink)); } .sqlnote .bad { color: var(--neg-ink); }
+  .sqlout { padding: 0 14px 12px; }
+  .idbox { display: grid; gap: 4px; font-size: 13px; }
+  .idbox div { display: flex; gap: 8px; align-items: baseline; } .idbox b { font-family: var(--f-num); }
+  .idbox .ok { color: color-mix(in srgb, var(--pos) 80%, var(--ink)); font-weight: 700; } .idbox .bad { color: var(--neg-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g cur"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html" aria-current="page">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+
+<main>
+  <div class="tool-hero">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 플러스알파 / AI 활용 사례</div>
+      <h1>AI로 만들고, 기계로 검산하고, 사람이 판단한다</h1>
+      <p>이 사이트의 코드는 AI 코딩 도구(Claude, Cursor)와 함께 썼습니다. AI는 빠르지만 그럴듯하게 틀립니다. 그래서 숫자가 사람 눈에 닿기 전에 기계가 먼저 확인하도록 검산 장치를 다섯 겹으로 두었습니다. 이 페이지는 그 역할 분담과 장치, 그리고 장치가 실제로 잡아낸 AI의 실수를 정리한 기록입니다.</p>
+      <div class="legend-inputs"><span>숫자는 2026년 12월 9일 기준</span><span>저장소: GitHub lgppeople-arch/portfolio</span></div>
+    </div>
+  </div>
+
+  <div class="wrap wide tool-body">
+    <div class="kpis k4">
+      <div class="kpi"><div class="label">계산 엔진 검산</div><div class="v num">311</div><div class="sub">항등식·손계산·기존 계산 대조</div></div>
+      <div class="kpi"><div class="label">사이트 구성 검사</div><div class="v num">30</div><div class="sub">링크·메뉴·홈 숫자·SQL</div></div>
+      <div class="kpi"><div class="label">Python 재계산 블록</div><div class="v num">72</div><div class="sub">Expert 구역 33곳</div></div>
+      <div class="kpi"><div class="label">커밋 · 풀 리퀘스트</div><div class="v num">112 · 39</div><div class="sub">2026.10.31 ~ 12.09</div></div>
+    </div>
+
+    <section class="costep" id="s-1" aria-labelledby="s-1-h">
+      <h2 id="s-1-h">1. 누가 무엇을 하나</h2>
+      <p>홈의 '도구를 만드는 방식'에 적은 원칙 그대로입니다. 코드는 AI와 함께 쓰지만, 계산 기준을 정하고 결과가 맞는지 확인하는 일은 사람이 합니다. 그 사이에 기계 검산을 두어 사람이 확인할 양을 줄입니다.</p>
+      <div class="scroll"><table class="mt">
+        <thead><tr><th>단계</th><th class="wrap">사람</th><th class="wrap">AI 코딩 도구</th><th class="wrap">기계 검산</th></tr></thead>
+        <tbody>
+          <tr><td>1. 질문</td><td class="wrap">어떤 의사결정에 쓰는 숫자인지, 무엇을 비교할지 정한다</td><td class="wrap">비슷한 분석 방법과 자료 후보를 제안한다</td><td class="wrap">-</td></tr>
+          <tr><td>2. 계산</td><td class="wrap">계산 기준(배부 기준, 할인율, 세율의 적용 시점)을 정한다</td><td class="wrap">계산 엔진과 화면 코드를 쓴다</td><td class="wrap">항등식 검산(합이 전체와 같은가, 0을 넣으면 0이 나오는가)</td></tr>
+          <tr><td>3. 대조</td><td class="wrap">어느 숫자가 맞아야 하는지 기준을 준다</td><td class="wrap">같은 계산을 SQL·Python으로 따로 쓴다</td><td class="wrap">세 구현의 결과가 같은지 자동 비교</td></tr>
+          <tr><td>4. 해석</td><td class="wrap">그래서 무엇을 결정하는지 쓴다</td><td class="wrap">그림을 렌더링하고 문장 초안을 쓴다</td><td class="wrap">문장의 숫자를 Python 실행 결과와 대조</td></tr>
+          <tr><td>5. 공개</td><td class="wrap">회사 자료·개인정보가 없는지, 가상 자료 표시가 있는지 본다</td><td class="wrap">페이지별 변경을 풀 리퀘스트로 나눈다</td><td class="wrap">검산 3종을 모두 통과해야 올린다</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="costep" id="s-2" aria-labelledby="s-2-h">
+      <h2 id="s-2-h">2. 다섯 겹의 검산</h2>
+      <div class="rec">
+        <div><span class="n">1</span><div><h3>항등식 검산 311개 (<code>node assets/checks.js</code>)</h3><p>정답을 몰라도 틀린 것은 알 수 있는 검사입니다. 예실 차이 일곱 효과의 합 = 실적 − 계획, EBITDA + 운전자본 증감 − 법인세 = 영업현금흐름, 배부 뒤 원가 합 = 배부 전 원가 합. 같은 검산이 <a href="checks.html">검산 페이지</a>에서 브라우저로도 돕니다.</p></div></div>
+        <div><span class="n">2</span><div><h3>사이트 구성 검사 30개 (<code>node scripts/check-site.js</code>)</h3><p>깨진 링크, 메뉴와 실제 페이지의 불일치, 옮긴 옛 주소를 가리키는 링크, 홈에 적은 '도구 20개' 같은 숫자가 실제 개수와 같은지 봅니다. 페이지를 더할 때 사람이 놓치는 곳이 주로 여기입니다.</p></div></div>
+        <div><span class="n">3</span><div><h3>SQL 세 엔진 대조 12개 질의</h3><p>관리회계 페이지의 SQL은 서버용 DuckDB, 내장 SQLite, 브라우저의 sql.js에서 모두 돌려 자바스크립트 계산 엔진의 결과와 맞춥니다. 한 구현의 실수가 다른 구현과 같은 방향으로 틀릴 가능성은 낮습니다.</p></div></div>
+        <div><span class="n">4</span><div><h3>접어 둔 Python 72개</h3><p>Expert 구역마다 같은 계산을 Python으로 다시 써 두고, 문장 속 숫자를 그 실행 결과와 대조합니다. 2026년 12월 9일 전체 리뷰에서 이 방법으로 틀린 문장·라벨 네 곳을 찾았습니다(아래 3절에 세 곳).</p></div></div>
+        <div><span class="n">5</span><div><h3>렌더링해서 눈으로 본다</h3><p>그림의 해석은 실제로 그려 본 뒤에 씁니다. 그려 보지 않고 쓴 해석이 틀렸던 적이 있어서 만든 규칙입니다. 브라우저 자동화(Playwright)로 페이지를 찍고, 단추를 모두 눌러 오류가 없는지 봅니다.</p></div></div>
+      </div>
+    </section>
+
+    <section class="costep" id="s-3" aria-labelledby="s-3-h">
+      <h2 id="s-3-h">3. AI가 틀렸고, 검산이 잡은 것</h2>
+      <p>모두 이 저장소에서 실제로 있었던 일입니다. 공통점은 <b>코드가 오류 없이 돌았고 숫자도 그럴듯했다</b>는 것입니다.</p>
+      <div class="scroll"><table class="mt">
+        <thead><tr><th>어디</th><th class="wrap">무엇이 틀렸나</th><th class="wrap">무엇이 잡았나</th><th class="wrap">남긴 규칙</th></tr></thead>
+        <tbody>
+          <tr><td>손익추정 SQL</td><td class="wrap">WHERE로 기간을 거른 뒤 창 함수(3개월 이동평균)가 돌아, 평균에 들어가야 할 앞 달 실적이 빠짐</td><td class="wrap">SQL 대조(엔진과 값이 다름)</td><td class="wrap">창 함수는 하위 질의에서 먼저 계산하고 바깥에서 거른다</td></tr>
+          <tr><td>화면 SQL 실행기</td><td class="wrap">빈 값을 문자열 'null'로 넣어 SQL에서 0이 아닌 글자로 처리될 뻔함</td><td class="wrap">코드 리뷰와 표본 실행</td><td class="wrap">빈 값은 NULL로 넣는다</td></tr>
+          <tr><td>현금 흐름 13주</td><td class="wrap">기본 경로의 확률을 실행 결과와 다르게 적은 문장</td><td class="wrap">접어 둔 Python 재계산</td><td class="wrap">문장의 숫자는 모두 실행 결과에서 옮긴다</td></tr>
+          <tr><td>독서 노트</td><td class="wrap">로그 증가율과 연평균 성장률을 섞어 쓴 문장</td><td class="wrap">Python 재계산</td><td class="wrap">로그 차이와 성장률을 표기로 구분한다</td></tr>
+          <tr><td>M&amp;A 가치평가</td><td class="wrap">소볼 민감도 지수(가정별 분산 몫)의 해석이 실행 결과와 다름</td><td class="wrap">Python 재계산</td><td class="wrap">해석 문장에 지수의 정의를 함께 적는다</td></tr>
+          <tr><td>지주사 가치</td><td class="wrap">법인세 최고세율을 개정 전 값(26.4%)으로 둠. AI가 학습한 시점 이후 2025년 12월 법인세법 개정이 있었음</td><td class="wrap">웹에서 개정 법령 확인</td><td class="wrap">세율·제도처럼 바뀌는 사실은 학습 지식이 아니라 원문으로 확인한다(27.5%로 수정)</td></tr>
+          <tr><td>캐시플로우</td><td class="wrap">기간 단추 세 개 중 하나에서 '재고·매입채무가 가렸다'는 문장이 합계가 마이너스인데도 나옴</td><td class="wrap">단추를 모두 눌러 렌더링</td><td class="wrap">조건부 문장은 모든 분기(分岐)를 화면으로 확인한다</td></tr>
+          <tr><td>컨설팅 사례</td><td class="wrap">테일의 U를 RMSE 비율이 아니라 MAPE 비율(2.43)로 적은 초안. 정의대로면 2.09</td><td class="wrap">다른 페이지 값과 대조</td><td class="wrap">같은 지표는 한 함수(ExpertMath)로만 계산한다</td></tr>
+          <tr><td>위상 자료 분석</td><td class="wrap">Mapper(위상 자료 분석)를 세 곳에 시험했더니 그림은 모두 그럴듯한 묶음을 보였지만, 두 곳은 자료를 무작위로 섞어도 비슷한 묶음이 나옴</td><td class="wrap">섞은 자료 대비 검정</td><td class="wrap">화려한 방법은 무작위 대조를 이길 때만 넣는다(한 곳만 통과)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="costep" id="s-4" aria-labelledby="s-4-h">
+      <h2 id="s-4-h">4. 회사 업무에 옮길 때의 원칙</h2>
+      <ul class="xread" style="max-width: 82ch">
+        <li><b>회사 자료는 외부 AI에 넣지 않습니다.</b> 이 사이트의 회사 숫자는 공시 자료이거나 가상 자료입니다. 사내에서는 회사가 승인한 도구와 환경에서만 씁니다.</li>
+        <li><b>검산식을 먼저 정하고 코드를 받습니다.</b> "합이 전체와 같아야 한다", "0을 넣으면 0이 나와야 한다"를 먼저 적어 두면 AI가 쓴 코드를 몇 초 만에 판정할 수 있습니다.</li>
+        <li><b>한 숫자는 두 가지 이상의 방법으로 계산합니다.</b> 엑셀과 SQL, 자바스크립트와 Python처럼 서로 다른 구현이 같은 답을 낼 때만 보고합니다.</li>
+        <li><b>바뀌는 사실은 원문과 기준일로.</b> 세율, 제도, 시장 숫자는 AI의 기억이 아니라 법령·공시 원문에서 가져오고 확인한 날짜를 적습니다.</li>
+        <li><b>사람의 몫은 판단입니다.</b> 무엇을 비교할지, 어느 가정이 합리적인지, 숫자가 의사결정에 무엇을 뜻하는지는 AI가 대신하지 않습니다. 이 사이트의 '해석'과 '한계' 문단이 그 자리입니다.</li>
+      </ul>
+    </section>
+
+    <section class="costep" id="s-en" aria-labelledby="s-en-h" lang="en">
+      <h2 id="s-en-h">In English</h2>
+      <p>The code on this site was written together with AI coding tools (Claude, Cursor). AI is fast but can be convincingly wrong, so every number passes five layers of machine checks before a person reads it: 311 identity checks on the calculation engines, 30 site-integrity checks, the same SQL run on DuckDB, SQLite and in-browser sql.js and compared with the engine, 72 embedded Python re-calculations that the prose is matched against, and rendering every page and button in a headless browser. Section 3 lists real mistakes these checks caught, from a window function filtered too early to a corporate tax rate that had changed after the model's training data. People decide what to compare and what the numbers mean; AI writes the code; machines check it.</p>
+    </section>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-report">분석해서 보고하기</a> <b>5</b> / 5</span>
+        <ol class="fsteps"><li><a href="sources.html">자료</a></li><li><a href="stats-notes.html">분석</a></li><li><a href="pro-methods.html">추정</a></li><li><a href="charts.html">그림과 보고</a></li><li class="cur" aria-current="step"><span>AI로 만들고 검산</span></li></ol>
+        <div class="fnav"><a class="fprev" href="charts.html"><small>← 이전 단계</small>보고·시각화 원칙</a><a class="fnext" href="index.html#paths"><small>경로의 마지막 단계</small>다른 읽는 경로 보기 →</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="checks.html">계산 검산(지금 돌려 보기)</a></li><li><a href="co-close.html">SAP CO 월마감(SQL 세 엔진 대조)</a></li><li><a href="ideas.html">아이디어 노트(AI로 비용이 낮아진 일)</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.09</span><span>숫자는 2026년 12월 9일 저장소 기준이며, 검산 개수는 <a href="checks.html">검산 페이지</a>에서 지금 값을 볼 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+</body>
+</html>

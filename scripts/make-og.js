@@ -1,5 +1,5 @@
 /* 페이지별 링크 미리보기 이미지(1200×630) 만들기: scripts/og.html → assets/og/<이름>.png
-   실행: node scripts/make-og.js   (Playwright 필요)
+   실행: node scripts/make-og.js [이름 ...]   (Playwright 필요, 이름을 주면 그 페이지만)
    - 제목은 각 페이지의 h1(리포트는 표지 제목), 설명은 meta description을 그대로 쓴다
    - 만든 뒤 각 HTML의 og:image, twitter:image를 새 이미지로 바꾼다 */
 const { chromium } = require("playwright");
@@ -14,10 +14,16 @@ const PAGES = [
   ["tools/index.html", "hub", { kick: "Index", label: "도구 · 리포트 · 노트 모음" }],
   ["tools/guide.html", "guide", { kick: "Easy guide", label: "참고" }],
   ["tools/checks.html", "checks", { kick: "Verification", label: "참고" }],
+  ["tools/roles.html", "roles", { kick: "Job tracks", label: "직무별 역량 지도" }],
   ["tools/kpi-tree.html", "kpi-tree", { kick: FPA, label: "실무 도구" }],
   ["tools/plan-risk.html", "plan-risk", { kick: FPA, label: "실무 도구" }],
   ["tools/budget-opt.html", "budget-opt", { kick: FPA, label: "실무 도구" }],
   ["tools/pl-report.html", "pl-report", { kick: FPA, label: "실무 도구" }],
+  ["tools/co-close.html", "co-close", { kick: "Management accounting · SAP CO · SQL", label: "실무 도구" }],
+  ["tools/forecast.html", "forecast", { kick: "Management accounting · Forecast · SQL", label: "실무 도구" }],
+  ["tools/ai-workflow.html", "ai-workflow", { kick: "AI tooling · Verification", label: "방법 노트" }],
+  ["tools/case-capex.html", "case-capex", { kick: "Strategy · Consulting-style case", label: "사례 리포트" }],
+  ["tools/cashflow.html", "cashflow", { kick: "Management accounting · Cash flow · SQL", label: "실무 도구" }],
   ["tools/mgmt-kit.html", "mgmt-kit", { kick: FPA, label: "실무 도구" }],
   ["tools/cost-stats.html", "cost-stats", { kick: FPA, label: "실무 도구" }],
   ["tools/mbo-kpi.html", "mbo-kpi", { kick: FPA, label: "실무 도구" }],
@@ -60,7 +66,8 @@ const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
   await p.goto("file://" + path.join(root, "scripts", "og.html"), { waitUntil: "networkidle" });
   await p.evaluate(() => document.fonts.ready);
   let seed = 11;
-  for (const [file, name, o] of PAGES) {
+  const only = process.argv.slice(2);
+  for (const [file, name, o] of PAGES.filter((x) => !only.length || only.includes(x[1]))) {
     const src = fs.readFileSync(path.join(root, file), "utf8");
     const h1 = (src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || "";
     const tag = (src.match(/class="rpt-tag">([^<]*)</) || [])[1];
