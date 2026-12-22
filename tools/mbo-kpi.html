@@ -330,6 +330,8 @@ for org, ks in orgs.items():
 (function () {
   "use strict";
   const F = window.Fin, E = window.MboEngine, Stats = window.Stats, $ = F.$;
+  /* 아주 작은 p값을 0으로 적지 않는다 */
+  const pV = (p, d) => (p < Math.pow(10, -d) ? Math.pow(10, -d).toFixed(d) + " 미만" : F.num(p, d)), pEq = (p, d) => (p < Math.pow(10, -d) ? "p < " + Math.pow(10, -d).toFixed(d) : "p = " + F.num(p, d));
   const D = E.DEFAULTS;
   let x = JSON.parse(JSON.stringify(D));
   const GCOL = () => ({ S: F.css("--pos"), A: F.css("--input"), B: F.css("--total"), C: "#B7791F", D: F.css("--neg") });
@@ -524,7 +526,7 @@ for org, ks in orgs.items():
       const th = F.el("th"); const dot = F.el("i", { style: "display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px" }); dot.style.background = gc[g] || F.css("--ink-2"); th.append(dot, g);
       gb.appendChild(F.el("tr", null, [th, F.el("td", { text: F.pct(gd, 0) }), F.el("td", { text: a + "팀" }), F.el("td", { text: F.pct(a / r.n, 0), class: cls(a) }), F.el("td", { text: b + "팀" }), F.el("td", { text: F.pct(b / r.n, 0), class: cls(b) })])); });
     gt.appendChild(gb);
-    $("d-fit").textContent = "가이드 분포와의 차이: 카이제곱 " + F.num(r.fit.x2, 1) + " (자유도 " + r.fit.df + ", p = " + F.num(r.fit.p, 4) + ") → " + (r.fit.p < 0.05 ? "가이드와 통계적으로 다릅니다." : "가이드와 다르다고 보기 어렵습니다.") + " 실질적인 등급 수(1 ÷ HHI)는 " + F.num(r.effGrades, 1) + "개" + (r.fit.minExp < 5 ? "이고, 기대 도수가 5 미만인 등급이 있어 검정은 참고용입니다." : "입니다.");
+    $("d-fit").textContent = "가이드 분포와의 차이: 카이제곱 " + F.num(r.fit.x2, 1) + " (자유도 " + r.fit.df + ", " + pEq(r.fit.p, 4) + ") → " + (r.fit.p < 0.05 ? "가이드와 통계적으로 다릅니다." : "가이드와 다르다고 보기 어렵습니다.") + " 실질적인 등급 수(1 ÷ HHI)는 " + F.num(r.effGrades, 1) + "개" + (r.fit.minExp < 5 ? "이고, 기대 도수가 5 미만인 등급이 있어 검정은 참고용입니다." : "입니다.");
 
     /* 상자그림 */
     { const S = r.byRater.stats, H = 40 + S.length * 44, padL = 70, padR = 14, padT = 10, padB = 24, fr = F.plotFrame($("d-box"), H, "평가자별 점수 상자그림"), svg = fr.svg, W = fr.W;
@@ -541,10 +543,10 @@ for org, ks in orgs.items():
     const rt = $("d-raters"); rt.textContent = "";
     rt.appendChild(F.el("thead", null, [F.el("tr", null, ["평가자", "팀", "평균", "표준편차", "전체 대비", "p값"].map((h, i) => F.el("th", { text: h, style: i === 0 ? "text-align: left" : null })))]));
     const rb = F.el("tbody");
-    r.byRater.stats.forEach((q) => rb.appendChild(F.el("tr", null, [F.el("th", { text: q.key }), F.el("td", { text: q.n }), F.el("td", { text: F.num(q.mean, 1) }), F.el("td", { text: F.num(q.sd, 1), class: q.sd < d.sd * 0.5 ? "lo" : null }), F.el("td", { text: (q.diff >= 0 ? "+" : "−") + F.num(Math.abs(q.diff), 1), class: q.p !== null && q.p < 0.05 ? (q.diff > 0 ? "hi" : "lo") : null }), F.el("td", { text: q.p === null ? "–" : F.num(q.p, 3) })])));
+    r.byRater.stats.forEach((q) => rb.appendChild(F.el("tr", null, [F.el("th", { text: q.key }), F.el("td", { text: q.n }), F.el("td", { text: F.num(q.mean, 1) }), F.el("td", { text: F.num(q.sd, 1), class: q.sd < d.sd * 0.5 ? "lo" : null }), F.el("td", { text: (q.diff >= 0 ? "+" : "−") + F.num(Math.abs(q.diff), 1), class: q.p !== null && q.p < 0.05 ? (q.diff > 0 ? "hi" : "lo") : null }), F.el("td", { text: q.p === null ? "–" : pV(q.p, 3) })])));
     rt.appendChild(rb);
     const av = r.byRater.anova, avd = r.byDiv.anova;
-    $("d-anova").textContent = "평가자 간 평균 차이: F = " + F.num(av.f, 2) + " (자유도 " + av.dfb + ", " + av.dfw + "), p = " + F.num(av.p, 4) + ", η² = " + F.pct(av.eta2, 0) + " → " + (av.p < 0.05 ? "평가자에 따라 점수 수준이 다릅니다." : "평가자 간 차이는 유의하지 않습니다.") + (avd ? " 본부 간: F = " + F.num(avd.f, 2) + ", p = " + F.num(avd.p, 4) + "." : "");
+    $("d-anova").textContent = "평가자 간 평균 차이: F = " + F.num(av.f, 2) + " (자유도 " + av.dfb + ", " + av.dfw + "), " + pEq(av.p, 4) + ", η² = " + F.pct(av.eta2, 0) + " → " + (av.p < 0.05 ? "평가자에 따라 점수 수준이 다릅니다." : "평가자 간 차이는 유의하지 않습니다.") + (avd ? " 본부 간: F = " + F.num(avd.f, 2) + ", " + pEq(avd.p, 4) + "." : "");
 
     /* 보정 전후 */
     const ct = $("d-calib"); ct.textContent = "";
@@ -555,7 +557,7 @@ for org, ks in orgs.items():
     [["평가자 평균의 최대 차이", F.num(raterSd(sc0), 1) + "점", F.num(raterSd(r.adj), 1) + "점"],
      ["전체 표준편차", F.num(sdOf(sc0), 1), F.num(sdOf(r.adj), 1)],
      ["등급이 바뀐 팀", "", r.changed + "팀 (" + F.pct(r.changed / r.n, 0) + ")"],
-     ["가이드 분포 적합 p값", F.num(r.fit.p, 4), F.num(r.fit1.p, 4)],
+     ["가이드 분포 적합 p값", pV(r.fit.p, 4), pV(r.fit1.p, 4)],
      ["1인당 인센티브 지니계수", F.num(r.ineq0.gini, 3), F.num(r.ineq1.gini, 3)],
      ["상위 20% 인원의 몫", F.pct(r.ineq0.top20, 1), F.pct(r.ineq1.top20, 1)]
     ].forEach((q) => cb.appendChild(F.el("tr", null, [F.el("th", { text: q[0] }), F.el("td", { text: q[1] }), F.el("td", { text: q[2] })])));
@@ -576,9 +578,9 @@ for org, ks in orgs.items():
     /* 해석 */
     const hi = r.byRater.stats.filter((q) => q.p !== null && q.p < 0.05 && q.diff > 0), narrow = r.byRater.stats.filter((q) => q.sd < d.sd * 0.5);
     const memo = $("d-memo"); memo.textContent = "";
-    memo.append("팀 점수는 평균 " + F.num(d.mean, 1) + "점, 표준편차 " + F.num(d.sd, 1) + "점(변동계수 " + F.pct(d.cv, 1) + ")이고, 목표 점수 100점과의 차이는 " + (r.leniency.p < 0.05 ? "통계적으로 유의합니다(p = " + F.num(r.leniency.p, 3) + "). " : "통계적으로 유의하지 않습니다(p = " + F.num(r.leniency.p, 3) + "). "));
-    memo.append("등급은 가이드보다 " + (r.grades0[r.order[1]] / r.n > (r.guide[r.order[1]] || 0) / 100 ? r.order[1] + " 등급에 몰려" : "다르게 분포해") + " 있고(카이제곱 p = " + F.num(r.fit.p, 4) + "), ");
-    memo.append(av.p < 0.05 ? F.el("b", { text: "평가자에 따라 점수 수준이 다릅니다" }) : "평가자 간 차이는 크지 않습니다", "(F검정 p = " + F.num(av.p, 4) + ", 평가자가 점수 분산의 " + F.pct(av.eta2, 0) + "를 설명). ");
+    memo.append("팀 점수는 평균 " + F.num(d.mean, 1) + "점, 표준편차 " + F.num(d.sd, 1) + "점(변동계수 " + F.pct(d.cv, 1) + ")이고, 목표 점수 100점과의 차이는 " + (r.leniency.p < 0.05 ? "통계적으로 유의합니다(" + pEq(r.leniency.p, 3) + "). " : "통계적으로 유의하지 않습니다(" + pEq(r.leniency.p, 3) + "). "));
+    memo.append("등급은 가이드보다 " + (r.grades0[r.order[1]] / r.n > (r.guide[r.order[1]] || 0) / 100 ? r.order[1] + " 등급에 몰려" : "다르게 분포해") + " 있고(카이제곱 " + pEq(r.fit.p, 4) + "), ");
+    memo.append(av.p < 0.05 ? F.el("b", { text: "평가자에 따라 점수 수준이 다릅니다" }) : "평가자 간 차이는 크지 않습니다", "(F검정 " + pEq(av.p, 4) + ", 평가자가 점수 분산의 " + F.pct(av.eta2, 0) + "를 설명). ");
     if (hi.length) memo.append("평가자 " + hi.map((q) => q.key).join("·") + "는 평균보다 후하게 줬고" + (narrow.length ? ", " : ". "));
     if (narrow.length) memo.append("평가자 " + narrow.map((q) => q.key).join("·") + "는 점수를 좁게 몰아(표준편차 " + narrow.map((q) => F.num(q.sd, 1)).join("·") + "점) 팀 간 차이를 드러내지 못했습니다. ");
     memo.append("평가자 보정을 하면 " + r.changed + "개 팀의 등급이 바뀝니다. 보정은 평가자의 기준 차이를 걷어 내는 참고 지표이고, 실제 조정은 평가 위원회에서 근거와 함께 결정합니다.");
