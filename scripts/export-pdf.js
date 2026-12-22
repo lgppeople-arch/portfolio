@@ -72,8 +72,10 @@ const PRINT_CSS = `
   :root, :root[data-theme] { --paper: #FFFFFF !important; }
   html { scroll-behavior: auto !important; }
   .site-head { position: static !important; }
-  .site-nav, .theme-btn, .tip, .pdf-hide, .rpt-toc, .trail { display: none !important; }
+  .site-nav, .theme-btn, .tip, .pdf-hide, .rpt-toc, .trail, .rline, .rbar, .m-toc, .sheet-x, .sl-w, .sk-btn, .sk-more, .fs-more, .finder { display: none !important; }
   .rpt-grid { display: block !important; }
+  .fold-t::after { display: none !important; }
+  .treewrap svg { max-height: 740px; }
   .scroll, .etable-wrap { overflow: visible !important; }
   #cf-table { font-size: 11.5px !important; } #cf-table th, #cf-table td { padding-inline: 5px !important; }
   table.mx { min-width: 0 !important; } table.mx th, table.mx td { padding-inline: 6px !important; } table.mx tbody th { min-width: 150px !important; }
@@ -166,7 +168,7 @@ function keepTogether(pageH) {
     if (layout && h <= fit * 0.5) mark(el);
     if (h <= fit && (TEXT.test(tag) || boxy(cs) || cardish)) mark(el);
   }
-  const HEADS = "h1,h2,h3,h4,h5,.lane-head,.cycle-head,.block-head,.board-head,.chart-head,.detail-head,.df-head,.sec-head,.sc-head,.fig-h,.case-top,.eyebrow,.kicker,.pdf-tab-title";
+  const HEADS = "h1,h2,h3,h4,h5,.fold-t,.lane-head,.cycle-head,.block-head,.board-head,.chart-head,.detail-head,.df-head,.sec-head,.sc-head,.fig-h,.case-top,.eyebrow,.kicker,.pdf-tab-title";
   for (const hd of document.querySelectorAll(HEADS)) {
     hd.style.breakAfter = "avoid";
     const n = hd.nextElementSibling;
@@ -186,7 +188,7 @@ function keepTogether(pageH) {
    반환값의 pages는 예상 쪽수다. 실제 PDF 쪽수와 맞으면 계산대로 나뉜 것이다. */
 function paginate(opt) {
   const H = opt.pageH - opt.safety;
-  const HEADS = "h1,h2,h3,h4,h5,summary,.lane-head,.cycle-head,.block-head,.board-head,.chart-head,.detail-head,.df-head,.sec-head,.sc-head,.fig-h,.case-top,.eyebrow,.kicker,.pdf-tab-title";
+  const HEADS = "h1,h2,h3,h4,h5,.fold-t,summary,.lane-head,.cycle-head,.block-head,.board-head,.chart-head,.detail-head,.df-head,.sec-head,.sc-head,.fig-h,.case-top,.eyebrow,.kicker,.pdf-tab-title";
   const CAPTIONS = ".fig-s,figcaption,.fig-note,.src-line,.site-foot";
   const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY, h: r.height }; };
   const shown = (el) => {
@@ -495,6 +497,9 @@ async function prepare(page, file) {
       list.classList.add("pdf-hide");
     }
     document.querySelectorAll("details").forEach((d) => { d.open = true; });
+    /* 화면 틀(assets/ui.js)의 접기·핵심만 보기·합계 행만 보기를 모두 펴고, 홈의 사례 탭은 세 사례를 다 보인다 */
+    if (window.UI && window.UI.openAll) window.UI.openAll();
+    document.querySelectorAll(".cases3.js").forEach((b) => b.classList.remove("js"));
   });
   /* PDF 안의 링크가 내 컴퓨터 경로가 아니라 공개 사이트를 열도록 바꾼다 */
   await page.evaluate((base) => {

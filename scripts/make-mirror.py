@@ -17,9 +17,10 @@ EXCLUDE = {"mem-scenario.html", "ai-workflow.html"}   # 상장사 주가·적정
 PAGES = [p for p in MAP["pages"] if p["kind"] in KINDS and p["file"] not in EXCLUDE]
 INC = {p["file"] for p in PAGES}
 # 메뉴 묶음 = 직무 갈래(2026-12-09 재분류로 menus가 roles[].groups로 바뀜). 도구·아이디어·노트만 남긴다
-GROUPS = [(r["name"], [f for _, fs in r["groups"] for f in fs]) for r in MAP["roles"]]
-GROUPS = [(g, [f for f in fs if f in INC]) for g, fs in GROUPS]
-GROUPS = [(g, fs) for g, fs in GROUPS if fs]
+GROUPS = [(r["name"], [f for _, fs in r["groups"] for f in fs], r["id"]) for r in MAP["roles"]]
+GROUPS = [(g, [f for f in fs if f in INC], rid) for g, fs, rid in GROUPS]
+GROUPS = [(g, fs, rid) for g, fs, rid in GROUPS if fs]
+FIND = re.search(r'<a class="nav-find".*?</a>', open(os.path.join(ROOT, "tools", "index.html"), encoding="utf-8").read(), re.S).group(0)   # 찾기 단추는 원본과 같은 것
 BAN = re.compile(r"lgppeople|github\.io/portfolio|이력서|구직|이직|면접|경력 요약|제 경력")
 
 
@@ -30,11 +31,11 @@ def esc(t):
 def nav(cur):
     a = lambda href, t, on=False: '      <a href="%s"%s>%s</a>\n' % (href, ' aria-current="page"' if on else "", t)
     out = '    <nav class="site-nav grouped" aria-label="모음">\n' + a("../index.html", "모음")
-    for g, fs in GROUPS:
-        cls = "nav-g cur" if cur in fs else "nav-g"
+    for g, fs, rid in GROUPS:
+        cls = ("nav-g cur r-" if cur in fs else "nav-g r-") + rid
         links = "".join('<a href="%s"%s>%s</a>' % (f, ' aria-current="page"' if f == cur else "", esc(next(p["title"] for p in PAGES if p["file"] == f))) for f in fs)
         out += '      <details class="%s"><summary>%s</summary><div class="nav-m"><div><span class="nav-h">%s</span>%s</div></div></details>\n' % (cls, esc(g.split(" ")[0] if g != "분석·보고 노트" else "노트"), esc(g), links)
-    return out + "    </nav>\n"
+    return out + "      " + FIND.replace('href="index.html"', 'href="../index.html"') + "\n    </nav>\n"
 
 
 BRAND = '<a class="brand" href="%s"><span class="mono">FP</span><b>업무 도구·아이디어</b><span>재무기획 · 이기표</span></a>'
@@ -70,6 +71,7 @@ def transform(s, f):
     s = re.sub(r'\s*<link rel="canonical"[^>]*>', "", s)
     s = re.sub(r'<nav class="site-nav grouped" aria-label="사이트">\n.*?    </nav>\n', nav(f), s, flags=re.S)
     s = re.sub(r'<a class="brand" href="[^"]*">.*?</a>', BRAND % "../index.html", s, count=1, flags=re.S)
+    s = re.sub(r"<!-- build:line -->.*?<!-- /build:line -->\n?", "", s, flags=re.S)
     s = re.sub(r"\s*<!-- build:flow -->.*?<!-- /build:flow -->", "", s, flags=re.S)
     s = re.sub(r'<footer class="site-foot">.*?</footer>',
                '<footer class="site-foot">\n  <div class="wrap wide"><span>사내 공유용 모음 · 예시 숫자는 가상이며 회사 실적이 아닙니다</span><a href="../index.html">← 모음으로</a></div>\n</footer>', s, flags=re.S)
@@ -105,7 +107,8 @@ def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, "tools"))
-    need = {"assets/site.css", "assets/report.css", "assets/theme.js", "assets/art.js", "assets/favicon-64.png", "assets/apple-touch-icon.png"}
+    need = {"assets/site.css", "assets/report.css", "assets/theme.js", "assets/art.js", "assets/ui.js", "assets/hub.css", "assets/favicon-64.png", "assets/apple-touch-icon.png"}
+    need |= {"assets/thumb/%s.webp" % f[:-5] for f in INC if os.path.exists(os.path.join(ROOT, "assets", "thumb", f[:-5] + ".webp"))}
     problems = []
     for p in PAGES:
         f = p["file"]
@@ -135,6 +138,21 @@ def main():
     if os.path.exists(up):
         t = open(up, encoding="utf-8").read().replace("lk.appendChild(p); body.appendChild(lk);", "lk.appendChild(p); if (it.links.length) body.appendChild(lk);")
         open(up, "w", encoding="utf-8").write(t)
+    # 찾기 창: 넣은 페이지만 담은 목록을 따로 만들고, '안내'에는 모음만 남긴다
+    raw = open(os.path.join(ROOT, "assets", "site-index.js"), encoding="utf-8").read()
+    idx = json.loads(raw[raw.index("window.SITE_INDEX = ") + 20:].rstrip().rstrip(";"))
+    idx["pages"] = {f: v for f, v in idx["pages"].items() if f in INC}
+    for r in idx["roles"]:
+        r["groups"] = [[g, [f for f in fs if f in INC]] for g, fs in r["groups"]]
+        r["groups"] = [g for g in r["groups"] if g[1]]
+    idx["roles"] = [r for r in idx["roles"] if r["groups"]]
+    open(os.path.join(OUT, "assets", "site-index.js"), "w", encoding="utf-8").write("window.SITE_INDEX = " + json.dumps(idx, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    fp = os.path.join(OUT, "assets", "ui.js")
+    t = open(fp, encoding="utf-8").read()
+    t, n = re.subn(r'\[\["\.\./index\.html", "홈"\].*?\]\]', '[["../index.html", "모음"]]', t, count=1, flags=re.S)
+    if n != 1:
+        problems.append(("assets/ui.js", "찾기 창의 안내 목록을 바꾸지 못함"))
+    open(fp, "w", encoding="utf-8").write(t)
     # 스타일 주석의 경력 문구
     sp = os.path.join(OUT, "assets", "site.css")
     if os.path.exists(sp):
@@ -172,15 +190,16 @@ def write_index():
     head = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="재무기획·경영관리 실무 도구, 업무 개선 아이디어, 분석·보고 노트 모음">', head)
     head = head.replace("../assets/", "assets/")
     cards = []
-    for g, fs in GROUPS:
+    for g, fs, rid in GROUPS:
         items = []
         for f in fs:
             p = next(x for x in PAGES if x["file"] == f)
             m = re.search(r'<meta name="description" content="([^"]*)"', open(os.path.join(ROOT, "tools", f), encoding="utf-8").read())
             d = html.unescape(m.group(1)) if m else ""
             tags = "".join('<span class="ht">%s</span>' % esc(t) for t in p.get("kw", []))
-            items.append('        <a class="hcard" href="tools/%s"><span class="hk">%s</span><h3>%s</h3><p>%s</p><span class="hts">%s</span></a>' % (f, esc(p["kind"]), esc(p["title"]), esc(d), tags))
-        cards.append('    <h2 class="hub-h2" id="g%d">%s <small>%d</small></h2>\n    <div class="hub-grid">\n%s\n    </div>' % (len(cards), esc(g), len(fs), "\n".join(items)))
+            img = '<span class="hi"><img src="assets/thumb/%s.webp" alt="" width="420" height="264" loading="lazy" decoding="async"></span>' % f[:-5] if os.path.exists(os.path.join(ROOT, "assets", "thumb", f[:-5] + ".webp")) else ""
+            items.append('        <a class="hcard r-%s" href="tools/%s">%s<span class="hk"><i></i>%s</span><h3>%s</h3><p>%s</p><span class="hts">%s</span></a>' % (rid, f, img, esc(p["kind"]), esc(p["title"]), esc(d), tags))
+        cards.append('    <h2 class="hub-h2" id="g%d">%s <small>%d</small></h2>\n    <div class="hgrid">\n%s\n    </div>' % (len(cards), esc(g), len(fs), "\n".join(items)))
     body = '''<body>
 <header class="site-head">
   <div class="wrap wide">
@@ -191,7 +210,7 @@ def write_index():
 <main id="top">
   <div class="wrap wide">
     <div class="hub-head">
-      <h1>재무기획 업무 도구·아이디어 모음</h1>
+      <h1>재무기획 업무 <span class="nw">도구·아이디어</span> 모음</h1>
       <p>경영관리·투자 검토에 쓰는 계산 도구, 업무 개선 아이디어, 분석·보고 방법 노트를 모았습니다. 브라우저만 있으면 열리고(인터넷이 없으면 글꼴만 기본 글꼴로 바뀜), 입력값은 이 컴퓨터 밖으로 나가지 않습니다. 화면의 숫자는 모두 가상의 예시이며 회사 실적이 아닙니다.</p>
       <p class="hub-jump">%s</p>
     </div>
@@ -203,9 +222,9 @@ def write_index():
 </footer>
 </body>
 </html>
-''' % (BRAND % "index.html", " · ".join('<a href="#g%d">%s</a>' % (i, esc(g)) for i, (g, _) in enumerate(GROUPS)), "\n".join(cards),
+''' % (BRAND % "index.html", " · ".join('<a href="#g%d">%s</a>' % (i, esc(g)) for i, (g, _, _) in enumerate(GROUPS)), "\n".join(cards),
        sum(1 for p in PAGES if p["kind"] == "도구"), sum(1 for p in PAGES if p["kind"] == "아이디어"), sum(1 for p in PAGES if p["kind"] == "노트"))
-    style = "<style>\n  .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 10px 0 30px; }\n  .hub-h2 small { font-family: var(--f-num); font-size: 13px; color: var(--muted); font-weight: 500; }\n</style>\n"
+    style = "<style>\n  .nw { white-space: nowrap; } .hub-h2 { margin: 26px 0 20px; } .hub-h2 small { font-size: 15px; color: var(--muted); font-weight: 500; }\n</style>\n"
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(head + style + "</head>\n" + body)
 
 
