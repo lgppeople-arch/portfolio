@@ -150,6 +150,15 @@ const pct = (v) => Math.round(v * 100);
   add("홈 숫자", "경력 요약 PDF 파일이 있다", has("assets/docs/lee-gipyo-profile.pdf"), "");
 })();
 
+/* 검산 개수를 적은 곳(AI 활용 사례 페이지, CLAUDE.md)이 실제 개수와 같은가. 사이트 검사 수는 이 항목까지 센다 */
+(function () {
+  const r = require("child_process").spawnSync("node", [path.join(root, "assets", "checks.js")], { encoding: "utf8" });
+  const m = (r.stdout || "").match(/(\d+) \/ (\d+) 통과/), nc = m ? +m[2] : -1, ns = out.length + 1;
+  const ai = src["tools/ai-workflow.html"] || "", md = read("CLAUDE.md");
+  const kpi = (label) => { const i = ai.indexOf('<div class="label">' + label + "</div>"); const v = ai.slice(i).match(/<div class="v num">(\d+)<\/div>/); return i >= 0 && v ? +v[1] : -2; };
+  add("홈 숫자", "검산 개수 문구(AI 활용 사례 KPI·CLAUDE.md) = 실제 계산 검산·사이트 검사 수", kpi("계산 엔진 검산") === nc && kpi("사이트 구성 검사") === ns && md.indexOf("(현재 " + nc + "개)") >= 0 && md.indexOf("(현재 " + ns + "개,") >= 0, "계산 " + nc + " · 사이트 " + ns);
+})();
+
 out.forEach((r) => console.log((r.ok ? "PASS" : "FAIL") + "  [" + r.group + "] " + r.name + (r.detail ? "  — " + r.detail : "")));
 const bad = out.filter((r) => !r.ok).length;
 console.log("\n" + (out.length - bad) + " / " + out.length + " 통과");
