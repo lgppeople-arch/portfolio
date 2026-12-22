@@ -112,9 +112,9 @@
   drawMap(); drawPlan(); drawBolt();
   F.onRedraw(() => { drawMap(); drawPlan(); });
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "상장사" }, { x: 0.90, y: 0.22, label: "가격" }, { x: 0.90, y: 0.50, label: "현금" }, { x: 0.90, y: 0.78, label: "지분" }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "EV/EBIT" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "FCF" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 12, label: "지배권" }] });
+    const hd = D.meta;
+    Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "상장사에서 후보까지", unit: "남은 회사 수", suffix: "곳", max: hd.universe,
+      data: [{ l: "금융업 뺀 상장사", v: hd.universe }, { l: "현금흐름·지분 확인", v: hd.deep }, { l: "거름망 모두 통과", v: hd.nA }, { l: "점수 상위 후보", v: A.length, hi: 1 }] });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();

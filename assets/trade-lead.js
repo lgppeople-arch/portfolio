@@ -115,9 +115,9 @@
   $("sh").value = -A.peak.lag;
   all(); F.onRedraw(all);
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "메모리" }, { x: 0.90, y: 0.22, label: "장비" }, { x: 0.90, y: 0.50, label: "중국" }, { x: 0.90, y: 0.78, label: "한국" }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "시차" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "수요" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 12, label: "투자" }] });
+    const h0 = 14, hy = (m) => M.map((q, i) => [i - h0, q.slice(0, 4)]).filter((t) => t[0] >= 0 && M[t[0] + h0].endsWith("01") && (+t[1]) % 2 === 1);
+    Report.heroFig(document.querySelector(".rpt-hero"), { type: "lines", title: "한국의 장비 수입과 메모리 수출", unit: "1년 전 대비 %, 3개월 평균", zero: 1, max: 200, ticks: hy(),
+      series: [{ n: "장비 수입", v: A.eq.slice(h0), hi: 1 }, { n: "메모리 수출", v: A.mem.slice(h0) }] });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();

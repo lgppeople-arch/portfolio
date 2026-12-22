@@ -212,9 +212,9 @@
   function all() { drawTr(); drawCyc(); drawGeo(); drawKr(); drawCo(); }
   all(); F.onRedraw(all);
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "호황" }, { x: 0.90, y: 0.22, label: "노광" }, { x: 0.90, y: 0.50, label: "증착·식각" }, { x: 0.90, y: 0.78, label: "검사" }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "독점" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "서비스" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 12, label: "이익률" }] });
+    const hk = window.EquipKr ? E.krAnalyze(window.EquipKr) : [], hm = E.median(hk.map((k) => k.opm));
+    Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "최근 회계연도 영업이익률", unit: "해외 5곳과 국내 장비사", dec: 1, suffix: "%",
+      data: A.map((a) => ({ l: a.name, s: a.fy + " 회계연도", v: a.last.opm, hi: a === hiOpm })).sort((x, y) => y.v - x.v).concat(hk.length ? [{ l: "국내 " + hk.length + "곳 중앙값", s: "2025년", v: hm }] : []) });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();

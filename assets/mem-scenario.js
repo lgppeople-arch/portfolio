@@ -250,9 +250,9 @@
   update(); takeaways(); drawFlows(); drawCmp(); drawExp();
   F.onRedraw(() => { drawSupply(); drawTor(); drawMC(); drawFlows(); });
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "웨이퍼" }, { x: 0.90, y: 0.22, label: "HBM" }, { x: 0.90, y: 0.50, label: "범용 D램" }, { x: 0.90, y: 0.78, label: "낸드" }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "×3" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "잔여" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 10, label: "" }] });
+    const hs = (id) => { const p = M.PRESETS.find((x) => x.id === id); return [100].concat(M.industry(p.lv).map((y) => y.price.conv * 100)); };
+    Report.heroFig(document.querySelector(".rpt-hero"), { type: "lines", title: "시나리오별 범용 D램 가격", unit: "2026년 4분기 = 100, 모형 계산", min: 0, ends: 1, ticks: [[0, "4Q26"]].concat(M.YEARS.map((y, i) => [i + 1, y + "년"])),
+      series: [{ n: "AI 슈퍼사이클 연장", v: hs("bull") }, { n: "중심", v: hs("central"), hi: 1 }, { n: "AI 투자 급랭", v: hs("bust") }] });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();

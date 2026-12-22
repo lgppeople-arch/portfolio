@@ -114,8 +114,6 @@
 
 <main>
   <section class="rpt-hero" aria-label="표지">
-    <canvas id="hero-art" aria-hidden="true"></canvas>
-    <div class="shade" aria-hidden="true"></div>
     <div class="wrap wide">
       <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 반도체 기업 지도</div>
       <div class="rpt-tag">Industry map · 반도체 기업</div>
@@ -494,14 +492,10 @@ Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensu
 <script>
 (function () {
   "use strict";
-  Report.flows(document.getElementById("hero-art"), {
-    area: { span: 0.44, max: 600, min: 1000, within: ".rpt-hero .wrap" },
-    nodes: [{ x: 0.10, y: 0.30, label: "설계", ly: -30 }, { x: 0.50, y: 0.14, label: "제조", ly: -26 }, { x: 0.92, y: 0.38, label: "장비·소재", ly: -30 }, { x: 0.72, y: 0.84, label: "후공정" }, { x: 0.22, y: 0.80, label: "수요" }],
-    links: [
-      { from: 0, to: 1, bend: -0.14, c: 0, n: 22 }, { from: 2, to: 1, bend: 0.14, c: 1, n: 22 }, { from: 1, to: 3, bend: -0.14, c: 2, n: 22 },
-      { from: 3, to: 4, bend: -0.14, c: 0, n: 22 }, { from: 4, to: 0, bend: -0.14, c: 1, n: 22 }
-    ]
-  });
+  /* 표지: 국내 상장사의 2025년 영업이익률 양 끝과 가운데 */
+  const K = window.SEMI_KR.cos.map((c) => ({ n: c.name, s: c.seg, v: c.op25 / c.rev25 * 100 })).sort((a, b) => b.v - a.v), kn = K.length, km = K[(kn - 1) / 2 | 0];
+  Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "국내 " + kn + "곳의 2025년 영업이익률", unit: "%, 위 네 곳 · 가운데 · 아래 세 곳", dec: 1, suffix: "%",
+    data: K.slice(0, 4).concat([km]).concat(K.slice(kn - 3)).map((k, i) => ({ l: k.n, s: i === 4 ? "가운데 순위" : k.s, v: k.v, hi: i === 0 })) });
   Report.toc("#toc", ".rpt-body > section");
   Report.reveal("[data-rv]");
 })();

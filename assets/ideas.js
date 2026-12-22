@@ -152,9 +152,6 @@
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#idea-"]'); if (a) { const t = document.querySelector(a.getAttribute("href")); if (t) t.open = true; } });
   if (window.Report) {
     const L = { vibe: ["문제", "코드", "검증", "도구"], stats: ["데이터", "모형", "검증", "판단"], bold: ["기회", "규칙", "통제", "실행"] }[cat] || ["문제", "아이디어", "통제", "실행"];
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: L[0] }, { x: 0.90, y: 0.22, label: L[1] }, { x: 0.90, y: 0.50, label: L[2] }, { x: 0.90, y: 0.78, label: L[3] }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "AI" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "숫자" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 12, label: "사람" }] });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();

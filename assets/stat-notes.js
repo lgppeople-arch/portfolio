@@ -505,11 +505,6 @@
   F.onRedraw(all);
 
   if (window.Report) {
-    Report.flows($("hero-art"), {
-      area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "데이터" }, { x: 0.90, y: 0.10, label: "요약" }, { x: 0.90, y: 0.30, label: "비교" }, { x: 0.90, y: 0.50, label: "관계" }, { x: 0.90, y: 0.70, label: "예측" }, { x: 0.90, y: 0.90, label: "위험" }],
-      links: [{ from: 0, to: 1, bend: -0.12, c: 0, n: 12, label: "분포" }, { from: 0, to: 2, bend: -0.06, c: 1, n: 12, label: "검정" }, { from: 0, to: 3, bend: 0, c: 2, n: 12, label: "회귀" }, { from: 0, to: 4, bend: 0.06, c: 0, n: 12, label: "평활" }, { from: 0, to: 5, bend: 0.12, c: 1, n: 12, label: "시뮬레이션" }]
-    });
     Report.toc("#toc", ".rpt-body > section");
     Report.reveal("[data-rv]");
   }

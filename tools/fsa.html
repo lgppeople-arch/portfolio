@@ -102,8 +102,6 @@
 
 <main>
   <section class="rpt-hero" aria-label="표지">
-    <canvas id="hero-art" aria-hidden="true"></canvas>
-    <div class="shade" aria-hidden="true"></div>
     <div class="wrap wide">
       <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 재무제표 분석 프레임워크</div>
       <div class="rpt-tag">Analysis framework · 01</div>
@@ -462,18 +460,10 @@ print(np.prod(f2026).round(4), np.prod(f2030).round(4))          # ROE 0.1672 �
   buildDrivers();
   render();
   F.onRedraw(render);
-  /* 바깥 호에만 이름을 붙이고, 안쪽 호(유형자산 → 감가상각, 운전자본 변동)는 입자 흐름으로만 보여 준다 */
-  Report.flows($("hero-art"), {
-    area: { span: 0.42, max: 560, min: 1000, within: ".rpt-hero .wrap" },
-    nodes: [{ x: 0.14, y: 0.30, label: "손익계산서", ly: -30 }, { x: 0.46, y: 0.80, label: "현금흐름표" }, { x: 0.84, y: 0.34, label: "재무상태표", ly: -30 }],
-    links: [
-      { from: 0, to: 2, bend: -0.22, c: 0, label: "순이익 → 이익잉여금", n: 30 },
-      { from: 2, to: 0, bend: -0.20, c: 1, n: 16 },
-      { from: 0, to: 1, bend: 0.30, c: 2, label: "순이익 + 감가상각", dx: -66, dy: 4, n: 26 },
-      { from: 1, to: 2, bend: 0.28, c: 0, label: "현금 증감 → 기말 현금", dx: 78, dy: 4, n: 26 },
-      { from: 2, to: 1, bend: 0.22, c: 1, n: 16 }
-    ]
-  });
+  /* 표지: 가상 제조사 첫해의 순이익이 현금으로 바뀌는 과정(기본 입력값) */
+  const h0 = E.run(E.DEFAULTS).years[0], hc = h0.cf, hw = hc.dAR + hc.dINV + hc.dAP;
+  Report.heroFig(document.querySelector(".rpt-hero"), { type: "bars", title: "순이익이 현금이 되기까지, " + h0.year + "년", unit: "억원, 가상 제조사", sign: 1,
+    data: [{ l: "순이익", v: hc.ni }, { l: "감가상각", v: hc.dep, from: hc.ni }, { l: "운전자본", v: hw, from: hc.ni + hc.dep }, { l: "영업현금흐름", v: hc.cfo, hi: 1 }, { l: "설비투자", v: hc.capex, from: hc.cfo }, { l: "남은 현금", v: hc.cfo + hc.capex }] });
   Report.toc("#toc", ".rpt-body > section");
   Report.reveal("[data-rv]");
 })();

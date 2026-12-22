@@ -119,8 +119,6 @@
 
 <main>
   <section class="rpt-hero" aria-label="표지">
-    <canvas id="hero-art" aria-hidden="true"></canvas>
-    <div class="shade" aria-hidden="true"></div>
     <div class="wrap wide">
       <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 공개 M&amp;A 사례</div>
       <div class="rpt-tag">Deal case · 06</div>
@@ -472,16 +470,10 @@ for name, (b0, m, new, dlv, b1) in L.items():
   render();
   F.onRedraw(render);
 
-  Report.flows($("hero-art"), {
-    area: { span: 0.40, max: 560, min: 1000, within: ".rpt-hero .wrap" },
-    nodes: [{ x: 0.10, y: 0.20, label: "HD현대미포" }, { x: 0.10, y: 0.80, label: "HD한국조선해양" }, { x: 0.50, y: 0.50, label: "HD현대중공업" },
-            { x: 0.92, y: 0.16, label: "자본 +" + F.num(J(eqTotal), 2) + "조" }, { x: 0.92, y: 0.50, label: "수주잔고 +" + F.num(J(X.backlogAdded), 1) + "조" }, { x: 0.92, y: 0.84, label: "지분율 " + F.num(O.after / sh1 * 100, 1) + "%" }],
-    links: [
-      { from: 0, to: 2, bend: -0.10, c: 0, label: "순자산 " + F.num(J(A.net), 2) + "조", n: 34 },
-      { from: 1, to: 2, bend: 0.10, c: 1, label: "신주 " + F.num(O.added / 1e4, 0) + "만 주", dy: 18, n: 16 },
-      { from: 2, to: 3, bend: -0.06, c: 2, n: 24 }, { from: 2, to: 4, bend: 0, c: 0, n: 40 }, { from: 2, to: 5, bend: 0.06, c: 1, n: 14 }
-    ]
-  });
+  /* 표지: 신주 값과 받은 순자산의 차이는 영업권이 아니라 자본에서 사라진다 */
+  const hv = shareValue / 1e12, hn = J(A.net);
+  Report.heroFig(document.querySelector(".rpt-hero"), { type: "bars", title: "5조원의 차이는 영업권이 되지 않았다", unit: "조원", dec: 2,
+    data: [{ l: "새로 준 주식의 값", v: hv }, { l: "받은 순자산(장부)", v: hn }, { l: "자본으로만 처리한 차이", v: hv - hn, from: hn, hi: 1 }] });
   Report.toc("#toc", ".rpt-body > section");
   Report.reveal("[data-rv]");
 })();

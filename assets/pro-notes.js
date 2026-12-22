@@ -169,9 +169,6 @@
   [["vd-r", drawVD], ["vd-g", drawVD], ["rd-e", drawRD], ["rd-m", drawRD], ["fd-r", drawFD], ["fd-c", drawFD], ["bs-i", drawBS], ["bs-rr", drawBS], ["ex-n", drawEX], ["ba-pp", drawBA], ["ba-qq", drawBA], ["tr-p", drawTR]].forEach((q) => $(q[0]).addEventListener("input", q[1]));
   F.onRedraw(all);
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "가격" }, { x: 0.90, y: 0.14, label: "성장" }, { x: 0.90, y: 0.38, label: "수익률" }, { x: 0.90, y: 0.62, label: "기간" }, { x: 0.90, y: 0.86, label: "위험" }],
-      links: [{ from: 0, to: 1, bend: -0.10, c: 0, n: 14, label: "기대" }, { from: 0, to: 2, bend: -0.04, c: 1, n: 14, label: "ROIC" }, { from: 0, to: 3, bend: 0.04, c: 2, n: 14, label: "페이드" }, { from: 0, to: 4, bend: 0.10, c: 0, n: 14, label: "WACC" }] });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();

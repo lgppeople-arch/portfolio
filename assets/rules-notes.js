@@ -88,9 +88,6 @@
   ["tx-i", "tx-a", "tx-c", "tx-r", "tx-kind", "tx-size"].forEach((id) => { $(id).addEventListener("input", drawTax); $(id).addEventListener("change", drawTax); });
   F.onRedraw(all);
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "계획" }, { x: 0.90, y: 0.18, label: "세금" }, { x: 0.90, y: 0.50, label: "통제" }, { x: 0.90, y: 0.82, label: "공시" }],
-      links: [{ from: 0, to: 1, bend: -0.08, c: 0, n: 14, label: "공제" }, { from: 0, to: 2, bend: 0, c: 1, n: 14, label: "내부회계" }, { from: 0, to: 3, bend: 0.08, c: 2, n: 14, label: "ESG" }] });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();

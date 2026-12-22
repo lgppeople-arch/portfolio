@@ -94,9 +94,9 @@
   function all() { drawSc(); drawPart(); }
   all(); F.onRedraw(all);
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "장비" }, { x: 0.90, y: 0.22, label: "기술" }, { x: 0.90, y: 0.50, label: "부품" }, { x: 0.90, y: 0.78, label: "업체" }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "공정" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "소모" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 12, label: "경쟁" }] });
+    const hp = E.partDemand().slice().sort((a, b) => b.any - a.any || b.main - a.main).slice(0, 7);
+    Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "부품별로 쓰이는 장비 종류의 수", unit: "장비 " + S.length + "종 중", max: S.length, suffix: "종",
+      data: hp.map((p, i) => ({ l: p.name, v: p.any, hi: i === 0 })) });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();
