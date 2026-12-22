@@ -998,6 +998,10 @@
       add(G, "출발점 보정(v2.5): 성과급 뒤 4Q26 영업이익이 컨센서스와 1조 안(하이닉스 102.6·삼성 DS 132.9조), 매출은 추정 범위 안. 중심 2027 영업이익은 컨센서스 중앙값의 0.8~1.3배(맞추지 않고 차이를 화면에 표시)",
         Math.abs(qa.op - M.CONS.q4.skh.op) < 1 && Math.abs(qb.op - M.CONS.q4.sec.op) < 1 && qa.rev >= M.CONS.q4.skh.rev[0] && qa.rev <= M.CONS.q4.skh.rev[1] && cra > 0.8 && cra < 1.3 && crb > 0.8 && crb < 1.3,
         "4Q " + qa.op.toFixed(1) + " · " + qb.op.toFixed(1) + "조, 2027 " + a.toFixed(0) + " · " + b.toFixed(0) + "조(" + cra.toFixed(2) + "·" + crb.toFixed(2) + "배)");
+      const mk = M.CONS.mkt.y27.map((t) => ({ tam: t[1], r: M.marketCheck(C, t[1]) }));
+      add(G, "2027 시장 규모 대조: 가격 배수를 넣어 다시 계산한 두 회사 매출 합 = 3Q26 점유율 × 업계 전망(1e-6), 중심이 전제한 점유율은 3Q26보다 높고 두 기관 전망의 배수 차이는 0.05 안",
+        mk.every((k) => near((k.r.fit.skh.years[0].rev + k.r.fit.sec.years[0].rev) / 1.335 / k.tam, k.r.share0, 1e-6) && k.r.share > k.r.share0 && k.r.mult < 1) && Math.abs(mk[0].r.mult - mk[1].r.mult) < 0.05,
+        "점유율 " + (mk[0].r.share0 * 100).toFixed(0) + "% → " + (mk[0].r.share * 100).toFixed(0) + "%, 가격 ×" + mk[0].r.mult.toFixed(2));
       const fa = off.slice(), fb = off.slice(); fa[M.IDX.fx] = 0; fb[M.IDX.fx] = 2;
       const ra = M.evaluate("skh", fa).years, rb = M.evaluate("skh", fb).years;
       add(G, "환율 단계를 바꾸면 메모리 매출이 환율 비율만큼 바뀐다(1,450 ÷ 1,335)", ra.every((y, t) => near(y.rev / rb[t].rev, 1450 / 1335, 1e-12)), (1450 / 1335).toFixed(4));
