@@ -4,6 +4,7 @@
    2. 기본 정보: 제목, 설명, 언어, 링크 미리보기 이미지 파일
    3. 링크: 사이트 안 링크와 #위치가 실제로 있는지
    4. 목록 일치: 사이트 지도 = tools/ = 미리보기 이미지 = PDF 내보내기 목록, 빌드 결과가 최신인지
+   4-1. 화면의 SQL = 계산 엔진(scripts/check-sql.py)
    5. 홈에 적은 숫자 = 계산 엔진 결과, 홈·요약 PDF에 적은 개수 = 실제 개수 */
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process");
 const root = path.resolve(__dirname, "..");
@@ -85,6 +86,8 @@ add("목록 일치", "메뉴·모음·읽는 경로·하단 연결이 사이트 
 const mapFiles = MAP.pages.map((x) => x.file), inPath = [].concat.apply([], MAP.paths.map((x) => x.steps.map((s) => s[0])));
 const noPath = MAP.pages.filter((x) => x.kind !== "참고" && !inPath.includes(x.file)).map((x) => x.file);
 add("목록 일치", "도구·리포트·노트·아이디어는 모두 읽는 경로 하나에 들어 있다", noPath.length === 0 && new Set(inPath).size === inPath.length, noPath.join(", "));
+const sq = spawnSync("python3", [path.join(__dirname, "check-sql.py")], { encoding: "utf8" });
+add("목록 일치", "화면에 보여 주는 SQL을 DuckDB(없으면 SQLite)로 돌린 결과 = 계산 엔진(check-sql.py)", sq.status === 0, ((sq.stdout || "").trim().split("\n").pop() || sq.stderr || "").slice(0, 120));
 const og = read("scripts/make-og.js"), pdf = read("scripts/export-pdf.js");
 const noOgList = pages.filter((p) => p !== "404.html" && og.indexOf('["' + p + '"') < 0);
 add("목록 일치", "미리보기 이미지 생성 목록에 모든 페이지가 있다", noOgList.length === 0, noOgList.join(", "));
@@ -145,6 +148,15 @@ const pct = (v) => Math.round(v * 100);
   const back = insIds.filter((id) => !pages.some((p) => p !== "tools/sources.html" && src[p].indexOf("sources.html#" + id) >= 0));
   add("홈 숫자", "인사이트 카드마다 그것을 반영한 페이지가 거꾸로 링크한다", back.length === 0, back.join(", "));
   add("홈 숫자", "경력 요약 PDF 파일이 있다", has("assets/docs/lee-gipyo-profile.pdf"), "");
+})();
+
+/* 검산 개수를 적은 곳(AI 활용 사례 페이지, CLAUDE.md)이 실제 개수와 같은가. 사이트 검사 수는 이 항목까지 센다 */
+(function () {
+  const r = require("child_process").spawnSync("node", [path.join(root, "assets", "checks.js")], { encoding: "utf8" });
+  const m = (r.stdout || "").match(/(\d+) \/ (\d+) 통과/), nc = m ? +m[2] : -1, ns = out.length + 1;
+  const ai = src["tools/ai-workflow.html"] || "", md = read("CLAUDE.md");
+  const kpi = (label) => { const i = ai.indexOf('<div class="label">' + label + "</div>"); const v = ai.slice(i).match(/<div class="v num">(\d+)<\/div>/); return i >= 0 && v ? +v[1] : -2; };
+  add("홈 숫자", "검산 개수 문구(AI 활용 사례 KPI·CLAUDE.md) = 실제 계산 검산·사이트 검사 수", kpi("계산 엔진 검산") === nc && kpi("사이트 구성 검사") === ns && md.indexOf("(현재 " + nc + "개)") >= 0 && md.indexOf("(현재 " + ns + "개,") >= 0, "계산 " + nc + " · 사이트 " + ns);
 })();
 
 out.forEach((r) => console.log((r.ok ? "PASS" : "FAIL") + "  [" + r.group + "] " + r.name + (r.detail ? "  — " + r.detail : "")));
