@@ -56,7 +56,9 @@
     CoClose: require("./engines/coclose.js"),
     Forecast: require("./engines/forecast.js"),
     Cashflow: require("./engines/cashflow.js"),
-    Ledger: require("./engines/ledger.js")
+    Ledger: require("./engines/ledger.js"),
+    CnEquip: require("./engines/cnequip.js"),
+    CnEquipData: require("./data/cnequip.js")
   } : null;
   const api = factory();
   if (node) {
@@ -1340,6 +1342,26 @@
       const csv = "\ufeff회사코드,전기일,계정,debit,credit,거래처\nX,2025-01-03,10300,\"1,000\",0,\"a, b\"\nX,2025/01/03,33100,0,1000,\n";
       const rj = Ledger.readJournal(csv), miss = Ledger.readJournal("법인,일자,차변,대변\nX,2025-01-01,1,0\n");
       add(G, "전표 읽기: BOM·별칭 머리글·따옴표 속 쉼표·천 단위 쉼표를 읽고, 필수 열(계정코드)이 없으면 알린다", rj.errors.length === 0 && rj.lines.length === 2 && rj.lines[0].dr === 1000 && rj.lines[0].partner === "a, b" && miss.errors.length === 1 && /계정코드/.test(miss.errors[0]), rj.lines.length + "행");
+    }
+
+    /* ---------- 나우라·커마텍 공시 분석 ---------- */
+    if (env.CnEquip && env.CnEquipData) {
+      const C = env.CnEquip, D = env.CnEquipData, G = "나우라·커마텍 공시", I = D.is, co = ["naura", "kema"], N9 = ["9M25", "9M26"], p = (x, d) => (x * 100).toFixed(d == null ? 1 : d) + "%";
+      add(G, "매출에서 비용을 차례로 빼면 공시한 지배주주 순이익(두 회사, 2025·2026년 1~9월)", co.every((c) => N9.every((k) => Math.abs(C.pretax(I[c][k]) - I[c][k].it - I[c][k].nmi - I[c][k].nip) < 2e-5)));
+      add(G, "단일 분기의 합 = 누적 공시(매출·매출원가·순이익)", co.every((c) => { const q = C.quarters(I[c]), s = (ks, f) => ks.reduce((a, k) => a + q[k][f], 0); return ["rev", "cogs", "nip"].every((f) => near(s(C.Q.slice(0, 4), f), I[c]["2025"][f], 1e-9) && near(s(C.Q.slice(4), f), I[c]["9M26"][f], 1e-9)); }));
+      add(G, "순이익 다리: 일곱 항목의 합 = 순이익 변화, 한국식 영업이익은 두 회사 모두 감소", co.every((c) => { const b = C.bridge(I[c]["9M25"], I[c]["9M26"]); return Math.abs(b.sum - (b.to - b.from)) < 4e-5 && C.core(I[c]["9M26"]) < C.core(I[c]["9M25"]); }), "나우라 " + p(C.core(I.naura["9M26"]) / C.core(I.naura["9M25"]) - 1) + " · 커마텍 " + p(C.core(I.kema["9M26"]) / C.core(I.kema["9M25"]) - 1));
+      add(G, "나우라 1~9월 매출총이익률 = 회사가 적은 41.41%·39.44%", Math.abs(C.gm(I.naura["9M25"]) - 0.4141) < 5e-5 && Math.abs(C.gm(I.naura["9M26"]) - 0.3944) < 6e-5);
+      const ra = C.rdAdjust(D), pub = { "2021": 0.6231, "2022": 0.5547, "2023": 0.5139, "2024": 0.4248, "2025": 0.3450 };
+      add(G, "연구비 자산화 비율 = 사업보고서 표(2021~2025), 자산화 = 상각이면 다시 계산한 순이익 = 공시", ra.every((r) => Math.abs(r.rate - pub[r.y]) < 2e-4) && near(C.rdAdjust({ rd: { x: { total: 5, cap: 2, amort: 2, ni: 7 } } })[0].adj, 7, 1e-12), "2025년 " + ra[4].adj.toFixed(1) + "억 위안");
+      add(G, "상각 비율: 자산화가 늘지 않으면 1, 빨리 늘수록 작아짐, 40년 모의 계산과 일치", C.amortRatio(0, 10, 3) === 1 && C.amortRatio(0.1, 10, 3) > C.amortRatio(0.2, 10, 3) && (() => { const g = 0.12, c = (t) => Math.pow(1 + g, t); let a = 0; for (let k = 1; k <= 10; k++) a += c(40 - 3 - k + 1 - 1) / 10; return near(a / c(40), C.amortRatio(g, 10, 3), 1e-9); })());
+      const H = D.heater, S = D.semi9m25, M = C.heaterMargin(S);
+      add(G, "히터·구조부품 매출 ÷ 수량 = 원문 단가(히터 25.47·45.23·35.83만 위안)", [["2023", 25.47, 0.14], ["2024", 45.23, 0.14], ["9M25", 35.83, 0.16]].every((r) => Math.abs(C.price(H[r[0]]) - r[1]) < 0.0051 && Math.abs(C.price(D.struct[r[0]]) - r[2]) < 0.0051));
+      add(G, "숨은 히터 이익률을 되넣으면 반도체용 전체 60.24%", near(M.w * M.g + (1 - M.w) * S.gmEx, S.gm, 1e-12), "히터·정전척 " + p(M.g));
+      const f = C.project(D), P = D.proj.pub;
+      add(G, "증설 사업: 3~6년째 순이익이 회사 표와 1만 위안 안에서 일치, 내부수익률 차이 1%p 안", P.nis.every((v, i) => Math.abs(f.yrs[i + 2].ni - v) < 1) && Math.abs(f.irr - P.irr) < 0.01 && Math.abs(f.cf.reduce((s, c, i) => s + c / Math.pow(1 + f.irr, i + 1), 0)) < 1e-4, "회사 " + p(P.irr) + " · 계산 " + p(f.irr));
+      const e = C.solveEsc(D, D.kaixin.wacc);
+      add(G, "역산한 정전척 판매량을 되넣으면 수익률 12.59%, 덜 팔거나 싸게 팔면 수익률이 내려감", near(C.project(D, { esc: e }).irr, D.kaixin.wacc, 1e-6) && C.project(D, { esc: 0.5 }).irr < f.irr && C.project(D, { ph: 0.9, pe: 0.9 }).irr < f.irr, "해마다 " + Math.round(e * 250) * 10 + "개");
+      add(G, "카이신 몫: 비지배 27% + 지배 73% = 자회사 손익 전체", (() => { const k = C.kaixin(D); return near(k.b.all * 0.27, I.kema["9M26"].nmi, 1e-12) && near(k.b.parent + I.kema["9M26"].nmi, k.b.all, 1e-12); })(), "순이익 감소분의 " + p(C.kaixin(D).share, 0));
     }
 
     return out;

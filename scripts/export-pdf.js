@@ -24,6 +24,7 @@ const PAGES = [
   ["tools/semi-cos.html", "07b_반도체_기업_지도", "반도체 기업 지도"],
   ["tools/equip-map.html", "07a_반도체_장비_부품_지도", "반도체 장비·부품 지도"],
   ["tools/equip-cos.html", "07c_장비사_심층_분석", "장비사 심층 분석: 해외 5곳·국내 9곳"],
+  ["tools/naura-kematek.html", "07d_나우라_커마텍_공시_분석", "나우라·커마텍 공시 분석"],
   ["tools/mna-screen.html", "07d_경영권_거래_후보_스크리닝", "경영권 거래 후보 스크리닝"],
   ["tools/trade-lead.html", "08_장비_수출입으로_읽는_반도체_투자_사이클", "장비 수출입으로 읽는 반도체 투자 사이클"],
   ["tools/capex-panel.html", "08a_투자를_늘린_제조업체는_3년_뒤_더_벌까", "투자를 늘린 제조업체는 3년 뒤 더 벌까"],
