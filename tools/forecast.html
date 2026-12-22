@@ -6,11 +6,11 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>손익추정·롤링 포캐스트와 예실 차이 분해 · 이기표</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="달러 단가·환율·물량 드라이버로 월 손익을 추정해 연간 전망(실적 + 추정)과 12개월 롤링 포캐스트를 만들고, 계획 대비 영업이익 차이를 물량·믹스·단가·재료비·가공비·환율·고정비로 나누며, 지난 추정이 얼마나 맞았는지 시차별로 재는 도구. 단계마다 같은 결과를 내는 SQL 포함">
+<meta name="description" content="달러 단가·환율·물량 드라이버로 월 손익을 추정해 연간 전망(실적 + 추정)과 12개월 롤링 포캐스트를 만들고, 계획 대비 영업이익 차이를 물량·믹스·단가·재료비·가공비·환율·고정비로 나누며, 지난 추정이 얼마나 맞았는지와 연간 전망에 쓴 방식이 믿을 만한지 시차별로 재는 도구. 단계마다 같은 결과를 내는 SQL 포함">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="이기표 재무기획 포트폴리오">
 <meta property="og:title" content="손익추정·롤링 포캐스트와 예실 차이 분해 · 이기표">
-<meta property="og:description" content="달러 단가·환율·물량 드라이버로 월 손익을 추정해 연간 전망(실적 + 추정)과 12개월 롤링 포캐스트를 만들고, 계획 대비 영업이익 차이를 물량·믹스·단가·재료비·가공비·환율·고정비로 나누며, 지난 추정이 얼마나 맞았는지 시차별로 재는 도구. 단계마다 같은 결과를 내는 SQL 포함">
+<meta property="og:description" content="달러 단가·환율·물량 드라이버로 월 손익을 추정해 연간 전망(실적 + 추정)과 12개월 롤링 포캐스트를 만들고, 계획 대비 영업이익 차이를 물량·믹스·단가·재료비·가공비·환율·고정비로 나누며, 지난 추정이 얼마나 맞았는지와 연간 전망에 쓴 방식이 믿을 만한지 시차별로 재는 도구. 단계마다 같은 결과를 내는 SQL 포함">
 <meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/forecast.html">
 <meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/forecast.png">
 <meta property="og:image:width" content="1200">
@@ -104,7 +104,7 @@
   </div>
 
   <div class="wrap wide tool-body">
-    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Profit forecast and rolling forecast.</b> After the September close, October–December are forecast from drivers (volume, USD price, FX) to give the full-year outlook, then rolled twelve months ahead. Year-to-date operating profit is 754 above plan, but FX explains 818, so the business is 63 below plan excluding FX; a volume gain of 777 is offset by a mix loss of 531. A test of past forecasts shows one-month-ahead forecasts beat a naive forecast, while three-month-ahead forecasts run 6.4% too high (t = 6.34). SQL for each step.</aside>
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Profit forecast and rolling forecast.</b> After the September close, October–December are forecast from drivers (volume, USD price, FX) to give the full-year outlook, then rolled twelve months ahead. Year-to-date operating profit is 754 above plan, but FX explains 818, so the business is 63 below plan excluding FX; a volume gain of 777 is offset by a mix loss of 531. A test of past forecasts shows one-month-ahead forecasts beat a naive forecast, while three-month-ahead forecasts run 6.4% too high (t = 6.34). The driver method used for the full-year outlook, replayed at the same dates, stays within about 1% of zero bias. SQL for each step.</aside>
     <span class="sample"><span>예시: 가상의 반도체 부품 회사 · 모든 수치는 가상 · 판매가와 재료비는 달러, 가공비·고정비는 원화</span></span>
 
     <section class="costep" id="s-1" aria-labelledby="s-1-h">
@@ -240,7 +240,7 @@ for h, e in err.items():
 <!-- /build:flow -->
 
 <footer class="site-foot">
-  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.09</span><span>예시 수치는 모두 가상입니다. SQL은 <code>scripts/check-sql.py</code>가 DuckDB·SQLite로, 계산은 <a href="checks.html">검산 페이지</a>가 확인합니다.</span><a href="../index.html">← 홈으로</a></div>
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.22</span><span>예시 수치는 모두 가상입니다. SQL은 <code>scripts/check-sql.py</code>가 DuckDB·SQLite로, 계산은 <a href="checks.html">검산 페이지</a>가 확인합니다.</span><a href="../index.html">← 홈으로</a></div>
 </footer>
 
 <script src="../assets/fin.js"></script>
