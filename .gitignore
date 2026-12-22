@@ -7,3 +7,4 @@ examples/dart/cache/
 __pycache__/
 examples/mna/cache/
 dist/
+examples/group/out/
