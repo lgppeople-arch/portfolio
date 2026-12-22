@@ -1,0 +1,226 @@
+/* 코웨이(021240) 기업분석 엔진: 렌탈·구독 회사의 이익과 현금이 왜 갈라지나. 금액은 억원, 계정·대수는 천.
+   자료: 사업보고서 2019~2025, 분기보고서 2026.09(접수 20261113000636), 3Q26 실적발표 자료·팩트시트, 기업가치 제고 계획 이행 현황(2026.02.06). 경쟁사는 OpenDART 연결 재무제표.
+   1. 한 대의 경제: 같은 현금을 금융리스는 첫날 매출(제품 몫의 현재가치)로, 운용리스는 매달 매출로 적는다 → unit()
+   2. 채권 재고–유량: 기말 채권 = 기초 + 금융리스 매출 S − 회수 C + 이자 I − 손상 L (+환율). C = c × 기초 채권, I·L은 평균 채권의 비율 → project(), steady()
+      FCF = 영업이익 − I + L − (S − C) + X − 법인세,  순차입금 = 기초 − FCF + 이자 + 주주환원
+      영업이익 = 전기 + m·ΔS + ΔI − ΔL − d (m = 1 − 원가율 35% − 판매수수료율 31%, d = 운용리스 축소·고정비 증가분)
+   3. 계정 다리: 이탈 = 판매 − 순증 = 해약 + 만기. 해약 = 월 해약률 × 12 × 평균 계정, 만기는 나머지 → accountBridge()
+   4. 만기 예측: 만기(t) = 판매(t − T) × 남은 비율. 해약률을 반년 단위로 곱한다 → cohortMaturity(), wave()
+   5. 리스 내재이자율: 만기 구간별 리스총투자(명목)와 현재가치를 맞추는 연 이자율 → implicitRate()
+   계산값은 회사 전망이 아니며, 투자 의견을 담지 않는다. */
+(function (root, factory) {
+  const node = typeof module === "object" && module.exports;
+  const api = factory();
+  if (node) module.exports = api; else root.CowayEngine = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const sum = (a) => a.reduce((s, x) => s + x, 0);
+
+  const DATA = {
+    asof: "2026-12-22",
+    /* 연결 요약(사업보고서). flr = 금융리스채권(순액, 유동 + 비유동) */
+    years: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+    rev: [25168, 27073, 30189, 32374, 36643, 38561, 39665, 43101, 49636],
+    op: [4727, 5198, 4583, 6064, 6402, 6774, 7313, 7954, 8787],
+    ni: [3256, 3498, 3322, 4047, 4655, 4578, 4710, 5655, 6175],
+    ocf: [5536, 5391, 5393, 5628, 3313, 1645, 4489, 3303, 355],
+    flr: [2299, 4002, 6676, 8877, 16129, 21742, 26603, 36062, 47154],
+    m9: { cur: { rev: 41981, op: 7650, ni: 4718, ocf: -2158, flr: 54719 }, prev: { rev: 36882, op: 6970, ni: 4703, ocf: -42, flr: 43750 } },
+    /* 분기(팩트시트). op·nd 십억원 → 억원, fcf는 회사 정의 잉여현금흐름 */
+    q: ["1Q24", "2Q24", "3Q24", "4Q24", "1Q25", "2Q25", "3Q25", "4Q25", "1Q26", "2Q26", "3Q26"],
+    qop: [1940, 2110, 2070, 1830, 2110, 2430, 2430, 1820, 2510, 2530, 2610],
+    qnd: [null, null, null, 12384, 13580, 17280, 18310, 18783, 20370, 23770, 26102],
+    qfcf: [null, null, null, null, -790, -830, -640, -240, -630, -1290, -2220],
+    /* 최근 12개월(2025.10~2026.9) 합: 연간 − 전년 누적 + 당기 누적 */
+    ltm: { op: 9467, S: 24121, I: 3247, L: 1600, line: 10135, fcf: -4380, dep: 4030, debt: 28267, cash: 2165, tax: 2880 },
+    /* 회사 목표(2026.02.06 이행 현황) */
+    goal: { ratio: 2.5, year: 2027, op: 9600, nd: 24000, company: { 2024: 1.6, 2025: 2.1 } },
+    /* 금융리스: 매출(이자 제외) S, 이자수익 I, 손상 L, 현금흐름표의 '금융리스채권 증가' line, 기초·기말 채권, 1년 안에 받을 리스총투자(기초) due1 */
+    fl: [
+      { p: "2024", S: 15076, I: 1988, L: 1057, line: 6719, a0: 26603, a1: 36062, due1: 9329 },
+      { p: "2025", S: 20302, I: 2636, L: 1283, line: 8362, a0: 36062, a1: 47154, due1: 12529 },
+      { p: "최근 12개월", S: 24121, I: 3247, L: 1600, line: 10135, a0: 43750, a1: 54719, due1: 15050 }
+    ],
+    /* 만기 구간별 리스총투자(1년 이내, 1~5년, 5년 초과)와 현재가치 */
+    lease: [
+      { p: "2023말", g: [9329, 22071, 1460], pv: 28930 }, { p: "2024말", g: [12529, 29928, 2068], pv: 39043 },
+      { p: "2025말", g: [16078, 38781, 3067], pv: 50837 }, { p: "2026.9말", g: [18071, 44626, 4643], pv: 59088 }
+    ],
+    /* 수익 구분과 비용(9개월 누적, 연결) */
+    seg: {
+      names: ["금융리스 매출", "금융리스 이자", "운용리스 매출", "서비스 매출", "일시불 판매", "기타"],
+      m9_25: [15095, 1904, 5269, 11327, 2407, 880], m9_26: [18914, 2515, 4518, 12053, 2603, 1378],
+      y24: [15076, 1988, 7872, 14336, 2715, 1114], y25: [20302, 2636, 6893, 15306, 3217, 1281]
+    },
+    cost9: { names: ["매출원가", "판매수수료", "손상차손", "급여·상여", "감가상각", "광고선전", "판매촉진", "지급수수료·기타"], prev: [13116, 4666, 969, 3808, 1447, 1013, 552], cur: [15247, 5899, 1286, 3961, 1428, 983, 653] },
+    comm: [{ p: "2023", c: 3930, S: 11712 }, { p: "2024", c: 4880, S: 15076 }, { p: "2025", c: 6340, S: 20302 }, { p: "9M25", c: 4666, S: 15095 }, { p: "9M26", c: 5899, S: 18914 }],
+    /* 국내 렌탈 계정(천): 기말 계정, 판매(순주문), 월 해약률(%), 공시된 소유권 도래. buy = 양수로 들어온 계정 */
+    acc: {
+      years: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], end: [5230, 5688, 5809, 6018, 6156, 6349, 6711, 7292],
+      sales: { 2014: 1330, 2015: 1409, 2016: 1401, 2017: 1382, 2018: 1450, 2019: 1572, 2020: 1354, 2021: 1326, 2022: 1381, 2023: 1502, 2024: 1714, 2025: 1846 },
+      churn: { 2015: 1.00, 2016: 1.20, 2017: 1.06, 2018: 1.06, 2019: 1.01, 2020: 0.98, 2021: 0.72, 2022: 0.65, 2023: 0.53, 2024: 0.44, 2025: 0.36 },
+      own: { 2019: 485, 2020: 526, 2021: 593, 2022: 745, 2023: 858 }, buy: { 2019: 75 },
+      m9: { prev: { sales: 1407, net: 432 }, cur: { sales: 1408, net: 644 } }
+    },
+    expiry2023: [["신상품 재렌탈", 0.487], ["소유권 이전", 0.362], ["멤버십 전환", 0.151]],
+    flUnits: { 2020: 566, 2021: 1294, 2022: 1445, 2023: 1508, 2024: 1816, 2025: 2344 },
+    flAcc: { 2019: 884, 2020: 1378, 2021: 2575, 2022: 3831, 2023: 5049, 2024: 6418, 2025: 8167 },
+    group: { rental: 12498, dom: 7936, over: 4562, fl: 9609, ol: 2889 },
+    /* 단위 경제성 예: 회사소개 자료(2024)의 아이콘 정수기. 부가세 포함 월 렌탈료 */
+    unitEx: { fee: 33900, term: 72, prodShare: 0.435, rate: 0.059, cost: 0.35, comm: 0.31, svcCost: 0.37 },
+    over: [
+      { n: "말레이시아", y23: [10871, 1867], y24: [11584, 1906], y25: [14095, 2387], q: [4280, 796], ni9: 1699, eq: 12986, acc: 3696, role: "이익의 기둥" },
+      { n: "미국", y23: [2053, 96], y24: [2142, -3], y25: [2367, 88], q: [839, 150], ni9: 246, eq: null, acc: 191, role: "관세 환급이 섞인 분기" },
+      { n: "태국", y23: [1011, -74], y24: [1257, 11], y25: [1744, 46], q: [577, 38], ni9: -102, eq: 28, acc: 500, role: "자본이 얇은 성장" },
+      { n: "인도네시아", y23: null, y24: [302, -56], y25: [506, 22], q: [160, 1], ni9: -60, eq: null, acc: null, role: "손익분기 근처" }
+    ],
+    guarantee: { total: 12080, items: [["말레이시아 HSBC", 1532.8, "4.8억 링깃"], ["말레이시아 SC", 1916, "6억 링깃"], ["태국 KB(싱가포르)", 1543.6, "39.6억 바트"]] },
+    /* 경쟁사: 연결 [2023, 2024, 2025, 2026년 9개월] */
+    peers: [
+      { n: "코웨이", rev: [39665, 43101, 49636, 41981], op: [7313, 7954, 8787, 7650], ocf: [4489, 3303, 355, -2158], rec: [26603, 36062, 47154, 54719], recName: "금융리스채권" },
+      { n: "쿠쿠홈시스", rev: [9546, 10572, 11213, 8811], op: [1587, 1700, 1694, 1403], ocf: [641, 376, 87, -220], rec: [8132, 10212, 12048, null], recName: "매출채권·기타" },
+      { n: "SK인텔릭스", rev: [8535, 8443, 8478, 6275], op: [783, 1003, 552, 327], ocf: [391, 964, -306, -165], rec: [8047, 8829, 9675, null], recName: "매출채권·기타" }
+    ],
+    ndBridge: { start: 12384, fcf: 6627, ret: 5845, other: 1246, end: 26102, n: 7 }
+  };
+
+  /* 모형 기본값(최근 12개월 말 = 2026.9). 근거는 화면의 '숫자는 어디서 왔나' 표 */
+  const BASE = { n: 3, g: 0.10, c: 0.32, i: 0.064, l: 0.032, m: 0.34, comm: 0.31, d: 1300, r: 0.04, tc: 0.30, ni: 0.76, pay: 0.40, X: 800, defer: 0, sell: 0, sub: 0.10,
+    A: 54719, S: 24121, E: 9467, ND: 26102, I: 3247, L: 1600, dep: 4030, cash: 2165 };
+
+  /* 채권·현금 모형: 해마다 S(금융리스 매출)·A(채권)·영업이익·잉여현금·순차입금.
+     defer = 판매수수료 중 12개월 뒤에 주는 몫, sell = 해마다 넘기는 채권(액면), sub = 그중 후순위로 다시 떠안는 몫 */
+  function project(opt) {
+    const o = Object.assign({}, BASE, opt || {}), out = [];
+    let A = o.A, S = o.S, E = o.E, ND = o.ND, I = o.I, L = o.L, dp = 0;
+    for (let t = 1; t <= o.n; t++) {
+      const S1 = S * (1 + o.g), A0 = A - o.sell, C = o.c * A0, k = o.i - o.l;
+      const A1 = (A0 + S1 - C + k * A0 / 2) / (1 - k / 2), av = (A0 + A1) / 2, I1 = o.i * av, L1 = o.l * av;
+      const E1 = E + o.m * (S1 - S) + (I1 - I) - (L1 - L) - o.d, F = S1 - C, dd = o.defer * o.comm * S1 - dp;
+      dp = o.defer * o.comm * S1;
+      let ND1 = ND, it = 0, ret = 0, fcf = 0, tax = 0;
+      for (let j = 0; j < 80; j++) {
+        it = o.r * (ND + ND1) / 2; tax = o.tc * (E1 - it); ret = Math.max(0, o.pay * o.ni * (E1 - it));
+        fcf = E1 - I1 + L1 - F + o.X - tax + dd + o.sell * (1 - o.sub);
+        ND1 = ND - fcf + it + ret;
+      }
+      out.push({ t: t, S: S1, C: C, A0: A, A: A1, I: I1, L: L1, op: E1, fcf: fcf, tax: tax, int: it, ret: ret, nd: ND1, ratio: ND1 / E1, ltv: ND1 / A1, debtEbitda: (ND1 + o.cash) / (E1 + o.dep), nd0: ND });
+      A = A1; S = S1; E = E1; ND = ND1; I = I1; L = L1;
+    }
+    return out;
+  }
+  /* 판매를 그대로 두면 채권은 어디까지 쌓이나: A* = S ÷ (c − (i − l)), 남은 거리가 절반으로 주는 데 걸리는 해 */
+  function steady(S, c, k) { const x = c - k; return { A: S / x, half: Math.log(0.5) / Math.log(1 - x) }; }
+  function collection() { return DATA.fl.map((r) => { const C = r.S - r.line; return { p: r.p, C: C, c: C / r.a0, due: C / r.due1, i: r.I / ((r.a0 + r.a1) / 2), l: r.L / ((r.a0 + r.a1) / 2), fx: r.a1 - r.a0 + r.L - r.line - r.I }; }); }
+  /* 같은 회수 구조(만기 T년 정액, 내재이자율 r)에서 판매가 해마다 g로 늘 때의 이론 회수율: 1년 회수 ÷ 기초 채권 */
+  function collectionTheory(g, T, r) {
+    const N = Math.round(T * 12), rm = r / 12, gm = Math.pow(1 + g, 1 / 12) - 1, p = rm / (1 - Math.pow(1 + rm, -N));
+    let A = 0, C = 0;
+    for (let a = 0; a < N; a++) A += Math.pow(1 + gm, -a) * p * (1 - Math.pow(1 + rm, -(N - a))) / rm;
+    for (let k = 1; k <= 12; k++) {
+      for (let a = 0; a < N; a++) if (a + k <= N) C += Math.pow(1 + gm, -a) * p;
+      for (let v = 1; v < k; v++) C += Math.pow(1 + gm, v) * p;
+    }
+    return C / A;
+  }
+  /* 가정을 넓게 흔들었을 때 k년 뒤 배율의 범위 */
+  function robust(k, grid) {
+    const G = grid || { g: [0, 0.05, 0.10, 0.15, 0.20, 0.25], c: [0.30, 0.32, 0.34, 0.37], m: [0.30, 0.34, 0.38], d: [600, 1000, 1500], X: [400, 800, 1200] };
+    let lo = Infinity, hi = -Infinity, n = 0, under = 0;
+    G.g.forEach((g) => G.c.forEach((c) => G.m.forEach((m) => G.d.forEach((d) => G.X.forEach((X) => {
+      const v = project({ g: g, c: c, m: m, d: d, X: X, n: k })[k - 1].ratio; n++; if (v < lo) lo = v; if (v > hi) hi = v; if (v <= DATA.goal.ratio) under++;
+    })))));
+    return { lo: lo, hi: hi, n: n, under: under };
+  }
+  /* 되돌려 보기. a: 2024년 말에서 2025년(계수도 2025년에 맞춘 값이라 재현 점검), b: 2025년 계수만으로 2026년 9개월(맞추지 않은 기간) */
+  function backtest() {
+    const f = DATA.fl[1], av = (f.a0 + f.a1) / 2, c = (f.S - f.line) / f.a0, i = f.I / av, l = f.L / av, cost = 0.34;
+    const a = project({ n: 1, g: f.S / DATA.fl[0].S - 1, c: c, i: i, l: l, d: 1366, X: 1079, A: f.a0, S: DATA.fl[0].S, E: 7954, ND: 12384, I: DATA.fl[0].I, L: DATA.fl[0].L })[0];
+    const w = 0.75, S1 = 18914, S0 = 15095, k = (i - l) * w, A0 = f.a1, C = c * w * A0, A1 = (A0 + S1 - C + k * A0 / 2) / (1 - k / 2), m = (A0 + A1) / 2;
+    const I1 = i * w * m, L1 = l * w * m, op = 6970 + cost * (S1 - S0) + (I1 - 1904) - (L1 - 969) - 1366 * w;
+    const fcf = op - I1 + L1 - (S1 - C) + 165 - 0.30 * (op - 0.04 * w * (18783 + 26102) / 2);
+    return {
+      a: { model: { A: a.A, op: a.op, fcf: a.fcf }, actual: { A: 47154, op: 8787, fcf: -2487 } },
+      b: { model: { A: A1, op: op, fcf: fcf }, actual: { A: 54719, op: 7650, fcf: -4140 } }
+    };
+  }
+
+  /* 한 대의 경제. fee는 부가세 포함 월 렌탈료. 제품 몫만 리스채권이 되고 서비스 몫은 매달 매출 */
+  function unit(opt) {
+    const o = Object.assign({}, DATA.unitEx, opt || {}), ex = o.fee / 1.1, prod = ex * o.prodShare, svc = ex - prod, rm = o.rate / 12;
+    const pv = prod * (1 - Math.pow(1 + rm, -o.term)) / rm, cost = o.cost * pv, comm = o.comm * pv, svcM = svc * (1 - o.svcCost), dep = cost / o.term, am = comm / o.term;
+    const rows = [{ m: 0, cash: -(cost + comm), fin: pv - cost - comm, op: 0, bal: pv }];
+    let bal = pv;
+    for (let k = 1; k <= o.term; k++) {
+      const p = rows[k - 1], it = bal * rm; bal = bal + it - prod;
+      rows.push({ m: k, cash: p.cash + prod + svcM, fin: p.fin + it + svcM, op: p.op + prod + svcM - dep - am, bal: Math.max(0, bal) });
+    }
+    const payback = rows.findIndex((r) => r.cash >= 0), prodBack = Math.ceil((cost + comm) / prod);
+    return { rows: rows, pv: pv, cost: cost, comm: comm, prod: prod, svc: svc, ex: ex, months: pv / ex, day1: pv - cost - comm, payback: payback, prodBack: prodBack, total: rows[o.term].cash };
+  }
+
+  function leverage() {
+    const D = DATA; return D.q.map((q, k) => { if (k < 3 || D.qnd[k] == null) return null; const e = sum(D.qop.slice(k - 3, k + 1)); return { q: q, nd: D.qnd[k], op: q === "3Q26" ? D.ltm.op : e, ratio: D.qnd[k] / (q === "3Q26" ? D.ltm.op : e) }; }).filter(Boolean);
+  }
+
+  function accountBridge() {
+    const a = DATA.acc;
+    return a.years.slice(1).map((y, k) => {
+      const net = a.end[k + 1] - a.end[k], buy = a.buy[y] || 0, sales = a.sales[y], out = sales + buy - net, cancel = a.churn[y] / 100 * 12 * (a.end[k] + a.end[k + 1]) / 2;
+      return { y: y, sales: sales, buy: buy, net: net, out: out, cancel: cancel, expiry: out - cancel, own: a.own[y] || null };
+    });
+  }
+  /* T년 전 판매분이 해약을 견디고 만기에 닿는 수. 판매 첫해와 만기 해는 반년씩만 해약률을 적용 */
+  function cohortMaturity(y, T) {
+    const a = DATA.acc, s = a.sales[y - T]; if (s == null) return null;
+    let h = 0; for (let k = y - T; k <= y; k++) { const c = a.churn[k] == null ? a.churn[2025] : a.churn[k]; h += c / 100 * (k === y - T || k === y ? 6 : 12); }
+    return s * Math.exp(-h);
+  }
+  /* 금융리스 계정의 만기: 계약기간 5·6·7년, 해마다 s만큼 중도 이탈 */
+  function wave(s) {
+    const V = DATA.flUnits, out = [];
+    for (let y = 2027; y <= 2030; y++) { const v = [5, 6, 7].map((T) => V[y - T] * Math.pow(1 - s, T)); out.push({ y: y, v: v, lo: Math.min.apply(null, v), hi: Math.max.apply(null, v) }); }
+    return out;
+  }
+  function flExit() { const F = DATA.flAcc, V = DATA.flUnits; return Object.keys(V).map(Number).map((y) => { const out = V[y] - (F[y] - F[y - 1]); return { y: y, out: out, rate: out / ((F[y] + F[y - 1]) / 2) }; }); }
+
+  /* 만기 구간별 명목 회수액을 해마다 고르게 나눠 현재가치에 맞추는 연 이자율(이분법). 5년 초과는 6년 차에 받는다고 본다 */
+  function implicitRate(g, pv) {
+    const f = (r) => { let v = 0; for (let k = 0; k < 12; k++) v += g[0] / 12 * Math.pow(1 + r, -(k + 0.5) / 12); 
+      const rho = decay(g); let y = g[0]; for (let t = 1; t <= 4; t++) { y *= rho; for (let k = 0; k < 12; k++) v += y / 12 * Math.pow(1 + r, -(t + (k + 0.5) / 12)); }
+      return v + g[2] * Math.pow(1 + r, -5.5) - pv; };
+    let lo = 0, hi = 0.3; for (let k = 0; k < 100; k++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2;
+  }
+  /* 1~5년 구간을 해마다 같은 비율로 줄어드는 네 해로 나눌 때의 비율 */
+  function decay(g) { let lo = 0.3, hi = 1.5; const f = (x) => g[0] * (x + x * x + x * x * x + x * x * x * x) - g[1]; for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; } return (lo + hi) / 2; }
+
+  /* 영업이익률 다리(9개월 누적): 비용 항목마다 매출 대비 비율의 변화 */
+  function opmBridge() {
+    const c = DATA.cost9, r0 = DATA.m9.prev.rev, r1 = DATA.m9.cur.rev, o0 = DATA.m9.prev.op, o1 = DATA.m9.cur.op;
+    const items = c.prev.map((v, k) => [c.names[k], v / r0 - c.cur[k] / r1]), rest = (o1 / r1 - o0 / r0) - sum(items.map((x) => x[1]));
+    return { from: o0 / r0, to: o1 / r1, items: items.concat([[c.names[7], rest]]) };
+  }
+
+  /* 전략 선택지: 같은 가정(판매 +10%)에서 한 가지씩 바꾼다 */
+  const LEVERS = [
+    { id: "base", n: "지금대로", o: {} },
+    { id: "g0", n: "성장 멈추기 (판매 0%)", o: { g: 0 } },
+    { id: "pay", n: "주주환원 40% → 20%", o: { pay: 0.20 } },
+    { id: "loss", n: "대손율 3.2% → 2.5%", o: { l: 0.025 } },
+    { id: "coll", n: "회수율 +3%p (선납·짧은 계약)", o: { c: 0.35 } },
+    { id: "comm", n: "판매수수료 30%를 1년 뒤 지급", o: { defer: 0.30 } },
+    { id: "abs", n: "채권 유동화 연 5,000억", o: { sell: 5000 } },
+    { id: "pkg", n: "회수 + 수수료 + 유동화", o: { c: 0.35, defer: 0.30, sell: 5000 } },
+    { id: "pkg2", n: "세 가지 + 자사주 몫 멈춤(환원 25%)", o: { c: 0.35, defer: 0.30, sell: 5000, pay: 0.25 } }
+  ];
+  function levers(extra) { return LEVERS.map((x) => ({ id: x.id, n: x.n, r: project(Object.assign({}, extra || {}, x.o)) })); }
+
+  /* 재렌탈률이 p만큼 오를 때(만기 n천 대 기준): 금융리스 매출, 영업이익, 첫해 현금 */
+  function rerent(n, p) {
+    const units = n * p, S = units * 1000 * (DATA.fl[1].S / DATA.flUnits[2025] / 1000), svcPer = 15306 / ((10333 + 11426) / 2 * 1000), svc = units * 1000 * svcPer;
+    return { units: units, S: S, op: S * BASE.m + svc * (1 - DATA.unitEx.svcCost), svc: svc };
+  }
+
+  return { DATA: DATA, BASE: BASE, LEVERS: LEVERS, project: project, steady: steady, collection: collection, collectionTheory: collectionTheory, robust: robust, backtest: backtest, unit: unit, leverage: leverage,
+    accountBridge: accountBridge, cohortMaturity: cohortMaturity, wave: wave, flExit: flExit, implicitRate: implicitRate, decay: decay, opmBridge: opmBridge, levers: levers, rerent: rerent };
+});

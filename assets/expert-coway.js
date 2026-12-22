@@ -1,0 +1,45 @@
+/* 코웨이 Expert 구역. E1: 채권 재고–유량식의 정상상태와 한계 배율, 만기 구조로 본 이론 회수율. E2: 리스 내재이자율과 금융업으로 본 마진. E3: 판매 코호트로 푼 만기(5년 규칙의 맞음과 어긋남) */
+(function () {
+  "use strict";
+  const F = window.Fin, C = window.CowayEngine, X = window.Expert;
+  if (!F || !C || !X || !document.getElementById("x-cw-theory")) return;
+  const $ = F.$, D = C.DATA, B = C.BASE, n0 = (v) => F.num(v, 0), pc = (v, d) => (v * 100).toFixed(d == null ? 1 : d) + "%", col = (n) => F.css("--" + n);
+  const S = F.svgEl, T = F.svgText;
+
+  /* 여러 선 그림: series = [{n, c, pts: [[x, y]], dash}] */
+  function lines(id, H, label, series, o) {
+    const fr = F.plotFrame($(id), H, label), svg = fr.svg, W = fr.W, tip = F.makeTip(fr.plot), pad = { l: 46, r: o.r || 74, t: 14, b: 36 };
+    const X0 = (v) => pad.l + (v - o.x0) / (o.x1 - o.x0) * (W - pad.l - pad.r), Y = (v) => pad.t + (o.y1 - v) / (o.y1 - o.y0) * (H - pad.t - pad.b);
+    F.niceTicks(o.y0, o.y1, 5).ticks.filter((t) => t >= o.y0 - 1e-9 && t <= o.y1 + 1e-9).forEach((t) => { S("line", { class: "grid", x1: pad.l, x2: W - pad.r, y1: Y(t), y2: Y(t) }, svg); T(svg, pad.l - 6, Y(t) + 4, o.fy(t), { "text-anchor": "end" }); });
+    o.xt.forEach((t) => T(svg, X0(t), H - 18, o.fx(t), { "text-anchor": "middle" }));
+    if (o.xName) T(svg, W - pad.r, H - 3, o.xName, { "text-anchor": "end" });
+    const lb = [];
+    series.forEach((s) => {
+      S("path", { d: s.pts.map((p, i) => (i ? "L" : "M") + X0(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(""), fill: "none", stroke: s.c, "stroke-width": 2.2, "stroke-dasharray": s.dash || "none" }, svg);
+      const e = s.pts[s.pts.length - 1]; let y = Y(e[1]) + 4; while (lb.some((q) => Math.abs(q - y) < 13)) y += 13; lb.push(y);
+      T(svg, X0(e[0]) + 6, y, s.n, { style: "fill: " + s.c + "; font-weight: 600" });
+      s.pts.forEach((p) => { S("circle", { cx: X0(p[0]), cy: Y(p[1]), r: 3, fill: s.c }, svg); F.wireHit(S("circle", { class: "hit", cx: X0(p[0]), cy: Y(p[1]), r: 9 }, svg), fr.plot, tip, () => ({ title: s.n, rows: [[o.fx(p[0]), o.fy(p[1], 1), s.c]] })); });
+    });
+    return { svg: svg, X: X0, Y: Y };
+  }
+
+  const st = C.steady(D.ltm.S, B.c, B.i - B.l), dND = 1 - B.m * (1 - B.tc) + B.pay * B.ni * B.m, G = [0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30];
+  function draw() {
+    const cs = [col("accent"), col("input"), col("pos")];
+    const r = lines("x-cw-theory", 300, "판매 증가율과 이론 회수율", [5, 6, 7].map((t, k) => ({ n: t + "년 계약", c: cs[k], pts: G.map((g) => [g, C.collectionTheory(g, t, 0.059)]) })), { x0: 0, x1: 0.30, y0: 0.26, y1: 0.46, xt: [0, 0.1, 0.2, 0.3], fx: (v) => pc(v, 0), fy: (v, d) => pc(v, d || 0), xName: "판매 증가율(해마다)" });
+    const y = r.Y(0.32); S("line", { x1: r.X(0), x2: r.X(0.30), y1: y, y2: y, stroke: col("ink"), "stroke-dasharray": "4 3" }, r.svg); T(r.svg, r.X(0) + 4, y - 5, "실제 32%", { style: "fill: var(--ink); font-weight: 600" });
+    const c = C.collection()[2];
+    X.bars($("x-cw-spread"), [["받는 이자", c.i * 100], ["손상차손", -c.l * 100], ["조달이자(80% 차입)", -B.r * 80], ["남는 몫", (c.i - c.l - B.r * 0.8) * 100]], { label: "채권 100원이 한 해 남기는 것", f: (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(Math.abs(v) > 5 ? 1 : 2) + "원" });
+    const A = C.accountBridge();
+    lines("x-cw-cohort", 300, "만기 계정: 계산과 5년 규칙", [
+      { n: "5년 규칙", c: col("input"), dash: "5 4", pts: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028].map((y2) => [y2, C.cohortMaturity(y2, 5)]) },
+      { n: "실제(역산)", c: col("accent"), pts: A.map((r2) => [r2.y, r2.expiry]).concat([[2026, m26.year]]) }
+    ], { x0: 2019, x1: 2028, y0: 400, y1: 1300, xt: [2019, 2021, 2023, 2025, 2027], fx: (v) => v + "년", fy: (v) => n0(v) });
+  }
+  /* 2026년: 9개월 이탈에서 해약(2025년 해약률 유지로 가정)을 빼고 1년으로 늘린다 */
+  const m9 = D.acc.m9.cur, out9 = m9.sales - m9.net, can9 = D.acc.churn[2025] / 100 * 9 * (7292 + 7936) / 2, m26 = { nine: out9 - can9, year: (out9 - can9) / 9 * 12 };
+  $("x-cw-s1").innerHTML = "<span>정상상태 채권 <b>" + n0(st.A) + "억</b>(지금 " + n0(B.A) + "억)</span><span>거리가 절반으로 주는 데 <b>" + st.half.toFixed(1) + "년</b></span><span>판매 1원 → 빚 <b>+" + dND.toFixed(2) + "원</b>, 이익 <b>+" + B.m.toFixed(2) + "원</b></span><span>한계 배율 <b>" + (dND / B.m).toFixed(2) + "배</b></span>";
+  $("x-cw-s2").innerHTML = D.lease.map((l) => "<span>" + l.p + " <b>" + pc(C.implicitRate(l.g, l.pv), 2) + "</b></span>").join("") + "<span>1~5년 구간의 해마다 감소 비율 <b>" + C.decay(D.lease[3].g).toFixed(2) + "</b></span>";
+  $("x-cw-s3").innerHTML = "<span>5년 규칙 오차 " + C.accountBridge().filter((r) => r.y >= 2022).map((r) => r.y + "년 <b>" + ((C.cohortMaturity(r.y, 5) / r.expiry - 1) * 100).toFixed(1).replace("-", "−") + "%</b>").join(" · ") + "</span><span>2026년 5년 규칙 <b>" + n0(C.cohortMaturity(2026, 5)) + "천</b> 대 실제 페이스 <b>" + n0(m26.year) + "천</b></span>";
+  draw(); F.onRedraw(draw);
+})();
