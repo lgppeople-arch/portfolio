@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>SAP CO 월마감 실무 매뉴얼 · 이기표 재무기획 포트폴리오</title>
+<meta name="description" content="초보자도 처음부터 끝까지 따라할 수 있는 SAP CO 관리회계 월마감 10단계 표준 매뉴얼. FI·MM·PP·SD 모듈 연동 지도, 자재원장(ML) 실제원가 배부 계산기, 마감 트러블슈팅 진단기, ECC 대 S/4HANA 비교와 T-Code 사전">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script src="assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* ---------- 단독 미리보기 & 통합 호환 디자인 토큰 ---------- */
+  :root {
+    --paper: #F1F2EE;
+    --surface: #FBFBF9;
+    --ink: #111A22;
+    --ink-2: #36414B;
+    --muted: #58626C;
+    --rule: #CFD4D2;
+    --rule-soft: #E2E5E2;
+    --ledger: #EBEDE8;
+    --tab: #E6E8E3;
+    --accent: #A6491B;
+    --input: #1D4FC4;
+    --pos: #1B7A55;
+    --neg: #B8332B;
+    --neg-ink: #9E2A23;
+    --mark-muted: #98A1A8;
+    --f-display: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --s-1: 13px; --s-2: 15px; --s-3: 17px; --s-4: 21px; --s-5: 30px;
+    --radius: 6px;
+  }
+  :root[data-theme="dark"] {
+    --paper: #0D1114; --surface: #141A1F; --ink: #E6EAED; --ink-2: #B5BEC6; --muted: #909BA5;
+    --rule: #28323B; --rule-soft: #1D252C; --ledger: #172027; --tab: #11171C;
+    --accent: #E08A57; --input: #8EAEFF; --pos: #3DB384; --neg: #E5604F; --neg-ink: #F08C7E; --mark-muted: #5C6873;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 68px; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--f-body); font-size: var(--s-2); line-height: 1.65;
+    -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--pos); outline-offset: 2px; border-radius: 3px; }
+  h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
+  p { margin: 0; }
+  code { font-family: var(--f-num); font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--ledger); color: var(--ink); border: 1px solid var(--rule-soft); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .wrap.wide { max-width: 1240px; }
+  .num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+  .eyebrow { font-family: var(--f-num); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .kicker { font-family: var(--f-num); font-size: 12px; letter-spacing: 0.06em; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: var(--s-1); font-weight: 600; padding: 9px 16px; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input[type="range"] { width: 100%; accent-color: var(--pos); }
+
+  /* ---------- 헤더 & 푸터 셸 ---------- */
+  .site-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 25; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+  .site-head .wrap { display: flex; align-items: center; gap: 18px; min-height: 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); flex: none; }
+  .brand .mono { width: 30px; height: 30px; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-family: var(--f-display); font-weight: 800; font-size: 13px; border-radius: 4px; }
+  .brand b { font-family: var(--f-display); font-weight: 800; font-size: var(--s-3); letter-spacing: -0.01em; }
+  .brand span { font-size: var(--s-1); color: var(--muted); }
+  .site-nav { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav a { flex: none; color: var(--ink-2); text-decoration: none; font-size: var(--s-1); font-weight: 500; padding: 6px 10px; border-radius: 4px; white-space: nowrap; }
+  .site-nav a:hover { background: var(--rule-soft); color: var(--ink); }
+  .site-nav a[aria-current="page"], .site-nav a[aria-current="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+  .theme-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 500; padding: 5px 11px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .theme-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .theme-btn svg { display: block; }
+  @media (max-width: 640px) { .brand span { display: none; } .theme-btn .lbl { display: none; } .theme-btn { padding: 6px 8px; } }
+  .site-foot { margin-top: 68px; padding-block: 24px 40px; border-top: 1px solid var(--rule); font-size: var(--s-1); color: var(--muted); }
+  .site-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+  .site-foot .upd { font-family: var(--f-num); font-size: 12px; letter-spacing: .02em; }
+
+  /* ---------- 히어로 ---------- */
+  .co-hero { padding: clamp(32px, 5vw, 56px) 0 28px; border-bottom: 1px solid var(--rule); }
+  .co-crumb { font-size: var(--s-1); color: var(--muted); margin-bottom: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .co-crumb a { color: var(--muted); text-decoration: none; }
+  .co-crumb a:hover { color: var(--accent); text-decoration: underline; }
+  .co-hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 28px 40px; align-items: end; }
+  @media (max-width: 940px) { .co-hero-grid { grid-template-columns: minmax(0, 1fr); } }
+  .co-hero h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 4.2vw, 50px); line-height: 1.14; letter-spacing: -0.03em; margin-top: 8px; }
+  .co-hero h1 em { font-style: normal; color: var(--accent); }
+  .co-hero .lede { margin-top: 16px; color: var(--ink-2); max-width: 64ch; line-height: 1.75; }
+  .co-hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .co-hero-tags a { font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); text-decoration: none; }
+  .co-hero-tags a:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* 우측 컨텍스트 카드 (경력·통합 연결) */
+  .co-ctx-card { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: 8px; padding: 18px 20px; display: grid; gap: 12px; }
+  .co-ctx-card h2 { font-family: var(--f-display); font-size: 15.5px; font-weight: 800; }
+  .co-ctx-dl { margin: 0; display: grid; gap: 10px; }
+  .co-ctx-dl div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid var(--rule-soft); font-size: 13px; }
+  .co-ctx-dl dt { font-family: var(--f-num); font-size: 11.5px; color: var(--accent); font-weight: 600; }
+  .co-ctx-dl dd { margin: 0; color: var(--ink-2); line-height: 1.55; }
+
+  /* ---------- 섹션 공통 ---------- */
+  .co-sec { padding-top: 56px; }
+  .co-sec-head { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px 28px; align-items: baseline; padding-top: 14px; border-top: 2px solid var(--ink); margin-bottom: 24px; }
+  @media (max-width: 760px) { .co-sec-head { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+  .co-sec-head h2 { font-family: var(--f-display); font-weight: 800; font-size: clamp(22px, 2.8vw, 30px); letter-spacing: -0.02em; line-height: 1.22; }
+  .co-sec-head p { color: var(--ink-2); margin-top: 8px; max-width: 68ch; line-height: 1.7; }
+
+  /* ---------- PART 1: 초보자 5대 기초 개념 + 모듈 연동 지도 ---------- */
+  .co-basics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
+  @media (max-width: 1120px) { .co-basics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .co-basics { grid-template-columns: minmax(0, 1fr); } }
+  .co-basic { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 15px; display: grid; gap: 6px; align-content: start; }
+  .co-basic .no { font-family: var(--f-num); font-size: 11px; color: var(--accent); font-weight: 600; }
+  .co-basic h3 { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .co-basic .meta { font-size: 12px; font-weight: 600; color: var(--input); }
+  .co-basic p { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+
+  .arch-wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .arch-wrap { grid-template-columns: minmax(0, 1fr); } }
+  .arch-map { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; display: grid; gap: 16px; }
+  .arch-tier-label { font-family: var(--f-num); font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }
+  .arch-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .arch-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 580px) { .arch-row, .arch-row.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .arch-node {
+    text-align: left; font: inherit; cursor: pointer;
+    padding: 12px 11px; border-radius: 7px; border: 1px solid var(--rule);
+    background: var(--paper); color: var(--ink);
+    display: grid; gap: 4px; align-content: start;
+    transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+  }
+  .arch-node:hover { border-color: var(--ink-2); transform: translateY(-1px); }
+  .arch-node[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .arch-node .c { font-family: var(--f-num); font-size: 12px; font-weight: 700; color: var(--accent); }
+  .arch-node[aria-pressed="true"] .c { color: #E89666; }
+  .arch-node b { font-size: 13.5px; line-height: 1.3; }
+  .arch-node small { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .arch-node[aria-pressed="true"] small { color: color-mix(in srgb, var(--paper) 75%, transparent); }
+  .arch-arrow { text-align: center; font-family: var(--f-num); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .arch-arrow::before, .arch-arrow::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+  .arch-detail { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 8px; padding: 20px 22px; display: grid; gap: 14px; }
+  .arch-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--rule-soft); padding-bottom: 10px; }
+  .arch-detail-head h3 { font-family: var(--f-display); font-size: 20px; font-weight: 800; }
+  .arch-detail-head .pill { font-family: var(--f-num); font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--ledger); color: var(--accent); }
+  .arch-kv { display: grid; gap: 10px; }
+  .arch-kv > div { display: grid; gap: 3px; }
+  .arch-kv .k { font-family: var(--f-num); font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .arch-kv .v { font-size: 13.5px; color: var(--ink-2); line-height: 1.65; }
+  .arch-pre { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--ledger); border: 1px solid var(--rule-soft); font-family: var(--f-num); font-size: 12px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
+  .arch-tbl-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .arch-tbl-compare { grid-template-columns: 1fr; } }
+  .arch-tbl-box { padding: 10px 12px; border-radius: 6px; border: 1px solid var(--rule-soft); background: var(--paper); font-size: 12.5px; }
+  .arch-tbl-box b { display: block; font-family: var(--f-num); font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .arch-tbl-box.s4 { border-color: color-mix(in srgb, var(--pos) 40%, var(--rule)); }
+  .arch-tbl-box.s4 b { color: var(--pos); }
+
+  /* ---------- PART 2: 10단계 월마감 매뉴얼 ---------- */
+  .prog-bar {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 14px 18px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  }
+  .prog-left { display: flex; align-items: center; gap: 14px; flex: 1 1 280px; }
+  .prog-track { flex: 1; height: 9px; border-radius: 999px; background: var(--rule-soft); overflow: hidden; min-width: 120px; }
+  .prog-fill { height: 100%; width: 0%; background: var(--pos); transition: width 0.25s ease; }
+  .prog-txt { font-family: var(--f-num); font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .prog-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-xs { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 5px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-2); cursor: pointer; }
+  .btn-xs:hover { border-color: var(--accent); color: var(--ink); }
+
+  .manual-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .manual-grid { grid-template-columns: minmax(0, 1fr); } }
+  .step-list { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .step-item {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; align-items: start;
+    padding: 11px 12px; border-bottom: 1px solid var(--rule-soft);
+    background: transparent; transition: background-color 0.15s;
+  }
+  .step-item:last-child { border-bottom: 0; }
+  .step-item.active { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: inset 3px 0 0 var(--accent); }
+  .step-chk { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--pos); cursor: pointer; }
+  .step-btn {
+    all: unset; cursor: pointer; display: grid; gap: 2px; min-width: 0;
+  }
+  .step-btn .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .step-btn .no { font-family: var(--f-num); font-size: 11px; font-weight: 700; color: var(--accent); }
+  .step-btn .ph { font-size: 11px; color: var(--muted); }
+  .step-btn b { font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+  .step-item.done .step-btn b { color: var(--muted); text-decoration: line-through; }
+  .step-btn .tcs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .step-btn .tcs code { font-size: 10.5px; padding: 0 4px; }
+
+  .step-detail { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 22px 24px; display: grid; gap: 16px; }
+  .sd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--rule-soft); padding-bottom: 14px; }
+  .sd-head .ph { font-family: var(--f-num); font-size: 12px; font-weight: 600; color: var(--accent); }
+  .sd-head h3 { font-family: var(--f-display); font-size: 22px; font-weight: 800; margin-top: 4px; line-height: 1.25; }
+  .sd-tcs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .sd-tcs .tc { font-family: var(--f-num); font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px; background: var(--ink); color: var(--paper); }
+  .sd-tcs .fiori { font-size: 12px; padding: 3px 8px; border-radius: 4px; background: color-mix(in srgb, var(--pos) 14%, var(--surface)); color: var(--pos); font-weight: 600; }
+  .sd-zbox { padding: 11px 14px; border-radius: 6px; background: color-mix(in srgb, var(--input) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--input) 26%, var(--rule)); font-size: 13px; color: var(--ink-2); }
+  .sd-zbox b { color: var(--input); display: block; font-size: 11.5px; font-family: var(--f-num); margin-bottom: 3px; }
+  .sd-howto { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sd-howto li { padding: 10px 12px; border-radius: 6px; background: var(--paper); border: 1px solid var(--rule-soft); font-size: 13.5px; color: var(--ink); line-height: 1.6; }
+  .sd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .sd-pair { grid-template-columns: 1fr; } }
+  .sd-box { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--rule-soft); background: var(--paper); display: grid; gap: 4px; align-content: start; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+  .sd-box b { font-size: 12px; font-family: var(--f-num); color: var(--ink); }
+  .sd-box.ok { border-left: 3px solid var(--pos); }
+  .sd-box.warn { border-left: 3px solid var(--neg); }
+  .sd-box.ex { border-left: 3px solid var(--accent); }
+  .sd-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--rule-soft); flex-wrap: wrap; }
+
+  /* ---------- STEP 08 연동: 자재원장(ML) 실제원가 배부 미니 계산기 ---------- */
+  .ml-calc {
+    margin-top: 24px; background: var(--surface); border: 1px solid var(--rule);
+    border-top: 3px solid var(--pos); border-radius: 8px; padding: 22px 24px;
+  }
+  .ml-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .ml-head h3 { font-family: var(--f-display); font-size: 19px; font-weight: 800; }
+  .ml-grid { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .ml-grid { grid-template-columns: minmax(0, 1fr); } }
+  .ml-inputs { display: grid; gap: 10px; background: var(--paper); border: 1px solid var(--rule-soft); border-radius: 6px; padding: 14px; }
+  .ml-field { display: grid; grid-template-columns: 1fr 100px; gap: 8px; align-items: center; }
+  .ml-field label { font-size: 13px; color: var(--ink-2); }
+  .ml-field label small { display: block; font-size: 11px; color: var(--muted); }
+  .ml-field input { width: 100%; font-family: var(--f-num); font-size: 13px; text-align: right; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); font-weight: 600; }
+  .ml-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule-soft); border: 1px solid var(--rule-soft); border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+  @media (max-width: 640px) { .ml-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ml-kpi { background: var(--surface); padding: 11px 12px; }
+  .ml-kpi span { display: block; font-size: 11.5px; color: var(--muted); }
+  .ml-kpi b { font-family: var(--f-num); font-size: 18px; color: var(--ink); }
+  .ml-kpi b.neg { color: var(--neg-ink); }
+  .ml-kpi b.pos { color: var(--pos); }
+  .ml-bar { height: 22px; border-radius: 5px; overflow: hidden; display: flex; border: 1px solid var(--rule); margin: 10px 0 6px; }
+  .ml-bar-sold { background: var(--ink); color: var(--paper); font-family: var(--f-num); font-size: 11px; display: grid; place-items: center; transition: width 0.2s; }
+  .ml-bar-inv { background: var(--accent); color: #fff; font-family: var(--f-num); font-size: 11px; display: grid; place-items: center; transition: width 0.2s; }
+  .ml-check { margin-top: 12px; padding: 9px 12px; border-radius: 6px; font-size: 12.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; background: color-mix(in srgb, var(--pos) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--pos) 32%, transparent); }
+  .ml-check.bad { background: color-mix(in srgb, var(--neg) 12%, var(--surface)); border-color: color-mix(in srgb, var(--neg) 32%, transparent); color: var(--neg-ink); }
+
+  /* ---------- PART 3: 트러블슈팅 진단 시뮬레이터 ---------- */
+  .ts-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .ts-grid { grid-template-columns: minmax(0, 1fr); } }
+  .ts-list { display: grid; gap: 8px; }
+  .ts-btn {
+    text-align: left; font: inherit; cursor: pointer;
+    padding: 13px 15px; border-radius: 8px; border: 1px solid var(--rule);
+    background: var(--surface); color: var(--ink);
+    display: grid; gap: 4px;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .ts-btn:hover { border-color: var(--ink-2); }
+  .ts-btn[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); box-shadow: inset 3px 0 0 var(--accent); }
+  .ts-btn .t { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--accent); font-weight: 600; font-family: var(--f-num); }
+  .ts-btn b { font-size: 13.5px; line-height: 1.4; }
+
+  .ts-panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 22px 24px; display: grid; gap: 16px; }
+  .ts-causes { display: grid; gap: 12px; }
+  .ts-cause { border: 1px solid var(--rule-soft); border-radius: 7px; padding: 14px 16px; background: var(--paper); display: grid; gap: 7px; }
+  .ts-cause h4 { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .ts-cause p { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+  .ts-cause .fix { padding: 8px 11px; border-radius: 5px; background: var(--surface); border-left: 3px solid var(--pos); font-size: 13px; color: var(--ink); white-space: pre-line; }
+  .ts-interview { padding: 13px 15px; border-radius: 7px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--rule)); font-size: 13.5px; color: var(--ink); line-height: 1.6; }
+
+  /* ---------- PART 4: ECC vs S/4HANA 비교 ---------- */
+  .cmp-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .cmp-filters button, .dict-filters button {
+    font: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); cursor: pointer;
+  }
+  .cmp-filters button[aria-pressed="true"], .dict-filters button[aria-pressed="true"] {
+    background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 600;
+  }
+  .tbl-wrap { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .tbl-scroll { overflow-x: auto; }
+  table.co-tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.co-tbl th, table.co-tbl td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--rule-soft); vertical-align: top; line-height: 1.55; }
+  table.co-tbl thead th { background: var(--tab); color: var(--ink-2); font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  table.co-tbl tbody tr:hover { background: color-mix(in srgb, var(--ledger) 60%, transparent); }
+  table.co-tbl td.s4-col { background: color-mix(in srgb, var(--pos) 5%, transparent); }
+  .badge { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: var(--ledger); color: var(--ink-2); border: 1px solid var(--rule-soft); white-space: nowrap; }
+  .badge.accent { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+  .badge.pos { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, var(--surface)); border-color: color-mix(in srgb, var(--pos) 30%, transparent); }
+
+  /* ---------- PART 5: 검색 가능한 T-Code · 용어 사전 ---------- */
+  .dict-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .dict-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dict-search { display: flex; align-items: center; gap: 10px; flex: 1 1 240px; max-width: 360px; }
+  .dict-search input { width: 100%; font: inherit; font-size: 13px; padding: 7px 12px; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+  .dict-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1020px) { .dict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .dict-grid { grid-template-columns: minmax(0, 1fr); } }
+  .dict-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 13px 15px; display: grid; gap: 5px; align-content: start; }
+  .dict-card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .dict-card .code { font-family: var(--f-num); font-size: 14px; font-weight: 700; color: var(--accent); }
+  .dict-card b { font-size: 14px; color: var(--ink); line-height: 1.35; }
+  .dict-card p { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+
+  /* ---------- PART 6: 추후 사이트 통합 설계 노트 ---------- */
+  .merge-note { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px; }
+  .merge-note summary { cursor: pointer; font-weight: 700; font-size: 15px; color: var(--ink); }
+  .merge-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule-soft); font-size: 13px; color: var(--ink-2); line-height: 1.65; }
+  @media (max-width: 760px) { .merge-cols { grid-template-columns: 1fr; } }
+  .merge-cols ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav" aria-label="페이지 이동">
+      <a href="index.html">홈</a>
+      <a href="tools/index.html">도구·리포트 모음</a>
+      <a href="sitemap.html">사이트맵</a>
+      <a href="#s-arch">모듈 연동</a>
+      <a href="#s-manual">월마감 10단계</a>
+      <a href="#s-ml">실제원가(ML)</a>
+      <a href="#s-trouble">트러블슈팅</a>
+      <a href="#s-s4">ECC↔S/4</a>
+      <a href="#s-dict">T-Code 사전</a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="co-hero">
+    <div class="wrap wide co-hero-grid">
+      <div>
+        <div class="co-crumb"><a href="index.html">홈</a> <span>/</span> <span>관리회계</span> <span>/</span> <span>SAP CO 월마감 실무 매뉴얼</span></div>
+        <div class="eyebrow">SAP CO · ECC TO S/4HANA · MONTH-END CLOSING MANUAL</div>
+        <h1>초보자도 따라하는 <em>SAP CO 월마감</em> 표준 매뉴얼</h1>
+        <p class="lede">사내 커스텀(Z-화면)으로 4년간 수행했던 관리회계 월마감 경험을 SAP 표준 아키텍처와 최신 S/4HANA(ACDOCA·자재원장·Margin Analysis) 언어로 다시 정리했습니다. FI·MM·PP·SD에서 원가가 흘러와 10단계 마감을 거쳐 경영진 관리손익이 되기까지, 처음 배우는 사람도 순서대로 따라하고 오류까지 진단할 수 있도록 설계했습니다.</p>
+        <div class="co-hero-tags">
+          <a href="#s-arch">1. 기초 개념 &amp; 모듈 연동</a>
+          <a href="#s-manual">2. 월마감 10단계 매뉴얼</a>
+          <a href="#s-ml">3. 자재원장(ML) 실제원가 계산기</a>
+          <a href="#s-trouble">4. 마감 트러블슈팅 6선</a>
+          <a href="#s-s4">5. ECC ↔ S/4HANA 비교</a>
+          <a href="#s-dict">6. T-Code · 테이블 사전</a>
+        </div>
+      </div>
+
+      <aside class="co-ctx-card" aria-label="이 페이지의 위치와 통합 구조">
+        <h2>실무 경력 · 기존 도구와의 연결</h2>
+        <dl class="co-ctx-dl">
+          <div><dt>실무 기반</dt><dd>(주)유진기업 경영관리팀 4년 6개월간 SAP CO 월 마감·원가분석·구분회계 수행 + (주)미코세라믹스 ERP 교체 TFT 예산 담당</dd></div>
+          <div><dt>예시 세계관</dt><dd>기존 <code>co-close.html</code>과 동일한 가상 세라믹 부품 공장(CC 7개 · 제품 H·E·C · 고객 K1~K3)을 사용해 추후 자연스럽게 통합 가능</dd></div>
+          <div><dt>역할 분담</dt><dd><b>이 매뉴얼</b>: 표준 구조·따라하기 절차·ML 재고배부·트러블슈팅·S/4HANA<br><b>co-close</b>: 배부·활동단가·CO-PA ABC 수치 및 SQL 검산</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+
+    <!-- ==================== PART 1: 기초 개념 & 모듈 연동 지도 ==================== -->
+    <section class="co-sec" id="s-arch" aria-labelledby="h-arch">
+      <div class="co-sec-head">
+        <div class="kicker">PART 01 · ARCHITECTURE</div>
+        <div>
+          <h2 id="h-arch">완전 초보자를 위한 CO 5대 개념과 모듈 연동 지도</h2>
+          <p>SAP CO는 혼자 숫자를 만들지 않습니다. 먼저 5가지 핵심 단어(바구니와 자)를 이해한 뒤, 아래 다이어그램에서 각 모듈을 클릭해 <strong>FI·MM·PP·SD의 거래가 CO로 어떻게 흘러드는지</strong> 확인해 보세요.</p>
+        </div>
+      </div>
+
+      <div class="co-basics" aria-label="SAP CO 5대 핵심 개념">
+        <article class="co-basic">
+          <span class="no">CONCEPT 01</span>
+          <h3>원가요소 (Cost Element)</h3>
+          <span class="meta">돈의 이름표 (1차 vs 2차)</span>
+          <p><b>1차</b>는 FI에서 넘어온 외부 비용(인건비·전력비), <b>2차</b>는 CO 안에서 부서끼리 배부할 때 붙이는 내부 꼬리표(42 배부, 43 활동배부)입니다.</p>
+        </article>
+        <article class="co-basic">
+          <span class="no">CONCEPT 02</span>
+          <h3>코스트센터 (Cost Center)</h3>
+          <span class="meta">비용이 쌓이는 부서 바구니</span>
+          <p>본사(9000)·유틸리티(4200)·성형(2100)·영업(6100)처럼 <b>돈을 쓴 책임 단위</b>입니다. 공통·보조 바구니는 월말 배부로 잔액을 0으로 비웁니다.</p>
+        </article>
+        <article class="co-basic">
+          <span class="no">CONCEPT 03</span>
+          <h3>활동유형 &amp; SKF</h3>
+          <span class="meta">배부할 때 쓰는 자(Ruler)</span>
+          <p><b>SKF</b>(인원·전력MWh·면적)는 간접비 배부 비율로, <b>활동유형</b>(기계시간·로가동시간)은 생산부서 원가를 제품에 얹는 단가로 씁니다.</p>
+        </article>
+        <article class="co-basic">
+          <span class="no">CONCEPT 04</span>
+          <h3>생산오더 · 내부오더</h3>
+          <span class="meta">제품·프로젝트 임시 바구니</span>
+          <p>특정 제품(히터 2,000개)이나 수선 프로젝트에 들어간 재료비·가공비를 모으는 임시 바구니입니다. 월말 정산(CO88/KO88)으로 비워 냅니다.</p>
+        </article>
+        <article class="co-basic">
+          <span class="no">CONCEPT 05</span>
+          <h3>CO-PA · 손익센터(PC)</h3>
+          <span class="meta">최종 성적표 (누가 벌었나)</span>
+          <p><b>손익센터</b>는 사업부별 재무 성적표, <b>CO-PA(마진 분석)</b>는 고객 × 제품 × 채널별로 쪼개 보는 다차원 관리손익 성적표입니다.</p>
+        </article>
+      </div>
+
+      <div class="arch-wrap">
+        <div class="arch-map" aria-label="인터랙티브 모듈 연동 흐름도">
+          <div>
+            <div class="arch-tier-label">STEP A · 현업 전표가 발생하는 원천 모듈 (클릭해 상세 보기)</div>
+            <div class="arch-row" id="arch-src"></div>
+          </div>
+          <div class="arch-arrow">실시간 전표 전기 &amp; 원가 오브젝트 지정 ↓</div>
+          <div>
+            <div class="arch-tier-label">STEP B · 월말 CO 마감 엔진 (순서: 간접비 → 제조원가·ML → 수익성)</div>
+            <div class="arch-row three" id="arch-co"></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.55">※ S/4HANA에서는 위 모든 모듈의 회계·원가 라인아이템이 <code>ACDOCA</code>(유니버설 저널) 단일 테이블에 동시 기록됩니다. 각 카드를 눌러 ECC vs S/4HANA 테이블과 분개 예시를 비교해 보세요.</p>
+        </div>
+        <div class="arch-detail" id="arch-detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PART 2: 월마감 10단계 표준 매뉴얼 ==================== -->
+    <section class="co-sec" id="s-manual" aria-labelledby="h-manual">
+      <div class="co-sec-head">
+        <div class="kicker">PART 02 · STEP-BY-STEP MANUAL</div>
+        <div>
+          <h2 id="h-manual">따라하기만 하면 끝나는 SAP CO 월마감 10단계 매뉴얼</h2>
+          <p>D-2 사전 점검부터 D+5 최종 FI-CO 대사·잠금까지, <strong>표준 SAP 월마감 순서</strong>를 초보자 눈높이로 풀었습니다. 왼쪽 목록에서 단계를 눌러 따라하기 절차·표준 T-Code·사내 Z-화면 대응·검산 기준을 확인하고, 완료한 단계에 체크해 보세요.</p>
+        </div>
+      </div>
+
+      <div class="prog-bar">
+        <div class="prog-left">
+          <span class="prog-txt" id="prog-txt">마감 진행률 0 / 10 (0%)</span>
+          <div class="prog-track" aria-hidden="true"><div class="prog-fill" id="prog-fill"></div></div>
+        </div>
+        <div class="prog-actions">
+          <button type="button" class="btn-xs" id="chk-all-btn">전체 완료 표시</button>
+          <button type="button" class="btn-xs" id="chk-reset-btn">체크 초기화</button>
+        </div>
+      </div>
+
+      <div class="manual-grid">
+        <div class="step-list" id="step-list" role="navigation" aria-label="월마감 10단계 목록"></div>
+        <article class="step-detail" id="step-detail" aria-live="polite"></article>
+      </div>
+
+      <!-- STEP 08 연동: 자재원장(ML) 실제원가 배부 체험기 -->
+      <div class="ml-calc" id="s-ml" aria-labelledby="h-ml">
+        <div class="ml-head">
+          <div>
+            <div class="eyebrow">STEP 08 HANDS-ON LAB · MATERIAL LEDGER (CKMLCP)</div>
+            <h3 id="h-ml">자재원장(ML) 실제원가 배부 체험기: 재고가 남으면 원가 차이는 어디로 가나?</h3>
+          </div>
+          <button type="button" class="btn-xs" id="ml-reset">예시 기본값 복원</button>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:16px;max-width:80ch;line-height:1.65">
+          기존 <code>co-close.html</code>은 이해를 돕기 위해 <em>"생산량 = 판매량(기말재고 0)"</em>으로 단순화했습니다. 하지만 실제 공장에서는 만든 물량의 일부가 창고(기말재고)에 남습니다. 아래 파란색 입력값을 바꿔 보며 <strong>CKMLCP(자재원장)가 제조원가 차이를 매출원가와 기말재고로 어떻게 나누고 어떤 회계 분개를 끊는지</strong> 직접 확인해 보세요.
+        </p>
+
+        <div class="ml-grid">
+          <form class="ml-inputs" id="ml-form" novalidate>
+            <div class="ml-field"><label for="ml-beg">기초재고 수량<small>개 (표준원가 평가)</small></label><input id="ml-beg" type="number" value="400" min="0" step="100"></div>
+            <div class="ml-field"><label for="ml-prod">당기 생산량<small>개 (완제품 입고 101)</small></label><input id="ml-prod" type="number" value="2000" min="1" step="100"></div>
+            <div class="ml-field"><label for="ml-sold">당기 판매량<small>개 (고객 출하 601)</small></label><input id="ml-sold" type="number" value="1600" min="0" step="100"></div>
+            <div class="ml-field"><label for="ml-std">단위당 표준원가<small>천원/개 (CK24 확정)</small></label><input id="ml-std" type="number" value="500" min="1" step="10"></div>
+            <div class="ml-field"><label for="ml-var">당기 제조원가 차이<small>백만원 (+불리 / −유리)</small></label><input id="ml-var" type="number" value="120" step="10"></div>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:4px">※ 누적재고(기초+당기생산) 기준 가중평균 배부 공식(SAP CKMLCP 누적가격결정 원리)으로 계산합니다.</p>
+          </form>
+
+          <div>
+            <div class="ml-kpis" id="ml-kpis"></div>
+            <div style="font-size:12.5px;color:var(--ink-2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+              <span>제조원가 차이 배부 비율 (판매량 vs 기말재고)</span>
+              <span class="num" id="ml-ratio-txt"></span>
+            </div>
+            <div class="ml-bar" aria-label="차이 배부 막대">
+              <div class="ml-bar-sold" id="ml-bar-sold"></div>
+              <div class="ml-bar-inv" id="ml-bar-inv"></div>
+            </div>
+            <div class="tbl-wrap" style="margin-top:12px">
+              <div class="tbl-scroll">
+                <table class="co-tbl" id="ml-table"></table>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <div style="font-family:var(--f-num);font-size:11.5px;color:var(--muted);margin-bottom:4px">CKMLCP 마감 전기(Post Closing) 자동 분개</div>
+              <pre class="arch-pre" id="ml-entry"></pre>
+            </div>
+            <div class="ml-check" id="ml-check"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PART 3: 마감 트러블슈팅 진단 시뮬레이터 ==================== -->
+    <section class="co-sec" id="s-trouble" aria-labelledby="h-trouble">
+      <div class="co-sec-head">
+        <div class="kicker">PART 03 · TROUBLESHOOTING</div>
+        <div>
+          <h2 id="h-trouble">월마감 트러블슈팅 진단 시뮬레이터 (실무 비상 6선)</h2>
+          <p>실제 마감에서는 에러 메시지와 숫자 불일치를 해결하는 능력이 곧 실력입니다. 왼쪽에서 <strong>마감 중 맞닥뜨린 증상</strong>을 고르면, 어떤 T-Code와 테이블부터 열어 원인을 좁히고 해결해야 하는지, 그리고 이 논리를 면접에서 어떻게 어필할 수 있는지 정리했습니다.</p>
+        </div>
+      </div>
+
+      <div class="ts-grid">
+        <div class="ts-list" id="ts-list" role="group" aria-label="월마감 증상 선택"></div>
+        <article class="ts-panel" id="ts-panel" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- ==================== PART 4: ECC vs S/4HANA 비교 ==================== -->
+    <section class="co-sec" id="s-s4" aria-labelledby="h-s4">
+      <div class="co-sec-head">
+        <div class="kicker">PART 04 · ECC TO S/4HANA</div>
+        <div>
+          <h2 id="h-s4">구형 ECC(Z-개발 화면) ↔ 최신 S/4HANA 핵심 변화 8가지</h2>
+          <p>2000년대 초반 세팅된 ECC 커스텀 환경에서 일했더라도, <strong>"왜 당시엔 Z-화면을 썼고, S/4HANA에서는 어떻게 표준화되었는지"</strong>를 정확히 알면 대기업·반도체·지주사의 최신 ERP 환경과 전환 프로젝트에서 오히려 강력한 강점이 됩니다.</p>
+        </div>
+      </div>
+
+      <div class="cmp-filters" id="cmp-filters" role="group" aria-label="비교 영역 필터">
+        <button type="button" data-cat="all" aria-pressed="true">전체 (8)</button>
+        <button type="button" data-cat="마스터" aria-pressed="false">마스터</button>
+        <button type="button" data-cat="테이블·구조" aria-pressed="false">테이블·구조</button>
+        <button type="button" data-cat="월마감" aria-pressed="false">월마감</button>
+        <button type="button" data-cat="수익성" aria-pressed="false">수익성</button>
+        <button type="button" data-cat="원가·ML" aria-pressed="false">원가·ML</button>
+        <button type="button" data-cat="리포트" aria-pressed="false">리포트</button>
+        <button type="button" data-cat="커스텀" aria-pressed="false">커스텀</button>
+      </div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-scroll">
+          <table class="co-tbl">
+            <thead>
+              <tr>
+                <th style="width:92px">영역</th>
+                <th style="width:180px">항목</th>
+                <th>구형 ECC (2000년대 초반 · Z-커스텀)</th>
+                <th>최신 S/4HANA 표준</th>
+                <th style="width:220px">실무·마감 변화 포인트</th>
+              </tr>
+            </thead>
+            <tbody id="cmp-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PART 5: 검색 가능한 T-Code · 테이블 · 용어 사전 ==================== -->
+    <section class="co-sec" id="s-dict" aria-labelledby="h-dict">
+      <div class="co-sec-head">
+        <div class="kicker">PART 05 · QUICK REFERENCE</div>
+        <div>
+          <h2 id="h-dict">검색 가능한 SAP CO T-Code · 테이블 · 초보자 용어 사전</h2>
+          <p>기억이 가물가물할 때 바로 찾아보는 실무 레퍼런스입니다. T-Code(<code>KSU5</code>, <code>CKMLCP</code>), 테이블(<code>ACDOCA</code>, <code>COEP</code>), 또는 한글 키워드(<code>배부</code>, <code>재공품</code>, <code>대사</code>)로 즉시 걸러 볼 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="dict-bar">
+        <div class="dict-filters" id="dict-filters" role="group" aria-label="사전 분류">
+          <button type="button" data-cat="all" aria-pressed="true">전체</button>
+          <button type="button" data-cat="마스터·조회" aria-pressed="false">마스터·조회</button>
+          <button type="button" data-cat="배부·단가" aria-pressed="false">배부·단가</button>
+          <button type="button" data-cat="생산·원가·ML" aria-pressed="false">생산·원가·ML</button>
+          <button type="button" data-cat="CO-PA·대사" aria-pressed="false">CO-PA·대사</button>
+          <button type="button" data-cat="핵심 테이블" aria-pressed="false">핵심 테이블</button>
+          <button type="button" data-cat="초보자 용어" aria-pressed="false">초보자 용어</button>
+        </div>
+        <div class="dict-search">
+          <input type="search" id="dict-q" placeholder="검색: KSU5, ACDOCA, 재공품, 배부…" aria-label="T-Code 및 용어 검색">
+          <span class="num" id="dict-cnt" style="font-size:12px;color:var(--muted);white-space:nowrap"></span>
+        </div>
+      </div>
+
+      <div class="dict-grid" id="dict-grid"></div>
+    </section>
+
+    <!-- ==================== PART 6: 추후 메인 사이트 통합 설계 노트 ==================== -->
+    <section class="co-sec" aria-label="추후 사이트 통합 설계 안내">
+      <details class="merge-note">
+        <summary>추후 기존 포트폴리오(<code>origin/mgmt/co-close</code>)와 하나로 통합할 때의 설계 메모 펼치기</summary>
+        <div class="merge-cols">
+          <div>
+            <strong>1. 기존 <code>tools/co-close.html</code>과의 역할 분담</strong>
+            <ul>
+              <li><code>co-close.html</code>: 세라믹 공장(CC 7개·제품 3개·고객 3곳)의 배부 사이클·활동단가·오더정산·CO-PA ABC·이전가격을 <b>계산 엔진 + 브라우저 SQL + Expert 수학</b>으로 증명하는 '계산 실습실'</li>
+              <li><b>이 페이지(<code>sap-co-manual.html</code>)</b>: 초보자도 따라하는 <b>10단계 표준 매뉴얼 + 모듈 연동 지도 + 자재원장(ML) 재고배부 계산기 + 트러블슈팅 진단기 + ECC↔S/4HANA 비교 + T-Code 사전</b>을 담은 '표준 실무 가이드'</li>
+              <li>동일한 가상 공장 코드(<code>9000·4200·4100·2100·2200·2300·6100</code>, 제품 <code>H·E·C</code>)를 공유하므로, 두 페이지를 <code>관리회계</code> 메뉴에 나란히 배치하거나 탭으로 합쳐도 문맥이 매끄럽게 이어집니다.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>2. 추후 <code>tools/</code> 편입 시 4단계 통합 체크리스트</strong>
+            <ul>
+              <li>파일 이동: <code>sap-co-manual.html</code> → <code>tools/sap-co-manual.html</code> (상대 경로 <code>assets/</code> → <code>../assets/</code> 변경)</li>
+              <li>메뉴 등록: <code>scripts/site-map.json</code>의 <code>관리회계</code> 메뉴와 <code>읽는 경로(경영관리 한 해)</code>에 추가 후 <code>python3 scripts/build-site.py</code> 실행</li>
+              <li>계산 엔진 분리(선택): ML 실제원가 배부 계산 로직을 <code>assets/engines/mlcalc.js</code>로 분리해 <code>assets/checks.js</code> 검산에 편입</li>
+              <li>OG/PDF 등록: <code>scripts/make-og.js</code>와 <code>scripts/export-pdf.js</code>에 추가 후 <code>node scripts/check-site.js</code> 통과 확인</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap wide">
+    <span class="upd">SAP CO 월마감 실무 매뉴얼 (단독 개발본 · 추후 통합 대비)</span>
+    <span>모든 예시 수치와 공장 데이터는 가상이며, 표준 SAP ECC·S/4HANA 문서를 기준으로 정리했습니다. <a href="index.html">홈</a> · <a href="sitemap.html">사이트맵</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 0. 단독 미리보기용 테마 전환 폴백 ---------- */
+  (function ensureThemeFallback() {
+    const btn = document.getElementById("theme-btn");
+    if (!btn || btn.querySelector("svg")) return;
+    const root = document.documentElement, KEY = "lgp.theme";
+    const SUN = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    const MOON = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20 14.6A8 8 0 0 1 9.4 4a8 8 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    try { const s = localStorage.getItem(KEY); if (s === "dark" || s === "light") root.setAttribute("data-theme", s); } catch (e) {}
+    function paint() {
+      const dark = root.getAttribute("data-theme") === "dark";
+      btn.innerHTML = (dark ? SUN : MOON) + '<span class="lbl">' + (dark ? "밝게" : "어둡게") + '</span>';
+      btn.setAttribute("aria-label", dark ? "밝은 화면으로 바꾸기" : "어두운 화면으로 바꾸기");
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    }
+    paint();
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      paint();
+    });
+  })();
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const fmt = (n, d) => (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("ko-KR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+
+  const ARCH = [{"id": "fi", "group": "원천 모듈", "code": "FI", "name": "재무회계 (전표·감가상각)", "short": "인건비·전력비·수선비·감가상각 등 비용 전표 입력", "what": "경리·재무팀이 외부 증빙(세금계산서·급여대장·감가상각)을 바탕으로 비용 전표를 끊을 때, 손익계정(P&L) 옆에 반드시 '어느 부서(코스트센터)가 썼는지'를 함께 입력합니다.", "entry": "차) 전력비(1차 원가요소) 260 / 대) 미지급금 260   [CO 지정: 4200 유틸리티]", "tables_ecc": "BKPF / BSEG (FI 전표) → COBK / COEP (CO 라인아이템)", "tables_s4": "ACDOCA (FI와 CO가 하나의 원장 테이블에 동시 기록)", "check": "월말에 감가상각(AFAB)과 급여·미지급비용 전표가 모두 전기되었는지, 그리고 FI 비용 합계와 CO 1차 원가(KSB1) 합계가 1원 단위까지 같은지 확인합니다.", "z_hint": "사내 Z-화면에서 '전표 I/F 집계', '결산비용 검증'으로 부르던 출발점입니다."}, {"id": "mm", "group": "원천 모듈", "code": "MM", "name": "자재관리 (구매·입출고)", "short": "원재료 입고, 생산오더 출고(MIGO), 송장검증(MIRO)", "what": "구매팀이 원재료를 사 오고(입고), 공장이 생산을 위해 창고에서 원재료를 꺼내 쓰면(생산오더 출고, 이동유형 261) 원재료비가 해당 생산오더에 실시간으로 쌓입니다.", "entry": "입고: 차) 원재료(표준가) 100, 가격차이 5 / 대) GR/IR 105\n출고: 차) 원재료비(생산오더 H) 260 / 대) 원재료 260", "tables_ecc": "MKPF / MSEG (자재문서), MBEW (자재평가), MLHD/MLIT (자재원장)", "tables_s4": "MATDOC (통합 자재문서) + ACDOCA (회계) + MLDOCCCS (자재원장)", "check": "다음 달 기간 오픈(MMPV) 전에 당월 입·출고 누락이 없는지, 송장검증(MIRO) 미처리로 가격차이가 빠지지 않았는지 점검합니다.", "z_hint": "사내 Z-화면의 '원재료 수불부 마감', '매입단가 차이 집계'와 직결됩니다."}, {"id": "pp", "group": "원천 모듈", "code": "PP", "name": "생산관리 (공정확인·완제품입고)", "short": "작업시간 확정(CO11N), 완제품 입고(101), 오더 완료(TECO)", "what": "생산 현장에서 '히터(H)를 만드는 데 성형기계 2,500시간, 소성로 1,200시간 썼고, 2,000개 완성했다'고 실적 확정(Confirmation)을 치는 순간, 생산 코스트센터의 원가가 활동단가 × 시간만큼 생산오더로 넘어옵니다.", "entry": "공정확정: 차) 생산오더(H) 가공비 / 대) 2100 성형 CC (계획활동단가 × 2,500h)\n완제품입고: 차) 제품재고(표준가) / 대) 생산오더(H) 제품입고", "tables_ecc": "AFKO / AFPO / AFRU (생산오더·확정실적) → COEP", "tables_s4": "AFKO / AFPO / AFRU → ACDOCA (실시간 활동배부 전기)", "check": "COGI(공정 자동출고 실패 오류)가 0건인지, 생산이 끝난 오더에 DLV/TECO 상태가 제대로 찍혔는지 확인해야 WIP와 차이가 뒤섞이지 않습니다.", "z_hint": "사내 Z-화면의 '생산실적 I/F', '공수(작업시간) 집계', '완성품 입고표'가 바로 PP 데이터입니다."}, {"id": "sd", "group": "원천 모듈", "code": "SD", "name": "영업관리 (출고·청구)", "short": "고객 출하(VL02N → 매출원가), 세금계산서 청구(VF01 → 매출)", "what": "영업팀이 고객(K1·K2·K3)에게 완제품을 출하(PGI, 이동유형 601)하면 표준원가 기준 매출원가가 인식되고, 청구(VF01)를 치면 매출과 함께 고객·제품·채널 정보(CO-PA 특성)가 넘어옵니다.", "entry": "출하(VL02N): 차) 매출원가(표준) / 대) 제품재고\n청구(VF01): 차) 매출채권 / 대) 제품매출 [CO-PA: K1 × 히터]", "tables_ecc": "LIKP/LIPS (납품), VBRK/VBRP (청구) → CE1xxxx (원가기준 CO-PA)", "tables_s4": "VBRK/VBRP → ACDOCA (매출·매출원가·CO-PA 특성 동시 기록, 원가분할 COGS Split)", "check": "출하는 됐는데 청구가 안 된 건(VF04)이나, 반대로 출하 누락으로 매출과 매출원가의 시점이 어긋난 건이 없는지 점검합니다.", "z_hint": "사내 Z-화면의 '매출/출하 대사표', '고객별 매출집계'에 해당합니다."}, {"id": "co-om", "group": "CO 핵심 서브모듈", "code": "CO-OM", "name": "간접비 관리 (코스트센터·오더)", "short": "공통·보조부서 원가를 배부 사이클로 생산·판관으로 모으고 실제 활동단가 산출", "what": "본사(9000)·유틸리티(4200)·설비보전(4100)에 쌓인 공통·보조비를 인원·전력·보전시간(SKF) 기준으로 생산부서(2100·2200·2300)와 판관(6100)에 배부하고(KSU5/KSV5), 생산부서 총원가를 실제 작업시간으로 나눠 실제 활동단가(KSII)를 계산합니다.", "entry": "배부(KSU5): 차) 2100 성형 CC / 대) 4200 유틸리티 CC (2차 원가요소 42번대)\n재평가(CON2): 계획단가와 실제단가 차액을 생산오더에 추가 전기", "tables_ecc": "CSKS(CC마스터), COSP/COSS(합계), COEP(라인), COEPR(SKF)", "tables_s4": "CSKS + ACDOCA (COEP·COSP·COSS 통합; 호환 뷰 제공)", "check": "배부 후 공통·보조 코스트센터 잔액이 0인지, 실제 활동단가 재평가 후 생산 코스트센터 잔액도 0(또는 의도된 유휴차이만 남는지) 확인합니다.", "z_hint": "구형 Z-화면에서 '공통비 배부 실행', '부문별 원가 배부표', '시간당 임률 계산'으로 돌리던 핵심 단계입니다."}, {"id": "co-pc", "group": "CO 핵심 서브모듈", "code": "CO-PC / ML", "name": "제조원가 & 자재원장 (실제원가)", "short": "오더 WIP·차이 산출(KKAX/KKS1) → 정산(CO88) → 실제원가 배부(CKMLCP)", "what": "월말 시점에 덜 만든 오더는 재공품(WIP)으로 자산 처리하고, 다 만든 오더는 '실제 투입원가 − 표준입고원가' 차이(가격·수량·능률·조업도)를 정산합니다. 이후 자재원장(CKMLCP)이 이 차이를 '팔린 물량(매출원가)'과 '남은 물량(기말재고)'에 비율대로 나눠 실제원가를 완성합니다.", "entry": "WIP: 차) 재공품(BS) / 대) 재공품변동(PL)\nML 마감: 차) 제품재고(기말몫), 매출원가(판매몫) / 대) 제조원가차이", "tables_ecc": "CKMLHD / CKMLCR / CKMLPP (자재원장), COSB (차이·WIP)", "tables_s4": "ACDOCA + MLDOC / MLDOCCCS (S/4HANA는 자재원장이 기본 필수 활성화)", "check": "생산오더 잔액 = 0, 자재원장 미배부(Not Distributed) 차이 최소화, 기말재고+매출원가 = 기초재고+당기총제조원가 항등식을 검증합니다.", "z_hint": "사내 Z-화면에서 '월말 실제원가 산출', '수불 재평가', '원가차이 배부' 버튼 하나에 숨어 있던 표준 로직입니다."}, {"id": "co-pa", "group": "CO 핵심 서브모듈", "code": "CO-PA", "name": "수익성 분석 (Margin Analysis)", "short": "고객 × 제품 × 사업부별 공헌이익·영업이익 산출 및 FI 대사", "what": "매출에서 실제 매출원가(재료·가공·차이)를 빼고, 판관비(6100 영업·주문처리 등)를 매출 또는 활동기준(ABC)으로 배부(KEU5)해 '어느 고객·어느 제품이 진짜 돈을 버는지' 다차원 관리손익을 완성합니다.", "entry": "판관비 배부(KEU5): 차) 수익성 세그먼트(K1 × 히터 등) / 대) 6100 영업 CC", "tables_ecc": "CE1xxxx (원가기준 라인), CE4xxxx (세그먼트) — FI와 별도 테이블이라 대사 필요", "tables_s4": "ACDOCA (계정기준 CO-PA = Margin Analysis — FI 손익계산서와 100% 자동 일치!)", "check": "CO-PA 전체 합계(매출·매출원가·판관비·영업이익)가 재무제표(F.01) 영업이익과 일치하는지 최종 대사합니다.", "z_hint": "사내 Z-화면의 '사업부/제품별 관리손익표', '거래처별 손익 조회'의 원천입니다."}];
+  const STEPS = [{"no": "01", "phase": "사전 준비 (D-2 ~ D+1)", "title": "기간 통제 및 타 모듈(MM·PP·SD) 마감 확인", "tcodes": ["MMPV", "OB52", "OKP1", "COGI"], "fiori": "F2293 (기간 관리)", "z_map": "전산팀/물류팀에 '자재·생산 마감 끝났나요?' 확인하고 월마감 잠금 거는 단계", "summary": "CO는 FI·MM·PP·SD의 숫자를 받아서 요리하는 주방입니다. 재료(타 모듈 전표)가 아직 들어오는 중이면 요리를 시작해도 계속 숫자가 바뀝니다.", "why": "당월 자재 입출고나 생산실적 확정이 덜 끝난 상태에서 배부·원가계산을 돌리면, 나중에 전표가 추가될 때마다 전체 마감을 처음부터 다시 돌려야 합니다.", "howto": ["1. [MM] MMPV로 다음 달 자재 기간을 열고(전월 추가 입출고 차단), MB5L로 자재 재고금액과 FI 재고계정이 맞는지 확인합니다.", "2. [PP] COGI(자동 자재이동 오류)를 열어 미처리 오류가 0건인지 확인합니다. 오류가 남아 있으면 원재료비가 생산오더에 누락됩니다.", "3. [SD] VF04(청구예정 리스트)로 출하는 끝났는데 세금계산서 청구가 빠진 건이 없는지 확인합니다.", "4. [CO] OKP1에서 당월 기간의 CO 마감 트랜잭션(배부·정산 등)만 열어 두고, 현업의 불필요한 전기(KZPI 등)는 통제합니다."], "verify": "COGI 오류 건수 = 0건 / MM·PP·SD 당월 전표 입력 완료 공지 확인", "factory_ex": "세라믹 공장: 성형(2100)·소성(2200)·가공(2300)의 이번 달 작업시간(8,000h · 3,000h · 10,000h)과 완제품 3종 생산수량이 모두 확정된 상태인지 확인합니다.", "pitfall": "COGI에 1건이라도 걸려 있으면 실제 재료 사용량이 과소계상되어 수량차이가 거꾸로 '유리한 차이'로 왜곡됩니다."}, {"no": "02", "phase": "사전 준비 (D-2 ~ D+1)", "title": "FI 전표 마감 & 1차 원가 집계 검증", "tcodes": ["AFAB", "KSB1", "S_ALR_87013611"], "fiori": "F0996 / 코스트센터 실적 조회", "z_map": "'부서별 비용 집계표 조회', '전표 누락/오계정 체크' Z-화면", "summary": "FI에서 넘어온 인건비·감가상각비·전력비 등 1차 원가가 올바른 코스트센터와 변동/고정 구분으로 빠짐없이 들어왔는지 검증합니다.", "why": "이 단계에서 잘못된 부서에 꽂힌 전표(예: 소성로 가스비를 본사관리 9000에 입력)를 못 잡으면, 뒤의 배부와 제품단가가 전부 틀어집니다.", "howto": ["1. [FI] 감가상각 실행(AFAB), 급여·퇴직급여·미지급비용 전표가 모두 전기되었는지 재무회계 담당자와 확인합니다.", "2. [CO] KSB1(코스트센터 실적 개별항목)에서 전체 코스트센터의 당월 1차 원가 합계를 조회합니다.", "3. [대사] FI 손익계산서(F.01)의 비용 계정 합계와 KSB1 합계가 일치하는지 대조합니다.", "4. [점검] 전월 대비 급증/급감한 계정이나 '미지정/임시 코스트센터'에 쌓인 금액이 있으면 KB11N(원가 재전기)으로 올바른 코스트센터로 옮깁니다."], "verify": "FI 비용 합계 = CO 1차 원가 총계 (차이 = 0원) / 임시 CC 잔액 = 0원", "factory_ex": "세라믹 공장(co-close 예시): 7개 코스트센터(9000·4200·4100·2100·2200·2300·6100)에 FI 1차 원가 총 2,710백만원이 변동(V)/고정(F)으로 구분되어 집계됩니다.", "pitfall": "재무팀이 '원가요소로 등록 안 된 손익계정(ECC)'이나 '통계성 오더'에 비용을 끊으면 FI에는 있는데 CO에는 없는 불일치가 발생합니다."}, {"no": "03", "phase": "사전 준비 (D-2 ~ D+1)", "title": "배부 기준(SKF) 입력 & 내부오더 정산", "tcodes": ["KB31N", "KB33N", "KO88", "KO8G"], "fiori": "통계주요지표 관리", "z_map": "'부서별 인원수·전력사용량·면적 업로드', '프로젝트 비용 부서 이관' Z-화면", "summary": "공통비·보조비를 나눌 '비율의 근거(인원·전력량·보전시간)'를 시스템에 입력하고, 임시로 모아둔 내부오더 비용을 원 주인 부서로 보냅니다.", "why": "배부 사이클(STEP 04)을 돌릴 때 기준 숫자(SKF)가 비어 있으면 배부가 실패하거나 지난달 숫자가 잘못 적용됩니다.", "howto": ["1. [SKF 수집] 인사팀(부서별 인원수), 공무팀(공정별 전력 MWh·설비 보전시간)에서 당월 배부 기준 데이터를 받습니다.", "2. [SKF 입력] KB31N에서 당월 기간으로 통계주요지표(SKF)를 입력하고, KB33N으로 누락이나 오타(0 또는 음수)가 없는지 확인합니다.", "3. [내부오더 정산] 연구개발·수선 프로젝트 등 임시 집계용 내부오더(Internal Order)를 KO8G(일괄) 또는 KO88(개별)로 코스트센터나 고정자산(AuC)으로 정산합니다."], "verify": "배부 대상 코스트센터별 SKF 합계 > 0 / 정산 대상 내부오더 잔액 = 0", "factory_ex": "세라믹 공장: 본사 배부용 인원(총 160명), 유틸리티 배부용 전력(총 1,500 MWh), 설비보전 배부용 보전시간(총 1,600h)을 입력합니다.", "pitfall": "전월 대비 갑자기 특정 부서 SKF가 0이 되면, 배부 사이클이 '수신자 기준 없음(No valid receiver)' 에러를 내며 멈춥니다."}, {"no": "04", "phase": "간접비 배부 (D+2)", "title": "배부 사이클 실행: 배부(KSV5) vs 평가(KSU5)", "tcodes": ["KSV5", "KSU5", "KSV2", "KSU2"], "fiori": "유니버설 배부 실행 (F3548)", "z_map": "'공통비 1차·2차 배부 실행', '부문별 간접비 배부' 버튼", "summary": "본사(공통)와 유틸리티·설비보전(보조)에 쌓인 원가를 순서대로 생산 코스트센터와 판관 코스트센터로 넘겨 보조부서 잔액을 0으로 만듭니다.", "why": "보조부서는 제품을 직접 만들지 않으므로, 이 부서들이 쓴 돈을 생산부서로 옮겨야 정확한 제품 원가와 사업부 손익이 나옵니다.", "howto": ["1. [방식 이해] KSV5(Distribution, 배부)는 원래의 1차 원가요소(전력비·인건비) 이름을 그대로 유지하며 옮깁니다. 반면 KSU5(Assessment, 평가)는 여러 계정을 하나의 2차 원가요소(예: '유틸리티 배부비', 유형 42)로 묶어서 옮깁니다.", "2. [테스트 실행 필수!] KSU5(또는 KSV5)에서 반드시 '테스트 실행(Test Run)' 체크박스를 켜고 실행해 발신자(Sender)와 수신자(Receiver) 금액을 먼저 확인합니다.", "3. [본 실행] 오류가 없으면 테스트 체크를 풀고 본 실행합니다. 단계가 여러 개면(예: 본사 → 유틸리티 → 설비보전) 사이클 순서대로 실행합니다.", "4. [잔액 0 검증] KSB1 또는 S_ALR_87013611에서 발신자 코스트센터(9000·4200·4100) 잔액이 정확히 0원인지 확인합니다."], "verify": "배부 전 총원가 = 배부 후 총원가 (보존 법칙) / 공통·보조 CC 기말 잔액 = 0원", "factory_ex": "세라믹 공장: 1단계 9000 본사(280) → 전 부서(인원 기준), 2단계 4200 유틸리티(360.5) → 4100·생산3곳(전력), 3단계 4100 설비보전(253.0) → 생산3곳(보전시간). 완료 후 9000·4200·4100 잔액 = 0!", "pitfall": "A부서→B부서, B부서→A부서가 서로 주고받는 '상호배부(Iterative)' 구조라면 사이클 설정에 반복(Iterative) 체크가 켜져 있어야 잔액이 남지 않습니다."}, {"no": "05", "phase": "간접비 배부 (D+2 ~ D+3)", "title": "원가 분할 & 실제 활동단가 산출 · 오더 재평가", "tcodes": ["KSS2", "KSII", "CON2", "KBK6"], "fiori": "실제 원가율 계산", "z_map": "'공정별 실제 임률/가공비 단가 산출', '공정비 재계산' Z-화면", "summary": "생산 코스트센터에 최종 집계된 원가를 실제 작업시간으로 나눠 '이번 달 진짜 시간당 가공비(실제 활동단가)'를 구하고, 생산오더에 반영합니다.", "why": "월중에는 아직 월말 총원가를 모르므로 '계획 활동단가'로 임시 계산해 둡니다. 월말에 실제 총원가가 확정되면 실제 단가로 갈아 끼워야(재평가) 실제 원가가 됩니다.", "howto": ["1. [원가 분할] KSS2(실제 원가 분할)를 실행해 생산 코스트센터의 원가를 활동유형(기계시간·노무시간 등)별로 쪼갭니다.", "2. [실제 단가 산출] KSII(실제 가격 계산)를 테스트 실행 → 본 실행합니다. 핵심 공식은 매우 단순합니다: 실제 활동단가 = (생산 CC 최종 원가) ÷ (실제 활동량).", "3. [오더 재평가] CON2(생산오더 일괄 재평가)를 실행하면, (실제단가 − 계획단가) × 사용시간만큼 생산오더로 차액이 추가 전기되고, 생산 CC의 잔액이 0으로 떨어집니다."], "verify": "KSII 단가 이상 급등 여부 점검 / CON2 후 생산 CC(2100·2200·2300) 잔액 = 0원", "factory_ex": "세라믹 공장: 2100 성형 CC 최종원가 655.4백만원 ÷ 실제 8,000시간 = 81.9천원/시간. 정상 조업도(10,000h)보다 덜 돌아 유휴 고정비 때문에 단가가 +17.6% 상승했습니다.", "pitfall": "조업도가 급락(예: 공장 정기보수로 가동시간 반토막)하면 고정비 ÷ 작은 시간 = 활동단가가 2배 폭등합니다. 실제 단가를 그대로 견적에 쓰면 안 되며, 유휴원가를 분리해서 봐야 합니다."}, {"no": "06", "phase": "제조원가·ML (D+3)", "title": "재공품(WIP) 계산 vs 생산오더 차이(Variance) 산출", "tcodes": ["KKAX", "KKAO", "KKS1", "KKS2"], "fiori": "WIP 및 차이 계산", "z_map": "'월말 재공품 집계', '제조원가 차이분석표 생성' Z-화면", "summary": "월말 시점에 생산오더의 상태에 따라 '아직 만드는 중(WIP)'이면 자산으로 남기고, '다 만들었으면(DLV/TECO)' 표준원가와 실제원가의 차이를 항목별로 분해합니다.", "why": "초보자가 가장 많이 헷갈리는 핵심 규칙입니다! 하나의 오더에 WIP와 차이가 동시에 생기는 것이 아니라, 오더 상태(Status)에 따라 둘 중 하나가 결정됩니다.", "howto": ["1. [상태 분기 규칙 이해] 오더 상태가 REL(진행 중, 미완성)이면 → WIP(재공품) = 실제 투입원가 − 부분 입고원가. 오더 상태가 DLV(전량입고) 또는 TECO(기술적 완료)이면 → WIP = 0(전월 WIP 취소), 대신 '차이(Variance)' 계산!", "2. [WIP 계산] KKAO(일괄) 또는 KKAX(개별)를 테스트 실행해 진행 중 오더들의 재공품 금액이 합리적인지(비정상적 마이너스 WIP 여부) 확인 후 본 실행합니다.", "3. [차이 계산] KKS1(일괄) 또는 KKS2(개별)를 실행해 완료 오더의 차이를 투입가격·투입수량·자원사용·조업도 차이 등으로 자동 분해합니다."], "verify": "진행 오더는 WIP 산출 / 완료(DLV·TECO) 오더는 전월 WIP 취소 + 차이 산출 확인", "factory_ex": "세라믹 공장: 이번 달 완료된 히터(H)·정전척(E)·범용(C) 오더의 투입원가(재료+재평가 가공비)와 표준입고원가 차이를 분해합니다. 만약 소성로 안에 월말 기준 미완성 히터가 남아 있다면 KKAO에서 재공품으로 잡힙니다.", "pitfall": "현업이 생산을 다 끝내놓고 시스템에서 TECO/DLV 처리를 안 하면, 영원히 WIP(자산)로 남아서 비용(매출원가)이 과소계상됩니다! 장기 미결 오더 점검이 필수입니다."}, {"no": "07", "phase": "제조원가·ML (D+3 ~ D+4)", "title": "생산오더 정산 (Settlement)", "tcodes": ["CO88", "KO88"], "fiori": "실제 정산 실행 (오더)", "z_map": "'제조원가 오더 마감/정산' 버튼", "summary": "STEP 06에서 계산한 WIP와 제조원가 차이를 실제로 FI 재무제표와 자재원장(ML)/CO-PA로 전기해, 완료된 생산오더의 잔액을 0으로 비웁니다.", "why": "KKAO(WIP)와 KKS1(차이)은 '계산만 해 두는 단계'이고, 실제 회계 전표가 끊기는 순간은 바로 정산(CO88)입니다.", "howto": ["1. [테스트 실행] CO88(생산오더 일괄 정산)에서 당월 기간을 넣고 반드시 '테스트 실행'으로 에러 메시지 목록을 먼저 뽑습니다.", "2. [오류 조치] 흔한 에러(정산규칙 누락, 오더 잠금, 회계기간 미오픈, 자재마스터 평가클래스 누락)를 조치합니다.", "3. [본 실행] 본 실행을 돌리면 ① 진행 오더는 '차) 재공품(BS) / 대) 재공품변동(PL)' 전표가, ② 완료 오더는 '차/대) 제조원가차이 ↔ 생산오더' 전표가 자동 생성됩니다.", "4. [잔액 검증] 완료(DLV/TECO)된 모든 생산오더의 기말 잔액이 0원인지 확인합니다."], "verify": "완료 생산오더(DLV/TECO) 잔액 = 0원 / FI 재공품 계정 증감 = KKAO WIP 합계", "factory_ex": "세라믹 공장: 완료된 제품 H·E·C 오더가 정산되면서 오더 잔액이 0이 되고, 발생한 제조원가 차이가 다음 단계 자재원장(CKMLCP)으로 넘어갑니다.", "pitfall": "CO88을 돌리기 전에 KKS1(차이 계산)을 빼먹어도 정산 자체는 돌아가지만, 차이 원인별 분해(가격 vs 수량)가 CO-PA로 안 넘어가고 통짜로 '미분류 차이'로 찍힙니다."}, {"no": "08", "phase": "제조원가·ML (D+4)", "title": "자재원장(Material Ledger) 실제원가 마감", "tcodes": ["CKMLCP", "CKM3N"], "fiori": "실제 원가 계산 콕핏", "z_map": "'월말 실제원가 수불 재평가', '원가차이 재고/매출원가 안분' Z-화면", "summary": "표준원가와 실제원가의 차이를 '이번 달 팔린 물량(매출원가)'과 '창고에 남은 물량(기말재고)'에 수량 비율로 공평하게 배부해 진짜 실제원가를 확정합니다.", "why": "co-close.html은 이해를 돕기 위해 '생산량 = 판매량'으로 단순화했지만, 실제 공장에는 늘 기말재고가 남습니다. 차이를 100% 매출원가로 털면 K-IFRS 재고자산 평가 원칙에 어긋나므로 자재원장(CKMLCP)이 꼭 필요합니다!", "howto": ["1. [콕핏 순서 실행] CKMLCP 원가계산 콕핏에서 6단계를 위에서 아래로 순서대로 돌립니다: ① 자재 선택 → ② 시퀀스 결정 → ③ 단층(Single-level) 가격결정 → ④ 다층(Multi-level, 원재료→반제품→완제품 차이 롤업) 가격결정 → ⑤ 소비 재평가(매출원가 반영) → ⑥ 마감 전기(Post Closing).", "2. [CKM3N 검증] 대표 품목(예: 히터 H)을 CKM3N(자재 가격 분석)으로 열어 '기초재고 + 당기입고(표준+차이) = 기말재고(실제) + 매출원가(실제)'가 깔끔하게 배부되었는지 눈으로 확인합니다.", "3. [미배부 차이 체크] 기말재고보다 차이가 지나치게 크거나 음수 재고·표준가 0인 품목 때문에 '미배부(Not Distributed)'가 생기지 않았는지 확인합니다."], "verify": "기말재고(실제) + 매출원가(실제) = 기초재고 + 당기총투입원가 / 미배부 차이 허용범위 내", "factory_ex": "아래 [미니 실제원가 안분 계산기]에서 생산량과 판매량을 직접 바꿔 보며, 표준원가 차이가 기말재고와 매출원가로 나뉘는 분개를 실시간으로 체험해 보세요!", "pitfall": "표준원가 100원짜리 자재를 1개만 재고로 남기고 거대한 차이(500원)를 배부하려 하면 단가가 왜곡되거나 가격 상한에 걸려 미배부 차이가 발생합니다."}, {"no": "09", "phase": "수익성·대사 (D+5)", "title": "판관비 배부 & CO-PA 수익성 마감", "tcodes": ["KEU5", "KE30", "KE24"], "fiori": "F0996 (마진 분석 · S/4HANA)", "z_map": "'사업부·제품·고객별 관리손익표 생성', '판관비 배부' Z-화면", "summary": "생산 영역 밖의 판관비(영업·물류·본사 잔여비)를 수익성 세그먼트(고객 × 제품 × 사업부)로 배부해 공헌이익과 최종 관리 영업이익을 완성합니다.", "why": "매출총이익까지만 보면 '주문은 자잘하게 260번씩 내고 물류비만 많이 먹는 저마진 고객(K3)'이 숨어 버립니다. 판관비를 합리적 동인(매출 또는 ABC)으로 배부해야 진짜 수익성이 드러납니다.", "howto": ["1. [판관비 배부] KEU5(실제 CO-PA 평가 사이클)를 테스트 실행 → 본 실행하여 판관 코스트센터(6100 영업·주문처리 등)의 비용을 고객·제품 세그먼트로 넘깁니다.", "2. [CO-PA 방식 확인] 구형 ECC의 원가기준(Costing-based) CO-PA는 '청구 시점'에 매출원가를 인식하고 가치필드(Value Field)를 쓰므로 FI와 시점 차이가 생길 수 있습니다. S/4HANA의 계정기준(Account-based / Margin Analysis)은 ACDOCA에 계정별로 직접 기록되어 FI와 일치합니다.", "3. [리포트 조회] KE30(ECC) 또는 Fiori 마진 분석 앱(S/4HANA)으로 사업부·고객·제품별 공헌이익 I → 공헌이익 II → 영업이익을 추출합니다."], "verify": "판관 코스트센터(6100) 배부 후 잔액 = 0원 / 세그먼트 영업이익 합계 = 전사 관리영업이익", "factory_ex": "세라믹 공장(co-close 예시): 6100 판관비 315백만원을 매출 비율로 나누면 K3(범용)가 61.2백만원만 부담하지만, 주문·출하·지원 횟수(ABC)로 나누면 165.4백만원으로 늘어 적자 구조가 드러납니다.", "pitfall": "매출 비중으로만 판관비를 배부하면 고단가·소량 주문 고객(K1·K2)이 저단가·다빈도 주문 고객(K3)의 물류비를 대신 떠안는 '교차보조' 왜곡이 생깁니다."}, {"no": "10", "phase": "수익성·대사 (D+5)", "title": "FI ↔ CO 최종 대사(Reconciliation) & 마감 잠금", "tcodes": ["F.01", "KE5Z", "OKP1", "KEAT"], "fiori": "FI-CO 대사 및 손익계산서", "z_map": "'재무손익 vs 관리손익 대사표(Reconciliation)', '월마감 확정' 단계", "summary": "재무제표(FI)의 영업이익과 관리손익(CO-PA)의 영업이익을 대조해 차이 원인을 100% 설명(또는 0원 일치)하고, 당월 기간을 잠가 숫자를 확정합니다.", "why": "경영회의에서 '재무제표 영업이익은 100억인데 왜 관리손익 보고서는 97억이냐?'는 질문에 1분 안에 답할 수 있어야 진짜 CO 마감 완료입니다.", "howto": ["1. [계정별 대사] F.01(FI 재무제표)의 매출·매출원가·판관비·영업이익과 CO-PA(KE30 / ACDOCA) 합계를 항목별로 나란히 놓습니다.", "2. [차이 확인] ECC 원가기준 CO-PA라면 KEAT로 FI·SD·PCA·CO-PA 간 차이를 조회해 '출하-청구 시점차(미청구 매출원가)', 'CO-PA 미전송 재무계정(예: 대손상각비·잡손익)', '미배부 차이'를 표로 정리합니다.", "3. [기간 잠금] 대사가 완료되면 OKP1에서 당월 CO 기간 전체를 잠가 사후 전표 수정을 막습니다.", "4. [경영보고 연결] 확정된 관리손익 데이터를 pl-report.html(월 손익 보고) 양식으로 내려 계획 대비 차이·연간 전망 보고서를 작성합니다."], "verify": "FI 영업이익 − CO-PA 영업이익 = 설명 가능한 제도적 차이(S/4HANA Margin Analysis는 0원)", "factory_ex": "세라믹 공장: 매출 4,120 − 매출원가 3,025 − 판관비 315 = 영업이익 780백만원. FI 손익계산서와 CO-PA 세그먼트 합계가 1원 오차 없이 일치하면 마감 확정!", "pitfall": "대사 없이 관리손익만 먼저 보고했다가 며칠 뒤 감사·공시용 FI 숫자와 어긋나면, 기획팀 숫자 전체의 신뢰가 떨어집니다."}];
+  const TROUBLES = [{"id": "cc-bal", "tag": "배부 · 잔액 미제거", "symptom": "배부(KSU5/KSV5)를 돌렸는데 보조 코스트센터 잔액이 0이 안 되고 찌꺼기가 남아요", "severity": "매우 빈번", "first_check": "KSB1 (잔액 남은 CC 조회) → KSU2 (사이클 규칙 확인)", "causes": [{"q": "1) 새로 만든 계정(원가요소)이나 코스트센터가 배부 사이클에 빠져 있나요?", "cause": "신규 비용 계정을 FI에서 추가했는데, KSU2 사이클의 '발신자 원가요소 그룹(Cost Element Group)'에 포함시키지 않아 그 계정 금액만 배부되지 않고 그대로 남았습니다.", "fix": "KAH2(원가요소 그룹 변경)에 신규 계정을 추가하거나 사이클을 '그룹/구간' 기준으로 수정한 뒤, KSU5를 역분개(Reverse)하고 다시 실행합니다.", "table": "SETNODE / SETLEAF (그룹 구성), COEP / ACDOCA"}, {"q": "2) 2단계 부서에서 1단계 부서로 거꾸로 돈이 들어가는 '순환 배부'가 있나요?", "cause": "예: 본사(9000) 배부가 끝난 뒤, 유틸리티(4200)가 본사(9000)로 전기료를 다시 배부하면 9000에 잔액이 부활합니다.", "fix": "배부 사이클 헤더(KSU2)에서 '반복(Iterative)' 체크를 켜서 수렴할 때까지 자동 계산하게 하거나, 단방향(단계배부) 순서에 맞게 수신자에서 이미 마감된 선행 CC를 제외합니다.", "table": "T811C (배부 사이클 헤더 설정)"}, {"q": "3) 수신자(Receiver)의 배부 기준(SKF) 합계가 0인가요?", "cause": "KB31N에 당월 인원수·전력량 등 SKF를 입력하지 않아 나눌 분모가 0이 되면서 해당 세그먼트가 건너뛰어졌습니다.", "fix": "KB31N에 당월 SKF를 입력하고 KSU5를 재실행합니다.", "table": "COEPR / ACDOCA (통계주요지표 실적)"}], "interview": "면접 어필 포인트: \"신규 계정 신설 시 원가요소 그룹 누락이나 배부 순서 역전으로 보조부서 잔액이 남는 패턴을 체크리스트화해, 월마감 전 KSB1 잔액 0 검증을 표준 절차로 정착시켰습니다.\""}, {"id": "fi-copa", "tag": "대사 · FI-CO 불일치", "symptom": "FI 손익계산서(F.01) 영업이익과 CO-PA(KE30) 영업이익이 서로 달라요", "severity": "핵심 면접 단골", "first_check": "KEAT (ECC 대사 리포트) / F.01 vs KE30 항목별 대조", "causes": [{"q": "1) ECC 원가기준(Costing-based) CO-PA에서 '출하월 ≠ 청구월' 건이 있나요?", "cause": "FI는 창고 출하(VL02N, PGI) 시점에 매출원가를 잡지만, 원가기준 CO-PA는 세금계산서 청구(VF01) 시점에 매출원가를 잡습니다. 월말에 출하만 하고 다음 달에 청구하면 시점 차이가 발생합니다.", "fix": "VF04(미청구 출하 리스트)로 출하·청구 월차를 집계해 대사표(Reconciliation)의 '시점차이' 항목으로 명시합니다. (S/4HANA 계정기준 CO-PA에서는 원천적으로 해결됩니다.)", "table": "VBRP / LIPS / CE1xxxx vs BSEG"}, {"q": "2) 재무제표의 일부 판관비·영업외 계정이 CO-PA로 배부되지 않았나요?", "cause": "대손상각비, 재고자산평가손실, 본사 직접 전기 비용 등이 코스트센터가 아닌 손익센터(PC)에만 직접 전기되었거나 KEU5 배부 대상에서 빠져 있습니다.", "fix": "FI 손익계정 중 CO-PA 매핑 제외 계정을 대사표에 고정 항목으로 구분하고, 관리손익에 포함해야 할 항목이라면 KEU5 사이클 또는 PA 전송구조(KEI1)에 추가합니다.", "table": "TKEB1 / PA 전송구조(KEI1), BSEG / ACDOCA"}, {"q": "3) 자재원장(ML) 실제원가 차이가 CO-PA에 반영되지 않았나요?", "cause": "CKMLCP로 FI 매출원가는 실제원가로 보정됐는데, 원가기준 CO-PA의 주기적 평가(KE27)를 실행하지 않아 CO-PA는 여전히 표준원가 상태입니다.", "fix": "ECC 원가기준 CO-PA라면 CKMLCP 마감 후 반드시 KE27(주기적 평가)을 돌려 실제원가 차이를 CO-PA 가치필드에 반영합니다.", "table": "CKMLCR vs CE1xxxx"}], "interview": "면접 어필 포인트: \"FI와 CO-PA의 차이를 단순히 '시스템 차이'로 넘기지 않고 ① 출하-청구 시점차 ② PA 미배부 계정 ③ 실제원가 평가(KE27) 여부 세 갈래로 대사표를 만들어 경영진 보고 숫자의 정합성을 확보했습니다.\""}, {"id": "co88-err", "tag": "생산오더 · 정산 오류", "symptom": "생산오더 정산(CO88)에서 에러가 나거나 완료된 오더 잔액이 0이 안 돼요", "severity": "빈번", "first_check": "CO88 테스트 로그 → CO03 (오더 상태·정산규칙 확인)", "causes": [{"q": "1) 오더 상태가 아직 REL(진행 중)이라서 차이가 아니라 WIP로 계산되었나요?", "cause": "현장에서는 생산을 끝냈는데 시스템상 부분입고 상태이거나 TECO(기술적 완료) 처리를 안 해서 SAP가 아직 만드는 중(WIP)으로 판단했습니다.", "fix": "생산관리팀과 확인 후 생산 종료 오더는 CO02에서 TECO 처리 → KKAO(기존 WIP 취소) → KKS1(차이 계산) → CO88(정산) 순서로 다시 돌립니다.", "table": "JEST (오더 시스템 상태: I0002 REL / I0012 DLV / I0045 TECO)"}, {"q": "2) '정산규칙(Settlement Rule)이 없다'거나 'PA 전송구조 누락' 에러가 떴나요?", "cause": "오더 생성 시 자재(MAT)로 정산되는 규칙이 빠졌거나, 새로 발생한 원가요소가 차이 정산 매핑(PA 전송구조)에 등록되지 않았습니다.", "fix": "CO02에서 정산규칙을 확인하고, 계정 매핑 누락이면 IT/CO 모듈 담당자에게 PA 전송구조(KEI1) 및 할당구조(OKO6) 반영을 요청합니다.", "table": "COBRB (정산규칙), OKO6 / KEI1"}, {"q": "3) 정산(CO88) 이후에 누군가 오더에 추가 비용을 전기했나요?", "cause": "CO88을 돌린 뒤에 뒤늦게 공수 수정이나 재평가(CON2)를 다시 실행해서 오더에 새 잔액이 생겼습니다.", "fix": "마감 순서를 지켜야 합니다: 배부(KSU5) → 단가(KSII) → 재평가(CON2) → WIP(KKAO) → 차이(KKS1) → 정산(CO88). 앞 단계를 다시 돌렸으면 뒤 단계도 반드시 재실행합니다.", "table": "COEP / ACDOCA (전기일시·참조트랜잭션 확인)"}], "interview": "면접 어필 포인트: \"생산오더 상태(REL vs DLV/TECO)에 따라 WIP와 차이가 갈리는 원리를 이해하고 있어, 장기 미결 오더 정리와 마감 순차 재실행 규칙으로 결산 지연을 막았습니다.\""}, {"id": "ml-notdist", "tag": "자재원장 · 실제원가", "symptom": "자재원장(CKMLCP) 마감에서 '미배부 차이(Not Distributed)'가 크게 튀었어요", "severity": "제조업 핵심", "first_check": "CKM3N (해당 자재 가격분석 → 미배부 라인 클릭)", "causes": [{"q": "1) 당월 소비(매출/투입) 수량에 비해 기말재고가 극단적으로 적거나 0인가요?", "cause": "예: 기말재고가 1개뿐인데 거대한 구매가격차이·오더차이가 기말재고로 몰리면서 재고 가액이 음수(-)가 되거나 가격 상한/하한 통제에 걸려 배부가 차단되었습니다.", "fix": "CKM3N에서 비정상 송장(MIRO 오입력)이나 오더 투입 오류(수량 자릿수 실수)가 원인인지 먼저 확인합니다. 정상 거래라면 미배부 차이는 기간비용(매출원가/가격차이)으로 자동 전기되므로 금액 중요성을 검토합니다.", "table": "CKMLCR / MLDOCCCS (미배부 가격차이)"}, {"q": "2) 반제품 → 완제품 구조에서 순환 투입(재작업·스크랩 재투입)이 생겼나요?", "cause": "A 자재가 B를 만들고 B가 다시 A로 투입되는 사이클이 생기면 다층(Multi-level) 가격결정에서 차이가 완전히 풀리지 않을 수 있습니다.", "fix": "재작업 오더(Rework Order)의 BOM/투입 구조를 확인하고, 다층 가격결정 반복 횟수 및 순환 허용 옵션을 점검합니다.", "table": "CKMLMV003 / CKMLMV004 (수량구조 연결)"}], "interview": "면접 어필 포인트: \"CKM3N으로 자재별 수불과 가격차이 흐름을 역추적해, 송장 오입력·비정상 수율로 인한 단가 왜곡을 결산 확정 전에 걸러낼 수 있습니다.\""}, {"id": "ksii-spike", "tag": "활동단가 · 조업도", "symptom": "실제 활동단가(KSII)가 전달보다 갑자기 1.5~2배 폭등했어요", "severity": "보고 시 주의", "first_check": "KSII 로그 → KBK6 / S_ALR_87013611 (분자 원가 vs 분모 활동량 확인)", "causes": [{"q": "1) 분모(실제 활동량: 기계시간·작업시간)가 급감했나요?", "cause": "공장 정기보수, 연휴, 수주 감소로 가동률이 떨어졌는데 감가상각비·정규직 인건비 등 고정비는 그대로라 '고정비 ÷ 줄어든 시간' 때문에 단가가 급등했습니다(저조업 유휴원가 혼입).", "fix": "시스템 오류가 아닙니다! 다만 실제 단가를 그대로 제품 수익성/견적에 쓰면 안 되므로, 정상 조업도 기준 단가와 유휴원가(F × (1 − q/q₀))를 분리해 경영진에 보고합니다. (co-close.html Expert E2와 직결!)", "table": "COSS / AFRU (생산 활동량 확정 실적)"}, {"q": "2) 분자(생산 CC 원가)에 일회성 대형 비용이나 배부 오류가 들어왔나요?", "cause": "연간 일시급 상여금, 대형 설비 수선비, 혹은 자본적 지출(자산)로 처리해야 할 금액이 비용으로 코스트센터에 들어왔습니다.", "fix": "KSB1에서 상위 금액 라인아이템을 정렬해 자본화 대상·기간안분(선급비용) 대상이 비용으로 잘못 들어왔는지 검토하고 FI 수정 전표를 요청합니다.", "table": "COEP / ACDOCA (라인아이템 금액 내림차순)"}], "interview": "면접 어필 포인트: \"활동단가 상승을 무조건 '원가 악화'로 보고하지 않고, 분자(일회성 비용)와 분모(조업도 하락에 따른 유휴 고정비)로 분해해 의사결정 왜곡을 막습니다.\""}, {"id": "late-posting", "tag": "통제 · 마감 후 수정", "symptom": "마감일 오후에 현업이 전표를 빠뜨렸거나 엉뚱한 코스트센터에 끊었대요", "severity": "실무 현실", "first_check": "중요성 판단 + 현재 마감 진행 단계 확인", "causes": [{"q": "1) 배부(KSU5)·단가(KSII) 실행 전인가요, 후인가요?", "cause": "배부 전이라면 간단히 수정하면 되지만, 이미 CO88·CKMLCP까지 끝난 뒤라면 생산원가·재고·CO-PA가 전부 연쇄적으로 바뀝니다.", "fix": "① 배부 전: FI 수정 또는 CO 재전기(KB11N) 후 정상 진행.\n② 배부 후·제조원가 관련 + 중요 금액: 역분개 후 해당 단계부터 순차 재실행.\n③ 판관비 부서 간 단순 이동: 중요성 판단 후 KB11N + KEU5만 재실행하거나, 소액이면 당월 대사 노트 기록 후 익월 조정(마감 정책 기준).", "table": "OKP1 (기간 잠금 통제), KB11N (CO 재전기)"}], "interview": "면접 어필 포인트: \"무조건 마감을 다시 돌리기보다 '제조원가(재고) 영향 여부'와 '금액 중요성'으로 기준을 세워, 결산 일정(D+5)과 정확성 사이의 균형을 관리합니다.\""}];
+  const ECC_S4 = [{"cat": "마스터", "topic": "원가요소(Cost Element) 관리", "ecc": "FI 계정(FS00)을 만든 뒤, CO에서 원가요소(KA01/KA06)를 별도로 또 생성해야 함. 빠뜨리면 FI-CO 불일치 발생.", "s4": "KA01/KA06 폐지! FS00(G/L 계정 마스터) 한 곳에서 '1차 원가(P)'·'2차 원가(S)' 유형을 직접 지정해 FI·CO가 통합됨.", "impact": "신규 계정 생성 시 CO 누락 사고가 구조적으로 사라짐."}, {"cat": "테이블·구조", "topic": "핵심 데이터 원장 테이블", "ecc": "FI(BSEG·FAGLFLEXA), CO(COEP·COSP·COSS), 고정자산(ANEP), 자재원장(MLIT), CO-PA(CE1xxxx)가 전부 따로 저장됨.", "s4": "단일 유니버설 저널 ACDOCA 테이블 하나에 FI·CO·AA·ML·CO-PA 라인아이템이 동시 저장됨(Single Source of Truth).", "impact": "모듈 간 데이터 복사·집계 지연과 불일치가 사라지고 실시간 드릴다운 가능."}, {"cat": "월마감", "topic": "FI ↔ CO 대사 (Reconciliation)", "ecc": "CO 내부 배부로 사업부(손익센터/기능영역)가 바뀌면 월말에 조정원장(KALC)이나 실시간 통합 설정을 별도로 점검해야 함.", "s4": "CO 배부가 일어나는 즉시 ACDOCA에 FI 전표와 동일한 행으로 기록되어 별도 조정원장(KALC) 실행 자체가 필요 없음.", "impact": "월말 FI-CO 대사 시간이 획기적으로 단축됨."}, {"cat": "수익성", "topic": "수익성 분석 (CO-PA)", "ecc": "원가기준(Costing-based) CO-PA가 주류. 가치필드(Value Field) 기반이라 매출원가 항목 분해는 편하지만 FI와 시점·금액 차이가 자주 발생.", "s4": "계정기준 CO-PA가 'Margin Analysis(마진 분석)'로 표준화됨. 원가분할(COGS Split)과 차이분할(Variance Split)을 계정별로 ACDOCA에 바로 기록해 FI와 100% 일치.", "impact": "재무제표 영업이익과 관리손익 영업이익이 원천적으로 일치."}, {"cat": "원가·ML", "topic": "자재원장 (Material Ledger)", "ecc": "선택 사항(Optional). 2000년대 초반 구축된 많은 국내 제조사는 표준 ML 대신 자체 Z-프로그램으로 실제원가 배부를 개발해 사용.", "s4": "기본 필수(Mandatory) 활성화! 복수 통화·복수 평가 및 실제원가(Actual Costing, CKMLCP)가 표준 엔진(MLDOC)으로 고속화됨.", "impact": "과거 사내 Z-프로그램으로 돌리던 '실제원가 수불 재평가'가 표준 CKMLCP로 대체됨."}, {"cat": "월마감", "topic": "배부 사이클 (Allocation)", "ecc": "코스트센터 배부(KSV5/KSU5), CO-PA 배부(KEU5) 등이 모듈별 트랜잭션으로 흩어져 관리됨.", "s4": "Fiori 앱 '유니버설 배부(Universal Allocation, F3548)'로 CC·PC·마진분석 배부를 한 화면에서 시뮬레이션·추적 가능(기존 T-Code도 병행 지원).", "impact": "배부 흐름을 시각적 네트워크로 추적하고 테스트 시뮬레이션이 쉬워짐."}, {"cat": "리포트", "topic": "조회 화면 & 데이터 추출", "ecc": "SAP GUI의 KSB1·KE30·Report Painter나 사내 개발 Z-리포트에서 엑셀로 내려받아 수작업 가공.", "s4": "Fiori 분석 앱(Margin Analysis, Plan/Actual)과 CDS View로 실시간 조회, SAC(SAP Analytics Cloud) 또는 BI/Python 직접 연동 용이.", "impact": "단순 집계 시간은 줄고, 변동 원인 해석·예측·시뮬레이션 역량이 핵심 차별점이 됨."}, {"cat": "커스텀", "topic": "2000년대 초반 Z-개발 화면을 썼던 이유", "ecc": "당시 ECC 성능 한계, 한글 리포트·한국식 제조원가명세서 출력 요구, 복잡한 ML 도입 부담 때문에 기업마다 Z-배부/Z-원가계산 화면을 덧씌움.", "s4": "S/4HANA 전환(Clean Core) 트렌드에서는 Z-프로그램을 걷어내고 표준 기능으로 복귀하는 것이 핵심 과제.", "impact": "ERP 교체 TFT 경험 + 표준 CO 구조 이해를 함께 보여 주면 전환 프로젝트·지주사 기획에서 강한 어필 포인트가 됨."}];
+  const GLOSSARY = [{"cat": "마스터·조회", "code": "FS00", "ver": "ECC · S/4", "name": "G/L 계정 마스터 (S/4 원가요소 통합)", "desc": "계정과목을 관리. S/4HANA에서는 여기서 1차/2차 원가요소까지 함께 지정합니다."}, {"cat": "마스터·조회", "code": "KS01 / KS03", "ver": "ECC · S/4", "name": "코스트센터 생성 / 조회", "desc": "비용이 집계되는 부서·공정 바구니(예: 2100 성형)의 속성·손익센터 연결을 관리합니다."}, {"cat": "마스터·조회", "code": "KL01 / KL03", "ver": "ECC · S/4", "name": "활동유형(Activity Type) 관리", "desc": "기계시간·로가동시간·노무시간처럼 생산부서 원가를 제품에 배부할 단위(자)를 정의합니다."}, {"cat": "마스터·조회", "code": "KK01 / KB31N", "ver": "ECC · S/4", "name": "통계주요지표(SKF) 정의 / 실적 입력", "desc": "인원수·전력량·면적 등 배부 비율의 근거 숫자를 정의(KK01)하고 매월 입력(KB31N)합니다."}, {"cat": "마스터·조회", "code": "KSB1", "ver": "ECC · S/4", "name": "코스트센터 실적 개별항목 조회", "desc": "가장 많이 여는 조회 화면! 특정 부서에 무슨 전표가 얼마 찍혔는지 1건씩 확인합니다."}, {"cat": "마스터·조회", "code": "S_ALR_87013611", "ver": "ECC · S/4", "name": "코스트센터 계획/실적/차이 보고서", "desc": "부서별 원가요소 합계와 배부 후 잔액이 0인지 한눈에 보는 대표 표준 리포트입니다."}, {"cat": "마스터·조회", "code": "KB11N", "ver": "ECC · S/4", "name": "1차 원가 수동 재전기", "desc": "FI 전표를 취소하지 않고 CO 안에서 A 코스트센터 비용을 B 코스트센터로 옮길 때 씁니다."}, {"cat": "마스터·조회", "code": "OKP1", "ver": "ECC · S/4", "name": "CO 기간 잠금 (Period Lock)", "desc": "월마감 전·후에 트랜잭션별 CO 전기를 열거나 잠가 마감 숫자를 보호합니다."}, {"cat": "배부·단가", "code": "KSV5", "ver": "ECC · S/4", "name": "실제 배부 (Distribution) 실행", "desc": "1차 원가요소(전력비·인건비 등) 원래 이름을 그대로 유지한 채 다른 코스트센터로 배부합니다."}, {"cat": "배부·단가", "code": "KSU5", "ver": "ECC · S/4", "name": "실제 평가 (Assessment) 실행", "desc": "여러 1차 원가를 하나의 2차 원가요소(유형 42, 예: '유틸리티배부비')로 묶어 배부합니다. 실무 최빈출!"}, {"cat": "배부·단가", "code": "KSS2", "ver": "ECC · S/4", "name": "실제 원가 분할 (Actual Cost Splitting)", "desc": "생산 코스트센터에 모인 원가를 활동유형(기계시간·노무시간 등)별로 쪼개는 사전 단계입니다."}, {"cat": "배부·단가", "code": "KSII", "ver": "ECC · S/4", "name": "실제 활동단가 계산", "desc": "생산 CC 최종 원가 ÷ 실제 활동량 = 당월 실제 시간당 가공비 단가를 계산합니다."}, {"cat": "배부·단가", "code": "CON2", "ver": "ECC · S/4", "name": "생산오더 실제단가 재평가", "desc": "월중 계획단가로 계산된 생산오더에 (실제단가 − 계획단가) 차액을 일괄 추가 전기합니다."}, {"cat": "배부·단가", "code": "KO88 / KO8G", "ver": "ECC · S/4", "name": "내부오더 정산 (개별 / 일괄)", "desc": "프로젝트·수선 등 임시 집계용 내부오더 비용을 코스트센터나 고정자산으로 정산합니다."}, {"cat": "생산·원가·ML", "code": "CK11N / CK24", "ver": "ECC · S/4", "name": "표준원가 추정 / 릴리즈(확정)", "desc": "BOM과 라우팅을 기반으로 제품의 표준원가를 계산(CK11N)하고 자재마스터에 반영(CK24)합니다."}, {"cat": "생산·원가·ML", "code": "COGI", "ver": "ECC · S/4", "name": "PP 자동 자재이동 오류 처리", "desc": "공정 실적 확정 시 재고 부족 등으로 실패한 원재료 출고 건을 확인·처리합니다. 마감 전 0건 필수!"}, {"cat": "생산·원가·ML", "code": "CO03", "ver": "ECC · S/4", "name": "생산오더 조회 (상태·원가분석)", "desc": "오더의 REL/DLV/TECO 상태, 투입 재료·공수 실적, 계획 대비 실제 원가를 확인합니다."}, {"cat": "생산·원가·ML", "code": "KKAX / KKAO", "ver": "ECC · S/4", "name": "재공품(WIP) 계산 (개별 / 일괄)", "desc": "월말 기준 미완성(REL) 생산오더에 투입된 원가를 재공품 자산으로 계산합니다."}, {"cat": "생산·원가·ML", "code": "KKS1 / KKS2", "ver": "ECC · S/4", "name": "생산오더 차이 계산 (일괄 / 개별)", "desc": "완료(DLV/TECO) 오더의 표준 대비 실제 원가 차이를 가격·수량·능률·조업도 등으로 분해합니다."}, {"cat": "생산·원가·ML", "code": "CO88", "ver": "ECC · S/4", "name": "생산오더 일괄 정산 (Settlement)", "desc": "계산된 WIP와 제조원가 차이를 FI 재무제표·자재원장·CO-PA로 실제 전기하고 오더 잔액을 0으로 만듭니다."}, {"cat": "생산·원가·ML", "code": "CKMLCP", "ver": "ECC · S/4", "name": "자재원장(ML) 실제원가 마감 콕핏", "desc": "표준원가 차이를 기말재고와 매출원가에 수량 비율로 배부해 실제원가를 확정하는 6단계 콕핏입니다."}, {"cat": "생산·원가·ML", "code": "CKM3N", "ver": "ECC · S/4", "name": "자재 가격 분석 (수불·차이 상세)", "desc": "특정 품목의 기초재고·당기입고·차이배부·기말재고·매출원가 흐름을 한 장으로 검증하는 필수 화면입니다."}, {"cat": "CO-PA·대사", "code": "KEU5", "ver": "ECC · S/4", "name": "실제 CO-PA 평가(판관비 배부) 실행", "desc": "판관·본사 코스트센터의 잔여 비용을 고객·제품·사업부 수익성 세그먼트로 배부합니다."}, {"cat": "CO-PA·대사", "code": "KE30 / KE24", "ver": "ECC (S/4 병행)", "name": "CO-PA 수익성 리포트 / 개별항목 조회", "desc": "고객×제품×사업부 관리손익표(KE30)와 건별 전표 내역(KE24)을 조회합니다."}, {"cat": "CO-PA·대사", "code": "KE27", "ver": "ECC (원가기준)", "name": "CO-PA 주기적 평가 (실제원가 반영)", "desc": "CKMLCP 실제원가 마감 결과를 원가기준 CO-PA 가치필드에 반영할 때 실행합니다."}, {"cat": "CO-PA·대사", "code": "KEAT", "ver": "ECC", "name": "FI · SD · PCA · CO-PA 대사 리포트", "desc": "원가기준 CO-PA와 FI·SD 간 매출/매출원가 차이 원인을 한눈에 대조합니다."}, {"cat": "CO-PA·대사", "code": "F.01", "ver": "ECC · S/4", "name": "FI 재무제표 (BS/PL) 조회", "desc": "CO 마감 최종 단계에서 관리손익 합계와 재무제표 영업이익을 대사하는 기준 화면입니다."}, {"cat": "핵심 테이블", "code": "ACDOCA", "ver": "S/4HANA 핵심", "name": "유니버설 저널 (Universal Journal)", "desc": "S/4HANA의 심장! FI·CO·고정자산·자재원장·마진분석 라인아이템이 모두 한 테이블에 저장됩니다."}, {"cat": "핵심 테이블", "code": "COEP / COSP / COSS", "ver": "ECC 핵심", "name": "CO 라인아이템 / 1차·2차 원가 합계", "desc": "ECC에서 코스트센터·오더 원가가 쌓이던 대표 테이블(S/4HANA에서는 ACDOCA로 통합, 호환 뷰 제공)."}, {"cat": "핵심 테이블", "code": "CSKS / CSKA", "ver": "ECC · S/4", "name": "코스트센터 마스터 / 원가요소 마스터", "desc": "코스트센터 코드·유효기간·손익센터 연결(CSKS)과 원가요소 속성(CSKA)을 담고 있습니다."}, {"cat": "핵심 테이블", "code": "CE1xxxx / CE4xxxx", "ver": "ECC (원가기준)", "name": "원가기준 CO-PA 라인 / 세그먼트", "desc": "ECC 원가기준 CO-PA의 실적 테이블(xxxx는 회사의 운영단위 Operating Concern 코드)."}, {"cat": "초보자 용어", "code": "1차 vs 2차 원가요소", "ver": "기초 개념", "name": "외부 비용 vs 내부 배부 꼬리표", "desc": "1차는 FI에서 온 진짜 비용(인건비·전력비), 2차는 CO 안에서 부서끼리 넘길 때 붙이는 내부 계정(42 배부, 43 활동배부)입니다."}, {"cat": "초보자 용어", "code": "표준원가 vs 실제원가", "ver": "기초 개념", "name": "예정 가격표 vs 월말 정산 진짜 원가", "desc": "월중에는 빠른 업무를 위해 표준원가로 입출고하고, 월말에 실제 투입원가와의 차이를 CO88·CKMLCP로 정산해 실제원가로 맞춥니다."}, {"cat": "초보자 용어", "code": "배부(Dist) vs 평가(Assess)", "ver": "기초 개념", "name": "원래 계정 유지 vs 한 줄로 묶기", "desc": "KSV5(배부)는 전기료·인건비를 쪼개서 그대로 넘기고, KSU5(평가)는 '유틸리티배부비' 한 줄로 깔끔하게 묶어 넘깁니다."}, {"cat": "초보자 용어", "code": "WIP vs 차이(Variance)", "ver": "기초 개념", "name": "미완성은 자산, 완성은 차이", "desc": "월말에 아직 만드는 중(REL)이면 재공품(WIP) 자산으로 두고, 다 만든 오더(DLV/TECO)만 표준 대비 실제 차이를 계산합니다."}, {"cat": "초보자 용어", "code": "유휴원가 (Idle Cost)", "ver": "기초 개념", "name": "놀고 있는 설비의 고정비", "desc": "공장이 정상 조업도보다 덜 돌아서 남는 고정비 몫. 실제 활동단가에 섞여 제품 원가를 부풀리므로 보고 시 따로 떼어 봐야 합니다."}];
+
+  /* ---------- PART 1: 모듈 연동 지도 ---------- */
+  let curArch = "co-om";
+  function renderArch() {
+    const mkBtn = (n) =>
+      '<button type="button" class="arch-node" data-id="' + n.id + '" aria-pressed="' + (n.id === curArch ? "true" : "false") + '">' +
+      '<span class="c">' + esc(n.code) + '</span><b>' + esc(n.name.split(" (")[0]) + '</b><small>' + esc(n.short) + '</small></button>';
+    $("arch-src").innerHTML = ARCH.filter((n) => n.group === "원천 모듈").map(mkBtn).join("");
+    $("arch-co").innerHTML = ARCH.filter((n) => n.group !== "원천 모듈").map(mkBtn).join("");
+    document.querySelectorAll(".arch-node").forEach((b) => {
+      b.addEventListener("click", () => { curArch = b.dataset.id; renderArch(); });
+    });
+    const a = ARCH.find((n) => n.id === curArch) || ARCH[0];
+    $("arch-detail").innerHTML =
+      '<div class="arch-detail-head"><h3>' + esc(a.code + " · " + a.name) + '</h3><span class="pill">' + esc(a.group) + '</span></div>' +
+      '<div class="arch-kv">' +
+      '<div><span class="k">무슨 일이 일어나나</span><div class="v">' + esc(a.what) + '</div></div>' +
+      '<div><span class="k">대표 회계·원가 분개</span><pre class="arch-pre">' + esc(a.entry) + '</pre></div>' +
+      '<div class="arch-tbl-compare">' +
+      '<div class="arch-tbl-box"><b>구형 ECC 테이블</b>' + esc(a.tables_ecc) + '</div>' +
+      '<div class="arch-tbl-box s4"><b>최신 S/4HANA 테이블</b>' + esc(a.tables_s4) + '</div>' +
+      '</div>' +
+      '<div><span class="k">월마감 시 꼭 확인할 것</span><div class="v">' + esc(a.check) + '</div></div>' +
+      '<div class="sd-zbox"><b>구형 Z-화면 경험 연결</b>' + esc(a.z_hint) + '</div>' +
+      '</div>';
+  }
+  renderArch();
+
+  /* ---------- PART 2: 월마감 10단계 매뉴얼 ---------- */
+  const CHK_KEY = "lgp.sapco.checks.v1";
+  let doneSet = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHK_KEY) || "[]");
+    if (Array.isArray(saved)) doneSet = new Set(saved);
+  } catch (e) {}
+  let curStep = 0;
+
+  function saveChecks() {
+    try { localStorage.setItem(CHK_KEY, JSON.stringify(Array.from(doneSet))); } catch (e) {}
+  }
+
+  function renderManual() {
+    const pct = Math.round((doneSet.size / STEPS.length) * 100);
+    $("prog-txt").textContent = "마감 진행률 " + doneSet.size + " / " + STEPS.length + " (" + pct + "%)";
+    $("prog-fill").style.width = pct + "%";
+
+    $("step-list").innerHTML = STEPS.map((s, i) => {
+      const isDone = doneSet.has(s.no);
+      const cls = "step-item" + (i === curStep ? " active" : "") + (isDone ? " done" : "");
+      return '<div class="' + cls + '">' +
+        '<input type="checkbox" class="step-chk" data-no="' + s.no + '" aria-label="STEP ' + s.no + ' 완료 체크"' + (isDone ? " checked" : "") + '>' +
+        '<button type="button" class="step-btn" data-idx="' + i + '">' +
+        '<span class="top"><span class="no">STEP ' + s.no + '</span><span class="ph">' + esc(s.phase.split(" ")[0]) + '</span></span>' +
+        '<b>' + esc(s.title) + '</b>' +
+        '<span class="tcs">' + s.tcodes.map((t) => '<code>' + esc(t) + '</code>').join("") + '</span>' +
+        '</button></div>';
+    }).join("");
+
+    document.querySelectorAll(".step-chk").forEach((c) => {
+      c.addEventListener("change", () => {
+        if (c.checked) doneSet.add(c.dataset.no); else doneSet.delete(c.dataset.no);
+        saveChecks();
+        renderManual();
+      });
+    });
+    document.querySelectorAll(".step-btn").forEach((b) => {
+      b.addEventListener("click", () => { curStep = Number(b.dataset.idx); renderManual(); });
+    });
+
+    const s = STEPS[curStep];
+    const isDone = doneSet.has(s.no);
+    $("step-detail").innerHTML =
+      '<div class="sd-head"><div>' +
+      '<span class="ph">STEP ' + s.no + ' · ' + esc(s.phase) + '</span>' +
+      '<h3>' + esc(s.title) + '</h3>' +
+      '<div class="sd-tcs">' + s.tcodes.map((t) => '<span class="tc">' + esc(t) + '</span>').join("") + '<span class="fiori">Fiori: ' + esc(s.fiori) + '</span></div>' +
+      '</div><button type="button" class="btn-xs" id="sd-toggle-done">' + (isDone ? "✓ 완료됨 (취소)" : "이 단계 완료 체크") + '</button></div>' +
+      '<p style="font-size:14.5px;color:var(--ink);font-weight:600;line-height:1.6">' + esc(s.summary) + '</p>' +
+      '<p style="font-size:13.5px;color:var(--ink-2);line-height:1.65"><b>왜 꼭 이 순서로 하나요?</b> ' + esc(s.why) + '</p>' +
+      '<div class="sd-zbox"><b>구형 ECC 사내 Z-화면 대응</b>' + esc(s.z_map) + '</div>' +
+      '<div><div style="font-family:var(--f-num);font-size:11.5px;color:var(--muted);margin-bottom:8px">초보자 따라하기 순서 (반드시 테스트 실행 먼저!)</div>' +
+      '<ol class="sd-howto">' + s.howto.map((h) => '<li>' + esc(h) + '</li>').join("") + '</ol></div>' +
+      '<div class="sd-pair">' +
+      '<div class="sd-box ok"><b>PASS 검산 기준</b>' + esc(s.verify) + '</div>' +
+      '<div class="sd-box warn"><b>초보자가 자주 빠지는 함정</b>' + esc(s.pitfall) + '</div>' +
+      '</div>' +
+      '<div class="sd-box ex"><b>세라믹 공장 예시 (co-close 연결)</b>' + esc(s.factory_ex) + '</div>' +
+      '<div class="sd-nav">' +
+      '<button type="button" class="btn-xs" id="sd-prev"' + (curStep === 0 ? " disabled" : "") + '>← 이전 단계</button>' +
+      '<span class="num" style="font-size:12px;color:var(--muted)">STEP ' + s.no + ' / ' + STEPS.length + '</span>' +
+      '<button type="button" class="btn-xs" id="sd-next"' + (curStep === STEPS.length - 1 ? " disabled" : "") + '>다음 단계 →</button>' +
+      '</div>';
+
+    $("sd-toggle-done").addEventListener("click", () => {
+      if (doneSet.has(s.no)) doneSet.delete(s.no); else doneSet.add(s.no);
+      saveChecks(); renderManual();
+    });
+    if (curStep > 0) $("sd-prev").addEventListener("click", () => { curStep--; renderManual(); });
+    if (curStep < STEPS.length - 1) $("sd-next").addEventListener("click", () => { curStep++; renderManual(); });
+  }
+
+  $("chk-all-btn").addEventListener("click", () => { STEPS.forEach((s) => doneSet.add(s.no)); saveChecks(); renderManual(); });
+  $("chk-reset-btn").addEventListener("click", () => { doneSet.clear(); saveChecks(); renderManual(); });
+  renderManual();
+
+  /* ---------- STEP 08 미니 계산기: 자재원장(ML) 실제원가 배부 ---------- */
+  function calcML() {
+    const beg = Math.max(0, Number($("ml-beg").value) || 0);
+    const prod = Math.max(1, Number($("ml-prod").value) || 1);
+    const cumQty = beg + prod;
+    const soldRaw = Math.max(0, Number($("ml-sold").value) || 0);
+    const sold = Math.min(cumQty, soldRaw);
+    const endQty = cumQty - sold;
+    const stdUnit = Math.max(1, Number($("ml-std").value) || 1); // 천원/개
+    const variance = Number($("ml-var").value) || 0; // 백만원
+
+    // 금액 단위: 백만원 (수량 × 천원 / 1000)
+    const begStd = (beg * stdUnit) / 1000;
+    const prodStd = (prod * stdUnit) / 1000;
+    const cumStd = begStd + prodStd;
+    const cumAct = cumStd + variance;
+
+    const soldShare = cumQty > 0 ? sold / cumQty : 0;
+    const invShare = 1 - soldShare;
+
+    const soldStd = (sold * stdUnit) / 1000;
+    const endStd = (endQty * stdUnit) / 1000;
+
+    const soldVar = variance * soldShare;
+    const endVar = variance * invShare;
+
+    const soldAct = soldStd + soldVar;
+    const endAct = endStd + endVar;
+    const actUnit = cumQty > 0 ? (cumAct * 1000) / cumQty : stdUnit;
+
+    const diffCheck = Math.abs((soldAct + endAct) - cumAct);
+    const warnOver = soldRaw > cumQty;
+
+    $("ml-kpis").innerHTML = [
+      { l: "누적 재고 (기초+생산)", v: fmt(cumQty) + "개", cls: "" },
+      { l: "기말재고 수량", v: fmt(endQty) + "개", cls: "" },
+      { l: "실제 단가 (PUP)", v: fmt(actUnit, 1) + "천원", cls: actUnit > stdUnit ? "neg" : "pos" },
+      { l: "매출원가 배부 차이", v: (soldVar >= 0 ? "+" : "") + fmt(soldVar, 1) + "백만", cls: soldVar > 0 ? "neg" : "pos" },
+    ].map((k) => '<div class="ml-kpi"><span>' + k.l + '</span><b class="' + k.cls + '">' + k.v + '</b></div>').join("");
+
+    const sp = Math.round(soldShare * 1000) / 10;
+    const ip = Math.round(invShare * 1000) / 10;
+    $("ml-ratio-txt").textContent = "매출원가 " + sp.toFixed(1) + "% · 기말재고 " + ip.toFixed(1) + "%";
+    $("ml-bar-sold").style.width = sp + "%";
+    $("ml-bar-sold").textContent = sp >= 16 ? "매출원가 " + sp.toFixed(0) + "%" : "";
+    $("ml-bar-inv").style.width = ip + "%";
+    $("ml-bar-inv").textContent = ip >= 16 ? "기말재고 " + ip.toFixed(0) + "%" : "";
+
+    $("ml-table").innerHTML =
+      '<thead><tr><th>구분</th><th style="text-align:right">수량(개)</th><th style="text-align:right">표준원가(백만)</th><th style="text-align:right">배부된 차이(백만)</th><th style="text-align:right">실제원가(백만)</th></tr></thead>' +
+      '<tbody>' +
+      '<tr><td>기초재고</td><td class="num" style="text-align:right">' + fmt(beg) + '</td><td class="num" style="text-align:right">' + fmt(begStd, 1) + '</td><td class="num" style="text-align:right">0.0</td><td class="num" style="text-align:right">' + fmt(begStd, 1) + '</td></tr>' +
+      '<tr><td>당기 생산입고</td><td class="num" style="text-align:right">' + fmt(prod) + '</td><td class="num" style="text-align:right">' + fmt(prodStd, 1) + '</td><td class="num" style="text-align:right">' + fmt(variance, 1) + '</td><td class="num" style="text-align:right">' + fmt(prodStd + variance, 1) + '</td></tr>' +
+      '<tr style="font-weight:700;background:var(--ledger)"><td>누적 재고 합계 (가용)</td><td class="num" style="text-align:right">' + fmt(cumQty) + '</td><td class="num" style="text-align:right">' + fmt(cumStd, 1) + '</td><td class="num" style="text-align:right">' + fmt(variance, 1) + '</td><td class="num" style="text-align:right">' + fmt(cumAct, 1) + '</td></tr>' +
+      '<tr><td>→ 당기 매출원가 (판매)</td><td class="num" style="text-align:right">' + fmt(sold) + '</td><td class="num" style="text-align:right">' + fmt(soldStd, 1) + '</td><td class="num" style="text-align:right">' + fmt(soldVar, 1) + '</td><td class="num" style="text-align:right"><b>' + fmt(soldAct, 1) + '</b></td></tr>' +
+      '<tr><td>→ 기말재고 (창고 잔여)</td><td class="num" style="text-align:right">' + fmt(endQty) + '</td><td class="num" style="text-align:right">' + fmt(endStd, 1) + '</td><td class="num" style="text-align:right">' + fmt(endVar, 1) + '</td><td class="num" style="text-align:right"><b>' + fmt(endAct, 1) + '</b></td></tr>' +
+      '</tbody>';
+
+    if (variance >= 0) {
+      $("ml-entry").textContent =
+        "차) 매출원가 (실제원가 보정, P&L)   " + fmt(soldVar, 1) + " 백만원\n" +
+        "차) 제품재고 (기말재고 재평가, BS)   " + fmt(endVar, 1) + " 백만원\n" +
+        "   대) 제조원가차이 (CO88 정산분 상계)   " + fmt(variance, 1) + " 백만원";
+    } else {
+      const av = Math.abs(variance);
+      $("ml-entry").textContent =
+        "차) 제조원가차이 (유리한 차이 상계)   " + fmt(av, 1) + " 백만원\n" +
+        "   대) 매출원가 (실제원가 차감, P&L)   " + fmt(Math.abs(soldVar), 1) + " 백만원\n" +
+        "   대) 제품재고 (기말재고 차감, BS)    " + fmt(Math.abs(endVar), 1) + " 백만원";
+    }
+
+    const chk = $("ml-check");
+    if (warnOver) {
+      chk.className = "ml-check bad";
+      chk.innerHTML = '<span><b>주의:</b> 판매량이 가용수량(' + fmt(cumQty) + '개)을 초과해 최대 판매량 ' + fmt(cumQty) + '개로 자동 제한했습니다.</span>';
+    } else {
+      chk.className = "ml-check";
+      chk.innerHTML = '<span><b style="color:var(--pos)">검산 PASS</b> · 매출원가(' + fmt(soldAct, 1) + ') + 기말재고(' + fmt(endAct, 1) + ') = 누적 실제원가(' + fmt(cumAct, 1) + ') · 오차 ' + diffCheck.toFixed(4) + '</span>' +
+        '<span class="num" style="color:var(--muted)">표준원가 ' + fmt(stdUnit, 1) + ' → PUP ' + fmt(actUnit, 1) + '천원</span>';
+    }
+  }
+  $("ml-form").addEventListener("input", calcML);
+  $("ml-reset").addEventListener("click", () => {
+    $("ml-beg").value = 400; $("ml-prod").value = 2000; $("ml-sold").value = 1600; $("ml-std").value = 500; $("ml-var").value = 120;
+    calcML();
+  });
+  calcML();
+
+  /* ---------- PART 3: 트러블슈팅 진단 시뮬레이터 ---------- */
+  let curTs = TROUBLES[0].id;
+  function renderTrouble() {
+    $("ts-list").innerHTML = TROUBLES.map((t, idx) =>
+      '<button type="button" class="ts-btn" data-id="' + t.id + '" aria-pressed="' + (t.id === curTs ? "true" : "false") + '">' +
+      '<span class="t"><span>CASE 0' + (idx + 1) + ' · ' + esc(t.tag) + '</span><span>' + esc(t.severity) + '</span></span>' +
+      '<b>' + esc(t.symptom) + '</b></button>'
+    ).join("");
+    document.querySelectorAll(".ts-btn").forEach((b) => {
+      b.addEventListener("click", () => { curTs = b.dataset.id; renderTrouble(); });
+    });
+    const t = TROUBLES.find((x) => x.id === curTs) || TROUBLES[0];
+    $("ts-panel").innerHTML =
+      '<div class="arch-detail-head"><h3>' + esc(t.symptom) + '</h3><span class="badge accent">' + esc(t.tag) + '</span></div>' +
+      '<div class="sd-zbox"><b>1차 점검 T-Code · 조회 경로</b><code>' + esc(t.first_check) + '</code></div>' +
+      '<div class="ts-causes">' + t.causes.map((c) =>
+        '<div class="ts-cause">' +
+        '<h4>' + esc(c.q) + '</h4>' +
+        '<p><b>원인:</b> ' + esc(c.cause) + '</p>' +
+        '<div class="fix"><b>해결 조치:</b> ' + esc(c.fix) + '</div>' +
+        '<p style="font-size:12px;color:var(--muted)">관련 테이블: <code>' + esc(c.table) + '</code></p>' +
+        '</div>'
+      ).join("") + '</div>' +
+      '<div class="ts-interview">' + esc(t.interview) + '</div>';
+  }
+  renderTrouble();
+
+  /* ---------- PART 4: ECC vs S/4HANA 비교 ---------- */
+  let curCmp = "all";
+  function renderCmp() {
+    const rows = curCmp === "all" ? ECC_S4 : ECC_S4.filter((r) => r.cat === curCmp);
+    $("cmp-body").innerHTML = rows.map((r) =>
+      '<tr>' +
+      '<td><span class="badge">' + esc(r.cat) + '</span></td>' +
+      '<td><b>' + esc(r.topic) + '</b></td>' +
+      '<td>' + esc(r.ecc) + '</td>' +
+      '<td class="s4-col">' + esc(r.s4) + '</td>' +
+      '<td style="color:var(--ink-2)">' + esc(r.impact) + '</td>' +
+      '</tr>'
+    ).join("");
+  }
+  document.querySelectorAll("#cmp-filters button").forEach((b) => {
+    b.addEventListener("click", () => {
+      curCmp = b.dataset.cat;
+      document.querySelectorAll("#cmp-filters button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      renderCmp();
+    });
+  });
+  renderCmp();
+
+  /* ---------- PART 5: 검색 가능한 T-Code · 테이블 · 용어 사전 ---------- */
+  let curDictCat = "all", curDictQ = "";
+  function renderDict() {
+    const filtered = GLOSSARY.filter((g) => {
+      if (curDictCat !== "all" && g.cat !== curDictCat) return false;
+      if (curDictQ) {
+        const hay = (g.code + " " + g.name + " " + g.desc + " " + g.cat + " " + g.ver).toLowerCase();
+        return curDictQ.split(/\s+/).filter(Boolean).every((tok) => hay.indexOf(tok) >= 0);
+      }
+      return true;
+    });
+    $("dict-cnt").textContent = filtered.length + " / " + GLOSSARY.length;
+    if (!filtered.length) {
+      $("dict-grid").innerHTML = '<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--rule);border-radius:8px;background:var(--surface)">일치하는 T-Code나 용어가 없습니다.</div>';
+      return;
+    }
+    $("dict-grid").innerHTML = filtered.map((g) =>
+      '<article class="dict-card">' +
+      '<div class="top"><span class="code">' + esc(g.code) + '</span><span class="badge ' + (g.ver.indexOf("S/4") >= 0 ? "pos" : "") + '">' + esc(g.ver) + '</span></div>' +
+      '<b>' + esc(g.name) + '</b>' +
+      '<p>' + esc(g.desc) + '</p>' +
+      '</article>'
+    ).join("");
+  }
+  document.querySelectorAll("#dict-filters button").forEach((b) => {
+    b.addEventListener("click", () => {
+      curDictCat = b.dataset.cat;
+      document.querySelectorAll("#dict-filters button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      renderDict();
+    });
+  });
+  $("dict-q").addEventListener("input", (e) => { curDictQ = e.target.value.trim().toLowerCase(); renderDict(); });
+  renderDict();
+})();
+</script>
+
+
+<!-- 웹가이드 캐릭터 위젯: 호스팅 시 assets/guide-widget.js 로드, 단독 미리보기 시 아래 폴백 자동 실행 -->
+<script src="assets/guide-widget.js"></script>
+<script>
+/* 포트폴리오 단답형 클릭 선택 웹가이드 캐릭터 위젯 (외부 의존성 없음 · 입력창 없음)
+   통합 방법: assets/theme.js에서 art.js와 나란히 불러오거나 페이지 하단에 <script src="assets/guide-widget.js" defer><\/script> 한 줄 추가.
+   인쇄/PDF(@media print)에서는 자동으로 숨겨집니다. */
+(function () {
+  "use strict";
+  if (window.__LGP_GUIDE_LOADED) return;
+  window.__LGP_GUIDE_LOADED = true;
+
+  var AVATAR_INLINE = "data:image/webp;base64,UklGRqwIAABXRUJQVlA4IKAIAADwJwCdASqAAIAAPm0wk0akIyIhJ5IuCIANiWMGcAy8y5GriWv1bhmwK+mNn63Pj82UIO+P+DxVze4mP4P0Pejj6r9g1A0Z+v2bYpqOPmsLqxlKnM6ePxaHFxoNv8Jhrh7Xbr2EQEApC4zaVSK4bXaPo7lCSTiePlNY58vJgE+bHt362gWfMAnQ04Jv4/3GOb1GyNQ7Nui+bvjGusRnQ7dYmqU4+UIcuawHZEz42NM9YkImH219k1jaT8aqmsiOyMpW089vuBQD6vWXA6ixEA0qtKoLCnu/LePQezOAo/usUNAWUtJoNYaBjptJFFljto3BPjZbz3/myJTKREL3u8z/GGzTo7V0Oua7OY2MD2NZ54G6i6kKBcMDBQwBJ3EDtezYv/+oyxBC+Sjvlj5D9rXFTWqlepWlOJOCGUGp6AvZype4KiZuZfuAAP7w5hNsqE1ZJdUUdYDGMIAZHMMj6yfje809gw6JPG6nUxOt5Jx9ImYq3aKDI2d+hWPU6LkLMEEXSN5sHN9Ui0xyI0wyr8QyneymeC7KS9mehiFfydFEVW64/5RVfhT81fibO1hNNrpb5oW9cKA139TUKvJdPCDrm4eevdvmCVbDCJYe5VtTCD2sEOsv7GapS8XdZwUM/Ta8suoFSgGkzRt4JS8SCzcb/fJd7q9UqbjLq9P+wIBfER9pibtsZV9BD35UVmvt833RDb+h9hftZtsf28/vVPTSMBsSsEFZsJ8yhb8tqpvfABwCIGJ2vVehmHKdPyPXD6U9vA8f8AK/ZSaXAr7H2kItjJJiQG2tAGA33WTu3RkWx+sRfQQQpGHUNSzAnvnCF1E2EfJChiQJ52vtCjwArALcqQC6B/eNVj16k+Y7EB4OIB2xb1JKm465vztDBsx62gnn55BAKrdkpDNU6z/x7As3+CTnTO65lVBBVRXJTz4lGKB98dBvVJQJQbX+iP6DUuCICxir3wPBWgJTbgPJOf1HUYWwln3963N7Q+sq7z5wSD7/LbmVqAG53HzloBnVHJ72dXtqtRW+Y/yYUBe/9IV2dy+VYbwa5RlXZ1clJOjmAqNfN/nHT6uJcHZqUgmHyknDBCPyqjdrWhNEJ48ElqD+Nw8dFa6rEiVufcDUNHtXPU7b7012Le9b6XnCdYseehMtuiAYqW3Ic5LLRS3yMqCGjGs+SER4KNY7MOLO9PMQZCxqUCE+3FFzL/8t2dWbZfRv5evtglM1p8rmxaAHqaH/MAAUFz7NVmsCyBYwYxlpe1zqtO1NGvhPMROZ0DfgzujOnMh2lrS/FZkBftxojwSPtCr9A5mCgSfQymkAa4K56zE/oPy0eN3EUAFh7U68+5H8+oGQDKSkdZhsU1M4xCSzzKofq2uTPPYDPRyqCRXNtH3CWgauPABs6VSmTKFbe65raPupF9P1y+bminVpOtVz235P2biuXWvRbwOfo2/FUL1soT5su7os/7aY97l7hn99FHNkVGZs304jv7rFZ2hE7JsDvJT0hjJwxyR6cn5dnbS3i+12kYxijDNX8V+hZxkyQH18sB/hj9llAjur6C7/IyAGThOKEMp3wZH6z/Pu72abe50hdNPmlK3V3QlWRom6zot16nrbz5MQhIDE79cC2w+U03+1YOeY+vGEP+AWmcIr4qqzgHeIJovtq6/47nXZ210fOSJsqbVUyh344w4dWb2UCrkimOkQpuiRptu+ZiTIgQhaqs0Ts/shWYlTQxV8/U+ljer6/rkbyqimD0fmYvQv+nJQnf3caqQMiE1O9xB/wbV4KSdHEyYKi5rME6nlHfbmF4JSXI40wUdAQNNWopLTuN0fd+8/WgoZpTumKHH/1IGFiBvl3bMe0NeX+PdkMaS8kB+cXXStsZto9qcY6PyX3+nkRfwC9urwSadMrfGqImt+NgupkbgkL+1S0h6cTYD8PpJsjFz2Svxjwqf7ryVrWuK1AP9ObyBQS9aADjeL1b577aFrZaEfk6XODH1D6nnTPL8BIBBN1PL7IBfI6h1cX5G2kZ6hL36xMLD9ZO9Q5CboNwriaB9lON2ZJzfsM4DN7oYna/i0vC3iMUHiD/zN+ZbZfJ6UZD4J2xXyzwtg8CUNkmHoklqF1HUC7XD0LOQ+jO4TWsln0HGsCqQD5NmVqw3UOQi1u3JnWCJukRGT/+vNvwHAr7nblDsCnp1hTB71rcfg3btW8Vf4bGNk78wEYMEj3CWUW9NTD6dmq/OVT/X494JfgtpBvLI05IuQZXseqEcYfgTllMId9YT0TuUuff4bLM9lM4lUMVFqM8rAM/alI+ONlZPh1DEFkLcwG7b5hOtofC2+H4EFS1D/vHfnrKhiPq6UOrgKycZO+yJySp2CD/BzHS8hPtBIVjDSuHWXBpPtCREhWP+ow+i4BOHWI+bNlZnsMdSh4NtGKvzLxczjPB6rsLNdHWPTqKSKc5Icp2nPWmrxKlW8ZM54t6Xp4RwHnDdn1LPOhkfNKNIgp7R3pXKq6fMpMI4EHCdZPZCmWBrU6bskio1NZjIY5PQX38Lp3PpesIyFR2h6W8Ct+Vhoo3mQpJZdQaWDDfKR7Sr4hyFowvseivmW+Nbf9oWJ+FKAm/Fgo5L07+LgJ+Sx6MoMhI6nojAlNcfs8k1ar/IglbqJu1otxCQtm9ErzRy/lPykIB5mWJX9skvXtYYWE3E+0eL5y/FzopwZF/52Bbq6TxiED5Fuz34Pct6XMlSPkLDdIALtIqFv9raBMypzC/29e5xCaKUtlHEv+BZ4Vq33Mu3B5C5LppKTa0xZm+Aur6CCsoWcfKpCw6ry8fhe4qGjrNaMzCKUkuQk9ur+t1LoCWbzCnJ3hdNR3aPZy7yZu4gEH5HLxQawrmEetatfCtKWRemR6hVl+bAS+0uHee+MZLtoTdRaMYJr5fNKRe1ePq0As6WYOzb4ujPAQ8sR+8fQNu9YSqyea9bYAAA=";
+  var SELF = document.currentScript ? document.currentScript.src : "";
+
+  /* 현재 페이지 위치에서 사이트 루트까지의 상대 경로 자동 계산 */
+  function detectBase() {
+    if (typeof window.LGP_GUIDE_BASE === "string") return window.LGP_GUIDE_BASE;
+    if (SELF) {
+      var m = SELF.match(/^(.*\/)assets\/guide-widget\.js/);
+      if (m) return m[1];
+    }
+    var p = (window.location && window.location.pathname) || "";
+    if (/\/tools\/[^/]*$/.test(p)) return "../";
+    return "";
+  }
+  var BASE = detectBase();
+
+  /* 추후 sap-co-manual.html을 tools/로 옮길 때 이 경로만 "tools/sap-co-manual.html"로 바꾸면 됩니다 */
+  var CFG = window.LGP_GUIDE_CONFIG || {};
+  var SAP_CO = CFG.sapCoPath || "sap-co-manual.html";
+  var SITEMAP = CFG.sitemapPath || "sitemap.html";
+
+  /* ---------- 단답형 의사결정 트리 (클릭만으로 2~3단계 안에 원하는 기능 이동) ---------- */
+  var TREE = {
+    root: {
+      crumb: "처음",
+      say: "안녕하세요! 무엇을 찾으시는지 아래 버튼만 눌러 골라 주세요.",
+      choices: [
+        { label: "3분 요약 · 이력 빠르게 보기", hint: "경력, 대표 성과, 경력 요약 PDF", next: "recruiter" },
+        { label: "실무 계산 도구 바로 쓰기", hint: "투자(NPV)·손익·원가·M&A·자금", next: "tools" },
+        { label: "기업·반도체 분석 리포트 읽기", hint: "삼성전자, 7개사 공시, 메모리 시나리오", next: "reports" },
+        { label: "SAP CO 월마감 매뉴얼·공부", hint: "10단계 절차, ML 계산기, 트러블슈팅", next: "sapco" },
+        { label: "전체 지도 · 쉬운 가이드 · 검산", hint: "사이트맵, 배경 데모, 계산 검산", next: "more" },
+      ],
+    },
+
+    recruiter: {
+      crumb: "3분 요약",
+      say: "가장 먼저 보실 요약 자료를 골라 주세요.",
+      choices: [
+        { label: "홈 3분 요약으로 이동", hint: "해 온 일 · 대표 성과 · 먼저 볼 3선", href: "index.html#brief", tag: "요약" },
+        { label: "경력 상세 & 대표 업무 사례 3건", hint: "구미 1,500억 인수 · 1조 사업 구조전환 · 리서치", href: "index.html#cases", tag: "사례" },
+        { label: "경력 요약 PDF 다운로드", hint: "A4 2쪽 압축 정리본", href: "assets/docs/lee-gipyo-profile.pdf", download: "이기표_경력요약.pdf", tag: "PDF" },
+        { label: "대표작 먼저 보기 (모음 허브)", hint: "먼저 볼 것 6선과 읽는 경로 6가지", href: "tools/index.html#paths", tag: "추천" },
+        { label: "English Summary (영문 요약)", hint: "해외·영문 채용담당자용 요약 페이지", href: "en.html", tag: "EN" },
+      ],
+    },
+
+    tools: {
+      crumb: "실무 도구",
+      say: "어느 업무 영역의 계산 도구가 필요하신가요?",
+      choices: [
+        { label: "경영관리 (계획·손익·원가·평가)", hint: "사업계획, 월 손익, KPI 트리, 관리회계", next: "tools_mgmt" },
+        { label: "설비투자 · 자금 · 적정 부채", hint: "NPV/IRR, 13주 자금수지, 파산위험, 환헤지", next: "tools_invest" },
+        { label: "M&A · 지주사 가치평가", hint: "DCF·배수, 13단계 절차, ㈜LG NAV, 스크리닝", next: "tools_ma" },
+      ],
+    },
+
+    tools_mgmt: {
+      crumb: "경영관리 도구",
+      say: "원하는 경영관리 도구를 선택하면 바로 열립니다.",
+      choices: [
+        { label: "사업계획 달성 확률", hint: "몬테카를로 · 목표 달성 확률과 변동 기여도", href: "tools/plan-risk.html", tag: "추천" },
+        { label: "월 손익 보고 (SAP 조회 형식)", hint: "당월·누계 손익, 차이 분해, 연간 전망", href: "tools/pl-report.html", tag: "손익" },
+        { label: "KPI 트리 (ROIC 가치동인)", hint: "ROIC 13개 동인 샤플리 분해 · BSC", href: "tools/kpi-tree.html", tag: "추천" },
+        { label: "관리회계 키트 (5개 탭)", hint: "표준원가 차이·상호배부·재고·의사결정·PVM", href: "tools/mgmt-kit.html", tag: "원가" },
+        { label: "예산 · 원가회귀 · MBO · 위임전결", hint: "비용증액 우선순위, 불량관리도, 성과평가, 규정", next: "tools_mgmt2" },
+      ],
+    },
+
+    tools_mgmt2: {
+      crumb: "예산·원가·평가",
+      say: "세부 경영관리·통제 도구를 골라 주세요.",
+      choices: [
+        { label: "비용예산 증액 우선순위", hint: "0-1 배낭 최적화 · 일률 삭감과 비교", href: "tools/budget-opt.html", tag: "예산" },
+        { label: "원가 행태·불량 관리도", hint: "고정·변동비 회귀, 구조변화, p관리도", href: "tools/cost-stats.html", tag: "통계" },
+        { label: "성과평가 MBO·KPI", hint: "구간 점수, 평가자 편향 보정, 인센티브 배분", href: "tools/mbo-kpi.html", tag: "평가" },
+        { label: "위임전결 기준 점검", hint: "결재 한도 정합성 · 상법 이사회 결의 점검", href: "tools/doa.html", tag: "규정" },
+      ],
+    },
+
+    tools_invest: {
+      crumb: "투자·자금·부채",
+      say: "투자 타당성이나 자금·리스크 도구를 선택해 주세요.",
+      choices: [
+        { label: "설비투자 분석 키트", hint: "NPV·IRR·민감도·단계투자 옵션·사후관리", href: "tools/capex-kit.html", tag: "추천" },
+        { label: "13주 자금수지·재무약정", hint: "주간 현금흐름 · 한도소진·지급불능 확률", href: "tools/cash-13w.html", tag: "자금" },
+        { label: "적정 부채와 파산 위험", hint: "부도거리, 절세 대 부실비용, 차입 한도", href: "tools/capital.html", tag: "부채" },
+        { label: "자산 손상·운전자본", hint: "영업권 손상검사 · 현금전환주기(CCC)", href: "tools/asset-kit.html", tag: "자산" },
+        { label: "환리스크 헤지", hint: "인수대금 딜 컨틴전트 · 수출 순노출 헤지", href: "tools/fx-hedge.html", tag: "외환" },
+      ],
+    },
+
+    tools_ma: {
+      crumb: "M&A·지주사",
+      say: "M&A 절차나 가치평가 도구를 골라 주세요.",
+      choices: [
+        { label: "M&A 가치평가", hint: "DCF, 유사기업·거래배수, 실사조정, 인수 후 재무", href: "tools/ma-valuation.html", tag: "평가" },
+        { label: "M&A 절차 지도 (13단계)", hint: "거래 방식·위험 배분·단계별 재무 체크", href: "tools/ma-process.html", tag: "절차" },
+        { label: "지주사 포트폴리오 가치 (㈜LG)", hint: "공시값 기준 NAV·지주사 할인·매각 시나리오", href: "tools/holdco-nav.html?preset=lg", tag: "지주사" },
+        { label: "경영권 거래 후보 스크리닝", hint: "상장사 1,000여 곳 가치·현금·지분 점수", href: "tools/mna-screen.html", tag: "연구" },
+      ],
+    },
+
+    reports: {
+      crumb: "리포트",
+      say: "어떤 주제의 분석 리포트를 보시겠어요?",
+      choices: [
+        { label: "대표 기업·업종 공시 분석", hint: "삼성전자, 6개 업종 7개사, HD현대 합병 사례", next: "rep_company" },
+        { label: "반도체 사이클·메모리·장비사", hint: "메모리 시나리오, 반도체 195사, 장비사 14곳", next: "rep_semi" },
+        { label: "데이터 통계 검증 연구", hint: "장비 수출입 선행성, 코스피 제조업 투자 패널", next: "rep_data" },
+      ],
+    },
+
+    rep_company: {
+      crumb: "기업·업종 분석",
+      say: "공시 원문 쪽수와 함께 검산한 대표 리포트입니다.",
+      choices: [
+        { label: "삼성전자, 메모리 호황의 재무", hint: "2025 사업·2026 반기보고서 원문 검산", href: "tools/samsung.html", tag: "추천" },
+        { label: "업종별 재무제표 읽기 (7개사)", hint: "반도체·2차전지·자동차·조선·지주·플랫폼", href: "tools/sectors.html", tag: "추천" },
+        { label: "M&A 사례: HD현대중공업·미포 합병", hint: "합병비율·동일지배 회계·수주잔고 효과", href: "tools/ma-case.html", tag: "사례" },
+        { label: "재무제표 분석 프레임워크", hint: "3표 연결 모형·주석 읽는 법·ROE 분해", href: "tools/fsa.html", tag: "입문" },
+      ],
+    },
+
+    rep_semi: {
+      crumb: "반도체 산업",
+      say: "반도체 업황과 기업 구조를 깊이 보는 페이지입니다.",
+      choices: [
+        { label: "메모리 사이클 시나리오 가치평가", hint: "변수 9개 × 5단계 · 하이닉스·삼성 적정주가", href: "tools/mem-scenario.html", tag: "추천" },
+        { label: "반도체 사이클과 재무", hint: "국면별 재무제표 신호·재고손실·저조업 비용", href: "tools/semi-cycle.html", tag: "사이클" },
+        { label: "반도체 기업 지도 (약 195곳)", hint: "가치사슬·기술 유사성 지도·국내 23사 산점도", href: "tools/semi-cos.html", tag: "지도" },
+        { label: "장비사 심층 분석 (해외 5 · 국내 9)", hint: "SEC·DART 6개년 비교 · 출처 대조표", href: "tools/equip-cos.html", tag: "장비" },
+        { label: "반도체 장비·부품 세그먼트 지도", hint: "공정·부품·소결·플레이어 연결 탐색기", href: "tools/equip-map.html", tag: "연구" },
+      ],
+    },
+
+    rep_data: {
+      crumb: "데이터 검증",
+      say: "실제 통계·공시 패널로 통념을 검증한 연구입니다.",
+      choices: [
+        { label: "장비 수출입으로 읽는 반도체 사이클", hint: "UN Comtrade 월별 교역 시차 상관·예측 검증", href: "tools/trade-lead.html", tag: "무역" },
+        { label: "투자를 늘린 제조업체는 3년 뒤 더 벌까", hint: "코스피 제조업 446곳 공시 패널 회귀 분석", href: "tools/capex-panel.html", tag: "패널" },
+        { label: "AI 인프라 읽기 노트 · 경영 아이디어", hint: "해외 리포트 8편 요약 · AI 경영 아이디어 24선", next: "rep_ai" },
+      ],
+    },
+
+    rep_ai: {
+      crumb: "AI · 아이디어",
+      say: "AI 인프라 동향과 실무 적용 아이디어를 보실 수 있습니다.",
+      choices: [
+        { label: "AI 인프라 읽기 노트", hint: "SemiAnalysis·Sequoia·IEA 전력 전망 비교", href: "tools/reading.html", tag: "노트" },
+        { label: "AI로 비용이 낮아진 경영 아이디어 24선", hint: "사내 도구·통계·전략 효과×용이성 지도", href: "tools/ideas.html", tag: "아이디어" },
+      ],
+    },
+
+    sapco: {
+      crumb: "SAP CO 매뉴얼",
+      say: "초보자도 따라하는 SAP CO 월마감 매뉴얼의 원하는 구역으로 바로 가세요.",
+      choices: [
+        { label: "기초 5대 개념 & 모듈 연동 지도", hint: "FI·MM·PP·SD → CO 분개와 테이블 흐름", href: SAP_CO + "#s-arch", tag: "기초" },
+        { label: "월마감 10단계 따라하기 매뉴얼", hint: "표준 T-Code · Z화면 매핑 · 진행 체크리스트", href: SAP_CO + "#s-manual", tag: "핵심" },
+        { label: "자재원장(ML) 실제원가 배부 계산기", hint: "재고가 남을 때 매출원가·기말재고 안분 체험", href: SAP_CO + "#s-ml", tag: "실습" },
+        { label: "월마감 트러블슈팅 진단 6선", hint: "잔액 미제거·FI-CO 불일치·CO88 오류 해결", href: SAP_CO + "#s-trouble", tag: "진단" },
+        { label: "ECC ↔ S/4HANA 비교 · T-Code 사전", hint: "ACDOCA 변화 8가지 · 36개 용어 즉시 검색", href: SAP_CO + "#s-s4", tag: "사전" },
+      ],
+    },
+
+    more: {
+      crumb: "안내·지도",
+      say: "사이트 전체를 훑거나 처음 보는 용어를 확인할 때 유용합니다.",
+      choices: [
+        { label: "전체 사이트맵 & 배경 이미지 데모", hint: "41개 페이지 트리·표 탐색 + 배경 테스트", href: SITEMAP, tag: "지도" },
+        { label: "쉬운 가이드 (처음 방문하신 분)", hint: "화면 읽는 법 · 붕어빵 비유 용어 사전", href: "tools/guide.html", tag: "가이드" },
+        { label: "계산 검산 결과 (294개 테스트)", hint: "모든 계산 엔진의 항등식·대조 통과 현황", href: "tools/checks.html", tag: "검산" },
+        { label: "방법론 노트 (통계·추정·차트·제도)", hint: "통계 14기법, 역DCF, 보고서 원칙, 세액공제", next: "more_notes" },
+      ],
+    },
+
+    more_notes: {
+      crumb: "방법론 노트",
+      say: "실무 분석과 보고에 쓰는 기준을 정리한 노트입니다.",
+      choices: [
+        { label: "통계 기법과 활용 (14가지)", hint: "몬테카를로, 회귀, 시계열, 베이지안, 관리도", href: "tools/stats-notes.html", tag: "통계" },
+        { label: "추정과 가치의 기법", hint: "가치동인 공식, 역DCF, 기준율 보정, 바스 확산", href: "tools/pro-methods.html", tag: "추정" },
+        { label: "보고·시각화 원칙", hint: "피라미드·IBCS 보고서 작성 · 차트 17+8종", href: "tools/charts.html", tag: "보고" },
+        { label: "세액공제·내부회계·ESG 공시", hint: "조특법 24조 공제율·이월 현재가치 계산", href: "tools/rules-note.html", tag: "제도" },
+        { label: "정보 출처와 참고 자료", hint: "공시·거시·산업 출처 36곳 · 서적 12권", href: "tools/sources.html", tag: "출처" },
+      ],
+    },
+  };
+
+  /* ---------- 스타일 주입 (라이트/다크 자동 대응 · 인쇄 시 자동 숨김) ---------- */
+  var CSS = [
+    ".lgp-gw-root{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:60;font-family:var(--f-body,'IBM Plex Sans KR',system-ui,sans-serif);color:var(--ink,#111A22);}",
+    ".lgp-gw-launch-wrap{display:flex;align-items:center;gap:10px;justify-content:flex-end;}",
+    ".lgp-gw-tip{background:var(--surface,#FBFBF9);color:var(--ink,#111A22);border:1px solid var(--rule,#CFD4D2);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.12);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,border-color .15s;}",
+    ".lgp-gw-tip:hover{border-color:var(--accent,#A6491B);transform:translateY(-1px);}",
+    ".lgp-gw-tip-close{all:unset;font-size:13px;line-height:1;color:var(--muted,#58626C);padding:0 2px;cursor:pointer;}",
+    ".lgp-gw-tip-close:hover{color:var(--ink,#111A22);}",
+    ".lgp-gw-fab{position:relative;width:58px;height:58px;padding:0;border-radius:50%;border:2px solid var(--ink,#111A22);background:var(--surface,#FBFBF9);cursor:pointer;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,0.2);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;flex:none;}",
+    ".lgp-gw-fab:hover,.lgp-gw-fab[aria-expanded='true']{transform:translateY(-2px) scale(1.03);border-color:var(--accent,#A6491B);box-shadow:0 12px 30px rgba(0,0,0,0.26);}",
+    ".lgp-gw-fab img{width:100%;height:100%;object-fit:cover;display:block;}",
+    ".lgp-gw-panel{position:absolute;right:0;bottom:70px;width:min(368px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 108px));background:var(--surface,#FBFBF9);border:1px solid var(--rule,#CFD4D2);border-top:3px solid var(--ink,#111A22);border-radius:12px;box-shadow:0 18px 46px rgba(0,0,0,0.22);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;animation:lgpGwIn .16s ease-out;}",
+    ".lgp-gw-panel[hidden]{display:none!important;}",
+    "@keyframes lgpGwIn{from{opacity:0;transform:translateY(8px) scale(0.97);}to{opacity:1;transform:none;}}",
+    ".lgp-gw-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--paper,#F1F2EE);border-bottom:1px solid var(--rule-soft,#E2E5E2);}",
+    ".lgp-gw-av{width:38px;height:38px;border-radius:50%;overflow:hidden;border:1px solid var(--rule,#CFD4D2);flex:none;background:var(--surface,#FBFBF9);}",
+    ".lgp-gw-av img{width:100%;height:100%;object-fit:cover;display:block;}",
+    ".lgp-gw-title{min-width:0;flex:1;}",
+    ".lgp-gw-title b{display:block;font-size:14px;font-weight:800;line-height:1.25;color:var(--ink,#111A22);}",
+    ".lgp-gw-title span{display:block;font-size:11.5px;color:var(--muted,#58626C);margin-top:1px;}",
+    ".lgp-gw-x{width:30px;height:30px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted,#58626C);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;}",
+    ".lgp-gw-x:hover{background:var(--rule-soft,#E2E5E2);color:var(--ink,#111A22);}",
+    ".lgp-gw-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid var(--rule-soft,#E2E5E2);background:var(--surface,#FBFBF9);font-size:11.5px;}",
+    ".lgp-gw-crumbs{color:var(--muted,#58626C);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}",
+    ".lgp-gw-crumbs b{color:var(--accent,#A6491B);font-weight:700;}",
+    ".lgp-gw-nav-btns{display:flex;gap:5px;flex:none;}",
+    ".lgp-gw-mini{font:inherit;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:4px;border:1px solid var(--rule,#CFD4D2);background:var(--paper,#F1F2EE);color:var(--ink-2,#36414B);cursor:pointer;}",
+    ".lgp-gw-mini:hover{border-color:var(--accent,#A6491B);color:var(--ink,#111A22);}",
+    ".lgp-gw-body{padding:13px 14px 14px;overflow-y:auto;display:grid;gap:10px;}",
+    ".lgp-gw-say{padding:10px 12px;border-radius:8px;background:var(--ledger,#EBEDE8);font-size:13px;line-height:1.55;color:var(--ink,#111A22);font-weight:500;}",
+    ".lgp-gw-list{display:grid;gap:7px;}",
+    ".lgp-gw-opt{width:100%;text-align:left;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--rule,#CFD4D2);background:var(--surface,#FBFBF9);color:var(--ink,#111A22);cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-decoration:none;transition:border-color .14s,background-color .14s,transform .14s;}",
+    ".lgp-gw-opt:hover,.lgp-gw-opt:focus-visible{border-color:var(--accent,#A6491B);background:color-mix(in srgb,var(--accent,#A6491B) 6%,var(--surface,#FBFBF9));transform:translateX(2px);}",
+    ".lgp-gw-opt b{font-size:13.5px;font-weight:700;color:var(--ink,#111A22);line-height:1.35;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}",
+    ".lgp-gw-opt small{grid-column:1;font-size:11.5px;color:var(--muted,#58626C);line-height:1.4;}",
+    ".lgp-gw-opt .arr{grid-column:2;grid-row:1 / span 2;font-family:var(--f-num,monospace);font-size:14px;color:var(--accent,#A6491B);font-weight:700;}",
+    ".lgp-gw-tag{font-family:var(--f-num,monospace);font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;background:var(--ledger,#EBEDE8);color:var(--accent,#A6491B);border:1px solid var(--rule-soft,#E2E5E2);}",
+    ".lgp-gw-foot{padding:8px 14px;border-top:1px solid var(--rule-soft,#E2E5E2);background:var(--paper,#F1F2EE);font-size:11px;color:var(--muted,#58626C);text-align:center;}",
+    "@media (max-width:520px){.lgp-gw-tip{display:none!important;}.lgp-gw-fab{width:52px;height:52px;}}",
+    "@media print{.lgp-gw-root{display:none!important;}}",
+  ].join("\n");
+
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function mount() {
+    if (document.getElementById("lgp-guide-widget")) return;
+    var st = document.createElement("style");
+    st.id = "lgp-guide-widget-css";
+    st.textContent = CSS;
+    document.head.appendChild(st);
+
+    var root = document.createElement("div");
+    root.id = "lgp-guide-widget";
+    root.className = "lgp-gw-root";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-label", "포트폴리오 클릭 선택 가이드");
+
+    var tipDismissed = false;
+    try { tipDismissed = sessionStorage.getItem("lgp.gw.tipOff") === "1"; } catch (e) {}
+
+    root.innerHTML =
+      '<div class="lgp-gw-panel" id="lgp-gw-panel" hidden>' +
+        '<div class="lgp-gw-head">' +
+          '<div class="lgp-gw-av"><img src="' + AVATAR_INLINE + '" alt="이기표 가이드 캐릭터"></div>' +
+          '<div class="lgp-gw-title"><b>이기표 포트폴리오 길잡이</b><span>클릭 선택 안내 · 입력 없음</span></div>' +
+          '<button type="button" class="lgp-gw-x" id="lgp-gw-close" aria-label="가이드 닫기">×</button>' +
+        '</div>' +
+        '<div class="lgp-gw-nav" id="lgp-gw-nav" hidden>' +
+          '<span class="lgp-gw-crumbs" id="lgp-gw-crumbs"></span>' +
+          '<div class="lgp-gw-nav-btns">' +
+            '<button type="button" class="lgp-gw-mini" id="lgp-gw-back">← 뒤로</button>' +
+            '<button type="button" class="lgp-gw-mini" id="lgp-gw-home">↺ 처음</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lgp-gw-body">' +
+          '<div class="lgp-gw-say" id="lgp-gw-say"></div>' +
+          '<div class="lgp-gw-list" id="lgp-gw-list"></div>' +
+        '</div>' +
+        '<div class="lgp-gw-foot">원하는 항목을 클릭해 바로 이동하세요 (대화·입력 기능 없음)</div>' +
+      '</div>' +
+      '<div class="lgp-gw-launch-wrap">' +
+        (tipDismissed ? "" : '<div class="lgp-gw-tip" id="lgp-gw-tip" role="button" tabindex="0"><span>무엇을 찾으세요?</span><button type="button" class="lgp-gw-tip-close" id="lgp-gw-tip-x" aria-label="안내 말풍선 닫기">×</button></div>') +
+        '<button type="button" class="lgp-gw-fab" id="lgp-gw-fab" aria-expanded="false" aria-controls="lgp-gw-panel" aria-label="포트폴리오 선택 가이드 열기">' +
+          '<img src="' + AVATAR_INLINE + '" alt="">' +
+        '</button>' +
+      '</div>';
+
+    document.body.appendChild(root);
+
+    var panel = document.getElementById("lgp-gw-panel");
+    var fab = document.getElementById("lgp-gw-fab");
+    var nav = document.getElementById("lgp-gw-nav");
+    var crumbs = document.getElementById("lgp-gw-crumbs");
+    var say = document.getElementById("lgp-gw-say");
+    var list = document.getElementById("lgp-gw-list");
+    var tip = document.getElementById("lgp-gw-tip");
+    var stack = ["root"];
+
+    function hideTip() {
+      if (tip) { tip.remove(); tip = null; }
+      try { sessionStorage.setItem("lgp.gw.tipOff", "1"); } catch (e) {}
+    }
+
+    function resolveHref(rel) {
+      if (/^(https?:|mailto:|#)/.test(rel)) return rel;
+      return BASE + rel;
+    }
+
+    function isSamePageHash(rel) {
+      var parts = rel.split("#");
+      if (parts.length < 2 || !parts[1]) return null;
+      var targetFile = parts[0].split("/").pop();
+      var curFile = ((window.location && window.location.pathname) || "").split("/").pop() || "index.html";
+      return targetFile === curFile ? parts[1] : null;
+    }
+
+    function renderNode() {
+      var key = stack[stack.length - 1];
+      var node = TREE[key] || TREE.root;
+      var isRoot = stack.length === 1;
+      nav.hidden = isRoot;
+      if (!isRoot) {
+        crumbs.innerHTML = stack.map(function (k, idx) {
+          var label = esc((TREE[k] && TREE[k].crumb) || k);
+          return idx === stack.length - 1 ? "<b>" + label + "</b>" : label;
+        }).join(" › ");
+      }
+      say.textContent = node.say;
+      list.innerHTML = node.choices.map(function (c, i) {
+        var tag = c.tag ? '<span class="lgp-gw-tag">' + esc(c.tag) + '</span>' : "";
+        if (c.next) {
+          return '<button type="button" class="lgp-gw-opt" data-next="' + esc(c.next) + '">' +
+            '<b>' + esc(c.label) + tag + '</b>' +
+            '<small>' + esc(c.hint) + '</small>' +
+            '<span class="arr" aria-hidden="true">›</span></button>';
+        }
+        var href = resolveHref(c.href);
+        var dl = c.download ? ' download="' + esc(c.download) + '"' : "";
+        return '<a class="lgp-gw-opt" href="' + esc(href) + '"' + dl + ' data-rel="' + esc(c.href) + '">' +
+          '<b>' + esc(c.label) + tag + '</b>' +
+          '<small>' + esc(c.hint) + '</small>' +
+          '<span class="arr" aria-hidden="true">→</span></a>';
+      }).join("");
+
+      list.querySelectorAll("button[data-next]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          stack.push(b.getAttribute("data-next"));
+          renderNode();
+        });
+      });
+      list.querySelectorAll("a[data-rel]").forEach(function (a) {
+        a.addEventListener("click", function (ev) {
+          var hashId = isSamePageHash(a.getAttribute("data-rel"));
+          if (hashId) {
+            var targetEl = document.getElementById(hashId);
+            if (targetEl) {
+              ev.preventDefault();
+              setOpen(false);
+              targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+              try { history.replaceState(null, "", "#" + hashId); } catch (e) {}
+            }
+          }
+        });
+      });
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      fab.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        hideTip();
+        renderNode();
+      }
+    }
+
+    fab.addEventListener("click", function () { setOpen(panel.hidden); });
+    document.getElementById("lgp-gw-close").addEventListener("click", function () { setOpen(false); });
+    document.getElementById("lgp-gw-back").addEventListener("click", function () {
+      if (stack.length > 1) { stack.pop(); renderNode(); }
+    });
+    document.getElementById("lgp-gw-home").addEventListener("click", function () {
+      stack = ["root"]; renderNode();
+    });
+    if (tip) {
+      tip.addEventListener("click", function (e) {
+        if (e.target && e.target.id === "lgp-gw-tip-x") { hideTip(); return; }
+        setOpen(true);
+      });
+      tip.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true); }
+      });
+    }
+    root.addEventListener("click", function (e) {
+      e.stopPropagation();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) setOpen(false);
+    });
+    document.addEventListener("click", function (e) {
+      var path = e.composedPath ? e.composedPath() : [];
+      if (!panel.hidden && !root.contains(e.target) && path.indexOf(root) < 0) setOpen(false);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+})();
+
+</script>
+</body>
+</html>
