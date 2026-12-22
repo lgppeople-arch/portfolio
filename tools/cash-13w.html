@@ -655,7 +655,7 @@ print(round(E, 1), round(need, 3), round(201.8 - E, 1))   # 157.6, 0.3, 44.2</pr
     }
     const memo = $("mc-memo"); memo.textContent = "";
     memo.append(F.num(s.n, 0) + "번 굴린 결과, 한도대출 없이 버틴다면 13주 중 최저 현금은 중앙값 " + won(s.p50) + ", 하위 5% " + won(s.p5) + "입니다. ");
-    memo.append("한도대출이 필요할 확률은 ", F.el("b", { text: F.pct(s.need.p, 1) }), "이고, 한도 " + won(x.rcf.limit) + "를 다 써도 최소 보유현금을 못 지킬 확률은 " + F.pct(s.short.p, 1) + ", 지급불능 확률은 " + F.pct(s.insolv.p, 1) + "입니다. ");
+    memo.append("한도대출이 필요할 확률은 ", F.el("b", { text: F.pct(s.need.p, 1) }), "이고, 한도 " + won(x.rcf.limit) + "을 다 써도 최소 보유현금을 못 지킬 확률은 " + F.pct(s.short.p, 1) + ", 지급불능 확률은 " + F.pct(s.insolv.p, 1) + "입니다. ");
     memo.append("95% 확률로 최소 보유현금을 지키려면 " + won(s.buffer95) + "의 추가 유동성이 필요하고, 지금 한도 " + won(x.rcf.limit) + "는 이를 " + (x.rcf.limit >= s.buffer95 ? "충분히 덮습니다." : "덮지 못합니다. 한도 증액이나 지급 일정 조정이 필요합니다."));
     if (s.cov.p > 0) memo.append(" 분기말 재무약정 위반 확률은 " + F.pct(s.cov.p, 1) + "입니다.");
     const chk = $("mc-check"); chk.textContent = "";

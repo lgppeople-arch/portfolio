@@ -401,6 +401,11 @@
       });
     }
 
+    if (Sectors && Sectors.q3) {
+      const Q = Sectors.q3, gap = (k, m) => Math.abs(Sectors.companies[k].is[m]["2026H1"] + Q[k][m] - Q[k][m + "9"]);
+      add("업종별 공시", "2026년 3분기 점검표: 7개사 모두 상반기 + 3분기(3개월) = 9개월 누적(매출·영업이익). 백만원 단위로 적는 HD현대중공업만 단수차이 1백만원 이내", Sectors.order.every((k) => ["rev", "op"].every((m) => gap(k, m) <= (k === "hhi" ? 1e6 : 0))), Sectors.order.length + "곳");
+    }
+
     /* ---------- 공개 M&A 사례 (리포트 06): 공시 숫자끼리 맞는지 ---------- */
     if (Deal) {
       const A = Deal.acquired, sumv = (o) => Object.keys(o).filter((k) => k !== "total").reduce((t, k) => t + o[k], 0);
