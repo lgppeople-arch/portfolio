@@ -55,7 +55,8 @@
     ExpertMath: require("./engines/expert.js"),
     CoClose: require("./engines/coclose.js"),
     Forecast: require("./engines/forecast.js"),
-    Cashflow: require("./engines/cashflow.js")
+    Cashflow: require("./engines/cashflow.js"),
+    Ledger: require("./engines/ledger.js")
   } : null;
   const api = factory();
   if (node) {
@@ -102,7 +103,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, MemMicron, SimMap, SemiTags, ExpertMath, CoClose, Forecast, Cashflow } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, MemMicron, SimMap, SemiTags, ExpertMath, CoClose, Forecast, Cashflow, Ledger } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -1315,6 +1316,32 @@
       const u = R.usage(c0.total, R.EX.cap, R.EX.r), all = R.usage(c0.total, 1e9, R.EX.r), tight = R.usage(c0.total, 5, R.EX.r);
       add(G, "이월: 사용액 + 소멸액 = 공제액, 한 해에 다 쓰면 현재가치 = 공제액 ÷ (1 + 할인율), 11년(당해 + 10년) 뒤 남은 몫은 소멸", near(u.used + u.lost, c0.total, 1e-9) && near(all.pv, c0.total / 1.08, 1e-9) && near(tight.lost, c0.total - 5 * 11, 1e-9) && u.pv < c0.total, u.pv.toFixed(1) + " / 소멸 " + tight.lost.toFixed(0));
     }
+    /* ---------- 전표 종합 분석 보고서 ---------- */
+    if (Ledger) {
+      const G = "전표 종합 분석";
+      const r = Ledger.analyze(Ledger.sample()), I = r.IS.X, B = r.BS.X, C = r.CF.X;
+      const bal = r.years.every((y) => near(B[y].tot["자산총계"], B[y].tot["부채총계"] + B[y].tot["자본총계"], 1e-12));
+      add(G, "예시 전표 → 손익: 결산 마감 전표는 빼고 매출 500·528, 영업이익 120·142, 재무상태표 자산 = 부채 + 자본", I[2024].rev === 500 && I[2025].rev === 528 && I[2024].op === 120 && I[2025].op === 142 && bal, "영업이익 " + I[2024].op + " → " + I[2025].op);
+      const cfOk = r.years.every((y) => { const s = C[y].cat["영업"] + C[y].cat["투자"] + C[y].cat["재무"]; return near(s, C[y].cash1 - C[y].cash0, 1e-12) && ["영업", "투자", "재무"].every((k) => near(C[y].cat[k], r.cfDirect.X[y][k], 1e-12)); });
+      add(G, "현금흐름: 간접법 세 활동의 합 = 현금 증감, 간접법 = 현금 행의 현금흐름 표시로 모은 직접법", cfOk, "2025 영업 " + C[2025].cat["영업"]);
+      const pv = r.pvm.X[0];
+      add(G, "물량·믹스·가격·원가 분해: 손으로 푼 값(물량 0, 믹스 20, 가격 −12, 원가 19)과 같고 합 = 매출총이익 변화 27", near(pv.vol, 0, 1e-9) && near(pv.mix, 20, 1e-9) && near(pv.price, -12, 1e-9) && near(pv.cost, 19, 1e-9) && near(pv.total, 27, 1e-9) && Math.abs(pv.resid) < 1e-9, "잔차 " + fmt(pv.resid));
+      const dp = r.dupont.X, st = dp.steps[0], roeOk = dp.rows.every((w) => near(w.f[0] * w.f[1] * w.f[2], w.roe, 1e-12));
+      add(G, "ROE 듀폰: 이익률 × 회전율 × 레버리지 = ROE, 세 로그 변화의 합 = ln(ROE₁ ÷ ROE₀)", roeOk && near(st.dln[0] + st.dln[1] + st.dln[2], Math.log(dp.rows[1].roe / dp.rows[0].roe), 1e-12) && near(st.total, Math.log(dp.rows[1].roe / dp.rows[0].roe), 1e-12), "Δln ROE " + st.total.toFixed(4));
+      const ben = [], uni = [], rb = rng(5);
+      for (let i = 0; i < 20000; i++) { ben.push(Math.pow(10, 5 + rb() * 4)); uni.push((1 + Math.floor(rb() * 9)) * 1e5 + rb() * 9e4); }
+      const b1 = Ledger.benford(ben), b2 = Ledger.benford(uni);
+      add(G, "벤포드 첫 자리: 로그 균등 금액은 MAD < 0.006(가까운 일치), 첫 자리가 고른 금액은 MAD > 0.015(불일치)", b1.mad < 0.006 && b2.mad > 0.015 && near(Ledger.BENFORD.reduce((a, v) => a + v, 0), 1, 1e-12), "MAD " + b1.mad.toFixed(4) + " · " + b2.mad.toFixed(4));
+      const L2 = Ledger.sample(), base = { y: 2025, m: 5, memo: "", name: "", dept: "", prod: "", qty: 0, cf: "", ref: "", ent: "X" };
+      [["D1", "2025-05-12"], ["D2", "2025-05-15"]].forEach(([no, dt]) => { L2.push(Object.assign({}, base, { no: no, date: dt, d: +dt.slice(8), typ: "비용", acct: "53300", dr: 2400000, cr: 0, partner: "v9" }), Object.assign({}, base, { no: no, date: dt, d: +dt.slice(8), typ: "비용", acct: "25100", dr: 0, cr: 2400000, partner: "v9" })); });
+      L2.push(Object.assign({}, base, { no: "U1", date: "2025-05-20", d: 20, typ: "비용", acct: "81100", dr: 10, cr: 0 }), Object.assign({}, base, { no: "U1", date: "2025-05-20", d: 20, typ: "비용", acct: "10300", dr: 0, cr: 9 }));
+      const q2 = Ledger.quality(L2.map((l) => Object.assign(l, { k: Ledger.classify(l.acct, l.name) })));
+      add(G, "전표 품질: 사흘 사이 같은 거래처·계정·금액의 비용 전표 한 쌍을 중복 의심으로, 차대 1 차이 전표를 불일치로 잡는다", q2.nDupes === 1 && q2.dupes[0].amt === 2400000 && q2.nUnbalanced === 1 && Ledger.quality(Ledger.sample().map((l) => Object.assign(l, { k: Ledger.classify(l.acct, l.name) }))).nDupes === 0, "중복 " + q2.nDupes + " · 불일치 " + q2.nUnbalanced);
+      const csv = "\ufeff회사코드,전기일,계정,debit,credit,거래처\nX,2025-01-03,10300,\"1,000\",0,\"a, b\"\nX,2025/01/03,33100,0,1000,\n";
+      const rj = Ledger.readJournal(csv), miss = Ledger.readJournal("법인,일자,차변,대변\nX,2025-01-01,1,0\n");
+      add(G, "전표 읽기: BOM·별칭 머리글·따옴표 속 쉼표·천 단위 쉼표를 읽고, 필수 열(계정코드)이 없으면 알린다", rj.errors.length === 0 && rj.lines.length === 2 && rj.lines[0].dr === 1000 && rj.lines[0].partner === "a, b" && miss.errors.length === 1 && /계정코드/.test(miss.errors[0]), rj.lines.length + "행");
+    }
+
     return out;
   }
 

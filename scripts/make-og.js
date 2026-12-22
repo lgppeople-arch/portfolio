@@ -1,7 +1,8 @@
 /* 페이지별 링크 미리보기 이미지(1200×630) 만들기: scripts/og.html → assets/og/<이름>.png
    실행: node scripts/make-og.js [이름 ...]   (Playwright 필요, 이름을 주면 그 페이지만)
    - 제목은 각 페이지의 h1(리포트는 표지 제목), 설명은 meta description을 그대로 쓴다
-   - 만든 뒤 각 HTML의 og:image, twitter:image를 새 이미지로 바꾼다 */
+   - 만든 뒤 각 HTML의 og:image, twitter:image를 새 이미지로 바꾼다
+   - node scripts/make-og.js <이름> 이면 그 이미지 하나만 만든다(색 배치 seed는 목록 순서 그대로). 새 페이지는 목록 끝에 붙여 다른 이미지의 seed가 바뀌지 않게 한다 */
 const { chromium } = require("playwright");
 const path = require("path"), fs = require("fs");
 const root = path.resolve(__dirname, "..");
@@ -54,7 +55,8 @@ const PAGES = [
   ["tools/sources.html", "sources", { label: "분석·보고 노트" }],
   ["tools/stats-notes.html", "stats-notes", { label: "분석·보고 노트" }],
   ["tools/pro-methods.html", "pro-methods", { label: "분석·보고 노트" }],
-  ["tools/rules-note.html", "rules-note", { label: "분석·보고 노트" }]
+  ["tools/rules-note.html", "rules-note", { label: "분석·보고 노트" }],
+  ["tools/ledger-report.html", "ledger-report", { kick: FPA, label: "실무 도구" }]
 ];
 const unesc = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
