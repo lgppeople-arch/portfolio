@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>전표 종합 분석 보고서 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="전표(분개 행) CSV를 넣으면 재무제표를 다시 만들고 전표 품질·감사, 듀폰 ROE, 물량·믹스·가격 분해 등 포트폴리오의 분석 기법을 한꺼번에 적용하는 종합 분석 보고서">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="전표 종합 분석 보고서 · 이기표">
+<meta property="og:description" content="전표(분개 행) CSV를 넣으면 재무제표를 다시 만들고 전표 품질·감사, 듀폰 ROE, 물량·믹스·가격 분해 등 포트폴리오의 분석 기법을 한꺼번에 적용하는 종합 분석 보고서">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/ledger-report.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/ledger-report.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="전표 종합 분석 보고서">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/ledger-report.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 18px; }
+  .controls .grp { display: flex; align-items: center; gap: 10px; font-size: var(--s-1); color: var(--ink-2); }
+  .controls select { font: inherit; font-size: var(--s-1); padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; display: grid; gap: 14px; margin-top: 18px; }
+  .card h2 { font-size: var(--s-4); margin: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .card h2 .no { font-family: var(--f-num); color: var(--accent); }
+  .card h3 { font-size: var(--s-2); margin: 6px 0 0; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .grid2 > * { min-width: 0; }
+  @media (max-width: 1080px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+  table.t { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  table.t th, table.t td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; font-family: var(--f-num); }
+  table.t thead th { color: var(--muted); font-weight: 500; font-family: var(--f-body); border-bottom: 1px solid var(--rule); }
+  table.t tbody th { text-align: left; font-weight: 500; color: var(--ink-2); font-family: var(--f-body); }
+  table.t td.txt { font-family: var(--f-body); text-align: left; white-space: normal; }
+  table.t tr.key th, table.t tr.key td { font-weight: 700; background: var(--ledger); }
+  table.t td.bad { color: var(--neg-ink); font-weight: 600; }
+  table.t td.ok { color: var(--pos); }
+  .flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .flags > div { border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 4px; }
+  .flags .l { font-size: 12px; color: var(--muted); }
+  .flags .v { font-family: var(--f-num); font-size: 19px; font-weight: 600; }
+  .flags .s { font-size: 12px; color: var(--ink-2); }
+  .flags .warn .v { color: var(--neg-ink); }
+  .memo p { margin: 0; line-height: 1.7; }
+  .errs { margin: 0; padding-left: 1.1em; font-size: var(--s-1); color: var(--neg-ink); display: grid; gap: 2px; }
+  .status { font-size: var(--s-1); color: var(--ink-2); }
+  input[type=file] { font: inherit; font-size: var(--s-1); }
+  @media print { .controls, .site-head, .trail, .site-foot, details.fs { display: none !important; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g cur"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html" aria-current="page">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+
+<main>
+  <div class="tool-hero">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 도구 / 전표 종합 분석 보고서</div>
+      <h1>전표 종합 분석 보고서</h1>
+      <p>회계 시스템에서 내려받은 전표(분개 행)를 넣으면 재무제표를 처음부터 다시 만들고, 이 포트폴리오에서 만든 분석 기법을 한꺼번에 적용해 보고서로 묶습니다. 처음에는 가상 누리그룹(지주사와 계열사 4곳)의 5년 전표 9만여 행으로 보여 줍니다. 계산은 모두 브라우저 안에서 하므로 올린 파일은 밖으로 나가지 않습니다.</p>
+      <div class="legend-inputs"><span><i style="color: var(--input)">123</i> 바꿀 수 있는 입력값</span><span><i>123</i> 계산값</span><span><i style="color: var(--neg-ink)">(123)</i> 음수·주의</span></div>
+    </div>
+  </div>
+
+  <div class="wrap wide tool-body">
+    <span class="sample" id="src-note">예시: 가상 누리그룹 2022~2026 전표 · 모든 수치는 가상</span>
+
+    <div class="controls" role="group" aria-label="보고서 기준">
+      <span class="grp"><label for="ent">법인</label><select id="ent"></select></span>
+      <span class="grp"><label for="yr">기준 연도</label><select id="yr"></select></span>
+      <span class="grp"><label for="file">전표 파일</label><input type="file" id="file" accept=".csv,.txt,.zip" multiple></span>
+      <button type="button" class="btn" id="reset">예시 데이터로</button>
+      <span class="status" id="status" aria-live="polite">불러오는 중…</span>
+    </div>
+    <ul class="errs" id="errs" hidden></ul>
+
+    <div class="kpis k4" aria-live="polite">
+      <div class="kpi"><div class="label">전표 · 행</div><div class="v num" id="k-n"></div><div class="sub" id="k-n-sub"></div></div>
+      <div class="kpi"><div class="label">기준 연도 매출</div><div class="v num" id="k-rev"></div><div class="sub" id="k-rev-sub"></div></div>
+      <div class="kpi"><div class="label">기준 연도 영업이익</div><div class="v num" id="k-op"></div><div class="sub" id="k-op-sub"></div></div>
+      <div class="kpi"><div class="label">ROE</div><div class="v num" id="k-roe"></div><div class="sub" id="k-roe-sub"></div></div>
+    </div>
+
+    <section class="card" id="s1" aria-labelledby="h1t">
+      <h2 id="h1t"><span class="no">1</span>전표 품질과 감사 분석 <span class="hint">전체 법인·전체 기간</span></h2>
+      <div class="flags" id="q-flags"></div>
+      <div class="memo"><span class="label">읽은 것</span><p id="q-memo"></p></div>
+      <div class="grid2">
+        <div>
+          <h3>벤포드 첫자리: 관측 − 기대 <span class="muted">(%포인트)</span></h3>
+          <div class="chart" id="c-benford"><div class="plot-host"></div></div>
+          <p class="hint" id="q-bf"></p>
+        </div>
+        <div>
+          <h3>전표 유형별 휴일 전표</h3>
+          <div class="scroll" style="border: 0"><table class="t" id="t-hol"></table></div>
+        </div>
+      </div>
+      <h3>중복 지급 의심 <span class="muted">(같은 법인·거래처·비용 계정·금액이 7일 안에 다른 전표로 두 번)</span></h3>
+      <div class="scroll" style="border: 0"><table class="t" id="t-dup"></table></div>
+      <h3>연말·연초 대형 전표 <span class="muted">(12월 27일~1월 7일, 영업손익을 움직이는 거래 전표 중 법인별 상위 1%)</span></h3>
+      <div class="scroll" style="border: 0"><table class="t" id="t-ye"></table></div>
+    </section>
+
+    <section class="card" id="s2" aria-labelledby="h2t">
+      <h2 id="h2t"><span class="no">2</span>재무제표 재구성과 ROE 분해 <span class="hint" id="s2-hint"></span></h2>
+      <div class="memo"><span class="label">읽은 것</span><p id="fs-memo"></p></div>
+      <h3>손익계산서 <span class="muted">(억원)</span></h3>
+      <div class="scroll" style="border: 0"><table class="t" id="t-is"></table></div>
+      <div class="grid2">
+        <div>
+          <h3>재무상태표 요약 <span class="muted">(억원, 연말)</span></h3>
+          <div class="scroll" style="border: 0"><table class="t" id="t-bs"></table></div>
+        </div>
+        <div>
+          <h3>현금흐름 <span class="muted">(억원, 간접법 · 직접법 대조)</span></h3>
+          <div class="scroll" style="border: 0"><table class="t" id="t-cf"></table></div>
+        </div>
+      </div>
+      <h3>ROE 듀폰 로그 분해 <span class="muted">(Δln ROE = Δln 순이익률 + Δln 자산회전율 + Δln 레버리지)</span></h3>
+      <div class="grid2">
+        <div class="scroll" style="border: 0"><table class="t" id="t-dp"></table></div>
+        <div><div class="chart" id="c-dp"><div class="plot-host"></div></div><p class="hint" id="dp-note"></p></div>
+      </div>
+    </section>
+
+    <section class="card" id="s3" aria-labelledby="h3t">
+      <h2 id="h3t"><span class="no">3</span>매출총이익 차이: 물량·믹스·가격·원가 <span class="hint" id="s3-hint"></span></h2>
+      <div class="memo"><span class="label">읽은 것</span><p id="pv-memo"></p></div>
+      <div class="grid2">
+        <div><div class="chart" id="c-pv"><div class="plot-host"></div></div></div>
+        <div class="scroll" style="border: 0"><table class="t" id="t-pv"></table></div>
+      </div>
+    </section>
+
+    <div style="display: grid; gap: 14px; margin-top: 20px">
+      <details class="fs">
+        <summary>넣을 수 있는 파일 형식 <span class="sum-note">CSV · zip</span></summary>
+        <div class="fs-body">
+          <p class="hint">한 줄이 전표의 한 행(계정 하나)인 CSV입니다. 머리글 이름으로 열을 찾습니다. <b>필수</b>: 법인, 일자, 계정코드, 차변, 대변. <b>있으면 분석이 늘어나는 열</b>: 전표번호(차대 검사 단위), 전표유형(기초·결산마감 구분), 계정명, 부서, 제품, 거래처, 수량(물량·가격 분해), 현금흐름(영업·투자·재무, 직접법 대조), 참조(송장 번호), 적요.</p>
+          <p class="hint">계정 분류는 국내 회계 프로그램의 다섯 자리 계정 코드 범위로 합니다(101~250 자산, 251~330 부채, 331~399 자본, 401~450 매출, 451~799 매출원가, 801~899 판관비, 901~ 영업외, 998 법인세). 분류가 다르면 <b>계정과목 표</b>(계정코드, 계정명, 구분, 표시 줄, 현금흐름 구분)를 함께 올리면 그쪽을 씁니다. zip에 전표와 계정과목 CSV를 함께 넣어도 됩니다.</p>
+          <p class="hint">첫해 기초 잔액은 전표유형이 '기초'인 전표로 넣어야 첫해 현금흐름표가 맞습니다. 예시 데이터: <a href="../assets/data/nuri-group.zip" download>누리그룹 전표·재무제표 묶음(zip, 1.6 MB)</a>, 만든 방법은 <a href="https://github.com/lgppeople-arch/portfolio/blob/main/docs/nuri-group-dataset.md" target="_blank" rel="noopener">데이터셋 설계 문서</a>.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="method">
+      <h4>계산 기준</h4>
+      <ul>
+        <li>재무제표: 손익은 결산 마감 전표를 뺀 연도별 발생액, 재무상태표는 연말 누적 잔액에 아직 마감하지 않은 손익을 이익잉여금으로 더한 값입니다. '합산'은 법인 숫자를 단순히 더한 값이며 계열사 간 거래를 지우지 않았습니다(연결 제거는 다음 단계).</li>
+        <li>현금흐름(간접법) = 당기순이익 + 현금 외 재무상태표 계정 증감(계정 분류의 영업·투자·재무 구분), 이익잉여금 증감 중 순이익을 뺀 나머지는 재무(배당 등). 전표에 현금흐름 열이 있으면 보통예금 행을 그대로 더한 직접법과 나란히 보여 주고 차이를 표시합니다.</li>
+        <li>ROE = 순이익 ÷ 기말 자본 = 순이익률 × 자산회전율(매출 ÷ 기말 자산) × 레버리지(기말 자산 ÷ 기말 자본). 두 해의 비율을 로그로 나누면 세 몫의 합이 ROE 로그 변화와 정확히 같습니다(<a href="fsa.html">재무제표 분석 프레임워크</a>의 Expert와 같은 방법). 순이익이 음수인 해가 끼면 나누지 않습니다.</li>
+        <li>물량·믹스·가격·원가: 두 해 모두 수량이 있는 제품으로 물량 = 총수량 변화 × 전년 평균 단위이익, 믹스 = 올해 총수량 × (수량 비중 변화 × 전년 단위이익의 합), 가격 = 올해 수량 × 단가 변화, 원가 = −올해 수량 × 단위원가 변화. 한 해에만 있는 제품은 신규·단종, 수량이 없는 매출(용역, 제품은 있지만 수량이 없는 취소·선계상·할인 행)은 '수량 없는 매출·조정'으로 따로 둡니다. 모두 더하면 매출총이익 변화와 같습니다(<a href="pl-report.html">월 손익 보고</a>의 물량·믹스·비율 분해와 같은 틀).</li>
+        <li>벤포드: 자동 대체 전표(원가대체·제품완성·매출원가·감가상각·자재출고·기초·결산마감)를 뺀 행의 금액 가운데 1만 원 이상의 첫자리 분포를 log₁₀(1 + 1/d)와 비교합니다. 표본이 크면 카이제곱 p값은 작은 차이에도 0에 가까워지므로 니그리니(Nigrini)의 평균절대편차(MAD) 기준(0.006 미만 가까운 일치, 0.012 미만 수용, 0.015 미만 경계)으로 판정합니다.</li>
+        <li>휴일은 토·일과 양력 고정 공휴일입니다(음력 공휴일 제외). 월말 자동 전표는 달력상 말일에 찍히므로 휴일 전표가 많아도 이상이 아닐 수 있어 유형별로 나눠 봅니다.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-year">경영관리 한 해</a> <b>11</b> / 11</span>
+        <ol class="fsteps"><li><a href="plan-risk.html">계획</a></li><li><a href="budget-opt.html">예산</a></li><li><a href="pl-report.html">월 손익</a></li><li><a href="forecast.html">추정·전망</a></li><li><a href="cashflow.html">현금</a></li><li><a href="co-close.html">월마감</a></li><li><a href="mgmt-kit.html">원가 차이·사업부</a></li><li><a href="cost-stats.html">원가</a></li><li><a href="kpi-tree.html">지표</a></li><li><a href="mbo-kpi.html">평가·보상</a></li><li class="cur" aria-current="step"><span>전표로 한 해 점검</span></li></ol>
+        <div class="fnav"><a class="fprev" href="mbo-kpi.html"><small>← 이전 단계</small>성과평가 MBO·KPI</a><a class="fnext" href="index.html#paths"><small>경로의 마지막 단계</small>다른 읽는 경로 보기 →</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="pl-report.html">월 손익 보고</a></li><li><a href="fsa.html">재무제표 분석(듀폰 분해)</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.13</span><span>예시 수치는 모두 가상입니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/engines/ledger.js"></script>
+<script src="../assets/ledger-report.js"></script>
+</body>
+</html>
