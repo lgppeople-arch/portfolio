@@ -137,6 +137,8 @@
       var off = (r.bottom < 70 || r.top > innerHeight - 40) && z.top < innerHeight * .6 && lim > innerHeight * .5;
       var g = small.matches && cur.box.closest(".tool-grid"), form = g && g.querySelector(":scope > form.inputs");
       if (form) { off = z.top < innerHeight * .6 && lim > innerHeight * .5; bar.classList.toggle("lean", !sheet && r.top < innerHeight - 60 && r.bottom > 70); }
+      /* 값을 바꾸기 전에는 띄우지 않는다. 읽기만 하는 사람의 표와 그림을 가린다 */
+      if (!form && !cur.touched) off = false;
       if (sheet) off = true;
       if (off) {
         bar.textContent = "";
@@ -166,8 +168,13 @@
       var kids = Array.prototype.slice.call(s.children);
       var p = kids.filter(function (k) { return k.matches("p.ans"); })[0] || kids.filter(function (k) { return k.tagName === "P" && !k.classList.contains("src") && !k.classList.contains("hint"); })[0];
       var g = kids.filter(function (k) { return k.matches(".numband, .fig, .takeaways"); })[0];
-      var rest = kids.filter(function (k) { if (k.tagName === "H2" || k === p || k === g || k.hasAttribute("data-keep")) return false; k.classList.add("sk-x"); return true; });
-      if (!rest.length) return;
+      /* 그림이 없는 구역은 제목만 남아 비어 보인다. 화면 하나에 들어오는 첫 표·목록을 대신 남긴다 */
+      if (!g) g = kids.filter(function (k) { var h = k.offsetHeight; return !/^(H\d|P|BUTTON|SCRIPT|ASIDE)$/.test(k.tagName) && !k.matches(".ctl-row, .sr") && h > 60 && h < (innerWidth > 760 ? 1000 : 480); })[0];
+      var gh = g && g.previousElementSibling && g.previousElementSibling.tagName === "H3" ? g.previousElementSibling : null;
+      var rest = kids.filter(function (k) { return !(k.tagName === "H2" || k === p || k === g || k === gh || (g && k.matches(".ctl-row") && k.nextElementSibling === g) || k.hasAttribute("data-keep")); });
+      /* 가릴 것이 몇 줄뿐이면 접지 않는다 */
+      if (rest.reduce(function (a, k) { return a + k.offsetHeight; }, 0) < 180) return;
+      rest.forEach(function (k) { k.classList.add("sk-x"); });
       var figs = rest.filter(function (k) { return k.matches(".fig, .tw, .scroll"); }).length;
       var b = el("button", "sk-more"); b.type = "button";
       s.skOpen = function (o) { s.classList.toggle("sk-open", o); b.setAttribute("aria-expanded", o ? "true" : "false"); b.textContent = o ? "이 구역 접기" : "자세히 보기" + (figs ? " (그림·표 " + figs + "개 더)" : ""); };
@@ -233,7 +240,7 @@
       /* 묶음 제목은 옆으로 밀어도 왼쪽에 남긴다. 표를 다시 그리면 사라지므로 여기서 매번 확인한다 */
       $$("table.fs tr > [colspan]:only-child").forEach(function (c) { if (c.querySelector(".fs-gl")) return; var w = el("span", "fs-gl"); while (c.firstChild) w.appendChild(c.firstChild); c.appendChild(w); });
       $$("main .scroll, main .tw, main .svg-x").forEach(function (b) {
-        var over = phone.matches && b.clientWidth > 0 && b.scrollWidth > b.clientWidth + 12, tip = b.swTip;
+        var over = b.clientWidth > 0 && b.scrollWidth > b.clientWidth + 12, tip = b.swTip;
         if (over && !tip) {
           tip = b.swTip = el("p", "sw-tip", b.classList.contains("svg-x") || b.querySelector(".chart") ? "그림을 옆으로 밀면 나머지가 보입니다" : "표를 옆으로 밀면 나머지가 보입니다");
           tip.setAttribute("aria-hidden", "true"); if (b.classList.contains("sk-x")) tip.classList.add("sk-x"); b.parentNode.insertBefore(tip, b);

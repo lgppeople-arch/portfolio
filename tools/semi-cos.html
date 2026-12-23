@@ -38,9 +38,9 @@
   table.pick td { color: var(--ink-2); }
   table.pick td.n { text-align: right; font-family: var(--f-num); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   table.pick tr.grp th { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); color: var(--accent); font-size: 12px; padding: 6px 12px; }
-  #chain-tb { min-width: 980px; } #chain-tb tbody th { white-space: nowrap; } #model-tb tbody th { white-space: nowrap; }
+  #chain-tb { min-width: 900px; } #chain-tb tbody th { white-space: nowrap; } #model-tb tbody th { white-space: nowrap; }
   #co-tb { min-width: 900px; } #co-tb tbody th { min-width: 150px; }
-  #kr-tb { min-width: 1000px; } #kr-tb tbody th { white-space: nowrap; } #kr-tb td:first-of-type { white-space: nowrap; } #kr-tb td.l { min-width: 220px; }
+  #kr-tb { min-width: 900px; } #kr-tb tbody th { white-space: nowrap; } #kr-tb td:first-of-type { white-space: nowrap; } #kr-tb td.l { min-width: 180px; }
   .ctl-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 12px 0 0; }
   .seg2 { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; background: var(--surface); }
   .seg2 button { font: inherit; font-size: 12.5px; padding: 6px 14px; border: 0; border-left: 1px solid var(--rule-soft); background: var(--surface); color: var(--ink-2); cursor: pointer; }
@@ -190,8 +190,8 @@
         <section id="s-steps" data-toc="8대 공정">
           <h2>8대 공정: 칩이 만들어지는 순서와 파는 회사</h2>
           <p>웨이퍼가 칩이 되기까지의 일을 여덟 단계로 나눈 것이 8대 공정입니다. 3~6단계는 층을 올릴 때마다 되풀이됩니다. 단계를 누르면 하는 일, 돈이 들어오는 때, 그 공정에 파는 회사가 나옵니다. 회사를 누르면 아래 설명으로 이동합니다.</p>
-          <div class="s8-tabs" id="s8-tabs" role="tablist" aria-label="8대 공정 단계"></div>
-          <div id="s8-panels"></div>
+          <div data-keep class="s8-tabs" id="s8-tabs" role="tablist" aria-label="8대 공정 단계"></div>
+          <div data-keep id="s8-panels"></div>
           <p class="muted" style="font-size:14px">그림은 원리를 보여 주는 개념도라 비율이 실제와 다릅니다. 이익률은 2025년 회사 전체 영업이익률이며 그 공정만의 숫자가 아닙니다.</p>
           <h3 style="margin-top:26px">같은 공정에서도 이익률은 크게 갈린다</h3>
           <div class="fig" data-rv>
@@ -307,7 +307,7 @@
 
         <section id="s-ins" data-toc="인사이트" data-group="해석">
           <h2>인사이트: 표에서 읽히는 것</h2>
-          <div class="notecards">
+          <div data-keep class="notecards">
             <div class="notecard"><span class="n">병목</span><b>대체하기 어려운 공정을 쥔 회사가 가격을 정한다</b><p>HPSP(고압 수소 어닐링, 52%), 리노공업(검사 핀·소켓, 48%), 한미반도체(HBM용 TC 본더, 44%)는 장비·부품인데도 메모리 회사 못지않은 이익률입니다. 반대로 경쟁사가 많은 증착 장비(원익IPS 8%)와 물량 중심 후공정(하나마이크론 8%)은 매출이 커도 이익률이 낮습니다. 해외도 같습니다. EUV 노광(ASML), 코터·디벨로퍼(도쿄일렉트론), 검사·계측(KLA)처럼 독점에 가까운 칸이 높은 이익률을 냅니다.</p><p class="q">고객이 두 번째 공급사를 키우고 있는지(HBM 본더, 소켓)가 이익률의 지속성을 가릅니다.</p></div>
             <div class="notecard"><span class="n">두 개의 업황</span><b>AI·메모리와 나머지는 따로 움직인다</b><p>2026 컨센서스 영업이익률은 SK하이닉스 78%, 삼성전자 53%인데, 디스플레이 구동칩 LX세미콘은 2025년 매출이 12% 줄고 이익률이 6.6%였습니다. 스마트폰·TV·PC 같은 소비자 기기와 차량·산업용 칩은 메모리 호황의 혜택을 받지 못하고, 오히려 메모리 값이 오르면 기기 원가가 올라 수요가 줄 수 있습니다.</p><p class="q">'반도체 업황'을 말할 때 어느 칸의 업황인지 먼저 정합니다.</p></div>
             <div class="notecard"><span class="n">고객 집중</span><b>국내 공급망은 두 고객의 투자 계획을 따른다</b><p>두 메모리 회사의 2025년 영업이익 합계(90.8조원)는 나머지 21곳 합계(2.1조원)의 약 43배입니다. 장비·소재·부품 회사의 매출은 삼성·하이닉스가 어느 공장에 어떤 공정을 늘리느냐에 따라 갈립니다. 같은 전공정 장비라도 2026 컨센서스 매출 증가가 유진테크 +43%, 테스 +38%, 원익IPS +29%인 반면 주성엔지니어링은 0%입니다.</p><p class="q">공급사는 '어느 고객의 어느 라인'에 들어가 있는지가 업황보다 중요합니다. 삼성의 HBM 점유율 확대처럼 고객 간 점유율이 바뀌면 수혜 공급사도 바뀝니다.</p></div>

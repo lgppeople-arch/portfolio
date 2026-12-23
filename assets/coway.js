@@ -70,9 +70,9 @@
     T(fr.svg, X(0) + 34, fr.Y(c0) + 6, "첫날 현금 −" + Math.abs(c0).toFixed(0) + "만", { style: HALO + "fill: var(--ink); font-weight: 700; font-size: 14px" });
     if (!nar0) { T(fr.svg, X(st.term) + 8, fr.Y(man(u.total)) - 2, "모두", { style: "fill: var(--ink-2)" }); T(fr.svg, X(st.term) + 8, fr.Y(man(u.total)) + 15, "+" + man(u.total).toFixed(0) + "만", { style: "fill: var(--ink); font-weight: 700; font-size: 14px" }); }
     const w = (fr.W - pad.l - pad.r) / st.term;
-    r.forEach((x) => hit(fr, X(x.m) - w / 2, w, H - pad.b, () => ({ title: x.m === 0 ? "계약일" : x.m + "개월째까지", rows: K.map((k) => [k[1], minus(man(x[k[0]]), 1) + "만 원", k[2]]).concat([["아직 받을 돈", man(x.bal).toFixed(1) + "만 원"]]) })));
+    r.forEach((x) => hit(fr, X(x.m) - w / 2, w, H - pad.b, () => ({ title: x.m === 0 ? "계약일" : x.m + "개월째까지", rows: K.map((k) => [k[1], minus(man(x[k[0]]), 1) + "만원", k[2]]).concat([["아직 받을 돈", man(x.bal).toFixed(1) + "만원"]]) })));
     $("u-term").textContent = st.term / 12 + "년"; $("u-comm").textContent = st.comm + "%";
-    $("u-read").innerHTML = [["첫날 매출", man(u.pv).toFixed(0) + "만 원", "월 렌탈료 " + u.months.toFixed(0) + "개월치를 한꺼번에"], ["첫날 이익", man(u.day1).toFixed(0) + "만 원", "제품 원가와 수수료를 뺀 뒤"], ["첫날 나간 현금", man(u.cost + u.comm).toFixed(0) + "만 원", "제품 원가 + 판매수수료"], ["본전", u.payback + "개월", "쓴 돈을 다 돌려받는 때"]]
+    $("u-read").innerHTML = [["첫날 매출", man(u.pv).toFixed(0) + "만원", "월 렌탈료 " + u.months.toFixed(0) + "개월치를 한꺼번에"], ["첫날 이익", man(u.day1).toFixed(0) + "만원", "제품 원가와 수수료를 뺀 뒤"], ["첫날 나간 현금", man(u.cost + u.comm).toFixed(0) + "만원", "제품 원가 + 판매수수료"], ["본전", u.payback + "개월", "쓴 돈을 다 돌려받는 때"]]
       .map((a) => '<div><b>' + a[1] + "</b><span>" + a[0] + ". " + a[2] + "</span></div>").join("");
   }
   [["term", 12], ["comm", 1]].forEach((k) => { const e = $("i-" + k[0]); e.addEventListener("input", () => { st[k[0]] = +e.value * k[1]; drawUnit(); }); });
@@ -82,7 +82,7 @@
   function drawFin() {
     const lab = D.years.map(String).concat(["최근 12개월"]), op = D.op.concat([LT.op]), oc = D.ocf.concat([LT.ocf]), fl = D.flr.concat([LT.flr]), pad = { l: 56, r: 12, t: 34, b: 34 };
     const fr = frame("f-fin", 344, "영업이익과 영업현금흐름", pad, -2000, 10000, (v) => minus(v), 6), bw = (fr.W - pad.l - pad.r) / lab.length, X = (i) => pad.l + bw * (i + 0.5), nar = fr.W < 560;
-    T(fr.svg, 0, 14, "한 해 동안 번 이익과 들어온 현금(억 원)", { style: "fill: var(--ink); font-weight: 700; font-size: 13.5px" });
+    T(fr.svg, 0, 14, "한 해 동안 번 이익과 들어온 현금(억원)", { style: "fill: var(--ink); font-weight: 700; font-size: 13.5px" });
     const g0 = 2, up = op.map((v, i) => [X(i), fr.Y(v)]).slice(g0), dn = oc.map((v, i) => [X(i), fr.Y(Math.min(v, op[i]))]).slice(g0); area(fr.svg, up, dn, soft("accent", 13));
     line(fr.svg, op.map((v, i) => [X(i), fr.Y(v)]), col("accent"), { "stroke-width": 3 }); line(fr.svg, oc.map((v, i) => [X(i), fr.Y(v)]), col("ink"), { "stroke-width": 3 });
     lab.forEach((l, i) => {
@@ -91,7 +91,7 @@
     });
     [0, 3, 8, 9].forEach((i) => { const nr = i === 8; T(fr.svg, X(i), fr.Y(op[i]) + (i === 0 ? 20 : -12), n0(op[i]), { "text-anchor": "middle", style: HALO + "fill: var(--accent); font-weight: 700; font-size: 13.5px" }); T(fr.svg, X(i) - (nr ? 10 : 0), fr.Y(oc[i]) + (i === 0 ? -12 : nr ? 14 : 22), minus(oc[i]), { "text-anchor": nr ? "end" : "middle", style: HALO + "fill: var(--ink); font-weight: 700; font-size: 13.5px" }); });
     const f2 = frame("f-flr", 230, "금융리스채권 잔액", { l: 56, r: 12, t: 46, b: 34 }, 0, 60000, (v) => (v ? (v / 1e4).toFixed(0) + "조" : "0"), 3);
-    T(f2.svg, 0, 16, "그해 말에 남아 있는 받을 돈(조 원)", { style: "fill: var(--ink); font-weight: 700; font-size: 13.5px" });
+    T(f2.svg, 0, 16, "그해 말에 남아 있는 받을 돈(조원)", { style: "fill: var(--ink); font-weight: 700; font-size: 13.5px" });
     fl.forEach((v, i) => {
       S("path", { d: F.barPath(X(i) - bw * 0.32, bw * 0.64, f2.Y(0), f2.Y(v), 3), fill: col("mark-muted"), class: "rv-bar" }, f2.svg);
       T(f2.svg, X(i), f2.Y(v) - 7, (v / 1e4).toFixed(1), { "text-anchor": "middle", style: "fill: var(--ink); font-weight: 600" });
@@ -267,7 +267,7 @@
     const L = D.lg, addL = L.lt[2] - L.lt[1], addC = D.ltm.line, c = addC / (addC + LT.ocf) * 100, g = addL / (addL + L.ocf[2]) * 100;
     hbars("f-lg", "벌어들인 현금 가운데 고객 할부에 묶인 몫", [{ n: "코웨이", s: "최근 12개월", v: c, c: "var(--accent)", t: c.toFixed(0) + "원", tc: "neg-ink", tip: { title: "코웨이(최근 12개월)", rows: [["고객에게 새로 묶인 돈", n0(addC) + "억"], ["그러고 남은 영업현금", minus(LT.ocf) + "억"]] } },
       { n: "LG전자", s: "2025년", v: g, c: "var(--mark-muted)", t: g.toFixed(0) + "원", tip: { title: "LG전자(2025년)", rows: [["장기 매출채권 증가", n0(addL) + "억"], ["그러고 남은 영업현금", n0(L.ocf[2]) + "억"]] } }], { x0: 0, x1: 130, line: 100, lineT: "번 돈 100원", l: 130, r: 70, rh: 52 });
-    $("lg-read").textContent = "코웨이는 받을 돈에 " + jo(addC) + " 원을 넣고 영업현금이 " + minus(LT.ocf) + "억 원이 됐습니다. LG전자는 장기 매출채권이 " + jo(addL) + " 원 늘고도 영업현금이 " + jo(L.ocf[2]) + " 원 남았습니다(사업보고서 2025, 연결). LG전자의 이 증가를 구독으로 본 것은 제 해석입니다. LG가 따로 나눠 공시하지 않습니다.";
+    $("lg-read").textContent = "코웨이는 받을 돈에 " + jo(addC) + " 원을 넣고 영업현금이 " + minus(LT.ocf) + "억원이 됐습니다. LG전자는 장기 매출채권이 " + jo(addL) + " 원 늘고도 영업현금이 " + jo(L.ocf[2]) + " 원 남았습니다(사업보고서 2025, 연결). LG전자의 이 증가를 구독으로 본 것은 제 해석입니다. LG가 따로 나눠 공시하지 않습니다.";
   }
   /* 쿠쿠 말레이시아: 심사 강화 전후 */
   function ckCards() {
@@ -356,7 +356,7 @@
   const R = window.Report;
   if (R) {
     const h0 = D.years.indexOf(2019), cut = (k) => D[k].slice(h0);
-    R.heroFig(document.querySelector(".rpt-hero"), { type: "lines", title: "영업이익과 영업현금흐름", unit: "억 원, 연결", min: 0, ends: 1,
+    R.heroFig(document.querySelector(".rpt-hero"), { type: "lines", title: "영업이익과 영업현금흐름", unit: "억원, 연결", min: 0, ends: 1,
       ticks: [[0, "2019년"], [2, "2021년"], [4, "2023년"], [6, "2025년"]], series: [{ n: "영업현금흐름", v: cut("ocf"), hi: 1 }, { n: "영업이익", v: cut("op") }] });
     R.toc("#toc", ".rpt-body > section"); R.reveal("[data-rv]");
   }
