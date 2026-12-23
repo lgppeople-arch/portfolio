@@ -90,30 +90,32 @@
   svg.plot text.lab { fill: var(--ink-2); font-size: 11.5px; }
   svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
   /* 8대 공정 */
-  .s8-tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 16px 0 0; }
-  .s8-tab { font: inherit; position: relative; display: grid; gap: 2px; align-content: start; text-align: left; padding: 6px 8px 9px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); cursor: pointer; min-width: 0; }
-  .s8-tab b { font-size: 12.5px; line-height: 1.35; } .s8-tab small { font-size: 11px; color: var(--muted); line-height: 1.35; }
-  .s8-tab .s8-n { font-family: var(--f-num); font-size: 12px; color: var(--accent); }
-  .s8-tab:hover { background: var(--tab); }
-  .s8-tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
-  .s8-tab.mid { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 12px; border-style: dashed; }
+  .s8-tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 12px; margin: 22px 0 0; }
+  .s8-tab { font: inherit; position: relative; display: grid; gap: 3px; align-content: start; text-align: left; padding: 10px 0 14px; border: 0; border-top: 4px solid var(--rule); background: none; color: var(--ink); cursor: pointer; min-width: 0; }
+  .s8-tab b { font-size: 15px; font-weight: 600; line-height: 1.35; word-break: keep-all; } .s8-tab small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .s8-tab .s8-svg { background: var(--band); border-radius: 8px; padding: 4px; margin-bottom: 4px; }
+  .s8-tab .s8-n { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .s8-tab:hover b { text-decoration: underline; }
+  .s8-tab[aria-selected="true"] { border-top-color: var(--c-plus); } .s8-tab[aria-selected="true"] .s8-n { color: var(--c-plus); } .s8-tab[aria-selected="true"] b { font-weight: 700; }
+  .s8-tab.mid { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 0 14px; }
   .s8-svg { display: block; width: 100%; height: auto; }
-  .s8-panel { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 24px; margin: 10px 0 8px; padding: 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); }
+  .s8-panel { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 32px; margin: 4px 0 12px; padding: 24px; background: var(--band); border-radius: 12px; }
   .s8-panel.on { display: grid; }
-  .s8-fig > .s8-svg { background: var(--paper); border-radius: var(--radius); }
-  .s8-w2 { margin: 10px 0 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.55; } .s8-w2 div { display: flex; gap: 8px; } .s8-w2 dt { font-weight: 600; color: var(--ink); flex: 0 0 92px; } .s8-w2 dd { margin: 0; color: var(--ink-2); }
-  .s8-txt h3 { font-size: var(--s-3); } .s8-txt p, .s8-txt ol { margin: 8px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); } .s8-txt ol { padding-left: 20px; display: grid; gap: 3px; } .s8-txt .s8-one { font-size: var(--s-2); color: var(--ink); } .s8-txt p b { color: var(--ink); }
-  .s8-who { grid-column: 1 / -1; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px 12px; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--rule-soft); }
-  .s8-who .s8-k { font-size: 12px; font-weight: 600; color: var(--muted); } .s8-who p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+  .s8-fig > .s8-svg { background: var(--paper); border-radius: 8px; }
+  .s8-w2 { margin: 14px 0 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.55; } .s8-w2 div { display: flex; gap: 8px; } .s8-w2 dt { font-weight: 600; color: var(--ink); flex: 0 0 104px; } .s8-w2 dd { margin: 0; color: var(--ink-2); }
+  .s8-txt h3 { font-size: var(--s-4); margin: 0; } .s8-txt p, .s8-txt ol { margin: 10px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); } .s8-txt ol { padding-left: 20px; display: grid; gap: 3px; } .s8-txt .s8-one { font-size: 17px; color: var(--ink); } .s8-txt p b { color: var(--ink); }
+  .s8-who { grid-column: 1 / -1; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .s8-who .s8-k { font-size: 14px; font-weight: 600; color: var(--ink); } .rpt-body .s8-who p { margin: 0; max-width: none; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+  .s8-who .tchip { font-size: 14px; padding: 6px 10px 6px 8px; } .s8-who .tchip small { font-size: 13px; }
   @media (max-width: 860px) { .s8-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .s8-panel { grid-template-columns: minmax(0, 1fr); padding: 14px; } .s8-who { grid-template-columns: minmax(0, 1fr); gap: 5px; } .s8-who .s8-k { margin-top: 6px; } .s8-tab { padding: 5px 6px 8px; } .s8-tab b { font-size: 12px; } }
+  @media (max-width: 640px) { .s8-tabs { gap: 10px 8px; } .s8-panel { grid-template-columns: minmax(0, 1fr); padding: 16px; } .s8-who { grid-template-columns: minmax(0, 1fr); gap: 6px; } .s8-who .s8-k { margin-top: 8px; } .s8-tab { padding: 8px 0 10px; } .s8-tab b { font-size: 14px; } }
   @media print { .s8-tabs { display: none; } .s8-panel { display: grid; break-inside: avoid; } }
   .s8-si { fill: color-mix(in srgb, var(--mark-muted) 45%, var(--surface)); } .s8-si2 { fill: color-mix(in srgb, var(--mark-muted) 75%, var(--surface)); } .s8-die { fill: color-mix(in srgb, var(--input) 22%, var(--surface)); } .s8-bg { fill: var(--paper); }
   .s8-ox { fill: color-mix(in srgb, var(--input) 26%, var(--surface)); } .s8-pr { fill: color-mix(in srgb, var(--violet) 38%, var(--surface)); } .s8-prx { fill: color-mix(in srgb, var(--violet) 14%, var(--surface)); } .s8-mask { fill: var(--total); }
   .s8-film { fill: color-mix(in srgb, var(--pos) 55%, var(--surface)); } .s8-dop { fill: color-mix(in srgb, var(--accent) 45%, var(--surface)); } .s8-cu { fill: color-mix(in srgb, var(--accent) 70%, var(--surface)); } .s8-w { fill: var(--mark-muted); }
   .s8-bad { fill: color-mix(in srgb, var(--neg) 60%, var(--surface)); } .s8-pcb { fill: color-mix(in srgb, var(--pos) 45%, var(--surface)); } .s8-mold { fill: color-mix(in srgb, var(--ink) 14%, var(--surface)); } .s8-drop { fill: color-mix(in srgb, var(--input) 40%, var(--surface)); } .s8-lens { fill: none; stroke: var(--input); stroke-width: 3; }
   .s8-l { fill: none; stroke: var(--ink-2); stroke-width: 2; } .s8-l.thin { stroke-width: 1; } .s8-l.in { stroke: var(--input); } .s8-l.ac { stroke: var(--accent); } .s8-l.cu { stroke: var(--accent); stroke-width: 3; } .s8-l.ray { stroke: var(--violet); stroke-width: 1.5; stroke-dasharray: 4 3; } .s8-l.dash { stroke-dasharray: 3 3; }
-  .s8-t { font-family: var(--f-body); font-size: 11.5px; font-weight: 600; fill: var(--ink); }
+  .s8-t { font-family: var(--f-body); font-size: 12px; font-weight: 600; fill: var(--ink); }
 </style>
 </head>
 <body>
@@ -135,7 +137,7 @@
     <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
   </div>
 </header>
-<!-- build:line --><nav class="rline r-plus" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-plus"><i></i>플러스알파</a><span class="ln-g">반도체 연구과제</span><div class="ln-p"><a class="ln-pn" href="index.html#path-read">공시로 기업 읽기 <b>7/12</b></a><ol><li class="done"><a href="fsa.html" title="재무제표 읽는 틀"><span class="sr">재무제표 읽는 틀</span></a></li><li class="done"><a href="samsung.html" title="삼성전자 재무"><span class="sr">삼성전자 재무</span></a></li><li class="done"><a href="cxmt.html" title="CXMT 공시 분석"><span class="sr">CXMT 공시 분석</span></a></li><li class="done"><a href="coway.html" title="코웨이 기업분석과 전략"><span class="sr">코웨이 기업분석과 전략</span></a></li><li class="done"><a href="sectors.html" title="업종별 재무제표"><span class="sr">업종별 재무제표</span></a></li><li class="done"><a href="semi-cycle.html" title="반도체 사이클"><span class="sr">반도체 사이클</span></a></li><li class="cur"><a href="semi-cos.html" title="반도체 기업 지도" aria-current="step"><span class="sr">반도체 기업 지도</span></a></li><li class=""><a href="equip-map.html" title="장비·부품 지도"><span class="sr">장비·부품 지도</span></a></li><li class=""><a href="equip-cos.html" title="장비사 비교"><span class="sr">장비사 비교</span></a></li><li class=""><a href="naura-kematek.html" title="나우라·커마텍 공시 분석"><span class="sr">나우라·커마텍 공시 분석</span></a></li><li class=""><a href="trade-lead.html" title="장비 수출입"><span class="sr">장비 수출입</span></a></li><li class=""><a href="mem-scenario.html" title="메모리 시나리오"><span class="sr">메모리 시나리오</span></a></li></ol><a class="ln-n" href="equip-map.html"><span>다음</span> 장비·부품 지도 →</a></div></div></nav><!-- /build:line -->
+<!-- build:line --><nav class="rline r-plus" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-plus"><i></i>플러스알파</a><span class="ln-g">반도체 연구과제</span><div class="ln-p"><a class="ln-pn" href="index.html#path-read">공시로 기업 읽기 <b>7/12</b></a><ol><li class="done"><a href="fsa.html" title="재무제표 읽는 틀"><span class="sr">재무제표 읽는 틀</span></a></li><li class="done"><a href="samsung.html" title="삼성전자 재무"><span class="sr">삼성전자 재무</span></a></li><li class="done"><a href="cxmt.html" title="CXMT 공시"><span class="sr">CXMT 공시</span></a></li><li class="done"><a href="coway.html" title="코웨이 전략"><span class="sr">코웨이 전략</span></a></li><li class="done"><a href="sectors.html" title="업종별 재무제표"><span class="sr">업종별 재무제표</span></a></li><li class="done"><a href="semi-cycle.html" title="반도체 사이클"><span class="sr">반도체 사이클</span></a></li><li class="cur"><a href="semi-cos.html" title="반도체 기업 지도" aria-current="step"><span class="sr">반도체 기업 지도</span></a></li><li class=""><a href="equip-map.html" title="장비·부품 지도"><span class="sr">장비·부품 지도</span></a></li><li class=""><a href="equip-cos.html" title="장비사 비교"><span class="sr">장비사 비교</span></a></li><li class=""><a href="naura-kematek.html" title="나우라·커마텍"><span class="sr">나우라·커마텍</span></a></li><li class=""><a href="trade-lead.html" title="장비 수출입"><span class="sr">장비 수출입</span></a></li><li class=""><a href="mem-scenario.html" title="메모리 시나리오"><span class="sr">메모리 시나리오</span></a></li></ol><a class="ln-n" href="equip-map.html"><span>다음</span> 장비·부품 지도 →</a></div></div></nav><!-- /build:line -->
 
 <main>
   <section class="rpt-hero" aria-label="표지">
@@ -190,7 +192,7 @@
           <p>웨이퍼가 칩이 되기까지의 일을 여덟 단계로 나눈 것이 8대 공정입니다. 3~6단계는 층을 올릴 때마다 되풀이됩니다. 단계를 누르면 하는 일, 돈이 들어오는 때, 그 공정에 파는 회사가 나옵니다. 회사를 누르면 아래 설명으로 이동합니다.</p>
           <div class="s8-tabs" id="s8-tabs" role="tablist" aria-label="8대 공정 단계"></div>
           <div id="s8-panels"></div>
-          <p class="muted" style="font-size:13px">그림은 원리를 보여 주는 개념도라 비율이 실제와 다릅니다. 이익률은 2025년 회사 전체 영업이익률이며 그 공정만의 숫자가 아닙니다.</p>
+          <p class="muted" style="font-size:14px">그림은 원리를 보여 주는 개념도라 비율이 실제와 다릅니다. 이익률은 2025년 회사 전체 영업이익률이며 그 공정만의 숫자가 아닙니다.</p>
           <h3 style="margin-top:26px">같은 공정에서도 이익률은 크게 갈린다</h3>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>공정별 국내 상장사의 2025년 영업이익률</h4><span class="muted" style="font-size: 12px">점 하나가 회사 하나. 양 끝 회사만 이름 표시</span></div>
@@ -203,7 +205,7 @@
             <li><b>이익률이 가장 높은 HPSP(52%)는 8대 공정 이름에 없는 열처리에 있습니다.</b> 공정 이름만 따라가면 놓치는 회사입니다.</li>
             <li>숫자 있는 국내 23곳 가운데 칩을 직접 만들거나 설계하는 4곳(삼성전자·SK하이닉스·DB하이텍·LX세미콘)을 뺀 19곳입니다. 여러 공정에 걸친 회사는 주력 공정 하나에만 넣었습니다. 웨이퍼·산화·금속 배선·EDS를 주력으로 하는 회사는 이 19곳 안에 없습니다.</li>
           </ul>
-          <p class="muted" style="font-size:13px">공정마다 쓰는 장비와 부품을 더 자세히 보려면 <a href="equip-map.html">반도체 장비·부품 지도</a>로 이어집니다.</p>
+          <p>공정마다 쓰는 장비와 부품을 더 자세히 보려면 <a href="equip-map.html">반도체 장비·부품 지도</a>로 이어집니다.</p>
         </section>
 
         <section id="s-tech" data-toc="기술·분야 지도">
@@ -526,7 +528,7 @@ Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensu
         <ol class="fsteps"><li><a href="fsa.html">읽는 틀</a></li><li><a href="samsung.html">한 회사 깊게</a></li><li><a href="cxmt.html">중국 경쟁사</a></li><li><a href="coway.html">다른 업종 깊게</a></li><li><a href="sectors.html">업종 넓게</a></li><li><a href="semi-cycle.html">산업 사이클</a></li><li class="cur" aria-current="step"><span>기업 지도</span></li><li><a href="equip-map.html">장비·부품 지도</a></li><li><a href="equip-cos.html">장비사 비교</a></li><li><a href="naura-kematek.html">중국 장비·부품</a></li><li><a href="trade-lead.html">산업 데이터</a></li><li><a href="mem-scenario.html">시나리오 가치</a></li></ol>
         <div class="fnav"><a class="fprev" href="semi-cycle.html"><small>← 이전 단계</small>반도체 사이클과 재무</a><a class="fnext" href="equip-map.html"><small>다음 단계 →</small>반도체 장비·부품 지도</a></div>
       </div>
-      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a></li><li><a href="semi-cycle.html">반도체 사이클과 재무</a></li><li><a href="mem-scenario.html">메모리 사이클 시나리오 가치평가</a></li></ul></div></div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a></li><li><a href="semi-cycle.html">반도체 사이클과 재무</a></li><li><a href="mem-scenario.html">메모리 사이클 시나리오 가치평가</a></li><li><a href="naura-kematek.html">나우라·커마텍 공시 분석</a></li></ul></div></div>
     </div>
     <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
   </div>
@@ -534,7 +536,7 @@ Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensu
 <!-- /build:flow -->
 
 <footer class="site-foot">
-  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.22</span><span>다른 리포트: <a href="equip-cos.html">장비사 심층 분석</a> · <a href="semi-cycle.html">반도체 사이클</a></span><a href="../index.html">← 홈으로</a></div>
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.23</span><span>다른 리포트: <a href="equip-cos.html">장비사 심층 분석</a> · <a href="semi-cycle.html">반도체 사이클</a></span><a href="../index.html">← 홈으로</a></div>
 </footer>
 
 <script src="../assets/fin.js"></script>

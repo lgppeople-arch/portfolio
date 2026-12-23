@@ -202,7 +202,9 @@
   cards(); opmTable(); sensTable(); runTable(); buyTable(); if (M) memTable(); checkList();
   render(); F.onRedraw(render);
   ["i-x", "i-v", "i-c"].forEach((id) => $(id).addEventListener("input", drawBreak));
-  window.Report.wafer($("hero-art"), { within: ".rpt-hero .wrap", span: 0.42, max: 560, min: 1000 });
+  const hq = C.quarters(D);
+  window.Report.heroFig(document.querySelector(".rpt-hero"), { type: "bars", title: "매출총이익률", unit: "%, 분기 공시에서 계산", dec: 1,
+    data: [["1H25", "2025년 상반기"], ["3Q25", "3분기"], ["4Q25", "4분기"], ["1Q26", "2026년 1분기"], ["2Q26", "2분기"], ["3Q26", "3분기"]].map((k) => ({ l: k[1], v: C.gm(hq[k[0]]) * 100, hi: k[0] === "3Q26" })) });
   window.Report.toc("#toc", ".rpt-body > section");
   window.Report.reveal("[data-rv]");
 })();

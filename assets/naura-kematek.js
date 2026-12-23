@@ -149,7 +149,9 @@
   function render() { drawGm(); drawBridge("c-br-n", "naura", 1); drawBridge("c-br-k", "kema", 2); drawRd(); drawMargin(); drawProj(); }
   cards(); tables(); checkList(); render(); F.onRedraw(render);
   ["i-e", "i-h", "i-p"].forEach((id) => $(id).addEventListener("input", drawProj));
-  window.Report.wafer($("hero-art"), { within: ".rpt-hero .wrap", span: 0.42, max: 560, min: 1000 });
+  const hm = (c, k) => C.core(D.is[c][k]) / D.is[c][k].rev * 100;
+  window.Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "매출 100원에서 남긴 본업 이익", unit: "한국식 영업이익률, 각 해 1~9월", dec: 1, suffix: "%",
+    data: [["나우라", "naura"], ["커마텍", "kema"]].flatMap((c) => [{ l: c[0], s: "2025년", v: hm(c[1], "9M25") }, { l: c[0], s: "2026년", v: hm(c[1], "9M26"), hi: 1 }]) });
   window.Report.toc("#toc", ".rpt-body > section");
   window.Report.reveal("[data-rv]");
 })();

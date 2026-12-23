@@ -117,14 +117,15 @@ def role_id(name):
 def hub_map():
     """노선도: 직무가 노선, 페이지가 역. 읽는 경로는 assets/hub.js가 이 역들을 이어 그린다."""
     out = []
+    ln = max(12, max(sum(len(g) for h, g in r["groups"]) for r in MAP["roles"]))   # 한 줄의 역 수: 가장 긴 노선에 맞춘다
     for r in MAP["roles"]:
         st = []
         for h, g in r["groups"]:
             for i, f in enumerate(g):
                 st.append('<li data-p="%s">%s<a href="%s"><i></i><span>%s</span></a></li>' % (
                     f, "<em>%s</em>" % esc(h) if i == 0 else "", f, esc(short(f))))
-        out.append('        <section class="mline r-%s" id="line-%s"><h3><a href="roles.html#role-%s">%s</a> <small>%d곳</small></h3><ol>%s</ol></section>' % (
-            r["id"], r["id"], r["id"], esc(r["name"]), len(st), "".join(st)))
+        out.append('        <section class="mline r-%s" id="line-%s"><h3><a href="roles.html#role-%s">%s</a> <small>%d곳</small></h3><ol style="--ln: %d">%s</ol></section>' % (
+            r["id"], r["id"], r["id"], esc(r["name"]), len(st), ln, "".join(st)))
     return "\n" + "\n".join(out) + "\n      "
 
 

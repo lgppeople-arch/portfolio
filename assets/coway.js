@@ -202,9 +202,9 @@
 
   const R = window.Report;
   if (R) {
-    R.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.08, y: 0.30, label: "새 계약", ly: -28 }, { x: 0.46, y: 0.30, label: "금융리스채권", ly: -28 }, { x: 0.92, y: 0.30, label: "현금", ly: -28 }, { x: 0.46, y: 0.72, label: "차입금" }, { x: 0.92, y: 0.72, label: "주주환원" }],
-      links: [{ from: 0, to: 1, bend: 0, c: 0, label: "매출 2.4조", dy: 20, n: 34 }, { from: 1, to: 2, bend: 0, c: 2, label: "회수 1.4조", dy: 20, n: 20 }, { from: 3, to: 1, bend: 0, c: 1, label: "", n: 14 }, { from: 3, to: 4, bend: 0, c: 1, label: "", n: 8 }] });
+    const h0 = D.years.indexOf(2019), cut = (k) => D[k].slice(h0);
+    R.heroFig(document.querySelector(".rpt-hero"), { type: "lines", title: "영업이익과 영업현금흐름", unit: "억 원, 연결", min: 0, ends: 1,
+      ticks: [[0, "2019년"], [2, "2021년"], [4, "2023년"], [6, "2025년"]], series: [{ n: "영업현금흐름", v: cut("ocf"), hi: 1 }, { n: "영업이익", v: cut("op") }] });
     R.toc("#toc", ".rpt-body > section"); R.reveal("[data-rv]");
   }
 })();

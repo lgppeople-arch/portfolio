@@ -72,6 +72,12 @@
     });
     return box;
   }
+  /* 따로 분석한 회사는 이름에서 그 리포트로 이어진다 */
+  function linked(t) {
+    const p = el("p"), m = t.split("나우라(002371)");
+    m.forEach((x, i) => { if (i) p.appendChild(el("a", { href: "naura-kematek.html", text: "나우라(002371)" })); p.appendChild(document.createTextNode(x)); });
+    return p;
+  }
   const tabs = $("s8-tabs"), host = $("s8-panels");
   ALL.forEach((s) => {
     const mid = s.id === "mid";
@@ -91,7 +97,7 @@
     if (s.eq.length) { w.appendChild(el("span", { class: "s8-k", text: "장비" })); w.appendChild(chips(s.eq)); }
     if (s.mat.length) { w.appendChild(el("span", { class: "s8-k", text: s.id === "pkg" ? "소켓·위탁 조립" : "소재·부품" })); w.appendChild(chips(s.mat)); }
     w.appendChild(el("span", { class: "s8-k", text: "한국" })); w.appendChild(el("p", { text: s.kr }));
-    w.appendChild(el("span", { class: "s8-k", text: "중국 상장사" })); w.appendChild(el("p", { text: s.cn }));
+    w.appendChild(el("span", { class: "s8-k", text: "중국 상장사" })); w.appendChild(linked(s.cn));
     p.appendChild(w); host.appendChild(p);
   });
   function pick(id, focus) {

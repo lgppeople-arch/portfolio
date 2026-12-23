@@ -13,16 +13,16 @@
   /* 노선도처럼 간다: 노선을 따라 타고 가다가, 글자를 가장 덜 가리는 역 사이에서 갈아탄다. 모서리는 둥글게 */
   function route(ls) {
     var m = map.getBoundingClientRect(), box = function (n) { var r = n.getBoundingClientRect(); return [r.left - m.left, r.top - m.top, r.right - m.left, r.bottom - m.top]; };
-    var text = $$(".mline em, .mline li span", map).map(box), used = [], ol = box(map.querySelector(".mline ol")), step = (ol[2] - ol[0]) / 12, P = [];
+    var text = $$(".mline em, .mline li span", map).map(box), used = [], ol = box(map.querySelector(".mline ol")), cols = getComputedStyle(map.querySelector(".mline ol")).gridTemplateColumns.split(" ").length, step = (ol[2] - ol[0]) / cols, P = [];
     var pt = ls.map(function (li) { var r = box(li.querySelector("i")); return [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]; });
     pt.forEach(function (p, i) {
       var q = pt[i - 1];
       if (i && Math.abs(p[1] - q[1]) > 2) {
         var lo = Math.min(p[1], q[1]), hi = Math.max(p[1], q[1]), best = null;
-        for (var k = 1; k < 12; k++) for (var off = -6; off <= 6; off += 6) {
+        for (var k = 1; k < cols; k++) for (var off = -6; off <= 6; off += 6) {
           var x = ol[0] + step * k + off, c = (Math.abs(x - p[0]) + Math.abs(x - q[0])) / step * 2 + Math.abs(off) * .05;
-          text.forEach(function (t) { if (x > t[0] - 4 && x < t[2] + 4 && t[3] > lo && t[1] < hi) c += 3; });
-          used.forEach(function (u) { if (Math.abs(u[0] - x) < 11 && u[2] > lo && u[1] < hi) c += 5; });
+          text.forEach(function (t) { if (x > t[0] - 4 && x < t[2] + 4 && t[3] > lo && t[1] < hi) c += 6; });
+          used.forEach(function (u) { if (Math.abs(u[0] - x) < 11 && u[2] > lo && u[1] < hi) c += 9; });
           if (!best || c < best[0]) best = [c, x];
         }
         used.push([best[1], lo, hi]); P.push([best[1], q[1]], [best[1], p[1]]);
