@@ -162,6 +162,69 @@
     $("t-back").innerHTML = "<thead><tr><th>되돌려 보기</th><th class=\"l\">항목</th><th>모형</th><th>실제</th><th>차이</th></tr></thead><tbody>" + [["2024년 말 → 2025년 말<br><small>계수를 2025년에 맞춤: 재현 점검</small>", b.a], ["2025년 말 → 2026년 9월 말<br><small>2025년 계수 그대로: 맞추지 않은 기간</small>", b.b]].map((g) => [["금융리스채권", "A"], ["영업이익", "op"], ["잉여현금흐름", "fcf"]].map((k, i) => "<tr>" + (i === 0 ? '<th scope="rowgroup" rowspan="3">' + g[0] + "</th>" : "") + '<td class="l">' + k[0] + "</td><td>" + minus(g[1].model[k[1]]) + "</td><td>" + minus(g[1].actual[k[1]]) + "</td><td>" + er(g[1].model[k[1]], g[1].actual[k[1]]) + "</td></tr>").join("")).join("") + "</tbody>";
   }
 
+  /* ---------- 6-1. 밖에서 본 코웨이 ---------- */
+  const LM = C.local("my"), FXN = { myr: 320, g: 10 };
+  function drawMy() {
+    const next = (1 + FXN.g / 100) * FXN.myr / (LM.ltm.won / LM.ltm.loc) - 1, G = LM.rows.map((r) => ({ n: "2026년 " + r.q + "분기", s: r.q + "분기", a: D.oq.my.yoy[r.q - 1], b: r.loc, fx: r.fx })).concat([{ n: "1~9월 합", s: "1~9월", a: LM.nine.krw, b: LM.nine.loc }, { n: "앞으로 1년(가정)", s: "앞으로", a: next, b: FXN.g / 100, fx: FXN.myr / (LM.ltm.won / LM.ltm.loc) - 1, h: 1 }]);
+    const lo = Math.min(-0.05, Math.floor(Math.min.apply(null, G.map((g) => Math.min(g.a, g.b))) * 20) / 20), hi = Math.max(0.28, Math.ceil(Math.max.apply(null, G.map((g) => Math.max(g.a, g.b))) * 20) / 20 + 0.03);
+    const pad = { l: 46, r: 10, t: 16, b: 34 }, H = 290, fr = frame("f-my", H, "말레이시아 매출 증가율, 원화와 링깃", pad, lo, hi, (v) => pc(v, 0).replace("-", "−"), 5), bw = (fr.W - pad.l - pad.r) / G.length, w = Math.min(46, bw * 0.34);
+    G.forEach((g, i) => {
+      const cx = pad.l + bw * (i + 0.5);
+      if (g.h) S("line", { x1: cx - bw / 2, x2: cx - bw / 2, y1: pad.t, y2: H - pad.b, stroke: col("mark-muted"), "stroke-dasharray": "3 3" }, fr.svg);
+      [[g.a, "mark-muted", -1], [g.b, "accent", 0]].forEach((k) => {
+        const x = cx + k[2] * w + (k[2] ? -1 : 1);
+        S("path", Object.assign({ d: F.barPath(x, w, fr.Y(0), fr.Y(k[0]), 3), class: g.h ? "" : "rv-bar" }, g.h ? { fill: col(k[1]), "fill-opacity": 0.35, stroke: col(k[1]), "stroke-dasharray": "4 3" } : { fill: col(k[1]) }), fr.svg);
+        T(fr.svg, x + w / 2, fr.Y(k[0]) + (k[0] < 0 ? 14 : -6), sg(k[0] * 100, fr.W < 560 ? 0 : 1) + "%", { "text-anchor": "middle", style: "font-weight: 600; fill: var(--" + (k[2] ? "ink-2" : "accent") + ")" });
+      });
+      T(fr.svg, cx, H - 12, fr.W < 620 ? g.s : g.n, { "text-anchor": "middle" });
+      hit(fr, cx - bw / 2, bw, H - pad.b, () => ({ title: g.n, rows: [["원화 매출 증가율", sg(g.a * 100, 1) + "%", col("mark-muted")], ["링깃 매출 증가율", sg(g.b * 100, 1) + "%", col("accent")]].concat(g.fx == null ? [] : [["환율 변화", sg(g.fx * 100, 1) + "%"]]) }));
+    });
+    const op = (LM.ltm.loc * FXN.myr - LM.ltm.won) * 0.18;
+    $("v-myr").textContent = FXN.myr + "원"; $("v-myg").textContent = sg(FXN.g) + "%";
+    $("my-read").innerHTML = [[sg(next * 100, 1) + "%", "앞으로 1년 원화 매출 증가율", "환율이 " + FXN.myr + "원에 머물 때"], [sg(op) + "억", "영업이익 환율 영향", "최근 12개월 평균 " + n0(LM.ltm.won / LM.ltm.loc) + "원과 비교"], [sg(LM.q4.same * 100, 1) + "%", "4분기 원화 증가율", "링깃으로 " + pc(LM.nine.loc) + " 성장할 때, 실제 환율"], [pc(LM.nine.fxWon / (F.sum(D.oq.my.cur) - F.sum(D.oq.my.prev)), 0), "1~9월에 늘어난 원화 매출 중 환율 몫", n0(LM.nine.fxWon) + "억"]].map((a) => "<div><b>" + a[0] + "</b><span>" + a[1] + " · " + a[2] + "</span></div>").join("");
+  }
+  [["s-myr", "myr"], ["s-myg", "g"]].forEach((k) => $(k[0]).addEventListener("input", (e) => { FXN[k[1]] = +e.target.value; drawMy(); }));
+
+  function outsideTables() {
+    const K = D.cuckooMy, y4 = K.years.indexOf(2024), n1 = (v) => minus(v, 1), dash = "–", m0 = K.m9.prev, m1 = K.m9.cur;
+    $("t-ck").innerHTML = "<thead><tr><th>쿠쿠 말레이시아</th><th>2024년</th><th>2025년</th><th>2025년 1~9월</th><th>2026년 1~9월</th><th>변화</th></tr></thead><tbody>" + [
+      ["매출", n1(K.rev[y4]), n1(K.rev[y4 + 1]), n1(m0.rev), n1(m1.rev), "<b class=\"neg\">" + sg((m1.rev / m0.rev - 1) * 100, 1) + "%</b>"],
+      ["순이익", n1(K.pat[y4]), n1(K.pat[y4 + 1]), n1(m0.pat), n1(m1.pat), "<b>" + sg((m1.pat / m0.pat - 1) * 100, 1) + "%</b>"],
+      ["영업현금흐름", dash, "19.3", n1(m0.ocf), n1(m1.ocf), "<b>흑자 전환</b>"],
+      ["손상차손", dash, "76.0", n1(m0.imp), n1(m1.imp), "<b>" + sg((m1.imp / m0.imp - 1) * 100, 1) + "%</b>"],
+      ["손상 ÷ 매출", pc(K.impR[2024]), pc(K.impR[2025]), pc(m0.imp / m0.rev), pc(m1.imp / m1.rev), "<b class=\"neg\">" + sg((m1.imp / m1.rev - m0.imp / m0.rev) * 100, 1) + "%p</b>"],
+      ["차입금(기말)", n1(K.debt[2024]), n1(K.debt[2025]), dash, n1(K.debt["2026.9"]), "2025년 상장 자금 포함"],
+      ["활성 주문(만 건)", n0(K.orders[2024] * 100), n0(K.orders[2025] * 100), dash, dash, "2025년 " + sg((K.orders[2025] / K.orders[2024] - 1) * 100) + "%"]
+    ].map((r) => row(r)).join("") + "</tbody>";
+    const M = D.models, mx = 2.6, how = ["제품값을 첫날 매출로 적고 5~7년에 나눠 받음", "코웨이와 같음(3~7년). 2026년 1~9월은 심사 강화 뒤 98%", "서버를 놓아 주고 물은 마신 만큼 매달 받음. 가입 비용은 나눠서 비용 처리", "정수기는 팔고, 관리 계약은 1년치를 먼저 받음"], nat = ["한국", "말레이시아", "일본", "인도"], nm = ["코웨이", "쿠쿠", "프리미엄워터", "유레카 포브스"];
+    $("t-ways").innerHTML = "<thead><tr><th>회사</th><th>기준</th><th>영업현금 ÷ 순이익</th><th></th><th>받을 돈 ÷ 매출</th><th>돈 받는 방식</th></tr></thead><tbody>" + M.map((m, i) => row([nm[i] + " <small>" + nat[i] + "</small>", m.y, "<b" + (m.ocf / m.ni < 0.5 ? ' class="neg"' : "") + ">" + pc(m.ocf / m.ni, 0) + "</b>", '<span class="lb"><i style="width:' + (m.ocf / m.ni / mx * 100).toFixed(1) + '%"></i></span>', m.rec == null ? "–" : pc(m.rec / m.rev, 0), how[i]])).join("") + "</tbody>";
+    const L = D.lg, addL = L.lt[2] - L.lt[1], addC = D.ltm.line, oc = LT.ocf;
+    $("lg-read").innerHTML = [[n0(addC) + "억", "코웨이가 한 해 채권에 넣은 돈", "최근 12개월"], [pc(addC / (addC + oc), 0), "코웨이: 벌어들인 현금 가운데 그 몫", "남은 영업현금 " + minus(oc) + "억"], [n0(addL) + "억", "LG전자 장기 매출채권 증가", "2025년"], [pc(addL / (addL + L.ocf[2]), 0), "LG전자: 벌어들인 현금 가운데 그 몫", "남은 영업현금 " + n0(L.ocf[2]) + "억"]].map((a) => "<div><b>" + a[0] + "</b><span>" + a[1] + " · " + a[2] + "</span></div>").join("");
+  }
+
+  /* 충격 시험: 지금대로와 권고대로를 한 줄에. 점은 충격 뒤, 세로선은 충격 전 */
+  function drawEnv() {
+    const b0 = C.together({}, []).debtEbitda, p0 = C.together(C.PKG, []).debtEbitda, A = C.stress(), B = C.stress(C.PKG), one = B.map((r, i) => ({ n: r.n, d: r.d, p: r.de, b: A[i].de })).sort((x, y) => y.p - x.p);
+    const two = [["손상 + 회수 함께", ["l", "c"]], ["판매 비용 + 회수 함께", ["m", "c"]], ["환율 + 금리 함께", ["E", "r"]]].map((k) => ({ n: k[0], d: "", p: C.together(C.PKG, k[1]).debtEbitda, b: C.together({}, k[1]).debtEbitda, two: 1 })), R = one.concat(two);
+    const probe = $("f-env").querySelector(".plot-host"), nar = (probe.clientWidth || 700) < 560, rh = nar ? 46 : 34, pad = { l: nar ? 14 : 236, r: 16, t: 30, b: 28 }, H = pad.t + pad.b + rh * R.length + 12, fr = F.plotFrame($("f-env"), H, "충격 뒤 3년 뒤 총차입금 ÷ EBITDA"), W = fr.W, x0 = 2.4, x1 = 4.4, X = (v) => pad.l + (v - x0) / (x1 - x0) * (W - pad.l - pad.r), tip = F.makeTip(fr.plot);
+    S("rect", { x: X(3), y: pad.t - 8, width: X(x1) - X(3), height: H - pad.t - pad.b + 8, fill: col("neg"), "fill-opacity": 0.06 }, fr.svg);
+    [2.5, 3, 3.5, 4].forEach((v) => { S("line", { class: "grid", x1: X(v), x2: X(v), y1: pad.t - 8, y2: H - pad.b }, fr.svg); T(fr.svg, X(v), H - 10, v.toFixed(1) + "배", { "text-anchor": "middle" }); });
+    S("line", { x1: X(3), x2: X(3), y1: pad.t - 8, y2: H - pad.b, stroke: col("neg"), "stroke-width": 1.6 }, fr.svg); T(fr.svg, X(3) + 5, pad.t - 14, "등급 하향 검토선 3.0배", { style: "fill: var(--neg-ink); font-weight: 600" });
+    [[p0, "accent"], [b0, "mark-muted"]].forEach((k) => S("line", { x1: X(k[0]), x2: X(k[0]), y1: pad.t - 8, y2: H - pad.b, stroke: col(k[1]), "stroke-dasharray": "3 3" }, fr.svg));
+    R.forEach((r, i) => {
+      const y = pad.t + rh * i + (r.two ? 12 : 0) + rh * (nar ? 0.72 : 0.5);
+      if (r.two && !R[i - 1].two) S("line", { x1: nar ? pad.l : 8, x2: W - pad.r, y1: y - rh * (nar ? 0.72 : 0.5) - 6, y2: y - rh * (nar ? 0.72 : 0.5) - 6, stroke: col("rule") }, fr.svg);
+      const tx = T(fr.svg, nar ? pad.l : pad.l - 12, nar ? y - 14 : y + 4, "", { "text-anchor": nar ? "start" : "end", style: "paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round" });
+      const a = document.createElementNS("http://www.w3.org/2000/svg", "tspan"); a.textContent = r.n; a.setAttribute("style", "fill: var(--ink); font-weight: 600; font-size: 12.5px"); tx.appendChild(a);
+      if (r.d) { const s = document.createElementNS("http://www.w3.org/2000/svg", "tspan"); s.textContent = "  " + r.d; s.setAttribute("style", "fill: var(--muted); font-size: 11px"); tx.appendChild(s); }
+      [[p0, r.p, "accent"], [b0, r.b, "mark-muted"]].forEach((k) => {
+        S("line", { x1: X(k[0]), x2: X(k[1]), y1: y, y2: y, stroke: col(k[2]), "stroke-width": 4, "stroke-opacity": 0.45 }, fr.svg); S("circle", { cx: X(k[1]), cy: y, r: 5.5, fill: col(k[2]) }, fr.svg);
+        const left = k[1] < k[0]; T(fr.svg, X(k[1]) + (left ? -9 : 9), y + 4, k[1].toFixed(2), { "text-anchor": left ? "end" : "start", style: "paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; " + (k[2] === "accent" ? "fill: var(--" + (k[1] >= 3 ? "neg-ink" : "accent") + "); font-weight: 700" : "fill: var(--ink-2)") });
+      });
+      F.wireHit(S("rect", { class: "hit", x: 0, y: y - rh / 2, width: W, height: rh }, fr.svg), fr.plot, tip, () => ({ title: r.n, rows: [["권고대로", p0.toFixed(2) + " → " + r.p.toFixed(2) + "배", col("accent")], ["지금대로", b0.toFixed(2) + " → " + r.b.toFixed(2) + "배", col("mark-muted")]] }));
+    });
+  }
+
   /* ---------- 7. 현금 계산기 ---------- */
   const SL = { g: 10, c: 32, defer: 0, sell: 0, pay: 40 }, FM = { g: (v) => v + "%", c: (v) => v + "%", defer: (v) => v + "%", sell: (v) => n0(v) + "억", pay: (v) => v + "%" };
   function drawCalc() {
@@ -197,8 +260,8 @@
     $("t-lev").innerHTML = "<thead><tr><th>선택지 (판매 +10%, 다른 조건은 그대로)</th><th>1년 뒤</th><th>2년 뒤</th><th>3년 뒤</th><th></th><th>총차입금 ÷ EBITDA<br>2년 뒤 → 3년 뒤</th><th>3년 뒤 영업이익</th><th>3년 누적 잉여현금</th></tr></thead><tbody>" + L.map((l) => '<tr class="' + l.id + '"><th scope="row">' + l.n + "</th>" + l.r.map((r, k) => "<td>" + (k === 2 ? "<b>" + r.ratio.toFixed(2) + "</b>" : r.ratio.toFixed(2)) + "</td>").join("") + "<td>" + bar(l.r[2].ratio) + "</td><td>" + de(l.r[1].debtEbitda) + " → " + de(l.r[2].debtEbitda) + "</td><td>" + n0(l.r[2].op) + "</td><td>" + minus(F.sum(l.r.map((r) => r.fcf))) + "</td></tr>").join("") + "</tbody>";
   }
 
-  function drawAll() { drawUnit(); drawFin(); drawLev(); drawNd(); drawOpm(); drawAcc(); drawWave(); drawCalc(); }
-  tables(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
+  function drawAll() { drawUnit(); drawFin(); drawLev(); drawNd(); drawOpm(); drawAcc(); drawWave(); drawMy(); drawCalc(); drawEnv(); }
+  tables(); outsideTables(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
 
   const R = window.Report;
   if (R) {

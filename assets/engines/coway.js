@@ -7,6 +7,7 @@
    3. 계정 다리: 이탈 = 판매 − 순증 = 해약 + 만기. 해약 = 월 해약률 × 12 × 평균 계정, 만기는 나머지 → accountBridge()
    4. 만기 예측: 만기(t) = 판매(t − T) × 남은 비율. 해약률을 반년 단위로 곱한다 → cohortMaturity(), wave()
    5. 리스 내재이자율: 만기 구간별 리스총투자(명목)와 현재가치를 맞추는 연 이자율 → implicitRate()
+   6. 밖에서 본 코웨이: 현지 통화 성장 = 원화 매출 ÷ 분기 평균 환율 → local(), twoFirms(). 외부 충격을 project()에 넣은 3년 뒤 배율 → stress(), together(), headroom(), nearest()
    계산값은 회사 전망이 아니며, 투자 의견을 담지 않는다. */
 (function (root, factory) {
   const node = typeof module === "object" && module.exports;
@@ -80,6 +81,31 @@
       { n: "코웨이", rev: [39665, 43101, 49636, 41981], op: [7313, 7954, 8787, 7650], ocf: [4489, 3303, 355, -2158], rec: [26603, 36062, 47154, 54719], recName: "금융리스채권" },
       { n: "쿠쿠홈시스", rev: [9546, 10572, 11213, 8811], op: [1587, 1700, 1694, 1403], ocf: [641, 376, 87, -220], rec: [8132, 10212, 12048, null], recName: "매출채권·기타" },
       { n: "SK인텔릭스", rev: [8535, 8443, 8478, 6275], op: [783, 1003, 552, 327], ocf: [391, 964, -306, -165], rec: [8047, 8829, 9675, null], recName: "매출채권·기타" }
+    ],
+    /* 밖에서 본 코웨이(2026.12.23 추가). 환율은 월평균(원), 말레이시아·태국 분기 매출은 억원, 쿠쿠 말레이시아(Bursa 5336)는 백만 링깃 */
+    fx: {
+      myr: { 2025: [325.47, 325.29, 328.68, 326.24, 325.95, 321.75, 325.35, 328.64, 330.74, 337.54, 351.37, 358.16], 2026: [361.11, 369.93, 376.89, 373.30, 376.89, 376.27, 364.28, 345.15, 334.12, 327.41, 327.83, 318.83] },
+      thb: { 2025: [42.441, 42.780, 43.157, 42.643, 42.201, 41.882, 42.476, 42.866, 43.541, 43.724, 45.099, 46.434], 2026: [46.464, 46.314, 46.203, 45.940, 45.812, 46.471, 44.385, 42.507, 40.891, 39.741, 39.678, 39.080] },
+      spot: { day: "2026-12-22", myr: 320 }
+    },
+    /* 분기 매출: 2026년 값과 전년 대비 증가율(회사 발표). 2025년 1분기는 증가율로 역산 */
+    oq: {
+      my: { cur: [4062, 4345, 4280], prev: [4062 / 1.235, 3555, 3521], yoy: [0.235, 0.222, 0.215], y25: 14095 },
+      th: { cur: [554, 660, 577], prev: [554 / 1.293, 429, 418], y25: 1744 }
+    },
+    cuckooMy: {
+      years: [2021, 2022, 2023, 2024, 2025], rev: [1139.1, 1046.4, 1116.6, 1239.0, 1100.8], pat: [186.4, 2.1, 86.9, 128.4, 105.2], impR: { 2024: 0.040, 2025: 0.069 }, orders: { 2024: 1.05, 2025: 0.94 },
+      m9: { prev: { rev: 1100.8 - 233.6, pat: 68.6, imp: 62.4, ocf: -14.1 }, cur: { rev: 715.9, pat: 79.7, imp: 53.5, ocf: 78.3 } },
+      q3: { prev: { imp: 29.4, rev: 264.3, gpm: 0.321 }, cur: { imp: 18.3, rev: 242.1, gpm: 0.371 } }, debt: { 2024: 288.9, 2025: 139.6, "2026.9": 84.4 }, ipo: 154.7
+    },
+    /* LG전자 연결(사업보고서 2025): 장기 매출채권, 영업현금흐름, 억원 [2023, 2024, 2025] */
+    lg: { lt: [6394, 16457, 27836], ocf: [59135, 38426, 42805], sub: { 2024: 19200, 2025: 25000 }, sub9: 20800, q3: 7600 },
+    /* 같은 '물·가전을 매달'인데 돈 받는 방식이 다른 네 회사. 각자의 통화 단위: 억원, 백만 링깃, 백만 엔, 크로르 루피 */
+    models: [
+      { n: "코웨이", y: "2025년", rev: 49636, ni: 6175, ocf: 355, rec: 47154 },
+      { n: "쿠쿠 말레이시아", y: "2025년", rev: 1100.8, ni: 105.2, ocf: 19.3, rec: 1309.6 },
+      { n: "프리미엄워터", y: "2026년 3월", rev: 80323, ni: 8450, ocf: 21673, rec: null },
+      { n: "유레카 포브스", y: "2026년 3월", rev: 2709, ni: 160, ocf: 250, rec: 2709 * 31 / 365 }
     ],
     ndBridge: { start: 12384, fcf: 6627, ret: 5845, other: 1246, end: 26102, n: 7 }
   };
@@ -221,6 +247,55 @@
     return { units: units, S: S, op: S * BASE.m + svc * (1 - DATA.unitEx.svcCost), svc: svc };
   }
 
-  return { DATA: DATA, BASE: BASE, LEVERS: LEVERS, project: project, steady: steady, collection: collection, collectionTheory: collectionTheory, robust: robust, backtest: backtest, unit: unit, leverage: leverage,
+  /* ---------- 밖에서 본 코웨이 ---------- */
+  const avg = (a) => sum(a) / a.length, qAvg = (c, y, k) => avg(DATA.fx[c][y].slice(k * 3, k * 3 + 3));
+  /* 환율을 걷어낸 성장: 현지 통화 매출 = 원화 매출 ÷ 분기 평균 환율. 넷째 칸은 9개월 합 */
+  function local(k) {
+    const o = DATA.oq[k], c = k === "my" ? "myr" : "thb", rows = [0, 1, 2].map((q) => { const f1 = qAvg(c, 2026, q), f0 = qAvg(c, 2025, q); return { q: q + 1, krw: o.cur[q] / o.prev[q] - 1, fx: f1 / f0 - 1, loc: (o.cur[q] / f1) / (o.prev[q] / f0) - 1, l1: o.cur[q] / f1, l0: o.prev[q] / f0 }; });
+    const K1 = sum(o.cur), K0 = sum(o.prev), L1 = sum(rows.map((r) => r.l1)), L0 = sum(rows.map((r) => r.l0)), q4 = o.y25 - K0, f40 = qAvg(c, 2025, 3), f41 = qAvg(c, 2026, 3);
+    return { rows: rows, nine: { krw: K1 / K0 - 1, loc: L1 / L0 - 1, l1: L1, l0: L0, fxWon: K1 - sum(rows.map((r, q) => r.l1 * qAvg(c, 2025, q))) }, q4: { base: q4, fx: f41 / f40 - 1, same: (1 + L1 / L0 - 1) * f41 / f40 - 1 }, ltm: { won: q4 + K1, loc: q4 / f40 + L1 } };
+  }
+  /* 말레이시아에서 두 회사가 주고받은 몫(9개월, 백만 링깃) */
+  function twoFirms() {
+    const a = local("my").nine, c = DATA.cuckooMy.m9, up = (a.l1 - a.l0) * 100, dn = c.prev.rev - c.cur.rev, s0 = a.l0 * 100 + c.prev.rev, s1 = a.l1 * 100 + c.cur.rev;
+    return { up: up, down: dn, share: dn / up, both: s1 / s0 - 1, coway0: a.l0 * 100, coway1: a.l1 * 100 };
+  }
+  /* 외부 충격: 크기는 지난 1~2년에 시장이나 경쟁사에서 실제로 일어난 폭 */
+  const ltmMy = local("my").ltm, OPM_MY = 0.18, fxHit = (ltmMy.won - ltmMy.loc * DATA.fx.spot.myr) * OPM_MY, lossHit = (DATA.cuckooMy.impR[2025] - DATA.cuckooMy.impR[2024]) * ltmMy.won / ((BASE.A + DATA.fl[2].a0) / 2);
+  /* m은 늘어난 판매에만 곱해지므로, 수수료율이 오르는 충격은 지금 판매분의 몫(−2.4%p × S)도 영업이익에서 뺀다 */
+  const SHOCKS = [
+    { id: "g", n: "새 계약이 멈춤", d: "판매 증가율 +10% → 0%", x: { g: -0.10 } },
+    { id: "l", n: "손상 급증", d: "손상률 +1.0%p", x: { l: 0.01 } },
+    { id: "c", n: "회수가 느려짐", d: "회수율 −2%p", x: { c: -0.02 } },
+    { id: "E", n: "링깃 약세 유지", d: "영업이익 −330억", x: { E: -330 } },
+    { id: "m", n: "판매 비용 경쟁", d: "판매수수료율 +2.4%p", x: { m: -0.024, E: -0.024 * BASE.S } },
+    { id: "r", n: "금리 상승", d: "조달금리 +0.7%p", x: { r: 0.007 } }
+  ];
+  const PKG = { c: 0.35, defer: 0.30, sell: 5000 };
+  function shocked(from, xs) { const o = Object.assign({}, BASE, from || {}); xs.forEach((x) => Object.keys(x).forEach((k) => { o[k] += x[k]; })); return o; }
+  function stress(from) { const b = project(from)[2]; return SHOCKS.map((s) => { const r = project(shocked(from, [s.x]))[2]; return { id: s.id, n: s.n, d: s.d, ratio: r.ratio, de: r.debtEbitda, dr: r.ratio - b.ratio, dde: r.debtEbitda - b.debtEbitda }; }); }
+  function together(from, ids) { return project(shocked(from, SHOCKS.filter((s) => ids.indexOf(s.id) >= 0).map((s) => s.x)))[2]; }
+  /* 거꾸로 풀기: 권고 묶음에서 한 가지만 나빠질 때 3년 뒤 총차입금 ÷ EBITDA가 line에 닿는 크기(충격 크기의 배수) */
+  function headroom(from, line) {
+    return SHOCKS.map((s) => { const f = (t) => { const x = {}; Object.keys(s.x).forEach((k) => { x[k] = s.x[k] * t; }); return project(shocked(from, [x]))[2].debtEbitda - line; };
+      let hi = 0.1; while (hi < 10 && f(hi) < 0) hi += 0.1; if (hi >= 10) return { id: s.id, n: s.n, t: null };
+      let lo = hi - 0.1; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; } return { id: s.id, n: s.n, t: lo }; });
+  }
+  /* 3.0배에 닿는 가장 짧은 길(1차 신뢰도법, 하소퍼–린트 반복). u = 충격 크기를 1로 잡은 좌표 */
+  function nearest(from, line, ids) {
+    const V = SHOCKS.filter((s) => (ids || ["l", "c", "E", "m", "r"]).indexOf(s.id) >= 0), h = 1e-4;
+    const G = (u) => project(shocked(from, V.map((s, i) => { const x = {}; Object.keys(s.x).forEach((k) => { x[k] = s.x[k] * u[i]; }); return x; })))[2].debtEbitda - line;
+    let u = V.map(() => 0), g0 = null;
+    for (let it = 0; it < 40; it++) { const g = G(u), d = V.map((_, i) => { const w = u.slice(); w[i] += h; const z = u.slice(); z[i] -= h; return (G(w) - G(z)) / (2 * h); }), q = sum(d.map((x) => x * x)), k = (sum(d.map((x, i) => x * u[i])) - g) / q; if (!g0) g0 = d; u = d.map((x) => x * k); }
+    const b = Math.sqrt(sum(u.map((x) => x * x)));
+    return { ids: V.map((s) => s.id), n: V.map((s) => s.n), u: u, beta: b, w: u.map((x) => x * x / (b * b)), grad: g0, gap: G(u) };
+  }
+  /* 심사를 조여 판매 증가율이 g로 낮아질 때, 배율이 지금대로와 같아지려면 손상률이 얼마까지 내려가야 하나 */
+  function screenLoss(g, key) { const T = project()[2][key], f = (l) => project({ g: g, l: l })[2][key] - T; let lo = 0, hi = 0.06; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; } return lo; }
+  /* 채권 100원이 한 해 남기는 것: 새로 빌리는 금리로 다시 쟀을 때 */
+  function carry(r) { const f = DATA.fl[2], a = (f.a0 + f.a1) / 2; return (f.I / a - f.L / a - r * 0.8) * 100; }
+
+  return { local: local, twoFirms: twoFirms, SHOCKS: SHOCKS, PKG: PKG, stress: stress, together: together, headroom: headroom, nearest: nearest, screenLoss: screenLoss, carry: carry, fxHit: fxHit, lossHit: lossHit, shocked: shocked,
+    DATA: DATA, BASE: BASE, LEVERS: LEVERS, project: project, steady: steady, collection: collection, collectionTheory: collectionTheory, robust: robust, backtest: backtest, unit: unit, leverage: leverage,
     accountBridge: accountBridge, cohortMaturity: cohortMaturity, wave: wave, flExit: flExit, implicitRate: implicitRate, decay: decay, opmBridge: opmBridge, levers: levers, rerent: rerent };
 });
