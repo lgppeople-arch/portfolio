@@ -186,6 +186,7 @@
               </div>
             </div>
             <p class="warn" id="npv-warn" hidden></p>
+            <div class="btn-row xl-row"><button type="button" class="btn" id="npv-xlsx">엑셀로 받기</button><span class="muted" id="npv-xlsx-msg" role="status">지금 가정 그대로, 계산식이 살아 있는 파일입니다. 입력값은 밖으로 나가지 않습니다.</span></div>
 
             <div class="chart" id="fcf-chart">
               <div class="chart-head">
@@ -674,8 +675,10 @@ for key, lo, hi in [("fUtil", 0, 100), ("fCr", -20, 20), ("fUvc", 0, 130), ("fFi
 <!-- /build:flow -->
 
 <footer class="site-foot">
-  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.22</span><span>예시 수치는 모두 가상입니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.23</span><span>예시 수치는 모두 가상입니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
 </footer>
+<script src="../assets/engines/capexxlsx.js"></script>
+<script src="../assets/xlsx-out.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1136,6 +1139,12 @@ for key, lo, hi in [("fUtil", 0, 100), ("fCr", -20, 20), ("fUvc", 0, 130), ("fFi
   }
   NPV_FIELDS.forEach((f) => $("i-" + f).addEventListener("input", renderNpv));
   $("npv-reset").addEventListener("click", setNpvDefaults);
+  /* 엑셀로 받기: 수식은 engines/capexxlsx.js, 파일 만들기는 xlsx-out.js */
+  XlsxOut.wire($("npv-xlsx"), $("npv-xlsx-msg"), () => {
+    const p = readNpv();
+    if (!p) return { error: "빨간 테두리 칸의 값을 먼저 확인해 주세요." };
+    return { name: "설비투자_타당성.xlsx", sheets: CapexXlsx.sheets(p, runModel(p)).sheets };
+  });
   $("npv-form").addEventListener("submit", (e) => e.preventDefault());
   tabs(["st-cf", "st-sens", "st-tor"], () => { if (lastP) { const m = runModel(lastP); drawTornado(lastP, m); } });
   ["sx-ua", "sx-cr"].forEach((id, i) => $(id).addEventListener("click", () => {

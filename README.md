@@ -83,6 +83,9 @@
 | `scripts/site-map.json`, `scripts/build-site.py` | 사이트 지도 한 곳에서 상단 메뉴, 도구·리포트 모음(카드·개수·읽는 경로 여섯 가지), 각 페이지 하단 '이어서 볼 것'(경로의 이전·다음, 제 경력과의 연결, 만든 사람), 404 제안 목록을 다시 만듦. 새 페이지는 지도에 한 줄을 더하고 스크립트를 돌림 |
 | `scripts/check-site.js` | 사이트 점검 30개: 모든 페이지의 검색 노출 차단(noindex), 제목·설명·미리보기 이미지, 사이트 안 링크와 #위치, 목록 일치(지도 = 파일 = 미리보기 = PDF 목록), 홈에 적은 숫자 = 계산 엔진 결과 |
 | `scripts/qa.js` | 화면 점검: 모든 페이지를 넓은 화면·휴대폰 × 밝은·어두운 화면으로 열어 오류, 가로 넘침, 비어 있는 숫자 자리, 펼친 상단 메뉴의 겹침·잘림을 확인. `--axe`를 붙이면 접근성 자동 검사(axe-core)까지 |
+| `assets/xlsx-out.js`, `assets/engines/capexxlsx.js` | 엑셀로 받기: 설비투자 타당성의 가정·현금흐름·NPV·IRR을 수식이 살아 있는 xlsx로 브라우저 안에서 만듦(write-excel-file, `assets/vendor`). `scripts/check-xlsx.py`가 LibreOffice로 다시 계산해 화면과 대조 |
+| `scripts/check-python.py` | 화면에 접어 둔 Python 코드를 페이지마다 실행해 오류 없이 끝나는지 확인 (numpy·scipy 필요) |
+| `.github/workflows/checks.yml` | PR과 main에 올릴 때마다 계산 검산·사이트 점검·Python 실행을 자동으로 돌림 (GitHub Actions) |
 | `scripts/stamp-dates.py` | 바닥글의 최종 업데이트 날짜 찍기: 바뀐 파일은 오늘, 그대로인 파일은 마지막 커밋 날짜 |
 
 ## 고친 뒤 점검 순서
