@@ -46,6 +46,7 @@ const PAGES = [
   ["tools/ai-workflow.html", "30a_AI_활용_사례", "AI 활용 사례"],
   ["tools/case-capex.html", "18d_컨설팅_방식_사례", "컨설팅 방식 사례: 설비투자"],
   ["tools/ledger-report.html", "18e_전표_종합_분석_보고서", "전표 종합 분석 보고서"],
+  ["tools/bu-pl.html", "18f_사업부_손익배부", "사업부 손익배부"],
   ["tools/mgmt-kit.html", "19_관리회계_키트", "관리회계 키트"],
   ["tools/cost-stats.html", "20_원가_행태와_불량_관리도", "원가 행태와 불량 관리도"],
   ["tools/mbo-kpi.html", "21_성과평가_MBO_KPI", "성과평가 MBO·KPI"],

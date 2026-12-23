@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>사업부 손익배부: 공통비를 나누는 로직과 방법 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="본사 공통비를 사업부에 나누는 로직과 방법: 이익을 네 단계로 끊고, 비용 묶음마다 원인에 맞는 배부 기준을 고르고, 예산·이중 배부율로 남의 사정이 넘어오지 않게 하고, 배부 후 적자 사업부를 접을지 판단하는 도구. 단계마다 같은 결과를 내는 SQL 포함">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="사업부 손익배부: 공통비를 나누는 로직과 방법 · 이기표">
+<meta property="og:description" content="본사 공통비를 사업부에 나누는 로직과 방법: 이익을 네 단계로 끊고, 비용 묶음마다 원인에 맞는 배부 기준을 고르고, 예산·이중 배부율로 남의 사정이 넘어오지 않게 하고, 배부 후 적자 사업부를 접을지 판단하는 도구. 단계마다 같은 결과를 내는 SQL 포함">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/bu-pl.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/bu-pl.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="본사 공통비, 사업부에 어떻게 나눌까">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/bu-pl.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .wf text { font-size: 11.5px; }
+  .kpis.k4 .v small { font-size: 12px; }
+  .coflow { list-style: none; margin: 18px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; counter-reset: cf; }
+  @media (max-width: 1100px) { .coflow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .coflow { grid-template-columns: minmax(0, 1fr); } }
+  .coflow li { counter-increment: cf; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: var(--radius); padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .coflow li a { color: var(--ink); font-weight: 700; font-size: 13.5px; text-decoration: none; display: block; }
+  .coflow li a::before { content: counter(cf) ". "; color: var(--accent); }
+  .coflow code { font-size: 11.5px; color: var(--accent); }
+  .costep { margin: 34px 0 10px; scroll-margin-top: 80px; }
+  .costep > h2 { font-size: var(--s-5, 24px); font-weight: 800; margin: 0 0 4px; }
+  .costep > h2 small { font-family: var(--f-num); font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 8px; }
+  .costep > p { color: var(--ink-2); max-width: 82ch; line-height: 1.75; margin: 0 0 12px; font-size: var(--s-1); }
+  .scroll { overflow-x: auto; }
+  table.mt { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--surface); }
+  table.mt th, table.mt td { padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); text-align: right; white-space: nowrap; }
+  table.mt th:first-child, table.mt td:first-child { text-align: left; }
+  table.mt thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--tab); }
+  table.mt tr.sum td, table.mt tr.sum th { font-weight: 700; border-top: 1px solid var(--ink-2); }
+  table.mt td.neg { color: var(--neg-ink); }
+  table.mt td.l { text-align: left; }
+  table.mt .zero { color: var(--muted); }
+  .two2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 980px) { .two2 { grid-template-columns: minmax(0, 1fr); } }
+  .two2 > * { min-width: 0; }
+  .seg2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; font-size: var(--s-1); color: var(--ink-2); }
+  .seg2 button { font: inherit; font-size: var(--s-1); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg2 button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .seg2 label { display: inline-flex; gap: 6px; align-items: center; margin-left: 10px; }
+  .seg2 input { width: 64px; font-family: var(--f-num); font-size: var(--s-1); text-align: right; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); }
+  .callout2 { padding: 12px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--input) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--input) 25%, var(--rule)); font-size: var(--s-1); line-height: 1.7; margin: 12px 0; }
+  .plotbox svg { display: block; width: 100%; height: auto; }
+  .plotbox svg text { font-family: var(--f-body); font-size: 12px; fill: var(--ink-2); }
+  details.sqlq { margin: 12px 0 4px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  details.sqlq > summary { cursor: pointer; padding: 10px 14px; font-size: var(--s-1); font-weight: 600; }
+  details.sqlq > summary code { font-size: 12px; color: var(--accent); margin-right: 6px; }
+  details.sqlq pre.sqltext { margin: 0; padding: 12px 14px; background: var(--tab); border-top: 1px solid var(--rule-soft); font-family: var(--f-num); font-size: 12.5px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+  .sqlbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+  .sqlbtn { padding: 6px 12px; font-size: 12px; }
+  .sqlnote { font-size: 12.5px; color: var(--ink-2); }
+  .sqlnote .okv { color: color-mix(in srgb, var(--pos) 80%, var(--ink)); } .sqlnote .bad { color: var(--neg-ink); }
+  .sqlout { padding: 0 14px 12px; }
+  .idbox { display: grid; gap: 4px; font-size: 13px; }
+  .idbox div { display: flex; gap: 8px; align-items: baseline; } .idbox b { font-family: var(--f-num); }
+  .idbox .ok { color: color-mix(in srgb, var(--pos) 80%, var(--ink)); font-weight: 700; } .idbox .bad { color: var(--neg-ink); font-weight: 700; }
+  .coflow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .costep > h3 { font-size: var(--s-2); margin: 24px 0 8px; }
+  .costep > p.ans { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.65; font-weight: 600; color: var(--ink); max-width: 50em; margin: 6px 0 14px; padding-left: 14px; border-left: 3px solid var(--accent); }
+  .figbox { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 18px 12px; } .figbox.wide { margin-top: 18px; }
+  .figbox h3 { margin: 0; font-size: var(--s-2); font-weight: 700; } .figbox .plotbox { overflow-x: auto; margin: 10px 0 4px; } .figbox .plotbox svg { width: auto; max-width: none; }
+  .figbox p.how, .figbox p.say { font-size: 14.5px; line-height: 1.7; margin: 8px 0 0; max-width: 74ch; color: var(--ink-2); } .figbox p.say { color: var(--ink); }
+  .figbox p > b:first-child { display: inline-block; font-size: 12px; line-height: 1; padding: 5px 7px; margin-right: 8px; border-radius: 4px; background: var(--rule-soft); color: var(--ink-2); } .figbox p.say > b:first-child { background: var(--ink); color: var(--paper); }
+  .ask, .year { list-style: none; counter-reset: ak; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .year { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ask li, .year li { counter-increment: ak; border-top: 2px solid var(--ink); padding: 10px 4px 0 0; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+  .ask li > b, .year li > b { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 4px; } .ask li > b::before { content: counter(ak) ". "; color: var(--accent); }
+  .ask span { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 6px; background: var(--ink); color: var(--paper); } .ask span.no { background: var(--rule-soft); color: var(--ink); }
+  @media (max-width: 980px) { .ask, .year { grid-template-columns: minmax(0, 1fr); } }
+  table.mt select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); }
+  table.mt.wraps td { white-space: normal; min-width: 130px; line-height: 1.6; } table.mt th.l { text-align: left; } table.mt td.why { text-align: left; color: var(--ink-2); }
+  .rules { margin: 12px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--ink-2); } .rules b { color: var(--ink); }
+  .kpis + .two2 { margin-top: 18px; } .two2 + .idbox, .figbox + .idbox { margin-top: 12px; } .seg2 input { width: 84px; } details.note { margin: 14px 0; font-size: 14px; line-height: 1.75; } details.note summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g cur r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="sap-co-manual.html">SAP CO 월마감 매뉴얼</a><a href="bu-pl.html" aria-current="page">사업부 손익배부</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-mgmtacct" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-mgmtacct"><i></i>관리회계</a><span class="ln-g">원가·배부</span><div class="ln-p"><a class="ln-pn" href="index.html#path-year">경영관리 한 해 <b>8/13</b></a><ol><li class="done"><a href="plan-risk.html" title="계획 달성 확률"><span class="sr">계획 달성 확률</span></a></li><li class="done"><a href="budget-opt.html" title="예산 우선순위"><span class="sr">예산 우선순위</span></a></li><li class="done"><a href="pl-report.html" title="월 손익 보고"><span class="sr">월 손익 보고</span></a></li><li class="done"><a href="forecast.html" title="롤링 포캐스트"><span class="sr">롤링 포캐스트</span></a></li><li class="done"><a href="cashflow.html" title="이익과 현금"><span class="sr">이익과 현금</span></a></li><li class="done"><a href="co-close.html" title="SAP CO 월마감"><span class="sr">SAP CO 월마감</span></a></li><li class="done"><a href="sap-co-manual.html" title="SAP CO 매뉴얼"><span class="sr">SAP CO 매뉴얼</span></a></li><li class="cur"><a href="bu-pl.html" title="사업부 손익배부" aria-current="step"><span class="sr">사업부 손익배부</span></a></li><li class=""><a href="mgmt-kit.html" title="관리회계 키트"><span class="sr">관리회계 키트</span></a></li><li class=""><a href="cost-stats.html" title="원가·불량 통계"><span class="sr">원가·불량 통계</span></a></li><li class=""><a href="kpi-tree.html" title="KPI 트리"><span class="sr">KPI 트리</span></a></li><li class=""><a href="mbo-kpi.html" title="MBO·KPI 평가"><span class="sr">MBO·KPI 평가</span></a></li><li class=""><a href="ledger-report.html" title="전표 종합 분석"><span class="sr">전표 종합 분석</span></a></li></ol><a class="ln-n" href="mgmt-kit.html"><span>다음</span> 관리회계 키트 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <div class="tool-hero">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 관리회계 / 사업부 손익배부</div>
+      <h1>본사 공통비, 사업부에 어떻게 나눌까</h1>
+      <p>공통비를 어떤 기준으로 나누느냐에 따라 같은 사업부가 흑자도 되고 적자도 됩니다. 비용마다 나누는 기준을 고르는 순서, 쓰지 않은 사업부가 남의 몫까지 내지 않게 하는 배부율, 배부한 이익으로 해도 되는 판단과 하면 안 되는 판단을 한 회사의 숫자로 이어서 봅니다.</p>
+      <div class="legend-inputs"><span><i style="color: var(--input)">123</i> 바꿀 수 있는 입력값</span><span>금액 억원 · 연간</span><span>가상 자료: 사업부 넷, 외부 매출 2,700억원, 공통비 376억원</span></div>
+    </div>
+  </div>
+
+  <div class="wrap wide tool-body">
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Divisional P&amp;L: how to allocate shared costs.</b> A fictional parts maker with four divisions, KRW 270bn of revenue and KRW 37.6bn of shared cost. Ten cost pools are charged by headcount, research projects, hours in each shared process, tests, floor area or revenue, and head-office cost with no driver stays unallocated. Operating profit is 11.0bn under every basis, but Industrial Ceramics moves between +3.2bn and −2.3bn. Budgeted dual rates stop one division paying more because another used less. The New Business shows −2.7bn after allocation, yet closing it would lower company profit by 1.3bn. SQL for three steps.</aside>
+    <span class="sample"><span>예시: 가상의 부품 회사 · 모든 수치는 가상 · 외부 매출 2,700, 회사 영업이익 110</span></span>
+
+    <ol class="coflow">
+      <li><a href="#s-1">이익을 단계로 나누기</a>사업부가 책임질 수 있는 데까지 끊어서 본다</li>
+      <li><a href="#s-2">기준 고르기</a>비용마다 그 비용을 늘리는 원인을 찾는다</li>
+      <li><a href="#s-3">배부율 정하기</a>실제가 아니라 예산 단가로 청구한다</li>
+      <li><a href="#s-4">판단에 쓰기</a>접을 때 정말 사라지는 돈만 센다</li>
+      <li><a href="#s-5">운영하기</a>연초에 합의하고 연중에는 바꾸지 않는다</li>
+    </ol>
+
+    <section class="costep" id="s-1" aria-labelledby="s-1-h">
+      <h2 id="s-1-h">1. 사업부 이익은 하나가 아니라 네 가지다</h2>
+      <p class="ans">사업부이익까지는 배부 기준과 상관없이 정해집니다. 기준에 따라 움직이는 것은 마지막 한 단계, <b>배부 후 이익</b>뿐입니다.</p>
+      <p>위에서부터 사업부와 가까운 비용을 차례로 뺍니다. 공통비를 나누기 전에 직접 물릴 수 있는 비용을 최대한 직접 물려 두면 다툴 금액이 줄어듭니다. 사업부끼리 사고판 금액은 양쪽에 똑같이 적히므로 회사 합계에서는 지워집니다.</p>
+      <div class="two2">
+        <div class="scroll"><table class="mt" id="t1"></table></div>
+        <div>
+          <div class="figbox"><h3>이익 단계별 사업부 비교</h3>
+            <p class="how"><b>읽는 법</b>막대 셋은 같은 사업부의 이익을 끊은 위치만 다르게 본 것입니다. 마지막 막대만 배부 기준에 따라 움직입니다.</p>
+            <div class="plotbox" id="p1"></div>
+            <p class="say"><b>결론</b><span id="c1"></span></p></div>
+        </div>
+      </div>
+      <div class="seg2"><label>사내 거래 단가(산업용 세라믹 → 반도체 부품, 1,000톤) <input id="ic" type="number" min="400" max="800" step="50" value="600">만원/톤</label></div>
+      <div class="callout2" id="c1b"></div>
+      <div class="idbox" id="id1"></div>
+      <details class="sqlq" data-q="q1"><summary><code>SQL</code>사업부 손익 단계</summary><pre class="sqltext"></pre><div class="sqlbar"></div><div class="sqlout"></div></details>
+    </section>
+
+    <section class="costep" id="s-2" aria-labelledby="s-2-h">
+      <h2 id="s-2-h">2. 비용마다 세 가지를 차례로 묻는다</h2>
+      <p class="ans">한 가지 기준으로 전부 나누지 않습니다. <b>그 비용을 늘리는 원인</b>이 있으면 원인으로 나누고, 없으면 나누지 않습니다.</p>
+      <ol class="ask">
+        <li><b>한 사업부 때문에만 생기나?</b><span class="yes">그렇다</span>그 사업부에 바로 물립니다. 전용 설비 감가상각비, 전담 인력이 여기에 듭니다.</li>
+        <li><b>쓴 양을 잴 수 있나?</b><span class="yes">그렇다</span>쓴 양으로 나눕니다. 재는 데 드는 수고가 비용보다 크면 가장 비슷한 기준을 씁니다.</li>
+        <li><b>둘 다 아니면?</b><span class="no">본사에 남긴다</span>경영진, 브랜드, 감사 비용은 사업부가 줄일 수 없습니다. 꼭 나눠야 하면 매출이나 이익 비율로 나누되 따로 표시합니다.</li>
+      </ol>
+      <h3>자주 쓰는 기준 네 가지</h3>
+      <div class="scroll"><table class="mt wraps">
+        <thead><tr><th>기준</th><th class="l">잘 맞는 비용</th><th class="l">이럴 때 틀린다</th></tr></thead>
+        <tbody>
+          <tr><td>인원</td><td class="l">인사·총무, IT처럼 사람 수를 따라가는 비용</td><td class="l">외주와 파견을 빼고 세면 외주가 많은 사업부가 덜 낸다. 어느 날의 인원인지, 겸직은 어떻게 나누는지 정해 둔다</td></tr>
+          <tr><td>연구 프로젝트</td><td class="l">공통 연구소의 인건비와 재료비</td><td class="l">프로젝트 개수로 나누면 큰 과제와 작은 과제가 같은 값을 낸다. 투입 시간으로 나누고, 맡긴 사업부가 없는 선행 연구는 본사에 남긴다</td></tr>
+          <tr><td>공정별 투입시간</td><td class="l">여러 사업부 제품이 함께 지나가는 공정의 비용</td><td class="l">공정 시간을 모두 더해 한 단가로 나누면 비싼 공정을 많이 쓰는 사업부가 덜 낸다(아래 비교)</td></tr>
+          <tr><td>매출액</td><td class="l">영업지원처럼 매출과 비슷하게 움직이는 비용</td><td class="l">잘 판 사업부가 더 내고, 단가가 오르기만 해도 배부액이 는다. 다른 원인을 찾지 못했을 때 마지막에 쓴다</td></tr>
+        </tbody></table></div>
+      <h3>기준을 바꿔 보기</h3>
+      <div class="seg2" role="group" aria-label="배부 방법 한 번에 고르기" id="a-seg"></div>
+      <div class="scroll"><table class="mt pick" id="t2"></table></div>
+      <div class="figbox wide"><h3>배부 방법에 따라 달라지는 사업부 이익</h3>
+        <p class="how"><b>읽는 법</b>가로줄 하나가 사업부 하나입니다. 회색 점은 위 단추의 방법들로 계산한 배부 후 이익이고, 진한 점은 지금 표에서 고른 방법입니다. 점들이 넓게 퍼질수록 기준에 휘둘리는 사업부입니다.</p>
+        <div class="plotbox" id="p2"></div>
+        <p class="say"><b>결론</b><span id="c2"></span></p></div>
+      <h3>공정 시간은 공정마다 따로 나눈다</h3>
+      <div class="two2">
+        <div class="scroll"><table class="mt" id="t2b"></table></div>
+        <div class="callout2" id="c2b" style="margin-top: 0"></div>
+      </div>
+      <div class="idbox" id="id2"></div>
+      <details class="sqlq" data-q="q2"><summary><code>SQL</code>비용 묶음마다 다른 기준으로 배부한 뒤의 이익(원인별 방법)</summary><pre class="sqltext"></pre><div class="sqlbar"></div><div class="sqlout"></div></details>
+    </section>
+
+    <section class="costep" id="s-3" aria-labelledby="s-3-h">
+      <h2 id="s-3-h">3. 남이 덜 쓰면 왜 내 배부액이 오를까</h2>
+      <p class="ans">실제 원가를 실제 사용량으로 나눠 청구하기 때문입니다. <b>예산 단가</b>로 청구하고 <b>고정비는 약속한 양대로</b> 물리면 사라집니다.</p>
+      <p>품질 분석실의 한 해를 봅니다. 예산은 고정비 27억원과 시험 한 건당 18만원, 계획은 10,000건입니다. 실제로는 디스플레이 부품의 시험만 1,000건 줄었고, 분석실은 47.1억원을 썼습니다.</p>
+      <div class="seg2" role="group" aria-label="실제 시험 건수와 실제 원가" id="r-in"></div>
+      <div class="two2">
+        <div class="scroll"><table class="mt" id="t3"></table>
+          <ul class="rules">
+            <li><b>실제 단일 배부율</b> = 실제 원가 ÷ 실제 사용량. 간단하지만 분석실의 낭비와 다른 사업부의 사정이 함께 넘어옵니다.</li>
+            <li><b>예산 단일 배부율</b> = 예산 단가 × 실제 사용량. 낭비는 분석실에 남지만 덜 쓴 사업부가 비워 둔 설비값도 분석실이 떠안습니다.</li>
+            <li><b>이중 배부율</b> = 고정비는 연초에 약속한 양, 변동비는 실제 쓴 양. 비워 둔 설비값은 자리를 잡아 둔 사업부가 냅니다.</li>
+          </ul></div>
+        <div class="figbox"><h3>계획보다 더 내는 금액</h3>
+          <p class="how"><b>읽는 법</b>0이면 계획대로 냈다는 뜻입니다. 오른쪽은 계획보다 더, 왼쪽은 덜 낸 것입니다.</p>
+          <div class="plotbox" id="p3"></div>
+          <p class="say"><b>결론</b><span id="c3"></span></p></div>
+      </div>
+      <div class="idbox" id="id3"></div>
+      <details class="sqlq" data-q="q3"><summary><code>SQL</code>품질 분석실 비용: 배부율 세 가지</summary><pre class="sqltext"></pre><div class="sqlbar"></div><div class="sqlout"></div></details>
+    </section>
+
+    <section class="costep" id="s-4" aria-labelledby="s-4-h">
+      <h2 id="s-4-h">4. 배부 후 적자인 사업부, 접어야 할까</h2>
+      <p class="ans">배부 후 이익으로는 답할 수 없습니다. <b>접으면 정말 사라지는 이익과 비용</b>만 다시 세어야 합니다.</p>
+      <p>배부받은 공통비는 사업부를 접어도 대부분 남아서 다른 사업부로 옮겨 갑니다. 전용 설비 감가상각비는 이미 쓴 돈이라 접어도 돌아오지 않습니다. 그래서 사라지는 이익은 통제가능이익이고, 줄어드는 비용은 배부액 가운데 실제로 줄일 수 있는 몫뿐입니다. 설비를 팔아 받을 돈은 0으로 두었고, 사내 거래는 같은 값에 바깥과 거래할 수 있다고 보았습니다.</p>
+      <div class="seg2" role="group" aria-label="접을 사업부" id="x-seg"></div>
+      <div class="seg2"><label>배부액 가운데 실제로 줄어드는 비율 <input id="x-av" type="number" min="0" max="100" step="5">%</label><button type="button" class="btn sqlbtn" id="x-reset">비용별 기본값</button><span id="x-note"></span></div>
+      <div class="kpis k4" id="k4"></div>
+      <div class="two2">
+        <div class="figbox"><h3>접으면 회사 이익이 얼마가 되나</h3>
+          <p class="how"><b>읽는 법</b>왼쪽은 지금 회사 영업이익입니다. 빨강은 함께 사라지는 이익, 초록은 줄어드는 공통비입니다.</p>
+          <div class="plotbox" id="p4"></div>
+          <p class="say"><b>결론</b><span id="c4"></span></p></div>
+        <div class="scroll"><table class="mt" id="t4"></table></div>
+      </div>
+    </section>
+
+    <section class="costep" id="s-5" aria-labelledby="s-5-h">
+      <h2 id="s-5-h">5. 어떤 이익을 어디에 쓰고, 한 해를 어떻게 굴리나</h2>
+      <p class="ans">배부 방법보다 먼저 정할 것은 <b>그 숫자를 무엇에 쓸지</b>입니다. 쓰임이 다르면 보는 이익도 다릅니다.</p>
+      <div class="scroll"><table class="mt wraps">
+        <thead><tr><th>판단</th><th class="l">볼 이익</th><th class="l">까닭</th></tr></thead>
+        <tbody>
+          <tr><td>사업부장 평가</td><td class="l">통제가능이익 + 예산 단가로 청구한 사용량</td><td class="l">본인이 바꿀 수 있는 것만 책임진다. 많이 쓰면 더 내야 아낄 까닭이 생긴다</td></tr>
+          <tr><td>사업부의 수익력 비교</td><td class="l">사업부이익</td><td class="l">전용 설비까지 넣되 배부 기준의 영향은 받지 않는다</td></tr>
+          <tr><td>장기 판매가격, 사업계획</td><td class="l">배부 후 이익</td><td class="l">길게 보면 공통비까지 벌어야 회사가 남는다</td></tr>
+          <tr><td>철수, 외주, 특별 주문</td><td class="l">달라지는 이익만 따로 계산</td><td class="l">배부액은 결정해도 남는 돈이 섞여 있다(4절)</td></tr>
+          <tr><td>사업보고서의 부문 정보</td><td class="l">경영진이 실제로 보는 부문손익</td><td class="l">K-IFRS 1108호는 내부 보고를 기준으로 삼고, 재무제표 합계와의 차이를 조정표로 밝히게 한다</td></tr>
+        </tbody></table></div>
+      <h3>한 해 일정과 규칙</h3>
+      <ol class="year">
+        <li><b>예산 때</b>비용 묶음과 기준을 정하고, 사업부가 사용량을 약속한다. 예산 단가를 확정한다.</li>
+        <li><b>매월 마감</b>사용량을 모아 예산 단가로 청구한다. 공통부서에 남은 차이는 사업부로 넘기지 않고 그 부서가 설명한다.</li>
+        <li><b>분기</b>사용량 이의를 받는다. 양이 틀렸으면 고치고, 기준에 대한 불만은 다음 해 안건으로 모은다.</li>
+        <li><b>기준을 바꿀 때</b>새해부터 적용하고 지난해 손익도 새 기준으로 다시 만든다. 그래야 이익이 늘어난 것인지 기준이 바뀐 것인지 가려진다.</li>
+      </ol>
+      <h3>SAP에서는</h3>
+      <p>원가센터에 모인 비용을 수익성 분석(CO-PA)으로 넘길 때 배부 사이클을 돌립니다. 사이클에는 보내는 원가센터, 받는 곳, 나누는 기준이 들어가고 매달 반복 실행합니다. 이 페이지의 비용 묶음 하나가 사이클의 구간(세그먼트) 하나에 해당합니다. 사업부까지만 올라온 비용을 고객이나 제품으로 더 내릴 때는 매출 같은 기준값으로 나누는 하향식 분배가 있습니다. 실제 마감 순서는 <a href="co-close.html#s-5">SAP CO 월마감 재현</a>에서 이어집니다.</p>
+      <details class="note"><summary>계산 기준과 출처</summary>
+        <ul>
+          <li>공헌이익 = 외부 매출 + 사내 매출 − 변동비 − 사내 매입. 통제가능이익 = 공헌이익 − 사업부장이 줄일 수 있는 고정비. 사업부이익 = 통제가능이익 − 전용 설비비. 배부 후 이익 = 사업부이익 − 공통비 배부액.</li>
+          <li>배부액 = 비용 묶음 × 사업부 사용량 ÷ 사용량 합계. 회사 영업이익 = 배부 후 이익 합계 − 본사에 남긴 비용.</li>
+          <li>줄어드는 비율은 비용마다 다르게 둔 가정입니다(IT 20%, 인사·총무 30%, 건물 0%, 공용 공정 셋 30%, 분석실 40%, 연구소 50%, 영업지원 30%).</li>
+          <li>부문 정보: 삼일PwC, <a href="https://www.pwc.com/kr/ko/ifrs/in-brief_in-depth/in-depth_2015mar_operating-segments.pdf">IFRS 8 영업부문(2015년 3월)</a>. 기준서 원문의 문단 번호는 대조하지 못해 적지 않았습니다.</li>
+          <li>배부 사이클: SAP Learning, <a href="https://learning.sap.com/courses/profitability-analysis-in-sap-s-4hana/processing-cost-allocations">Processing Cost Allocations</a>. 하향식 분배: SAP Help, <a href="https://help.sap.com/saphelp_46c/helpdata/en/7a/4c3ccf4a0111d1894c0000e829fbbd/content.htm">Top-Down Distribution of Actual Data</a>(R/3 4.6C 문서, 원가 기반 CO-PA 전용).</li>
+          <li>공통부서끼리 서로 서비스를 주고받는 경우의 배부(직접·단계·상호)는 <a href="mgmt-kit.html">관리회계 키트</a>에 있습니다.</li>
+        </ul></details>
+    </section>
+
+    <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+      <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+      <p>배부율이 사업부의 행동을 어떻게 바꾸는지 미분으로 재고, 어떤 배부가 '차라리 따로 하겠다'는 말을 부르는지 협력 게임으로 확인합니다. 숫자는 <code>assets/engines/bupl.js</code>와 같은 품질 분석실 자료(고정비 27억원, 건당 18만원, 계획 10,000건)입니다.</p>
+      <h3><span class="xn">E1</span>한 사업부가 덜 쓰면 누구의 청구서가 움직이나</h3>
+      <p class="xq">단일 배부율에서 사업부 j가 시험 1,000건을 줄이면 사업부 i의 배부액은 얼마나 달라질까? 그리고 사업부가 느끼는 절감액은 회사가 실제로 아끼는 돈과 같을까?</p>
+      <div class="xeq">단일(실제):  xᵢ = qᵢ (F ÷ Q + v)          Q = Σ qⱼ
+  ∂xᵢ/∂qⱼ = −F qᵢ ÷ Q²            (i ≠ j)      남이 덜 쓰면 내 몫이 는다
+  ∂xᵢ/∂qᵢ = v + F ÷ Q − F qᵢ ÷ Q²              회사가 아끼는 돈은 v뿐
+이중:        xᵢ = F kᵢ ÷ K + v qᵢ                k = 약속한 양
+  ∂xᵢ/∂qⱼ = 0,   ∂xᵢ/∂qᵢ = v                   사업부의 절감액 = 회사의 절감액</div>
+      <div class="xstat" id="x-bp-e1-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>시험 1,000건을 줄일 때 배부액 변화(단일 배부율)</h4><span class="muted" style="font-size: 12px">억원 · 행 = 청구서를 받는 사업부, 열 = 덜 쓴 사업부(산업용 세라믹은 600건 전부)</span></div><div class="fig-b"><div class="chart" id="x-bp-heat"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>덜 쓴 쪽의 절감액 일부는 남에게 옮겨 간 돈입니다.</b> 디스플레이 부품이 1,000건을 줄이면 자기 청구서는 4.08억원 줄지만 회사가 아끼는 변동비는 1.8억원입니다. 차이 2.28억원은 반도체 부품 +1.56, 신사업 +0.54, 산업용 세라믹 +0.18로 나뉘어 옮겨 갑니다. 한 열을 더하면 회사가 실제로 아끼는 변동비가 됩니다(1,000건이면 −1.8, 600건뿐인 산업용 세라믹은 −1.08).</li>
+        <li><b>그래서 회사에 손해인 외주가 나옵니다.</b> 단일 배부율로는 한 건이 45만원이라, 밖에서 30만원에 해 준다고 하면 사업부는 옮기고 싶어집니다. 그러나 회사는 18만원을 아끼고 30만원을 내므로 한 건마다 12만원을 잃습니다. 디스플레이 부품이 2,400건을 모두 옮기면 남은 사업부의 단가는 53.5만원으로 오르고, 다음 사업부가 떠날 까닭도 커집니다.</li>
+        <li><b>이중 배부율은 대각선에 줄인 건수 × 18만원만 남깁니다.</b> 사업부가 아끼는 돈과 회사가 아끼는 돈이 같아지고, 다른 사업부의 칸은 모두 0입니다.</li>
+        <li><b>한계:</b> 고정비가 한 해 안에는 줄지 않는다고 보았습니다. 여러 해에 걸쳐 설비를 줄일 수 있으면 약속한 양을 해마다 다시 받아야 하고, 사업부가 양을 일부러 적게 약속하면 초과 사용분에 더 비싼 단가를 붙이는 규칙이 필요합니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>F, v = 27.0, 0.0018                                    # 고정비(억원), 건당 변동비(억원)
+q = [5200, 2400, 600, 1800]                            # 반도체, 디스플레이, 세라믹, 신사업의 시험 건수
+def single(q):
+    Q = sum(q); return [x * (F / Q + v) for x in q]
+base = single(q)
+M = [[0] * 4 for _ in q]                               # M[i][j] = j가 1,000건(세라믹은 있는 600건 전부) 줄일 때 i의 변화
+for j in range(4):
+    d = min(1000, q[j]); p = q[:]; p[j] -= d
+    for i in range(4): M[i][j] = (single(p)[i] - base[i])
+for r in M: print([round(x, 2) for x in r])
+print([round(sum(M[i][j] for i in range(4)), 2) for j in range(4)])   # 열 합 = 회사가 아끼는 변동비
+print(round((F / 1e4 + v) * 1e4, 1), round((F / 7600 + v) * 1e4, 1))   # 단가(만원): 지금, 디스플레이가 모두 떠난 뒤</pre></details>
+
+      <h3><span class="xn">E2</span>차라리 따로 하겠다는 말이 나오지 않는 배부</h3>
+      <p class="xq">분석실은 함께 쓸수록 한 건당 원가가 내려갑니다. 어떤 배부 기준이면 사업부 하나도, 몇 곳이 뭉친 묶음도 '우리끼리 차리는 것이 싸다'고 말할 수 없을까?</p>
+      <div class="xeq">혼자 차릴 때  c(S) = F (q_S ÷ Q)^0.6 + v q_S        (설비비는 규모의 0.6제곱으로 는다고 가정)
+코어:  Σᵢ xᵢ = c(N),   모든 묶음 S에 대해  Σ_{i∈S} xᵢ ≤ c(S)
+사용량 배부  x_S = q_S · c(N)/Q ≤ q_S · c(S)/q_S = c(S)     평균원가가 규모에 따라 내려가면 늘 코어 안
+섀플리  φᵢ = Σ_S |S|!(n−|S|−1)!/n! · [c(S∪i) − c(S)]</div>
+      <div class="xstat" id="x-bp-e2-stat"></div>
+      <div class="fig"><div class="fig-h"><h4>매출액으로 나눌 때, 따로 차리는 것보다 더 내는 금액</h4><span class="muted" style="font-size: 12px">억원 · 양수면 그 묶음은 떠나는 편이 싸다</span></div><div class="fig-b"><div class="chart" id="x-bp-core"><div class="plot-host"></div></div></div></div>
+      <ul class="xread">
+        <li><b>매출액으로 나누면 산업용 세라믹은 떠나는 편이 쌉니다.</b> 시험은 전체의 6%인데 매출 비율 18.5%를 적용해 8.33억원을 냅니다. 혼자 작은 분석실을 차려도 6.07억원이면 되므로 2.26억원을 더 내는 셈입니다. 디스플레이 부품과 뭉치면 3.16억원, 반도체 부품까지 셋이 뭉쳐도 2.94억원을 아낍니다.</li>
+        <li><b>쓴 양으로 나누면 14개 묶음 가운데 떠날 까닭이 있는 곳이 하나도 없습니다.</b> 함께 쓸수록 한 건당 원가가 내려가는 시설이면 숫자와 상관없이 늘 그렇습니다. 위 식의 셋째 줄이 그 증명입니다. 원인에 따른 배부가 공평할 뿐 아니라 깨지지 않는다는 뜻입니다.</li>
+        <li><b>섀플리 값도 떠날 까닭이 없지만 작은 사업부가 조금 더 냅니다.</b> 산업용 세라믹이 2.70 대신 3.26, 신사업이 8.10 대신 8.53억원입니다. 규모의 이득을 큰 사업부가 더 많이 만들었다고 보기 때문입니다. 설명하기 어렵고 차이가 작아서 실무에서는 쓴 양으로 충분합니다.</li>
+        <li><b>한계:</b> 0.6제곱은 설비비를 어림할 때 쓰는 경험칙이고 이 분석실에서 잰 값이 아닙니다. 지수가 1보다 작기만 하면 사용량 배부의 결론은 같지만, 매출 배부가 얼마나 비싼지는 지수에 따라 달라집니다.</li>
+      </ul>
+      <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre>from itertools import combinations
+from math import factorial
+F, v = 27.0, 0.0018
+q, rev = [5200, 2400, 600, 1800], [1200, 800, 500, 200]
+n, Q = 4, sum(q)
+c = lambda S: F * (sum(q[i] for i in S) / Q) ** 0.6 + v * sum(q[i] for i in S) if S else 0
+total = c(range(n))
+use = [total * x / Q for x in q]; byrev = [total * r / sum(rev) for r in rev]
+shap = [sum(factorial(len(S)) * factorial(n - len(S) - 1) / factorial(n) * (c(S + (i,)) - c(S))
+            for k in range(n) for S in combinations([j for j in range(n) if j != i], k)) for i in range(n)]
+print(round(total, 2), [round(c((i,)), 2) for i in range(n)])
+for name, x in (("사용량", use), ("매출액", byrev), ("섀플리", shap)):
+    bad = [(S, round(sum(x[i] for i in S) - c(S), 2)) for k in range(1, n) for S in combinations(range(n), k) if sum(x[i] for i in S) > c(S) + 1e-9]
+    print(name, [round(a, 2) for a in x], bad)</pre></details>
+    </section>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-year">경영관리 한 해</a> <b>8</b> / 13</span>
+        <ol class="fsteps"><li><a href="plan-risk.html">계획</a></li><li><a href="budget-opt.html">예산</a></li><li><a href="pl-report.html">월 손익</a></li><li><a href="forecast.html">추정·전망</a></li><li><a href="cashflow.html">현금</a></li><li><a href="co-close.html">월마감</a></li><li><a href="sap-co-manual.html">마감 절차</a></li><li class="cur" aria-current="step"><span>사업부 손익</span></li><li><a href="mgmt-kit.html">원가 차이</a></li><li><a href="cost-stats.html">원가</a></li><li><a href="kpi-tree.html">지표</a></li><li><a href="mbo-kpi.html">평가·보상</a></li><li><a href="ledger-report.html">전표로 한 해 점검</a></li></ol>
+        <div class="fnav"><a class="fprev" href="sap-co-manual.html"><small>← 이전 단계</small>SAP CO 월마감 매뉴얼</a><a class="fnext" href="mgmt-kit.html"><small>다음 단계 →</small>관리회계 키트</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>사업부별 구분회계와 제품별 수익성 분석, 해외 법인장·조직장과 관리손익 실적 분석</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="co-close.html">SAP CO 월마감 재현(배부 사이클과 CO-PA)</a></li><li><a href="mgmt-kit.html">관리회계 키트(보조부문 상호배부)</a></li><li><a href="mbo-kpi.html">성과평가 MBO·KPI(이익을 평가에 쓰기)</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.23</span><span>예시 수치는 모두 가상입니다. SQL은 <code>scripts/check-sql.py</code>가 DuckDB·SQLite로, 계산은 <a href="checks.html">검산 페이지</a>가 확인합니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/bupl.js"></script>
+<script src="../assets/sqlrun.js"></script>
+<script src="../assets/bu-pl.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-bu-pl.js"></script>
+</body>
+</html>

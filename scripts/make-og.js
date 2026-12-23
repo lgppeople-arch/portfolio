@@ -31,6 +31,7 @@ const PAGES = [
   ["tools/ai-workflow.html", "ai-workflow", { label: "방법 노트" }],
   ["tools/case-capex.html", "case-capex", { label: "사례 리포트" }],
   ["tools/cashflow.html", "cashflow", { label: "실무 도구" }],
+  ["tools/bu-pl.html", "bu-pl", { label: "실무 도구" }],
   ["tools/mgmt-kit.html", "mgmt-kit", { label: "실무 도구" }],
   ["tools/cost-stats.html", "cost-stats", { label: "실무 도구" }],
   ["tools/mbo-kpi.html", "mbo-kpi", { label: "실무 도구" }],
