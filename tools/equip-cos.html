@@ -157,12 +157,14 @@
 
         <section id="s-cmp" data-toc="한눈에 비교" data-group="비교">
           <h2>한눈에 비교: 최근 회계연도</h2>
+          <p class="ans">다섯 곳 모두 매출의 <b>4분의 1 이상</b>을 영업이익으로 남깁니다. 가장 많이 남기는 곳은 검사 장비의 KLA(41.7%)입니다.</p>
           <p>회계연도가 회사마다 다릅니다. 각 회사의 가장 최근 회계연도끼리 비교하며, 끝나는 달을 표 맨 위에 적었습니다. 달러 환산은 미 연준 연평균 환율을 썼고(Tokyo Electron은 3월 결산이라 회계연도 대부분이 걸친 앞 해의 환율), 비율은 환율과 무관합니다.</p>
           <div class="tw" role="region" aria-label="장비사 5곳 비교표" tabindex="0"><table class="pick" id="cmp-tb"></table></div>
         </section>
 
         <section id="s-recent" data-toc="최근 분기">
           <h2>최근 분기: 다섯 곳 모두 이익률이 더 올랐다</h2>
+          <p class="ans">최근에는 매출이 29~55% 늘었고, <b>늘어난 매출의 절반 안팎</b>이 그대로 이익으로 남았습니다.</p>
           <p>위 표는 회계연도 숫자라 Tokyo Electron은 3월, ASML은 지난해 12월에서 멈춥니다. 그래서 다섯 곳의 가장 최근 실적을 전년 같은 기간과 따로 비교했습니다. 증분 이익률은 늘어난 매출 가운데 영업이익으로 남은 몫입니다(영업이익 증가액 ÷ 매출 증가액).</p>
           <div class="tw" role="region" aria-label="장비사 5곳 최근 분기 실적" tabindex="0"><table class="pick" id="rec-tb"></table></div>
           <p id="rec-note"></p>
@@ -170,67 +172,84 @@
 
         <section id="s-trend" data-toc="6년 추이">
           <h2>6년 추이</h2>
+          <p class="ans">6년 사이 매출이 가장 많이 늘어난 곳은 <b>ASML(2.3배)</b>입니다. Tokyo Electron과 Lam은 중간에 크게 줄었다가 돌아왔습니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4 id="tr-title">추이</h4><span class="muted" style="font-size: 12px">회계연도 기준</span></div>
+            <p class="how"><b>읽는 법</b>첫해 매출을 100으로 놓았습니다. 200이면 매출이 두 배가 됐다는 뜻입니다. 위의 상자에서 다른 지표로 바꿀 수 있습니다.</p>
             <div class="ctl"><label><span class="lbl">지표</span><select id="tr-sel" aria-label="추이 지표 고르기"></select></label></div>
             <div class="lgd" id="co-lgd"></div>
             <div class="fig-b plotbox" id="f-tr"></div>
+            <p class="say"><b>결론</b>매출 기준으로 ASML이 234로 가장 많이 늘었고, Applied Materials가 149로 가장 적게 늘었습니다.</p>
             <div class="fig-s" id="tr-note"></div>
           </div>
         </section>
 
         <section id="s-cyc" data-toc="사이클 내성">
           <h2>사이클 내성: 얼마나 흔들렸나</h2>
+          <p class="ans">불황에 덜 흔들린 곳은 서비스 매출이 많은 회사가 아니라 <b>대신할 회사가 거의 없는 장비</b>를 파는 회사였습니다.</p>
           <p>같은 6년 동안 매출이 가장 많이 줄었던 해와 영업이익률의 가장 낮은 해·높은 해를 비교했습니다. 서비스(설치 기반) 매출이 큰 회사일수록 하강기에 덜 흔들릴 것이라는 통념이 실제 숫자에서도 보이는지 함께 봅니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>영업이익률 범위(최저 ~ 최고)와 최근 값</h4><span class="muted" style="font-size: 12px">%</span></div>
+            <p class="how"><b>읽는 법</b>막대의 왼쪽 끝이 6년 가운데 가장 나빴던 해, 오른쪽 끝이 가장 좋았던 해입니다. 점은 가장 최근입니다.</p>
             <div class="fig-b plotbox" id="f-cyc"></div>
+            <p class="say"><b>결론</b>Applied Materials, Lam Research, KLA는 지금이 6년 가운데 가장 좋은 해입니다.</p>
             <div class="fig-s" id="cyc-note"></div>
           </div>
         </section>
 
         <section id="s-geo" data-toc="지역과 중국" data-group="구성">
           <h2>어디에 파나: 지역 구성과 중국 비중</h2>
+          <p class="ans">다섯 곳 모두 <b>중국</b>에 가장 많이 팝니다. 다만 그 비중은 최근 3년 최고치보다 줄었습니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>최근 회계연도 지역별 매출 구성</h4><span class="muted" style="font-size: 12px">%</span></div>
+            <p class="how"><b>읽는 법</b>막대 하나가 회사의 매출 전체(100%)입니다. 색이 나라이고, 빨간 칸이 중국입니다.</p>
             <div class="lgd" id="geo-lgd"></div>
             <div class="fig-b plotbox" id="f-geo"></div>
+            <p class="say"><b>결론</b>중국, 대만, 한국 세 곳이 다섯 회사 모두에서 매출의 70% 이상을 차지합니다.</p>
             <div class="fig-s" id="geo-note"></div>
           </div>
         </section>
 
         <section id="s-svc" data-toc="서비스 매출">
           <h2>설치 기반 서비스 매출</h2>
+          <p class="ans">장비를 판 뒤에도 부품과 수리 매출이 해마다 들어옵니다. 회사마다 매출의 <b>20~36%</b>입니다.</p>
           <p>장비사는 팔고 끝나는 사업이 아닙니다. 설치된 장비에 들어가는 부품·서비스·업그레이드 매출(회사마다 이름이 다름)이 매년 쌓입니다. 이 매출은 부품 회사에게는 곧 교체 수요의 크기입니다.</p>
           <div class="tw" role="region" aria-label="서비스 매출 비중" tabindex="0"><table class="pick" id="svc-tb"></table></div>
         </section>
 
         <section id="s-co" data-toc="회사별 들여다보기" data-group="회사">
           <h2>회사별 들여다보기</h2>
+          <p class="ans">회사를 고르면 <b>무엇을 팔아 얼마를 남겼는지</b> 6년 치를 한 번에 볼 수 있습니다.</p>
           <div class="fig" data-rv>
+            <p class="how"><b>읽는 법</b>위의 상자에서 회사를 고릅니다. 막대는 무엇을 얼마나 팔았는지, 표는 6년 동안의 손익과 현금입니다.</p>
             <div class="ctl"><label><span class="lbl">회사</span><select id="co-sel" aria-label="회사 고르기"></select></label></div>
             <div class="readout" id="co-prof"></div>
             <div class="fig-b plotbox" id="f-mix"></div>
             <div class="readout" id="co-end"></div>
             <div class="tw" role="region" aria-label="회사별 6년 재무" tabindex="0" style="margin: 10px 18px 14px"><table class="pick" id="co-tb"></table></div>
+            <p class="say"><b>결론</b>처음 보이는 ASML은 매출의 72%가 노광 장비(EUV와 DUV)이고, 4분의 1이 서비스입니다.</p>
             <div class="fig-s" id="co-src"></div>
           </div>
         </section>
 
         <section id="s-kr" data-toc="국내 상장 장비사" data-group="국내">
           <h2>국내 상장 장비사: 매출 3,000억원 이상 9곳</h2>
+          <p class="ans">국내 장비사의 이익률은 중간값이 <b>14.7%</b>로 해외 5곳(34.6%)의 절반이 안 되고, 해마다 더 크게 흔들립니다.</p>
           <p id="kr-rule"></p>
           <div class="readout" id="kr-sum"></div>
           <div class="tw" role="region" aria-label="국내 상장 장비사 비교" tabindex="0"><table class="pick" id="kr-tb"></table></div>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>영업이익률 범위: 해외 5곳과 국내 9곳</h4><span class="muted" style="font-size: 12px">%, 막대 = 기간 중 최저~최고, 점 = 최근 회계연도</span></div>
+            <p class="how"><b>읽는 법</b>막대가 길수록 이익률이 해마다 크게 바뀐 것입니다. 0% 왼쪽은 적자입니다. 점은 가장 최근입니다.</p>
             <div class="fig-b plotbox" id="f-kr"></div>
+            <p class="say"><b>결론</b>해외 5곳은 모두 20%가 넘는 곳에 있습니다. 국내는 한미반도체를 빼면 대부분 그 아래입니다.</p>
             <div class="fig-s" id="kr-note"></div>
           </div>
         </section>
 
         <section id="s-audit" data-toc="출처 대조" data-group="검증">
           <h2>출처 대조: 표준화 데이터를 원문과 맞춰 보기</h2>
+          <p class="ans">유료 자료를 공시 원문과 하나씩 맞춰 봤습니다. 192개 가운데 <b>13개가 달랐고</b>, 원문 숫자를 썼습니다.</p>
           <p>처음에는 유료 표준화 데이터(Fiscal.ai)로 표를 만들었고, 이후 SEC EDGAR 무료 API로 같은 숫자를 원문 XBRL에서 직접 받아 항목마다 대조했습니다. 지금 페이지의 손익·현금흐름 숫자는 SEC 원문 값(그 회계연도를 처음 보고한 10-K·20-F)입니다. 차이가 0.1%를 넘은 항목과 원인은 아래와 같습니다.</p>
           <div class="readout" id="aud-sum"></div>
           <div class="tw" role="region" aria-label="출처 대조 결과" tabindex="0"><table class="pick" id="aud-tb"></table></div>
@@ -238,11 +257,13 @@
 
         <section id="s-use" data-toc="읽는 법과 시사점" data-group="활용">
           <h2>읽는 법과 시사점</h2>
+          <p class="ans">장비사의 <b>서비스 매출</b>은 부품 회사가 앞으로 얼마나 팔지 짐작하게 해 주는 숫자입니다.</p>
           <ol class="traps" id="use-list"></ol>
         </section>
 
         <section id="s-lim" data-toc="데이터와 한계">
           <h2>데이터와 한계</h2>
+          <p class="ans">회사마다 한 해가 끝나는 달이 달라, 같은 해라도 <b>최대 9개월</b> 어긋납니다.</p>
           <ol class="traps" id="lim-list"></ol>
           <p class="rpt-end">각사 공시 숫자를 옮겨 비교한 것이며, 특정 회사와의 거래 관계나 내부 자료를 담지 않습니다. 전망·목표주가를 담지 않으며 투자 권유가 아닙니다. 기준일 연간 자료 2026.11.23, Applied Materials 10-K와 최근 분기 2026.12.22.</p>
         </section>
