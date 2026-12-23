@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>SAP CO 월마감 매뉴얼: 10단계 순서와 확인할 것 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="SAP CO로 한 달을 마감할 때 어떤 화면을 어떤 순서로 열고 무엇을 확인하는지 10단계로 정리하고, 숫자가 안 맞을 때 보는 순서, 자재원장의 가격차이 나누기, 늦게 들어온 전표가 손익을 바꾸는 폭, ECC와 S/4HANA의 차이를 가상 공장 숫자로 보여 주는 실무 노트.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="SAP CO 월마감 매뉴얼: 10단계 순서와 확인할 것 · 이기표">
+<meta property="og:description" content="SAP CO로 한 달을 마감할 때 어떤 화면을 어떤 순서로 열고 무엇을 확인하는지 10단계로 정리하고, 숫자가 안 맞을 때 보는 순서, 자재원장의 가격차이 나누기, 늦게 들어온 전표가 손익을 바꾸는 폭, ECC와 S/4HANA의 차이를 가상 공장 숫자로 보여 주는 실무 노트.">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/sap-co-manual.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/sap-co-manual.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SAP CO 월마감 매뉴얼">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/sap-co-manual.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .coflow { list-style: none; margin: 18px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; counter-reset: cf; }
+  @media (max-width: 1000px) { .coflow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .coflow li { counter-increment: cf; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: var(--radius); padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .coflow li a { color: var(--ink); font-weight: 700; font-size: 13.5px; text-decoration: none; display: block; }
+  .coflow li a::before { content: counter(cf) ". "; color: var(--accent); }
+  .coflow code { font-size: 11.5px; color: var(--accent); }
+  .costep { margin: 34px 0 10px; scroll-margin-top: 80px; }
+  .costep > h2 { font-size: var(--s-5, 24px); font-weight: 800; margin: 0 0 4px; }
+  .costep > h2 small { font-family: var(--f-num); font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 8px; }
+  .costep > p { color: var(--ink-2); max-width: 82ch; line-height: 1.75; margin: 0 0 12px; font-size: var(--s-1); }
+  .costep > p.note, p.note { font-size: 12px; margin: 6px 0 0; }
+  .scroll { overflow-x: auto; }
+  table.mt { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--surface); }
+  table.mt th, table.mt td { padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); text-align: right; white-space: nowrap; }
+  table.mt th:first-child, table.mt td:first-child { text-align: left; }
+  table.mt thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--tab); }
+  table.mt tr.sum td { font-weight: 700; border-top: 1px solid var(--ink-2); }
+  table.mt td.neg { color: var(--neg-ink); }
+  table.tx th, table.tx td { text-align: left; white-space: normal; vertical-align: top; line-height: 1.6; padding: 10px 12px; }
+  table.tx tbody th { font-weight: 700; color: var(--ink); min-width: 110px; } table.tx td { color: var(--ink-2); }
+  #t-map { min-width: 1040px; } #t-map .je { min-width: 230px; } #t-map .tb { font-size: 12px; color: var(--muted); }
+  #t-s4 { min-width: 780px; } #t-code { min-width: 640px; } .fx table { min-width: 640px; } .fx tbody th { width: 24%; } .fx td { width: 38%; }
+  .two2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; align-items: start; }
+  .mlw { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+  @media (max-width: 980px) { .two2, .mlw { grid-template-columns: minmax(0, 1fr); } }
+  .two2 > * { min-width: 0; }
+  .seg2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; font-size: var(--s-1); color: var(--ink-2); }
+  .seg2 > span { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg2 button { font: inherit; font-size: var(--s-1); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .seg2 button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .seg2 label { display: inline-flex; gap: 6px; align-items: center; margin-right: 10px; }
+  .seg2 input, .seg2 select, .mlin input { font-family: var(--f-num); font-size: var(--s-1); padding: 5px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); }
+  .seg2 input[type=number] { width: 76px; text-align: right; } .cdq input { width: 200px; max-width: 60vw; color: var(--ink); }
+  .mlin { display: grid; gap: 7px; background: var(--band); border-radius: var(--radius); padding: 14px 16px; }
+  .mlin label { display: grid; grid-template-columns: 1fr 92px 52px; gap: 8px; align-items: center; font-size: var(--s-1); color: var(--ink); } .mlin input { text-align: right; width: 100%; } .mlin small { color: var(--muted); font-size: 12px; }
+  .mlin .btn { justify-self: start; margin-top: 4px; }
+  .callout2 { padding: 12px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--input) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--input) 25%, var(--rule)); font-size: var(--s-1); line-height: 1.7; margin: 12px 0; }
+  .plotbox svg { display: block; width: 100%; height: auto; }
+  .plotbox svg text { font-family: var(--f-body); font-size: 12px; fill: var(--ink-2); }
+  h3.ph { font-size: 13px; font-weight: 700; color: var(--accent); margin: 20px 0 6px; }
+  .mst { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 6px 0; scroll-margin-top: 80px; }
+  .mst > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 26px minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.2fr) 14px; gap: 4px 12px; align-items: center; padding: 12px 16px; }
+  .mst.fx > summary { grid-template-columns: 26px minmax(0, 1.3fr) minmax(0, 1fr) 14px; }
+  .mst > summary::-webkit-details-marker { display: none; }
+  .mst > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.8px solid var(--muted); border-bottom: 1.8px solid var(--muted); transform: rotate(45deg); grid-row: 1; grid-column: -2; }
+  .mst[open] > summary::after { transform: rotate(-135deg); } .mst[open] > summary { border-bottom: 1px solid var(--rule-soft); }
+  .mst .no { font-family: var(--f-num); font-weight: 700; color: var(--accent); font-size: 16px; } .mst .tt { font-weight: 700; font-size: 15px; line-height: 1.45; color: var(--ink); }
+  .mst .tc { display: flex; flex-wrap: wrap; gap: 4px; } .mst .ck { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+  .costep code { font-family: var(--f-code); font-size: .88em; background: color-mix(in srgb, var(--ink) 6%, transparent); padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
+  @media (max-width: 860px) { .mst > summary, .mst.fx > summary { grid-template-columns: 22px minmax(0, 1fr) 14px; padding: 12px; } .mst .tc, .mst .ck { grid-column: 2; } }
+  .mb { padding: 12px 16px 16px 54px; font-size: var(--s-1); line-height: 1.75; color: var(--ink-2); } .fx .mb { padding: 0; } @media (max-width: 860px) { .mb { padding: 10px 14px 14px; } }
+  .mb p.why { margin: 0 0 8px; color: var(--ink); max-width: 82ch; } .mb ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; max-width: 86ch; }
+  .mb dl { margin: 0; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 6px 14px; border-top: 1px solid var(--rule-soft); padding-top: 10px; max-width: 96ch; } .mb dt { font-weight: 700; color: var(--ink); font-size: 13px; } .mb dd { margin: 0; }
+  @media (max-width: 640px) { .mb dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .mb dd { margin-bottom: 8px; } }
+  .srcs { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--s-1); line-height: 1.6; color: var(--ink-2); max-width: 92ch; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g cur r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="sap-co-manual.html" aria-current="page">SAP CO 월마감 매뉴얼</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-mgmtacct" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-mgmtacct"><i></i>관리회계</a><span class="ln-g">원가·배부</span><div class="ln-p"><a class="ln-pn" href="index.html#path-year">경영관리 한 해 <b>7/12</b></a><ol><li class="done"><a href="plan-risk.html" title="계획 달성 확률"><span class="sr">계획 달성 확률</span></a></li><li class="done"><a href="budget-opt.html" title="예산 우선순위"><span class="sr">예산 우선순위</span></a></li><li class="done"><a href="pl-report.html" title="월 손익 보고"><span class="sr">월 손익 보고</span></a></li><li class="done"><a href="forecast.html" title="롤링 포캐스트"><span class="sr">롤링 포캐스트</span></a></li><li class="done"><a href="cashflow.html" title="이익과 현금"><span class="sr">이익과 현금</span></a></li><li class="done"><a href="co-close.html" title="SAP CO 월마감"><span class="sr">SAP CO 월마감</span></a></li><li class="cur"><a href="sap-co-manual.html" title="SAP CO 매뉴얼" aria-current="step"><span class="sr">SAP CO 매뉴얼</span></a></li><li class=""><a href="mgmt-kit.html" title="관리회계 키트"><span class="sr">관리회계 키트</span></a></li><li class=""><a href="cost-stats.html" title="원가·불량 통계"><span class="sr">원가·불량 통계</span></a></li><li class=""><a href="kpi-tree.html" title="KPI 트리"><span class="sr">KPI 트리</span></a></li><li class=""><a href="mbo-kpi.html" title="MBO·KPI 평가"><span class="sr">MBO·KPI 평가</span></a></li><li class=""><a href="ledger-report.html" title="전표 종합 분석"><span class="sr">전표 종합 분석</span></a></li></ol><a class="ln-n" href="mgmt-kit.html"><span>다음</span> 관리회계 키트 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <div class="tool-hero">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 관리회계 / SAP CO 월마감 매뉴얼</div>
+      <h1>SAP CO 월마감 매뉴얼</h1>
+      <p>한 달을 마감할 때 어떤 화면을 어떤 순서로 열고, 무엇이 맞으면 다음으로 넘어가고, 틀어지면 어디부터 보는지를 정리한 실무 노트입니다. <a href="co-close.html">SAP CO 월마감 재현</a>이 계산의 안쪽을 보여 준다면 이 페이지는 시스템에서 돌리는 절차를 맡습니다. 두 페이지는 같은 가상 공장의 같은 숫자를 씁니다.</p>
+      <div class="legend-inputs"><span>기준: SAP ECC 6.0과 S/4HANA의 표준 기능</span><span>SAP 공개 문서와 대조한 날 2026.12.23</span></div>
+    </div>
+  </div>
+
+  <div class="wrap wide tool-body">
+    <span class="sample"><span>예시: 가상의 세라믹 부품 공장 한 달 · 금액 백만원 · 모든 수치는 가상</span></span>
+    <ol class="coflow" aria-label="월마감 10단계">
+      <li><a href="#m-1">기간·모듈 확인</a><span>D-2</span> <code>COGI</code></li>
+      <li><a href="#m-2">1차 원가 확인</a><span>D+1</span> <code>KSB1</code></li>
+      <li><a href="#m-3">배부 기준·내부오더</a><span>D+1</span> <code>KB31N</code></li>
+      <li><a href="#m-4">배부 사이클</a><span>D+2</span> <code>KSU5</code></li>
+      <li><a href="#m-5">활동단가·재평가</a><span>D+3</span> <code>KSII</code></li>
+      <li><a href="#m-6">재공품·차이</a><span>D+3</span> <code>KKAO</code></li>
+      <li><a href="#m-7">오더 정산</a><span>D+4</span> <code>CO88</code></li>
+      <li><a href="#m-8">자재원장</a><span>D+4</span> <code>CKMLCP</code></li>
+      <li><a href="#m-9">CO-PA</a><span>D+5</span> <code>KEU5</code></li>
+      <li><a href="#m-10">대사·잠금</a><span>D+5</span> <code>OKP1</code></li>
+    </ol>
+    <p class="muted note">D는 월말 마지막 날입니다. 며칠이 걸리는지, 어떤 기능을 켰는지는 회사마다 다르므로 날짜는 순서를 보는 용도로만 씁니다.</p>
+
+    <section class="costep" id="s-where" aria-labelledby="s-where-h">
+      <h2 id="s-where-h">마감이 하는 일: 같은 돈을 옮겨 담기<small>백만원</small></h2>
+      <p>한 달 동안 쓴 1차 원가와 직접재료는 단계가 끝날 때마다 자리를 옮길 뿐 합계가 바뀌지 않습니다. 그래서 마감 담당자가 볼 것은 둘입니다. 합계가 그대로인가, 비어 있어야 할 자리가 비었는가. 아래 그림은 다섯 시점에서 돈이 어디에 있는지를 보여 줍니다.</p>
+      <div class="scroll"><div class="plotbox" id="p-where"></div></div>
+      <p class="muted note">달 중에 계획단가로 이미 오더에 실린 가공비는 따로 그리지 않고, 실제단가로 재평가할 때 한 번에 옮긴 것으로 단순하게 그렸습니다. 재고를 거치는 차이는 <a href="co-close.html#s-rec">월마감 재현 8단계</a>에 있습니다.</p>
+    </section>
+
+    <section class="costep" id="s-map" aria-labelledby="s-map-h">
+      <h2 id="s-map-h">CO는 무엇을 받아서 무엇을 만드나<small>모듈과 테이블</small></h2>
+      <p>앞의 네 모듈이 숫자를 넘겨주고, 뒤의 세 영역이 그 숫자로 원가와 손익을 만듭니다.</p>
+      <div class="scroll"><table class="mt tx" id="t-map">
+        <thead><tr><th>모듈</th><th>무엇이 오가나</th><th>대표 분개(백만원)</th><th>마감 전에 볼 것</th><th>ECC 테이블</th><th>S/4HANA 테이블</th></tr></thead>
+        <tbody>
+          <tr><th>FI 재무회계</th><td>비용 전표에 원가센터가 함께 붙어 옵니다. 급여, 전력비, 감가상각비가 여기서 시작합니다.</td><td class="je">차) 전력비 260 [원가센터 4200] / 대) 미지급금 260</td><td>감가상각·급여·미지급비용 전표가 모두 전기됐는가</td><td class="tb">BKPF, BSEG, COEP</td><td class="tb">ACDOCA</td></tr>
+          <tr><th>MM 자재관리</th><td>원재료를 사면 재고가 늘고, 생산오더로 출고하면 재료비가 됩니다. 둘 다 표준단가로 적고 차이는 따로 쌓습니다.</td><td class="je">입고: 차) 원재료 <b data-v="g1">384.0</b>, 가격차이 <b data-v="g2">22.0</b> / 대) 입고·송장 미착 <b data-v="g3">406.0</b><br>출고: 차) 원재료비 [히터 오더] <b data-v="g4">250.8</b> / 대) 원재료 <b data-v="g4">250.8</b></td><td>송장이 빠진 입고는 없는가, 지난달 기간은 닫혔는가</td><td class="tb">MKPF, MSEG, MBEW, CKMLPP, CKMLCR</td><td class="tb">MATDOC, ACDOCA, MLDOC</td></tr>
+          <tr><th>PP 생산관리</th><td>작업시간을 확인하면 계획 활동단가 × 시간만큼 가공비가 오더로 넘어갑니다. 완제품 입고는 표준원가로 적습니다.</td><td class="je">확인: 차) 히터 오더 / 대) 성형 원가센터 (계획단가 × <b data-v="h2100">2,500</b>시간)</td><td>자동 출고 오류가 0건인가, 끝난 오더에 DLV·TECO가 붙었는가</td><td class="tb">AFKO, AFPO, AFRU, COEP</td><td class="tb">AFKO, AFPO, AFRU, ACDOCA</td></tr>
+          <tr><th>SD 영업관리</th><td>출고하면 매출원가가, 청구하면 매출과 고객·제품 정보가 넘어옵니다.</td><td class="je">출고: 차) 매출원가 / 대) 제품<br>청구: 차) 매출채권 / 대) 매출 [K1 × 히터]</td><td>출고했는데 청구하지 않은 건은 없는가</td><td class="tb">LIKP, LIPS, VBRK, VBRP</td><td class="tb">같은 표 + ACDOCA</td></tr>
+          <tr><th>CO-OM 간접비 관리</th><td>공통·보조 원가센터의 원가를 쓴 곳으로 옮기고, 생산 원가센터의 실제 활동단가를 구합니다.</td><td class="je">평가: 차) 성형 원가센터 / 대) 유틸리티 원가센터 (2차 원가요소)</td><td>공통·보조 원가센터의 잔액이 0인가</td><td class="tb">CSKS, COSP, COSS, COEP, COEPR</td><td class="tb">CSKS, ACDOCA</td></tr>
+          <tr><th>CO-PC·ML 제조원가</th><td>끝나지 않은 오더는 재공품으로 남기고, 끝난 오더의 차이를 재고와 매출원가로 나눕니다.</td><td class="je">재공품: 차) 재공품 / 대) 재공품 변동</td><td>끝난 오더의 잔액이 0인가, 못 나눈 차이는 얼마인가</td><td class="tb">CKMLHD, CKMLPP, CKMLCR, COSB</td><td class="tb">MLDOC, MLDOCCCS, ACDOCA</td></tr>
+          <tr><th>CO-PA 수익성 분석</th><td>고객 × 제품 세그먼트마다 매출, 매출원가, 판관비를 모아 이익을 봅니다.</td><td class="je">판관비: 차) 세그먼트 [K1 × 히터] / 대) 영업 원가센터</td><td>세그먼트 합계가 회사 손익과 맞는가</td><td class="tb">CE1xxxx, CE4xxxx(원가기준)</td><td class="tb">ACDOCA(마진 분석)</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section class="costep" id="s-steps" aria-labelledby="s-steps-h">
+      <h2 id="s-steps-h">월마감 10단계<small>순서 · 확인 · 조심할 것</small></h2>
+      <p>제목 오른쪽은 다음 단계로 넘어가도 되는 조건입니다. 줄을 누르면 순서와 가상 공장의 숫자가 열립니다.</p>
+      <div class="seg2"><button type="button" id="m-all" aria-pressed="false">10단계 모두 펴기</button></div>
+      <h3 class="ph">D-2 ~ D+1 · 준비</h3>
+      <details class="mst" id="m-1"><summary><span class="no">1</span><span class="tt">기간을 정하고 다른 모듈의 마감을 확인한다</span><span class="tc"><code>MMPV</code> <code>MMRV</code> <code>OB52</code> <code>OKP1</code> <code>COGI</code> <code>VF04</code></span><span class="ck">COGI 오류 0건, 자재·생산·영업의 이번 달 전표 입력 완료</span></summary>
+        <div class="mb">
+          <p class="why">CO는 FI·MM·PP·SD가 넘겨준 숫자로 계산합니다. 입출고나 생산실적이 아직 들어오는 중에 배부와 원가계산을 돌리면, 전표가 하나 더 들어올 때마다 뒤 단계를 다시 돌려야 합니다.</p>
+          <ol><li><b>자재(MM)</b> <code>MMPV</code>로 다음 달 자재 기간을 엽니다. 이것만으로 지난달 입출고가 막히지는 않습니다. 지난달 전기를 허용하는 설정은 <code>MMRV</code>에서 따로 끕니다. <code>MB5L</code>로 재고 금액과 FI 재고계정이 같은지 봅니다.</li><li><b>생산(PP)</b> <code>COGI</code>에 자동 출고 오류가 남아 있는지 봅니다. 여기 걸린 재료는 재고에서도 빠지지 않고 오더에도 실리지 않습니다.</li><li><b>영업(SD)</b> <code>VF04</code>에서 출고는 끝났는데 청구가 빠진 건을 찾습니다.</li><li><b>회계(FI·CO)</b> FI 기간은 <code>OB52</code>, CO 기간은 <code>OKP1</code>에서 거래 종류별로 엽니다. 더 받을 필요가 없는 거래부터 잠그고, 배부와 정산은 마감이 끝날 때까지 열어 둡니다. S/4HANA의 Fiori에서는 관리회계 기간 관리 앱(F2293)을 씁니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>COGI 오류 0건, 자재·생산·영업의 이번 달 전표 입력 완료</dd><dt>가상 공장에서는</dt><dd>성형 <b data-v="q2100">8,000</b>시간, 소성 <b data-v="q2200">3,000</b>시간, 가공 <b data-v="q2300">10,000</b>시간의 실적 확인과 제품 세 가지의 완성 수량이 모두 들어왔는지 확인합니다. <a href="co-close.html#s-1">월마감 재현 1단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>COGI에 한 건이라도 남으면 재료비가 실제보다 적게 잡혀, 차이 분석에서 재료를 아낀 것처럼 보입니다.</dd></dl>
+        </div></details>
+      <details class="mst" id="m-2"><summary><span class="no">2</span><span class="tt">FI 전표를 닫고 1차 원가를 맞춘다</span><span class="tc"><code>AFAB</code> <code>KSB1</code> <code>S_ALR_87013611</code> <code>F.01</code> <code>KB11N</code></span><span class="ck">FI 비용 합계 = CO 1차 원가 합계, 임시 원가센터 잔액 0</span></summary>
+        <div class="mb">
+          <p class="why">소성로 가스비가 본사관리 원가센터로 잘못 들어온 것을 여기서 놓치면, 배부와 활동단가와 제품 원가가 차례로 틀어집니다.</p>
+          <ol><li>감가상각(<code>AFAB</code>), 급여, 미지급비용 전표가 모두 전기됐는지 재무회계 담당자와 확인합니다.</li><li><code>KSB1</code>에서 이번 달 원가센터 합계를 뽑아 손익계산서(<code>F.01</code>)의 비용 계정 합계와 맞춥니다. 재고나 고정자산으로 간 금액은 비용이 아니므로 CO에 없는 것이 맞습니다.</li><li>지난달보다 크게 늘거나 준 계정, 임시 원가센터에 남은 금액을 봅니다. CO 안에서 옮길 것은 <code>KB11N</code>으로 재전기하고, 계정 자체가 틀렸으면 FI에서 고칩니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>FI 비용 합계 = CO 1차 원가 합계, 임시 원가센터 잔액 0</dd><dt>가상 공장에서는</dt><dd>원가센터 7개에 1차 원가 <b data-v="prim">2,610</b>백만원이 변동비와 고정비로 나뉘어 들어와 있습니다. <a href="co-close.html#s-1">월마감 재현 1단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>ECC에서는 새 비용 계정을 만들고 원가요소를 따로 만들지 않으면 FI에는 있고 CO에는 없는 금액이 생깁니다. S/4HANA는 계정을 만들 때 원가요소까지 함께 정합니다.</dd></dl>
+        </div></details>
+      <details class="mst" id="m-3"><summary><span class="no">3</span><span class="tt">배부 기준을 넣고 내부오더를 비운다</span><span class="tc"><code>KB31N</code> <code>KB33N</code> <code>KO88</code> <code>KO8G</code></span><span class="ck">받는 원가센터마다 배부 기준 > 0, 정산 대상 내부오더 잔액 0</span></summary>
+        <div class="mb">
+          <p class="why">배부 사이클은 인원, 전력량, 보전시간 같은 통계주요지표(SKF)의 비율로 원가를 나눕니다. 기준이 비어 있으면 나눌 수 없고, 지난달 값이 남아 있으면 틀리게 나눕니다.</p>
+          <ol><li>인사팀에서 부서별 인원, 공무팀에서 공정별 전력량과 보전시간을 받습니다.</li><li><code>KB31N</code>으로 이번 달 값을 넣고 <code>KB33N</code>으로 빠진 곳과 0, 음수를 확인합니다. 고정값으로 만든 지표는 다음 달로 이어지고, 합계값으로 만든 지표는 달마다 새로 넣어야 합니다.</li><li>연구개발·수선처럼 비용을 잠시 모아 둔 내부오더를 <code>KO88</code>(개별)이나 <code>KO8G</code>(일괄)로 원가센터나 고정자산에 정산합니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>받는 원가센터마다 배부 기준 > 0, 정산 대상 내부오더 잔액 0</dd><dt>가상 공장에서는</dt><dd>본사관리는 인원 <b data-v="hc">160</b>명, 유틸리티는 전력 <b data-v="mwh">1,500</b>MWh, 설비보전은 보전 <b data-v="mh">1,600</b>시간으로 나눕니다. <a href="co-close.html#s-2">월마감 재현 2단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>지난달에 있던 부서의 기준이 0이 되면 그 몫이 나머지 부서로 조용히 옮겨 갑니다. 오류가 나지 않아 더 위험하므로 지난달 값과 나란히 봅니다.</dd></dl>
+        </div></details>
+      <h3 class="ph">D+2 ~ D+3 · 간접비</h3>
+      <details class="mst" id="m-4"><summary><span class="no">4</span><span class="tt">배부 사이클을 돌린다</span><span class="tc"><code>KSV5</code> <code>KSU5</code> <code>KSV2</code> <code>KSU2</code></span><span class="ck">배부 전 합계 = 배부 뒤 합계, 공통·보조 원가센터 잔액 0</span></summary>
+        <div class="mb">
+          <p class="why">본사관리, 유틸리티, 설비보전은 제품을 직접 만들지 않습니다. 이 원가센터의 원가를 쓴 곳으로 옮겨야 제품 원가가 나옵니다.</p>
+          <ol><li>두 방식을 구분합니다. <code>KSV5</code> 배부(Distribution)는 전력비, 인건비 같은 원래 1차 원가요소를 그대로 둔 채 옮깁니다. <code>KSU5</code> 평가(Assessment)는 여러 계정을 2차 원가요소 하나(유형 42)로 묶어 옮깁니다. 여기서 평가는 SAP 한국어 화면의 이름일 뿐 재고 평가와는 다른 말입니다.</li><li>먼저 테스트로 돌려 보내는 곳과 받는 곳의 금액을 보고, 맞으면 본 실행합니다. 단계가 여러 개면 순서대로 돌립니다.</li><li><code>KSB1</code>이나 <code>S_ALR_87013611</code>에서 보낸 원가센터의 잔액이 0인지 봅니다. 틀렸으면 역분개하고 규칙(<code>KSV2</code>, <code>KSU2</code>)을 고쳐 다시 돌립니다.</li><li>S/4HANA의 Fiori에서는 배부 관리(F3338)에서 규칙을 만들고, 배부 실행(F3548)으로 돌리고, 결과(F4363)와 흐름(F4022)을 봅니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>배부 전 합계 = 배부 뒤 합계, 공통·보조 원가센터 잔액 0</dd><dt>가상 공장에서는</dt><dd>본사관리 <b data-v="s9000">280.0</b>을 인원으로, 유틸리티 <b data-v="s4200">360.5</b>을 전력으로, 설비보전 <b data-v="s4100">253.0</b>을 보전시간으로 넘기면 세 곳의 잔액이 0이 됩니다. 단위는 백만원이고, 앞 단계에서 받은 몫까지 더해 넘깁니다. <a href="co-close.html#s-flow">원가 흐름도에서 계산 보기</a></dd><dt>조심할 것</dt><dd>두 보조 원가센터가 서로 주고받으면 사이클에 반복(Iterative) 표시를 켜야 잔액이 남지 않습니다.</dd></dl>
+        </div></details>
+      <details class="mst" id="m-5"><summary><span class="no">5</span><span class="tt">실제 활동단가를 구해 오더를 다시 계산한다</span><span class="tc"><code>KSS2</code> <code>KSII</code> <code>KSBT</code> <code>CON2</code></span><span class="ck">활동단가의 급등락 설명, 생산 원가센터 잔액 0</span></summary>
+        <div class="mb">
+          <p class="why">달 중에는 총원가를 모르므로 계획단가로 가공비를 오더에 싣습니다. 월말에 실제단가가 나오면 그 차이만큼 오더를 고쳐야 실제 원가가 됩니다.</p>
+          <ol><li><code>KSS2</code>로 생산 원가센터의 원가를 활동유형(기계시간, 노무시간)별로 나눕니다.</li><li><code>KSII</code>로 실제 활동단가를 구합니다. 원가센터의 원가를 실제 활동량으로 나눈 값입니다. <code>KSBT</code>에서 지난달 단가와 견줍니다.</li><li><code>CON2</code>(개별은 <code>MFN1</code>)로 오더를 다시 계산하면 (실제단가 − 계획단가) × 사용시간이 오더로 넘어갑니다.</li><li>활동단가 차이를 자재원장에서 함께 푸는 설정이라면 오더 재평가를 따로 하지 않습니다. 둘 다 하면 같은 차이가 두 번 들어갑니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>활동단가의 급등락 설명, 생산 원가센터 잔액 0</dd><dt>가상 공장에서는</dt><dd>성형 <b data-v="c2100">655.4</b>백만원 ÷ <b data-v="q2100">8,000</b>시간 = 시간당 <b data-v="r2100">81.9</b>천원입니다. 정상 조업도에서 구한 단가보다 <b data-v="p2100">17.6</b>% 높은데, 설비를 덜 돌려 고정비가 적은 시간에 실렸기 때문입니다. <a href="co-close.html#s-3">월마감 재현 3단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>조업도가 떨어진 달의 실제단가를 견적에 쓰면 안 됩니다. 유휴 원가를 떼어 낸 단가를 함께 보고합니다.</dd></dl>
+        </div></details>
+      <h3 class="ph">D+3 ~ D+4 · 제조원가</h3>
+      <details class="mst" id="m-6"><summary><span class="no">6</span><span class="tt">재공품과 차이를 계산한다</span><span class="tc"><code>CO43</code> <code>KKAX</code> <code>KKAO</code> <code>KKS1</code> <code>KKS2</code></span><span class="ck">진행 중인 오더에는 재공품, 끝난 오더에는 차이만 있다</span></summary>
+        <div class="mb">
+          <p class="why">끝나지 않은 오더에 쓴 원가는 자산(재공품)으로 남고, 끝난 오더에서만 표준과 실제의 차이가 나옵니다. 오더별 원가에서는 오더 상태가 둘을 가릅니다.</p>
+          <ol><li>제조간접비를 비율로 더하는 회사는 <code>CO43</code>(개별은 <code>CO42</code>)으로 먼저 할증을 계산합니다.</li><li><code>KKAO</code>(일괄)나 <code>KKAX</code>(개별)로 재공품을 계산합니다. 진행 중(REL)인 오더는 투입 원가 − 입고 금액이 재공품이 되고, 전량 입고(DLV)나 기술적 완료(TECO)가 되면 지난달 재공품이 취소됩니다.</li><li><code>KKS1</code>(일괄)이나 <code>KKS2</code>(개별)로 끝난 오더의 차이를 가격, 수량, 자원 사용 같은 원인별로 나눕니다. S/4HANA에는 생산오더용 고속 처리 <code>KKS1H</code>도 있습니다.</li><li>제품원가집계기를 쓰는 기간별 원가에서는 규칙이 다릅니다. 한 달 안에 재공품과 차이가 함께 나올 수 있습니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>진행 중인 오더에는 재공품, 끝난 오더에는 차이만 있다</dd><dt>가상 공장에서는</dt><dd>월말에 끝나지 않은 히터 <b data-v="wH">320</b>개, 정전척 <b data-v="wE">210</b>개, 범용 세라믹 <b data-v="wC">1,500</b>개가 재공품 <b data-v="wip">235.5</b>백만원으로 남습니다(정상 조업도 단가 기준). <a href="co-close.html#s-inv">월마감 재현 5단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>현장에서는 끝났는데 시스템에서 TECO를 하지 않은 오더는 계속 재공품으로 남아 비용이 적게 잡힙니다. 오래된 미결 오더를 매달 추립니다.</dd></dl>
+        </div></details>
+      <details class="mst" id="m-7"><summary><span class="no">7</span><span class="tt">오더를 정산한다</span><span class="tc"><code>CO88</code> <code>KO88</code></span><span class="ck">끝난 오더의 잔액 0, FI 재공품 증감 = 재공품 계산 결과</span></summary>
+        <div class="mb">
+          <p class="why">앞 단계는 계산만 합니다. FI 전표가 실제로 생기는 때는 정산입니다.</p>
+          <ol><li><code>CO88</code>(개별은 <code>KO88</code>)을 테스트로 돌려 오류 목록부터 봅니다. 정산규칙 누락, 오더 잠금, 닫힌 회계 기간이 흔합니다.</li><li>본 실행하면 진행 중인 오더는 차) 재공품 / 대) 재공품 변동, 끝난 오더는 차이만큼 생산오더와 가격차이 계정 사이의 전표가 생깁니다.</li><li>끝난 오더의 잔액이 모두 0인지 확인합니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>끝난 오더의 잔액 0, FI 재공품 증감 = 재공품 계산 결과</dd><dt>가상 공장에서는</dt><dd>생산 원가센터의 가공비 <b data-v="conv">2,295</b>과 직접재료 <b data-v="mat">900</b>이 오더를 거쳐 제조원가 <b data-v="cogs">3,195</b>백만원이 됩니다. <a href="co-close.html#s-4">월마감 재현 4단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>차이 계산을 건너뛰어도 정산은 돌아갈 수 있지만 원인별 금액이 남지 않습니다. 원가기준 CO-PA로는 목표원가 버전 0에서 계산한 차이만 정산됩니다.</dd></dl>
+        </div></details>
+      <details class="mst" id="m-8"><summary><span class="no">8</span><span class="tt">자재원장으로 실제원가를 확정한다</span><span class="tc"><code>CKMLCP</code> <code>CKM3N</code></span><span class="ck">기초재고 + 입고 = 출고 + 기말재고, 못 나눈 차이는 이유를 적을 수 있는 금액</span></summary>
+        <div class="mb">
+          <p class="why">달 중에는 표준단가로 입출고하고 차이를 따로 쌓아 둡니다. 차이가 크면 매출원가로만 보내지 말고 남은 재고에도 나눠야 재고가 실제원가에 가까워집니다. 자재원장의 실제원가 계산은 그 방법 가운데 하나입니다.</p>
+          <ol><li><code>CKMLCP</code>에서 단계를 순서대로 돌립니다. ECC는 선택, 순서 결정, 단층 가격 결정, 다층 가격 결정, 소비 재평가, 마감 전기로 나뉩니다. S/4HANA는 선택, 준비, 정산, 마감 전기, 가격 표시이고 정산 하나가 단층·다층 가격 결정과 재평가를 함께 처리합니다.</li><li><code>CKM3N</code>으로 대표 품목을 열어 기초재고, 입고, 차이, 출고, 기말재고가 이어지는지 봅니다.</li><li>못 나눈 차이가 있는 품목을 추려 원인을 찾습니다. 아래 <a href="#s-ml">가격차이 나누기</a>에서 왜 생기는지 볼 수 있습니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>기초재고 + 입고 = 출고 + 기말재고, 못 나눈 차이는 이유를 적을 수 있는 금액</dd><dt>가상 공장에서는</dt><dd>질화알루미늄 분말은 표준 <b data-v="r1std">96.0</b>천원, 실제 <b data-v="r1act">100.0</b>천원입니다. 차이 <b data-v="r1d">20.0</b>백만원 가운데 <b data-v="r1u">14.4</b>은 이번 달 원가로, <b data-v="r1e">5.6</b>은 기말재고로 갑니다. <a href="co-close.html#s-inv">월마감 재현 5단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>S/4HANA에서 자재원장은 필수지만 실제원가 계산은 선택입니다. 우리 회사가 어디까지 켰는지부터 확인합니다.</dd></dl>
+        </div></details>
+      <h3 class="ph">D+5 · 수익성과 대사</h3>
+      <details class="mst" id="m-9"><summary><span class="no">9</span><span class="tt">판관비를 나누고 CO-PA를 닫는다</span><span class="tc"><code>KEU5</code> <code>KE30</code> <code>KE24</code> <code>KE27</code></span><span class="ck">판관 원가센터 잔액 0, 세그먼트 이익 합계 = 회사 관리손익</span></summary>
+        <div class="mb">
+          <p class="why">매출총이익까지만 보면 주문을 잘게 자주 내는 고객이 쓰는 비용이 보이지 않습니다.</p>
+          <ol><li><code>KEU5</code>를 테스트한 뒤 본 실행해 판관 원가센터의 비용을 고객 × 제품 세그먼트로 넘깁니다.</li><li>원가기준(Costing-based) CO-PA는 매출원가를 청구 때 잡고 가치필드에 쌓습니다. 자재원장을 돌렸다면 <code>KE27</code> 주기적 평가로 실제원가를 반영합니다. 계정기준(S/4HANA의 마진 분석)은 출고 때 매출원가가 FI와 같은 전표로 들어옵니다.</li><li><code>KE30</code>이나 S/4HANA의 마진 분석 앱에서 공헌이익 I, 공헌이익 II, 세그먼트 이익을 차례로 봅니다. 건별로는 <code>KE24</code>입니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>판관 원가센터 잔액 0, 세그먼트 이익 합계 = 회사 관리손익</dd><dt>가상 공장에서는</dt><dd>판관비 <b data-v="sga">315</b>백만원을 매출 비율로 나누면 K3 범용 유통이 <b data-v="k3rev">61.2</b>만 지지만, 주문·출하·지원 횟수로 나누면 <b data-v="k3abc">176.6</b>을 집니다. <a href="co-close.html#s-5">월마감 재현 6단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>배부 기준을 바꾼 달에는 지난달과의 비교가 깨집니다. 옛 기준으로 구한 숫자를 한 번은 나란히 싣습니다.</dd></dl>
+        </div></details>
+      <details class="mst" id="m-10"><summary><span class="no">10</span><span class="tt">FI와 맞추고 기간을 잠근다</span><span class="tc"><code>F.01</code> <code>KEAT</code> <code>OKP1</code></span><span class="ck">FI 영업이익 − 관리손익 = 이름을 붙인 항목의 합</span></summary>
+        <div class="mb">
+          <p class="why">재무제표 이익과 관리손익이 다르면 회의가 숫자 확인으로 끝납니다. 차이의 이름과 금액을 미리 적어 둬야 마감이 끝난 것입니다.</p>
+          <ol><li>매출, 매출원가, 판관비, 영업이익을 FI와 CO-PA에서 나란히 놓습니다.</li><li>ECC의 원가기준 CO-PA는 <code>KEAT</code>로 SD, FI, CO-PA의 금액을 항목별로 견줍니다. 출고와 청구의 시점 차이, CO-PA로 보내지 않은 계정, 배부 차이로 나눠 적습니다.</li><li>S/4HANA의 마진 분석은 같은 원장을 쓰므로 계정 단위의 차이가 크게 줄어듭니다. 그래도 관리손익에만 넣은 조정이 있으면 차이가 남으니 대사표는 그대로 둡니다.</li><li><code>OKP1</code>에서 이번 달을 잠그고, 확정된 숫자로 <a href="pl-report.html">월 손익 보고</a>를 만듭니다.</li></ol>
+          <dl><dt>다음 단계로 가도 되는 때</dt><dd>FI 영업이익 − 관리손익 = 이름을 붙인 항목의 합</dd><dt>가상 공장에서는</dt><dd>매출 <b data-v="rev">4,120</b> − 제조원가 <b data-v="cogs">3,195</b> − 판관비 <b data-v="sga">315</b> = 관리손익 <b data-v="op">610.0</b>백만원입니다. 재고를 거친 재무회계 이익은 <b data-v="fi">605.9</b>이고, 차이는 재고 조정 다섯 항목으로 설명됩니다. <a href="co-close.html#s-rec">월마감 재현 8단계에서 계산 보기</a></dd><dt>조심할 것</dt><dd>차이의 합계만 보면 안 됩니다. 큰 항목 둘이 서로 지워 합계가 작아 보일 수 있습니다.</dd></dl>
+        </div></details>
+    </section>
+
+    <section class="costep" id="s-ml" aria-labelledby="s-ml-h">
+      <h2 id="s-ml-h">가격차이 나누기<small>CKMLCP · CKM3N</small></h2>
+      <p>8단계를 한 품목으로 줄여 봅니다. 기본값은 월마감 재현에 나오는 질화알루미늄 분말입니다. 출고가 늘면 차이가 원가로 더 가고, 재고가 늘면 재고에 더 남습니다. 송장 수량을 기초재고와 입고의 합보다 크게 넣으면, 재고가 덮지 못한 차이가 따로 남는 것을 볼 수 있습니다.</p>
+      <div class="two2 mlw">
+        <form class="mlin" id="ml-in" autocomplete="off">
+          <label>표준단가<input type="number" id="ml-std" step="0.5" min="0"><small>천원/kg</small></label>
+          <label>기초재고<input type="number" id="ml-oq" step="100" min="0"><small>kg</small></label>
+          <label>기초재고 단가<input type="number" id="ml-op" step="0.5" min="0"><small>천원/kg</small></label>
+          <label>이번 달 입고<input type="number" id="ml-gq" step="100" min="0"><small>kg</small></label>
+          <label>송장 수량<input type="number" id="ml-iq" step="100" min="0"><small>kg</small></label>
+          <label>매입단가<input type="number" id="ml-pr" step="0.5" min="0"><small>천원/kg</small></label>
+          <label>이번 달 출고<input type="number" id="ml-uq" step="100" min="0"><small>kg</small></label>
+          <button type="button" class="btn sm" id="ml-reset">처음 값으로</button>
+        </form>
+        <div><div class="plotbox" id="p-ml"></div><div class="scroll"><table class="mt" id="t-ml"></table></div></div>
+      </div>
+      <div class="callout2" id="c-ml" aria-live="polite"></div>
+    </section>
+
+    <section class="costep" id="s-late" aria-labelledby="s-late-h">
+      <h2 id="s-late-h">늦은 전표가 들어왔다: 다시 돌릴까, 다음 달로 넘길까<small>중요성 판단</small></h2>
+      <p>마감 마지막 날 오후에 빠진 비용이 나오는 일은 흔합니다. 어디에 붙는 비용이냐에 따라 다시 돌릴 단계가 달라지고, 금액에 따라 다시 돌릴 가치가 달라집니다. 원가센터와 금액을 바꿔 제품 원가와 세그먼트 이익이 얼마나 움직이는지 보고 정합니다. 늦은 비용은 고정비로 보고, 판관비는 활동기준(ABC)으로 나눕니다.</p>
+      <div class="seg2"><label>늦은 비용이 붙는 원가센터 <select id="lt-cc"></select></label><label>금액 <input type="number" id="lt-a" value="20" step="5" min="0" max="500"> 백만원</label></div>
+      <div class="two2"><div class="scroll"><table class="mt" id="t-lt1"></table></div><div class="scroll"><table class="mt" id="t-lt2"></table></div></div>
+      <div class="callout2" id="c-lt" aria-live="polite"></div>
+    </section>
+
+    <section class="costep" id="s-fix" aria-labelledby="s-fix-h">
+      <h2 id="s-fix-h">숫자가 안 맞을 때<small>증상 → 원인 → 조치</small></h2>
+      <p>자주 만나는 다섯 가지를 확인하기 쉬운 원인부터 적었습니다.</p>
+      <details class="mst fx"><summary><span class="no">A</span><span class="tt">배부를 돌렸는데 보조 원가센터에 잔액이 남는다</span><span class="ck">먼저 볼 곳: KSB1 → KSU2</span></summary>
+        <div class="mb"><div class="scroll"><table class="mt tx"><thead><tr><th>원인</th><th>무슨 일이 있었나</th><th>어떻게 고치나</th></tr></thead><tbody><tr><th>새 계정이나 원가센터가 사이클에서 빠졌다</th><td>새 비용 계정이 사이클의 원가요소 그룹에 들어 있지 않으면 그 금액만 남습니다.</td><td><code>KAH2</code>에서 그룹에 계정을 넣고, 사이클을 역분개한 뒤 다시 돌립니다.</td></tr><tr><th>먼저 비운 원가센터로 원가가 되돌아온다</th><td>본사관리를 비운 뒤 유틸리티가 본사관리로 다시 배부하면 잔액이 되살아납니다.</td><td>반복(Iterative)을 켜거나, 받는 곳에서 이미 비운 원가센터를 뺍니다.</td></tr><tr><th>배부 기준이 비어 있다</th><td>받는 곳의 통계주요지표가 모두 0이면 나눌 비율이 없습니다.</td><td><code>KB31N</code>으로 값을 넣고 다시 돌립니다.</td></tr></tbody></table></div></div></details>
+      <details class="mst fx"><summary><span class="no">B</span><span class="tt">FI 영업이익과 CO-PA 영업이익이 다르다</span><span class="ck">먼저 볼 곳: F.01과 KE30을 항목별로, ECC는 KEAT</span></summary>
+        <div class="mb"><div class="scroll"><table class="mt tx"><thead><tr><th>원인</th><th>무슨 일이 있었나</th><th>어떻게 고치나</th></tr></thead><tbody><tr><th>출고한 달과 청구한 달이 다르다</th><td>FI는 출고 때, 원가기준 CO-PA는 청구 때 매출원가를 잡습니다. 월말에 출고만 한 건이 차이로 남습니다.</td><td><code>VF04</code>로 미청구 출고를 모아 대사표에 시점 차이로 적습니다. S/4HANA의 마진 분석에서는 이 차이가 없는 대신, 매출 없이 매출원가만 먼저 잡힌 세그먼트가 보일 수 있습니다.</td></tr><tr><th>CO-PA로 보내지 않은 계정이 있다</th><td>대손상각비나 재고자산평가손실처럼 원가센터를 거치지 않고 바로 전기한 비용이 빠집니다.</td><td>관리손익에 넣을지 먼저 정합니다. 넣는다면 <code>KEU5</code> 사이클이나 PA 전송구조(<code>KEI1</code>)에 더하고, 뺀다면 대사표의 고정 항목으로 둡니다.</td></tr><tr><th>실제원가가 CO-PA에 반영되지 않았다</th><td>자재원장이 FI 매출원가를 실제원가로 고쳤는데 원가기준 CO-PA는 표준원가에 머물러 있습니다.</td><td><code>CKMLCP</code> 마감 뒤에 <code>KE27</code>을 돌립니다.</td></tr></tbody></table></div></div></details>
+      <details class="mst fx"><summary><span class="no">C</span><span class="tt">오더 정산에서 오류가 나거나 끝난 오더에 잔액이 남는다</span><span class="ck">먼저 볼 곳: CO88 테스트 로그 → CO03</span></summary>
+        <div class="mb"><div class="scroll"><table class="mt tx"><thead><tr><th>원인</th><th>무슨 일이 있었나</th><th>어떻게 고치나</th></tr></thead><tbody><tr><th>오더 상태가 아직 진행 중이다</th><td>생산은 끝났는데 TECO를 하지 않아 재공품으로 계산됐습니다.</td><td>생산관리팀과 확인해 <code>CO02</code>에서 TECO 처리하고 <code>KKAO</code>, <code>KKS1</code>, <code>CO88</code> 순서로 다시 돌립니다.</td></tr><tr><th>정산규칙이나 전송구조가 없다</th><td>오더에 정산규칙이 빠졌거나 새 원가요소가 정산 구조에 연결되지 않았습니다.</td><td><code>CO02</code>에서 정산규칙을 보고, 연결이 빠졌으면 할당구조(<code>OKO6</code>)와 PA 전송구조(<code>KEI1</code>)의 수정을 요청합니다.</td></tr><tr><th>정산한 뒤에 원가가 더 들어왔다</th><td>늦은 작업시간 수정이나 오더 재평가가 새 잔액을 만들었습니다.</td><td>앞 단계를 다시 돌렸으면 뒤 단계도 모두 다시 돌립니다.</td></tr></tbody></table></div></div></details>
+      <details class="mst fx"><summary><span class="no">D</span><span class="tt">자재원장에 못 나눈 차이가 크게 남는다</span><span class="ck">먼저 볼 곳: CKM3N에서 해당 품목</span></summary>
+        <div class="mb"><div class="scroll"><table class="mt tx"><thead><tr><th>원인</th><th>무슨 일이 있었나</th><th>어떻게 고치나</th></tr></thead><tbody><tr><th>송장 수량이 재고보다 많다</th><td>지난달에 입고하고 써 버린 자재의 송장이 이번 달에 몰려 오면, 재고가 덮는 비율만 자재에 붙고 나머지는 남습니다(가격 제한).</td><td>정상 거래인지 확인하고, 남은 차이는 금액을 보고 원가에 직접 반영할지 정합니다.</td></tr><tr><th>차이를 다 붙이면 단가가 음수가 된다</th><td>큰 유리한 차이가 작은 재고에 몰리면 시스템이 음수 단가를 피하려고 일부를 남깁니다.</td><td>송장 금액과 수량의 자릿수 오류부터 의심합니다.</td></tr><tr><th>입고나 재공품 수량이 빠졌다</th><td>오더의 완제품 입고가 빠졌거나, 한 회사코드의 자재를 여러 원가 실행에 나눠 담으면 차이가 풀리지 않습니다.</td><td>마감 전기를 하기 전에 가치흐름 모니터(<code>CKMVFM</code>)로 못 나눈 품목을 봅니다.</td></tr></tbody></table></div></div></details>
+      <details class="mst fx"><summary><span class="no">E</span><span class="tt">실제 활동단가가 지난달보다 크게 뛰었다</span><span class="ck">먼저 볼 곳: KSII 로그 → KSBT</span></summary>
+        <div class="mb"><div class="scroll"><table class="mt tx"><thead><tr><th>원인</th><th>무슨 일이 있었나</th><th>어떻게 고치나</th></tr></thead><tbody><tr><th>활동량이 줄었다</th><td>정기보수나 수주 감소로 시간이 줄면 감가상각비와 인건비가 적은 시간에 실립니다.</td><td>시스템 오류가 아닙니다. 정상 조업도 단가와 유휴 원가를 나눠 보고합니다. <a href="co-close.html#s-expert">월마감 재현의 Expert E2</a>에 식이 있습니다.</td></tr><tr><th>한 번뿐인 비용이 들어왔다</th><td>상여금, 큰 수선비, 자산으로 처리할 지출이 이번 달 비용으로 들어왔습니다.</td><td><code>KSB1</code>을 금액 순으로 정렬해 자본화하거나 기간으로 나눌 항목을 찾습니다.</td></tr></tbody></table></div></div></details>
+    </section>
+
+    <section class="costep" id="s-s4" aria-labelledby="s-s4-h">
+      <h2 id="s-s4-h">ECC와 S/4HANA에서 달라지는 것<small>마감 담당자 기준</small></h2>
+      <div class="scroll"><table class="mt tx" id="t-s4">
+        <thead><tr><th>항목</th><th>ECC</th><th>S/4HANA</th><th>마감에서 바뀌는 일</th></tr></thead>
+        <tbody>
+          <tr><th>원가요소</th><td>FI 계정(FS00)과 별도로 원가요소(KA01, KA06)를 만든다</td><td>KA01·KA06이 없어지고 FS00에서 계정 유형으로 1차·2차 원가를 정한다</td><td>새 계정이 CO에서 빠지는 일이 줄어든다</td></tr>
+          <tr><th>원장 테이블</th><td>FI, CO, 고정자산, 자재원장, CO-PA가 저마다 표를 갖는다</td><td>유니버설 저널 ACDOCA에 라인아이템을 함께 적는다</td><td>표를 옮겨 다니며 맞추는 일이 줄어든다</td></tr>
+          <tr><th>FI와 CO의 조정</th><td>사업부가 바뀌는 배부를 조정원장이나 실시간 통합으로 FI에 옮긴다</td><td>배부가 FI 전표 머리를 단 채 같은 원장에 적혀 조정원장이 필요 없다</td><td>조정원장 실행이 마감 목록에서 빠진다</td></tr>
+          <tr><th>수익성 분석</th><td>원가기준 CO-PA를 많이 쓴다. 매출원가를 청구 때 잡아 FI와 시점이 다르다</td><td>계정기준인 마진 분석이 표준이다. 원가기준도 쓸 수 있지만 기능 개선은 마진 분석에만 들어간다</td><td>계정 단위 대사가 줄어들고, 가치필드로 만든 보고서는 다시 짜야 한다</td></tr>
+          <tr><th>자재원장</th><td>선택 사항</td><td>필수. 실제원가 계산(CKMLCP)은 여전히 선택이다</td><td>실제원가를 쓰지 않던 회사도 자재원장 표는 쓰게 된다</td></tr>
+          <tr><th>배부</th><td>원가센터(KSV5·KSU5)와 CO-PA(KEU5)의 화면이 나뉘어 있다</td><td>유니버설 배부 앱 하나로 만들고 돌리고 결과를 본다</td><td>테스트 결과와 흐름을 그림으로 확인할 수 있다</td></tr>
+          <tr><th>재공품·차이</th><td>월말에 계산하고 정산한다</td><td>퍼블릭 클라우드 에디션은 출고·작업 확인·완료 때 바로 전기하는 사건 기반 방식을 쓸 수 있다</td><td>월말에 돌릴 일이 줄고, 달 중에도 재공품이 보인다</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section class="costep" id="s-code" aria-labelledby="s-code-h">
+      <h2 id="s-code-h">T-Code·테이블·용어 찾기<small id="cd-n">46개</small></h2>
+      <div class="seg2 cdq" role="search"><label>찾기 <input type="search" id="cd-q" placeholder="예: 재공품, KSU5"></label><span role="group" aria-label="묶음"><button type="button" data-g="" aria-pressed="true">전체</button><button type="button" data-g="기간·확인" aria-pressed="false">기간·확인</button><button type="button" data-g="마스터" aria-pressed="false">마스터</button><button type="button" data-g="간접비" aria-pressed="false">간접비</button><button type="button" data-g="제조원가" aria-pressed="false">제조원가</button><button type="button" data-g="수익성·대사" aria-pressed="false">수익성·대사</button><button type="button" data-g="테이블" aria-pressed="false">테이블</button><button type="button" data-g="용어" aria-pressed="false">용어</button></span></div>
+      <div class="scroll"><table class="mt tx" id="t-code">
+        <thead><tr><th>코드·말</th><th>이름</th><th>언제 쓰나</th><th>단계</th></tr></thead>
+        <tbody>
+          <tr data-g="기간·확인"><th><code>MMPV</code></th><td>자재 기간 열기</td><td>다음 달 입출고를 받을 수 있게 한다. 지난달을 닫는 화면은 아니다</td><td class="st"><a href="#m-1">1</a></td></tr>
+          <tr data-g="기간·확인"><th><code>MMRV</code></th><td>지난달 전기 허용</td><td>지난달 입출고를 받을지 정한다</td><td class="st"><a href="#m-1">1</a></td></tr>
+          <tr data-g="기간·확인"><th><code>OB52</code></th><td>FI 전기 기간</td><td>계정 종류별로 FI 기간을 연다</td><td class="st"><a href="#m-1">1</a></td></tr>
+          <tr data-g="기간·확인"><th><code>OKP1</code></th><td>CO 기간 잠금</td><td>거래 종류별로 CO 기간을 열고 잠근다</td><td class="st"><a href="#m-1">1</a>, <a href="#m-10">10</a></td></tr>
+          <tr data-g="기간·확인"><th><code>MB5L</code></th><td>재고 금액 대조</td><td>자재 재고 금액과 FI 재고계정을 맞춘다</td><td class="st"><a href="#m-1">1</a></td></tr>
+          <tr data-g="기간·확인"><th><code>COGI</code></th><td>자동 입출고 오류</td><td>작업 확인 때 실패한 재료 출고를 다시 처리한다</td><td class="st"><a href="#m-1">1</a></td></tr>
+          <tr data-g="기간·확인"><th><code>VF04</code></th><td>청구 예정 목록</td><td>출고했지만 청구하지 않은 건을 찾는다</td><td class="st"><a href="#m-1">1</a>, <a href="#m-10">10</a></td></tr>
+          <tr data-g="기간·확인"><th><code>AFAB</code></th><td>감가상각 실행</td><td>고정자산의 감가상각비를 원가센터로 전기한다</td><td class="st"><a href="#m-2">2</a></td></tr>
+          <tr data-g="기간·확인"><th><code>F.01</code></th><td>재무제표</td><td>관리손익과 맞추는 기준 숫자</td><td class="st"><a href="#m-2">2</a>, <a href="#m-10">10</a></td></tr>
+          <tr data-g="마스터"><th><code>FS00</code></th><td>계정 마스터</td><td>S/4HANA에서는 1차·2차 원가요소도 여기서 정한다</td><td class="st"><a href="#m-2">2</a></td></tr>
+          <tr data-g="마스터"><th><code>KS01</code> · <code>KS03</code></th><td>원가센터 생성 · 조회</td><td>부서와 공정, 손익센터 연결</td><td class="st"><a href="#m-2">2</a></td></tr>
+          <tr data-g="마스터"><th><code>KL01</code> · <code>KL03</code></th><td>활동유형 생성 · 조회</td><td>기계시간, 가공시간처럼 가공비를 재는 단위</td><td class="st"><a href="#m-5">5</a></td></tr>
+          <tr data-g="마스터"><th><code>KK01</code></th><td>통계주요지표 정의</td><td>인원, 전력량 같은 배부 기준의 틀</td><td class="st"><a href="#m-3">3</a></td></tr>
+          <tr data-g="마스터"><th><code>KAH2</code></th><td>원가요소 그룹 변경</td><td>배부 사이클이 읽을 계정 묶음</td><td class="st"><a href="#m-4">4</a></td></tr>
+          <tr data-g="마스터"><th><code>CK11N</code> · <code>CK24</code></th><td>표준원가 계산 · 확정</td><td>다음 달 표준원가를 만들고 자재에 반영한다</td><td class="st"><a href="#m-8">8</a></td></tr>
+          <tr data-g="간접비"><th><code>KSB1</code></th><td>원가센터 개별항목</td><td>어느 원가센터에 어떤 전표가 들어왔는지 한 건씩 본다</td><td class="st"><a href="#m-2">2</a>, <a href="#m-4">4</a></td></tr>
+          <tr data-g="간접비"><th><code>S_ALR_87013611</code></th><td>원가센터 계획·실적</td><td>원가센터별 계획, 실적, 차이</td><td class="st"><a href="#m-2">2</a>, <a href="#m-4">4</a></td></tr>
+          <tr data-g="간접비"><th><code>KB11N</code></th><td>원가 재전기</td><td>FI 전표는 두고 CO 안에서 원가센터를 바꾼다</td><td class="st"><a href="#m-2">2</a></td></tr>
+          <tr data-g="간접비"><th><code>KB31N</code> · <code>KB33N</code></th><td>통계주요지표 입력 · 조회</td><td>이번 달 배부 기준을 넣고 확인한다</td><td class="st"><a href="#m-3">3</a></td></tr>
+          <tr data-g="간접비"><th><code>KO88</code> · <code>KO8G</code></th><td>내부오더 정산 개별 · 일괄</td><td>모아 둔 비용을 원가센터나 자산으로 보낸다. KO88은 생산오더 개별 정산에도 쓴다</td><td class="st"><a href="#m-3">3</a>, <a href="#m-7">7</a></td></tr>
+          <tr data-g="간접비"><th><code>KSV5</code> · <code>KSV2</code></th><td>배부(Distribution) 실행 · 규칙</td><td>원래 1차 원가요소를 그대로 둔 채 옮긴다</td><td class="st"><a href="#m-4">4</a></td></tr>
+          <tr data-g="간접비"><th><code>KSU5</code> · <code>KSU2</code></th><td>평가(Assessment) 실행 · 규칙</td><td>2차 원가요소 하나로 묶어 옮긴다</td><td class="st"><a href="#m-4">4</a></td></tr>
+          <tr data-g="간접비"><th><code>KSS2</code></th><td>실제 원가 분할</td><td>원가센터 원가를 활동유형별로 나눈다</td><td class="st"><a href="#m-5">5</a></td></tr>
+          <tr data-g="간접비"><th><code>KSII</code></th><td>실제 활동단가 계산</td><td>원가 ÷ 실제 활동량</td><td class="st"><a href="#m-5">5</a></td></tr>
+          <tr data-g="간접비"><th><code>KSBT</code></th><td>활동단가 보고서</td><td>달마다 단가를 견준다</td><td class="st"><a href="#m-5">5</a></td></tr>
+          <tr data-g="제조원가"><th><code>CO02</code> · <code>CO03</code></th><td>생산오더 변경 · 조회</td><td>상태, 정산규칙, 계획과 실제 원가</td><td class="st"><a href="#m-6">6</a>, <a href="#m-7">7</a></td></tr>
+          <tr data-g="제조원가"><th><code>CON2</code> · <code>MFN1</code></th><td>오더 재평가 일괄 · 개별</td><td>계획단가로 실린 가공비를 실제단가로 고친다</td><td class="st"><a href="#m-5">5</a></td></tr>
+          <tr data-g="제조원가"><th><code>CO43</code> · <code>CO42</code></th><td>간접비 할증 일괄 · 개별</td><td>비율로 더하는 제조간접비</td><td class="st"><a href="#m-6">6</a></td></tr>
+          <tr data-g="제조원가"><th><code>KKAO</code> · <code>KKAX</code></th><td>재공품 계산 일괄 · 개별</td><td>진행 중인 오더의 원가를 자산으로 남긴다</td><td class="st"><a href="#m-6">6</a></td></tr>
+          <tr data-g="제조원가"><th><code>KKS1</code> · <code>KKS2</code></th><td>차이 계산 일괄 · 개별</td><td>끝난 오더의 차이를 원인별로 나눈다. S/4HANA의 고속 처리는 KKS1H</td><td class="st"><a href="#m-6">6</a></td></tr>
+          <tr data-g="제조원가"><th><code>CO88</code></th><td>생산오더 일괄 정산</td><td>재공품과 차이를 FI 전표로 만든다</td><td class="st"><a href="#m-7">7</a></td></tr>
+          <tr data-g="제조원가"><th><code>CKMLCP</code></th><td>실제원가 콕핏</td><td>자재원장의 실제원가 계산을 순서대로 돌린다</td><td class="st"><a href="#m-8">8</a></td></tr>
+          <tr data-g="제조원가"><th><code>CKM3N</code></th><td>자재 가격 분석</td><td>한 품목의 기초, 입고, 차이, 출고, 기말을 한 화면에서 본다</td><td class="st"><a href="#m-8">8</a></td></tr>
+          <tr data-g="제조원가"><th><code>CKMVFM</code></th><td>가치흐름 모니터</td><td>나누지 못한 차이가 남은 품목을 찾는다</td><td class="st"><a href="#m-8">8</a></td></tr>
+          <tr data-g="수익성·대사"><th><code>KEU5</code></th><td>CO-PA 평가 실행</td><td>판관 원가센터의 비용을 세그먼트로 넘긴다</td><td class="st"><a href="#m-9">9</a></td></tr>
+          <tr data-g="수익성·대사"><th><code>KE30</code> · <code>KE24</code></th><td>수익성 보고서 · 개별항목</td><td>고객 × 제품 손익과 건별 내역</td><td class="st"><a href="#m-9">9</a></td></tr>
+          <tr data-g="수익성·대사"><th><code>KE27</code></th><td>주기적 평가</td><td>원가기준 CO-PA에 자재원장의 실제원가를 반영한다</td><td class="st"><a href="#m-9">9</a></td></tr>
+          <tr data-g="수익성·대사"><th><code>KEAT</code></th><td>SD·FI·CO-PA 대조</td><td>원가기준 CO-PA와 FI의 금액을 항목별로 견준다</td><td class="st"><a href="#m-10">10</a></td></tr>
+          <tr data-g="테이블"><th><code>ACDOCA</code></th><td>유니버설 저널</td><td>S/4HANA에서 FI, CO, 자산, 자재원장, 마진 분석의 라인아이템</td><td class="st"><a href="#m-2">2</a>, <a href="#m-9">9</a></td></tr>
+          <tr data-g="테이블"><th><code>COEP</code> · <code>COSP</code> · <code>COSS</code></th><td>CO 라인아이템 · 1차 합계 · 2차 합계</td><td>ECC의 CO 실적. S/4HANA에서는 ACDOCA를 읽는 호환 뷰로 볼 수 있다</td><td class="st"><a href="#m-2">2</a>, <a href="#m-4">4</a></td></tr>
+          <tr data-g="테이블"><th><code>CE1xxxx</code> · <code>CE4xxxx</code></th><td>원가기준 CO-PA 라인 · 세그먼트</td><td>xxxx는 회사의 운영단위 코드</td><td class="st"><a href="#m-9">9</a></td></tr>
+          <tr data-g="테이블"><th><code>JEST</code></th><td>오더 상태</td><td>REL, DLV, TECO</td><td class="st"><a href="#m-6">6</a>, <a href="#m-7">7</a></td></tr>
+          <tr data-g="용어"><th>1차 · 2차 원가요소</th><td>Primary · secondary cost element</td><td>1차는 FI에서 온 비용, 2차는 CO 안에서 옮길 때 붙는 이름(42 평가, 43 활동배부)</td><td class="st"><a href="#m-4">4</a></td></tr>
+          <tr data-g="용어"><th>표준원가 · 실제원가</th><td>Standard · actual cost</td><td>달 중에는 표준으로 적고 월말에 차이를 나눠 실제에 맞춘다</td><td class="st"><a href="#m-8">8</a></td></tr>
+          <tr data-g="용어"><th>재공품 · 차이</th><td>WIP · variance</td><td>끝나지 않은 오더의 원가는 자산, 끝난 오더의 표준과 실제 차이는 원인별로 나눈다</td><td class="st"><a href="#m-6">6</a></td></tr>
+          <tr data-g="용어"><th>유휴 원가</th><td>Idle capacity cost</td><td>정상 조업도보다 덜 돌려 남은 고정비</td><td class="st"><a href="#m-5">5</a></td></tr>
+        </tbody></table></div>
+      <p class="muted note" id="cd-0" hidden>맞는 항목이 없습니다. 다른 말로 찾아 보세요.</p>
+    </section>
+
+    <section class="costep" id="s-src" aria-labelledby="s-src-h">
+      <h2 id="s-src-h">출처와 확인 범위</h2>
+      <ul class="srcs">
+        <li><a href="https://blog.sap-press.com/the-material-ledger-and-actual-costing-with-sap-s4hana" rel="noopener">SAP PRESS, 자재원장과 실제원가 계산</a>: S/4HANA의 CKMLCP 단계, 자재원장 필수·실제원가 선택</li>
+        <li><a href="https://help.sap.com/saphelp_46c/helpdata/en/ff/5161fe49d811d182b80000e829fbfe/content.htm" rel="noopener">SAP Help, 자재 기간 마감</a>: MMPV와 지난달 전기 허용의 관계</li>
+        <li><a href="https://help.sap.com/saphelp_erp60_sp/helpdata/en/eb/c64252eaa43507e10000000a441470/content.htm" rel="noopener">SAP Help, 원가대상 관리의 트랜잭션</a>: 오더 재평가·할증·재공품·차이·정산의 개별·일괄 코드</li>
+        <li><a href="https://help.sap.com/saphelp_470/helpdata/en/6c/dc0539199abb27e10000000a11402f/content.htm" rel="noopener">SAP Help, 가격 제한(price limiter)</a>: 송장 수량이 누적 재고보다 많을 때 남는 차이</li>
+        <li><a href="https://learning.sap.com/courses/cost-object-controlling-in-sap-s-4hana/performing-settlement" rel="noopener">SAP Learning, 정산</a>: 재공품·차이 전표, 목표원가 버전 0, 정산 구조</li>
+        <li><a href="https://learning.sap.com/courses/profitability-analysis-in-sap-s-4hana/outlining-profitability-management-options-1" rel="noopener">SAP Learning, 수익성 분석의 선택지</a>: 마진 분석의 매출원가는 출고 때 기록</li>
+        <li><a href="https://blogs.sap.com/2020/04/23/what-you-should-know-about-controlling-in-sap-s-4hana.-part-1/" rel="noopener">SAP Community, S/4HANA의 관리회계</a>: 조정원장이 필요 없는 이유, 원가기준 CO-PA의 위치</li>
+        <li><a href="https://blogs.sap.com/2016/09/01/s4-hana-controlling/" rel="noopener">SAP Community, 원가요소와 계정의 통합</a>: KA01·KA06 대신 FS00</li>
+        <li><a href="https://blogs.sap.com/2021/06/11/universal-allocation-in-sap-s-4hana-2020/" rel="noopener">SAP Community, 유니버설 배부</a>: 배부 관리·실행·결과·흐름 앱 번호</li>
+        <li><a href="https://userapps.support.sap.com/sap/support/knowledge/en/3027814" rel="noopener">SAP KBA 3027814</a>: 관리회계 기간 관리 앱(F2293)</li>
+        <li><a href="https://blogs.sap.com/2021/03/29/new-in-production-accounting-event-based-production-cost-posting/" rel="noopener">SAP Community, 사건 기반 생산원가 전기</a>: 클라우드의 재공품·차이 실시간 전기</li>
+        <li><a href="https://help.sap.com/saphelp_sfin100/helpdata/en/b7/518f53797b590de10000000a44176d/content.htm" rel="noopener">SAP Help, KKS1H</a>: 생산오더 차이 계산의 고속 처리</li>
+      </ul>
+      <p class="muted note">위 문서로 대조한 것은 마감 순서, S/4HANA에서 달라진 점, 가격 제한, Fiori 앱 번호와 제조원가 쪽 코드입니다. 나머지 코드와 테이블은 공개 문서로 하나씩 대조하지 못했고, SAP 표준 이름으로 적었습니다. 실제 화면과 기능은 버전과 회사 설정에 따라 다르므로, 쓰기 전에 자기 회사 시스템에서 확인해야 합니다. 배부(Distribution)와 평가(Assessment)는 SAP의 한국어 교육 자료가 쓰는 이름을 따랐습니다.</p>
+    </section>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-year">경영관리 한 해</a> <b>7</b> / 12</span>
+        <ol class="fsteps"><li><a href="plan-risk.html">계획</a></li><li><a href="budget-opt.html">예산</a></li><li><a href="pl-report.html">월 손익</a></li><li><a href="forecast.html">추정·전망</a></li><li><a href="cashflow.html">현금</a></li><li><a href="co-close.html">월마감</a></li><li class="cur" aria-current="step"><span>마감 절차</span></li><li><a href="mgmt-kit.html">원가 차이·사업부</a></li><li><a href="cost-stats.html">원가</a></li><li><a href="kpi-tree.html">지표</a></li><li><a href="mbo-kpi.html">평가·보상</a></li><li><a href="ledger-report.html">전표로 한 해 점검</a></li></ol>
+        <div class="fnav"><a class="fprev" href="co-close.html"><small>← 이전 단계</small>SAP CO 월마감 재현</a><a class="fnext" href="mgmt-kit.html"><small>다음 단계 →</small>관리회계 키트</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>SAP CO로 사업부 관리손익 월 마감, 공장·제품별 원가 산출과 사업부별 구분회계</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="co-close.html">SAP CO 월마감 재현(같은 공장의 계산)</a></li><li><a href="pl-report.html">월 손익 보고(마감 다음 일)</a></li><li><a href="mgmt-kit.html">관리회계 키트(보조부문 상호배부)</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.23</span><span>예시 수치는 모두 가상입니다. SAP와 S/4HANA는 SAP SE의 상표이며 이 페이지는 SAP와 관계가 없습니다. 계산은 <a href="checks.html">검산 페이지</a>가 확인합니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+<script src="../assets/engines/coclose.js"></script>
+<script src="../assets/engines/sapmanual.js"></script>
+<script src="../assets/sap-co-manual.js"></script>
+</body>
+</html>
