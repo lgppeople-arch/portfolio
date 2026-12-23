@@ -1290,6 +1290,11 @@
       add(G, "CO-PA 세그먼트 이익 합계 = 매출 − 1차 원가 − 재료 = 영업이익(ABC·매출 비율 모두), 공헌이익 I ≥ II ≥ 세그먼트 이익", near(sAbc, op, 1e-9) && near(sRev, op, 1e-9) && near(op, 610, 1e-9) && abc.copa.rows.every((x) => x.cm1 >= x.cm2 && x.cm2 >= x.profit), op.toFixed(1));
       const t1 = C.close(null, { tpMethod: "cost", markup: 0.2 }).tp, k2 = abc.copa.rows.filter((x) => x.via === 1).reduce((s, x) => s + x.profit, 0);
       add(G, "이전가격: 원가가산법·재판매가격법 모두 공장 이익 + 법인 이익 = K2 세그먼트 이익, 가산율을 올리면 공장 이익만 는다", near(t1.cost_plus.total, k2, 1e-9) && near(t1.resale.total, k2, 1e-9) && t1.cost_plus.factory > abc.tp.cost_plus.factory, k2.toFixed(1));
+      if (AdvViz) {
+        const cut = [abc, rev].map((q) => { const d = C.flow(C.DATA, q), S = AdvViz.sankey(d), byCol = {}; S.nodes.forEach((n) => { byCol[n.col] = (byCol[n.col] || 0) + n.value; }); return S.balanced && Object.keys(byCol).length === 7 && Object.keys(byCol).every((k) => near(byCol[k], d.total, 1e-9)) && q.copa.rows.every((x, i) => near(S.nodes.find((n) => n.id === "S" + i).value, x.revenue - x.profit, 1e-9)); });
+        const f = C.flow(C.DATA, r);
+        add(G, "원가 흐름도: 일곱 열의 합이 모두 1차 원가 + 직접재료, 중간 마디는 들어온 양 = 나간 양, 끝의 세그먼트 원가 = 매출 − 세그먼트 이익(ABC·매출 비율)", cut.every(Boolean) && near(f.total, 3510, 1e-9), f.convAlloc.toFixed(1) + " / " + f.conv.toFixed(1));
+      }
       const X = C.exitOptions(r), noK3 = r.copa.rows.filter((x) => x.customer.indexOf("K3") < 0).reduce((s, x) => s + x.cm1, 0) - r.copa.rows.reduce((s, x) => s + x.fixCost + x.sga, 0);
       add(G, "K3 선택지: 고정비를 그대로 두고 접은 이익 변화 = K3를 뺀 손익 − 지금 영업이익, 손익분기 비율에서 변화 0", near(noK3 - r.opProfit, X.closeKeep, 1e-9) && near(X.breakEven * X.loaded - X.row.cm1, 0, 1e-9), X.closeKeep.toFixed(1));
       const IB = C.inventoryBridge(C.DATA, r), IN = IB.normal, IA = IB.actual, IVr = C.inventory(C.DATA, r, "var"), S_ = (a, k) => a.reduce((s, x) => s + x[k], 0);

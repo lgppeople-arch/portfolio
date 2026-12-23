@@ -75,8 +75,34 @@
     return IB;
   }
 
+  /* 원가 흐름도: 엔진 flow()의 흐름을 AdvViz.sankeyLayout으로 놓고 그린다 */
+  const FC = { own: "--mark-muted", alloc: "--c-mgmtacct", mat: "--input", made: "--total", sga: "--accent" };
+  function drawFlow(R) {
+    const d = C.flow(D, R), host = $("p-flow"), W = Math.max(860, Math.round(host.parentNode.clientWidth || 1100)), H = 470, top = 44, pl = 4, pr = 150, nw = 11;
+    const L = window.AdvViz.sankeyLayout(d, H - top - 14, 9), X = (c) => pl + c * (W - pl - pr - nw) / (L.ncol - 1), svg = F.svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": "원가 흐름도: 1차 원가 " + F.num(R.cycle.total, 0) + "과 직접재료 " + F.num(R.material, 0) + "백만원이 배부 사이클, 활동단가, 제품 원가를 거쳐 다섯 세그먼트의 원가가 되는 과정" });
+    const Y = (v) => (top + v).toFixed(1), name = {}; d.nodes.forEach((n) => { name[n.id] = n; });
+    const full = (id) => { const n = name[id]; return n.label || (id === "sga" ? "영업·주문처리" : "직접재료"); };
+    [["1. 1차 원가", 0], ["2. 배부 ①", 1], ["배부 ②", 2], ["배부 ③", 3], ["3. 활동단가", 4], ["4. 제품 원가", 5], ["6. 세그먼트", 6]].forEach((h) => F.svgText(svg, X(h[1]), 14, h[0], { style: "font-size:12px;font-weight:700;fill:var(--ink-2)" }));
+    L.links.forEach((l, i) => {
+      const a = L.pos[l.from], b = L.pos[l.to], x0 = X(a.col) + (a.node.via ? 0 : nw), x1 = X(b.col), m = (x0 + x1) / 2, k = d.links[i][3];
+      const g = F.svgEl("path", { class: "fl", d: "M" + x0 + "," + Y(l.sy0) + "C" + m + "," + Y(l.sy0) + " " + m + "," + Y(l.ty0) + " " + x1 + "," + Y(l.ty0) + "V" + Y(l.ty1) + "C" + m + "," + Y(l.ty1) + " " + m + "," + Y(l.sy1) + " " + x0 + "," + Y(l.sy1) + "Z", fill: F.css(FC[k]), "fill-opacity": k === "own" || k === "made" ? 0.34 : 0.5 }, svg);
+      F.svgEl("title", {}, g).textContent = full(l.from) + " → " + full(l.to) + ": " + F.num(l.v, 1) + "백만원";
+    });
+    d.nodes.forEach((n) => {
+      if (n.via) return; const p = L.pos[n.id], x = X(p.col), h = p.y1 - p.y0, my = top + (p.y0 + p.y1) / 2, seg = n.col === 6, halo = { "paint-order": "stroke", stroke: F.css("--surface"), "stroke-width": 3.5, "stroke-linejoin": "round" };
+      F.svgEl("rect", { x: x, y: top + p.y0, width: nw, height: Math.max(1.5, h), fill: F.css("--ink"), rx: 1.5 }, svg);
+      F.svgText(svg, x + nw + 6, my - 2, n.label, Object.assign({ style: "font-size:12.5px;font-weight:700;fill:var(--ink)" }, halo));
+      const t = F.svgText(svg, x + nw + 6, my + 13, (seg ? "원가 " : "") + F.num(p.node.value, 1), Object.assign({ style: "font-size:12px;fill:var(--ink-2)" }, halo));
+      if (seg) { const s = F.svgEl("tspan", { style: "font-weight:700;fill:var(" + (n.profit < 0 ? "--neg-ink" : "--ink") + ")" }, t); s.textContent = "  이익 " + F.num(n.profit, 1); }
+    });
+    host.replaceChildren(svg);
+    const k3 = R.copa.rows[4];
+    $("c-flow").innerHTML = "어느 세로줄에서 잘라도 합은 " + F.num(d.total, 0) + "백만원입니다. 마감은 원가를 새로 만드는 일이 아니라 같은 금액을 옮겨 담는 일이라서, 단계마다 이 합이 맞는지부터 봅니다. 생산 원가센터 셋이 넘기는 가공비 " + F.num(d.conv, 0) + " 가운데 " + F.num(d.convAlloc, 1) + "(" + F.num(d.convAlloc / d.conv * 100, 0) + "%)은 보라색, 곧 배부 기준이 정한 금액입니다. 판관비 배부를 " + (opt.sgaMethod === "abc" ? "매출 비율" : "ABC") + "로 바꾸면 오른쪽 끝의 주황색만 움직이고, K3가 지는 판관비는 " + F.num(opt.sgaMethod === "abc" ? k3.sgaAbc : k3.sgaRev, 1) + "에서 " + F.num(opt.sgaMethod === "abc" ? k3.sgaRev : k3.sgaAbc, 1) + "로 바뀝니다.";
+  }
+
   function render() {
     const R = C.close(D, opt), cyc = R.cycle, ccs = D.cost_center.map((c) => c.cc);
+    drawFlow(R);
     /* 1 */
     $("t1").innerHTML = "<thead><tr><th>원가센터</th><th>구분</th><th>변동</th><th>고정</th><th>합계</th></tr></thead><tbody>" +
       ccs.map((c) => "<tr>" + td(c + " " + NAME[c]) + td(KIND[c]) + td(n1(cyc.primary[c].V)) + td(n1(cyc.primary[c].F)) + td(n1(cyc.primary[c].V + cyc.primary[c].F)) + "</tr>").join("") +
@@ -151,7 +177,7 @@
     ].map((x) => "<div>" + ok(x[0]) + " " + x[1] + "</div>").join("");
   }
 
-  document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { opt.sgaMethod = b.dataset.m; document.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render(); }));
+  document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { opt.sgaMethod = b.dataset.m; document.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.m === b.dataset.m ? "true" : "false")); render(); }));
   document.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { opt.tpMethod = b.dataset.t; document.querySelectorAll("[data-t]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render(); }));
   $("tp-mk").addEventListener("input", () => { opt.markup = F.clamp(F.readNum($("tp-mk"), 8), 0, 50) / 100; render(); });
   $("tp-rm").addEventListener("input", () => { opt.resaleMargin = F.clamp(F.readNum($("tp-rm"), 12), 0, 50) / 100; render(); });
