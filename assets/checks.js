@@ -1378,12 +1378,14 @@
       add(G, "배부 기준과 사내 단가를 바꿔도 회사 영업이익은 110, 묶음마다 배부액 + 본사에 남긴 금액 = 원래 금액", picks.every((p) => [400, 600, 800].every((pr) => { const a = B.allocate(p, pr); return near(a.op, 110, 1e-9) && a.pools.every((x) => near(sm(x.parts) + x.hq, x.amount, 1e-9)); })), picks.length + "가지 × 단가 3");
       add(G, "사내 매출 합 = 사내 매입 합, 단가 200만원/톤 차이는 파는 쪽 +20·사는 쪽 −20, 나머지 사업부는 그대로", S.every((s) => near(s.total.inSale, s.total.inBuy, 1e-12)) && near(S[1].rows[2].seg - S[0].rows[2].seg, 20, 1e-9) && near(S[1].rows[0].seg - S[0].rows[0].seg, -20, 1e-9) && S[0].rows[1].seg === S[2].rows[1].seg && S[0].rows[3].seg === S[2].rows[3].seg);
       const A = B.allocate(), V = B.allocate(B.all("면적"));
-      add(G, "본문 숫자: 산업용 세라믹 37.7(원인별)·−22.8(면적), 신사업 −31.5, 신사업 배부액 47.5를 손으로 더한 값과 같다", near(A.after[2], 37.7, 1e-9) && near(V.after[2], -22.8, 1e-9) && near(A.after[3], -31.5, 1e-9) && near(5 + 3.2 + 3 + 7.2 + 8.1 + 18 + 3, A.charge[3], 1e-9), A.after.map((x) => x.toFixed(1)).join(" "));
+      add(G, "본문 숫자: 산업용 세라믹 32.4(원인별)·−22.8(면적), 신사업 −27.3, 신사업 배부액이 묶음별 손계산 합과 같다", Math.abs(A.after[2] - 32.37) < 0.005 && near(V.after[2], -22.8, 1e-9) && Math.abs(A.after[3] + 27.29) < 0.005 && near(76 * 0.08 + 1.8 + 1.68 + 2.7 + 3 + 8.1 + 18 + 26 * 200 / 2700, A.charge[3], 1e-9), A.after.map((x) => x.toFixed(1)).join(" "));
+      const Z = B.process();
+      add(G, "공용 공정: 공정별로 나눈 합 = 한 번에 나눈 합 = 84, 산업용 세라믹은 한 번에 나누면 5.54 덜 낸다", near(sm(Z.split), 84, 1e-9) && near(sm(Z.lump), 84, 1e-9) && near(Z.split[2] - Z.lump[2], 5.54, 1e-9), Z.split.map((x) => x.toFixed(2)).join(" "));
       const R = B.rates(), P = B.LAB.plan, more = B.rates([5200, 0, 600, 1800]);
       add(G, "배부율: 청구액 + 남은 금액 = 실제 원가, 예산 단일에서 남은 금액 = 지출 차이 3.9 + 유휴 2.7, 이중에서 남은 금액 = 지출 차이", ["actual", "budget", "dual"].every((k) => near(sm(R[k].charge) + R[k].left, B.LAB.cost, 1e-9)) && near(R.budget.left, 6.6, 1e-9) && near(R.dual.left, 3.9, 1e-9) && near(R.idle, 2.7, 1e-9), R.budget.left.toFixed(1));
       add(G, "계획대로 쓴 사업부: 이중 배부율은 남이 얼마를 쓰든 계획 금액 그대로, 실제 단일은 오른다", [0, 2, 3].every((i) => near(R.dual.charge[i], R.plan[i], 1e-9) && near(more.dual.charge[i], R.plan[i], 1e-9) && more.actual.charge[i] > R.actual.charge[i] && R.actual.charge[i] > R.plan[i]), "+" + (R.actual.charge[0] - R.plan[0]).toFixed(2));
       const X = B.exit(3), at = B.exit(3, B.POOLS.map((p) => p[2] === "hq" ? 0 : X.need));
-      add(G, "철수: 신사업을 접으면 −30 + 17.38 = −12.62, 줄어드는 비율이 63.2%면 회사 이익 변화 0", near(X.change, -12.62, 1e-9) && near(at.change, 0, 1e-9) && near(X.need, 30 / 47.5, 1e-12), X.change.toFixed(2));
+      add(G, "철수: 신사업을 접으면 −30 + 16.54 = −13.46, 줄어드는 비율이 69.3%면 회사 이익 변화 0", Math.abs(X.change + 13.464) < 5e-4 && near(at.change, 0, 1e-9) && near(X.need, 30 / A.charge[3], 1e-12), X.change.toFixed(2));
       const t = B.alone(sm(P)), use = P.map((x) => t * x / sm(P)), rv = B.DRV["매출액"].map((x) => t * x / 2700), sh = B.shapley(), over = (c) => B.core(c).filter((x) => x.over > 1e-9);
       add(G, "코어: 사용량 배부와 섀플리는 14개 묶음 모두 따로 하는 것보다 싸고, 매출액 배부는 산업용 세라믹 +2.26 등 3개 묶음이 비싸다. 섀플리 합 = 전체 원가", B.core(use).length === 14 && !over(use).length && !over(sh).length && over(rv).length === 3 && Math.abs(over(rv)[0].over - 2.26) < 0.005 && near(sm(sh), t, 1e-9), sh.map((x) => x.toFixed(2)).join(" "));
     }

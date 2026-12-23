@@ -71,6 +71,11 @@
     });
     const sp = BU.map((b, i) => { const v = sets.map((s) => s[i]); return { b: b, lo: Math.min.apply(null, v), hi: Math.max.apply(null, v) }; }), w = sp.slice().sort((a, b) => (b.hi - b.lo) - (a.hi - a.lo))[0], flip = sp.filter((s) => s.lo < 0 && s.hi > 0).map((s) => s.b);
     $("c2").textContent = "가장 크게 흔들리는 곳은 " + w.b + "입니다. 방법에 따라 " + n1(w.lo) + "억원에서 " + n1(w.hi) + "억원까지 " + n1(w.hi - w.lo) + "억원 차이가 납니다." + (flip.length ? " 방법만 바꿔도 흑자와 적자가 뒤집히는 곳은 " + flip.join(", ") + "입니다." : "") + " 신사업은 어떤 방법으로도 적자지만 크기는 " + n1(-sp[3].hi) + "억원에서 " + n1(-sp[3].lo) + "억원까지 다릅니다.";
+    const G = E.process(), gap = G.split.map((x, i) => x - G.lump[i]), g = gap.indexOf(Math.max.apply(null, gap));
+    $("t2b").innerHTML = "<thead><tr><th>억원</th><th>시간당 만원</th>" + BU.map((b) => "<th>" + b + "</th>").join("") + "</tr></thead><tbody>" +
+      E.allocate().pools.filter((p) => G.rows.some((r) => r.pool === p.pool)).map((p, k) => "<tr>" + td(p.pool) + td(n0(G.rows[k].rate)) + p.parts.map((x) => td(n1(x))).join("") + "</tr>").join("") +
+      '<tr class="sum">' + td("공정마다 따로 나눈 합계") + td("") + G.split.map((x) => td(n1(x))).join("") + "</tr><tr>" + td("시간을 모두 더해 한 번에 나눌 때") + td(n0(G.rate)) + G.lump.map((x) => td(n1(x))).join("") + '</tr><tr class="sum">' + td("한 번에 나누면 달라지는 금액") + td("") + gap.map((x) => td(sg(-x))).join("") + "</tr></tbody>";
+    $("c2b").innerHTML = "공용 공정 비용 " + n0(G.amount) + "억원을 총 투입시간 하나로 나누면 " + BU[g] + F.josa(BU[g], "이", "가").slice(BU[g].length) + " <b>" + n1(gap[g]) + "억원</b>을 덜 냅니다. 한 시간에 30만원인 열처리를 가장 많이 쓰는데 평균 " + n0(G.rate) + "만원으로 계산되기 때문입니다. 덜 낸 몫은 값이 싼 세정을 많이 쓰는 사업부가 대신 냅니다.";
     $("id2").innerHTML = ok(A.pools.every((p) => same(sum(p.parts) + p.hq, p.amount)), "비용 묶음마다 배부액 + 본사에 남긴 금액 = 원래 금액") + ok(sets.concat([A.after]).length > 0 && PRE.every((p) => same(E.allocate(p[2], price).op, 110)), "어떤 방법으로 나눠도 회사 영업이익은 110");
   }
 

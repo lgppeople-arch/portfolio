@@ -122,7 +122,7 @@
   </div>
 
   <div class="wrap wide tool-body">
-    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Divisional P&amp;L: how to allocate shared costs.</b> A fictional parts maker with four divisions, KRW 270bn of revenue and KRW 37.6bn of shared cost. Eight cost pools each get their own driver, and head-office cost with no driver stays unallocated. Operating profit is 11.0bn under every basis, but Industrial Ceramics moves between +3.8bn and −2.3bn. Budgeted dual rates stop one division paying more because another used less. The New Business shows −3.2bn after allocation, yet closing it would lower company profit by 1.3bn. SQL for three steps.</aside>
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Divisional P&amp;L: how to allocate shared costs.</b> A fictional parts maker with four divisions, KRW 270bn of revenue and KRW 37.6bn of shared cost. Ten cost pools are charged by headcount, research projects, hours in each shared process, tests, floor area or revenue, and head-office cost with no driver stays unallocated. Operating profit is 11.0bn under every basis, but Industrial Ceramics moves between +3.2bn and −2.3bn. Budgeted dual rates stop one division paying more because another used less. The New Business shows −2.7bn after allocation, yet closing it would lower company profit by 1.3bn. SQL for three steps.</aside>
     <span class="sample"><span>예시: 가상의 부품 회사 · 모든 수치는 가상 · 외부 매출 2,700, 회사 영업이익 110</span></span>
 
     <ol class="coflow">
@@ -160,12 +160,27 @@
         <li><b>쓴 양을 잴 수 있나?</b><span class="yes">그렇다</span>쓴 양으로 나눕니다. 재는 데 드는 수고가 비용보다 크면 가장 비슷한 기준을 씁니다.</li>
         <li><b>둘 다 아니면?</b><span class="no">본사에 남긴다</span>경영진, 브랜드, 감사 비용은 사업부가 줄일 수 없습니다. 꼭 나눠야 하면 매출이나 이익 비율로 나누되 따로 표시합니다.</li>
       </ol>
+      <h3>자주 쓰는 기준 네 가지</h3>
+      <div class="scroll"><table class="mt wraps">
+        <thead><tr><th>기준</th><th class="l">잘 맞는 비용</th><th class="l">이럴 때 틀린다</th></tr></thead>
+        <tbody>
+          <tr><td>인원</td><td class="l">인사·총무, IT처럼 사람 수를 따라가는 비용</td><td class="l">외주와 파견을 빼고 세면 외주가 많은 사업부가 덜 낸다. 어느 날의 인원인지, 겸직은 어떻게 나누는지 정해 둔다</td></tr>
+          <tr><td>연구 프로젝트</td><td class="l">공통 연구소의 인건비와 재료비</td><td class="l">프로젝트 개수로 나누면 큰 과제와 작은 과제가 같은 값을 낸다. 투입 시간으로 나누고, 맡긴 사업부가 없는 선행 연구는 본사에 남긴다</td></tr>
+          <tr><td>공정별 투입시간</td><td class="l">여러 사업부 제품이 함께 지나가는 공정의 비용</td><td class="l">공정 시간을 모두 더해 한 단가로 나누면 비싼 공정을 많이 쓰는 사업부가 덜 낸다(아래 비교)</td></tr>
+          <tr><td>매출액</td><td class="l">영업지원처럼 매출과 비슷하게 움직이는 비용</td><td class="l">잘 판 사업부가 더 내고, 단가가 오르기만 해도 배부액이 는다. 다른 원인을 찾지 못했을 때 마지막에 쓴다</td></tr>
+        </tbody></table></div>
+      <h3>기준을 바꿔 보기</h3>
       <div class="seg2" role="group" aria-label="배부 방법 한 번에 고르기" id="a-seg"></div>
       <div class="scroll"><table class="mt pick" id="t2"></table></div>
       <div class="figbox wide"><h3>배부 방법에 따라 달라지는 사업부 이익</h3>
         <p class="how"><b>읽는 법</b>가로줄 하나가 사업부 하나입니다. 회색 점은 위 단추의 방법들로 계산한 배부 후 이익이고, 진한 점은 지금 표에서 고른 방법입니다. 점들이 넓게 퍼질수록 기준에 휘둘리는 사업부입니다.</p>
         <div class="plotbox" id="p2"></div>
         <p class="say"><b>결론</b><span id="c2"></span></p></div>
+      <h3>공정 시간은 공정마다 따로 나눈다</h3>
+      <div class="two2">
+        <div class="scroll"><table class="mt" id="t2b"></table></div>
+        <div class="callout2" id="c2b" style="margin-top: 0"></div>
+      </div>
       <div class="idbox" id="id2"></div>
       <details class="sqlq" data-q="q2"><summary><code>SQL</code>비용 묶음마다 다른 기준으로 배부한 뒤의 이익(원인별 방법)</summary><pre class="sqltext"></pre><div class="sqlbar"></div><div class="sqlout"></div></details>
     </section>
@@ -232,7 +247,7 @@
         <ul>
           <li>공헌이익 = 외부 매출 + 사내 매출 − 변동비 − 사내 매입. 통제가능이익 = 공헌이익 − 사업부장이 줄일 수 있는 고정비. 사업부이익 = 통제가능이익 − 전용 설비비. 배부 후 이익 = 사업부이익 − 공통비 배부액.</li>
           <li>배부액 = 비용 묶음 × 사업부 사용량 ÷ 사용량 합계. 회사 영업이익 = 배부 후 이익 합계 − 본사에 남긴 비용.</li>
-          <li>줄어드는 비율은 비용마다 다르게 둔 가정입니다(IT 20%, 인사·총무 30%, 건물 0%, 구매·물류 40%, 분석실 40%, 연구소 50%, 재무·법무 10%).</li>
+          <li>줄어드는 비율은 비용마다 다르게 둔 가정입니다(IT 20%, 인사·총무 30%, 건물 0%, 공용 공정 셋 30%, 분석실 40%, 연구소 50%, 영업지원 30%).</li>
           <li>부문 정보: 삼일PwC, <a href="https://www.pwc.com/kr/ko/ifrs/in-brief_in-depth/in-depth_2015mar_operating-segments.pdf">IFRS 8 영업부문(2015년 3월)</a>. 기준서 원문의 문단 번호는 대조하지 못해 적지 않았습니다.</li>
           <li>배부 사이클: SAP Learning, <a href="https://learning.sap.com/courses/profitability-analysis-in-sap-s-4hana/processing-cost-allocations">Processing Cost Allocations</a>. 하향식 분배: SAP Help, <a href="https://help.sap.com/saphelp_46c/helpdata/en/7a/4c3ccf4a0111d1894c0000e829fbbd/content.htm">Top-Down Distribution of Actual Data</a>(R/3 4.6C 문서, 원가 기반 CO-PA 전용).</li>
           <li>공통부서끼리 서로 서비스를 주고받는 경우의 배부(직접·단계·상호)는 <a href="mgmt-kit.html">관리회계 키트</a>에 있습니다.</li>

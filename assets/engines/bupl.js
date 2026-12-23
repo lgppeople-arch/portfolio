@@ -21,19 +21,20 @@
   const IC = { from: 2, to: 0, ton: 1000, price: 600, vc: 400, market: 600 };
   /* 비용 묶음: [이름, 금액, 기본 기준, 철수하면 줄어드는 비율, 기준을 고른 까닭] */
   const POOLS = [
-    ["IT 시스템", 60, "사용자 수", 0.2, "계정과 라이선스가 사용자 수만큼 든다"],
-    ["인사·총무", 40, "인원", 0.3, "급여·복리후생·채용 일이 사람 수만큼 생긴다"],
-    ["건물·시설", 50, "면적", 0, "임차료와 관리비가 차지한 넓이에서 나온다"],
-    ["구매·물류", 36, "발주 건수", 0.4, "일의 양은 금액보다 발주 건수가 정한다"],
+    ["IT 시스템", 40, "인원", 0.2, "계정과 장비가 사람 수를 따라간다"],
+    ["인사·총무", 36, "인원", 0.3, "급여·복리후생·채용 일이 사람 수만큼 생긴다"],
+    ["건물·시설", 30, "면적", 0, "임차료와 관리비가 차지한 넓이에서 나온다"],
+    ["공용 세정 공정", 28, "세정 시간", 0.3, "설비를 쓴 시간만큼 약품과 인력이 든다"],
+    ["공용 열처리 공정", 36, "열처리 시간", 0.3, "시간당 전력비가 가장 커서 따로 떼어 나눈다"],
+    ["공용 정밀검사 공정", 20, "정밀검사 시간", 0.3, "검사 장비를 쓴 시간이 기록된다"],
     ["품질 분석실", 45, "시험 건수", 0.4, "시험 한 건마다 장비 시간과 시약이 든다"],
-    ["공통 연구소", 60, "연구 시간", 0.5, "과제별 투입 시간이 기록된다"],
-    ["재무·법무", 30, "전표 건수", 0.1, "처리량이 전표와 계약 건수에 가깝다"],
+    ["공통 연구소", 60, "연구 프로젝트", 0.5, "프로젝트마다 맡긴 사업부가 있어 투입 시간으로 나눈다"],
+    ["영업지원", 26, "매출액", 0.3, "수주와 고객 대응 일이 매출 규모와 비슷하게 움직인다"],
     ["경영진·브랜드·감사", 55, "hq", 0, "어느 사업부가 늘려도 줄여도 그대로다"]
   ];
-  const DRV = {
-    "사용자 수": [260, 180, 110, 50], "인원": [420, 300, 200, 80], "면적": [9000, 7000, 7500, 1500], "발주 건수": [3200, 2600, 1400, 1800],
-    "시험 건수": [5200, 2400, 600, 1800], "연구 시간": [14000, 5000, 2000, 9000], "전표 건수": [8000, 6000, 4000, 2000], "매출액": col.rev
-  };
+  const HOURS = { "세정 시간": [11000, 7000, 800, 1200], "열처리 시간": [3000, 1500, 6600, 900], "정밀검사 시간": [4000, 2400, 400, 1200] };
+  const DRV = Object.assign({ "인원": [420, 300, 200, 80], "연구 프로젝트": [14000, 5000, 2000, 9000] }, HOURS, {
+    "공정 시간 합계": BU.map((_, i) => sum(Object.keys(HOURS).map((k) => HOURS[k][i]))), "매출액": col.rev, "면적": [9000, 7000, 7500, 1500], "시험 건수": [5200, 2400, 600, 1800] });
   /* 품질 분석실: 예산 고정비 27 + 변동 단가 18만원/건 × 10,000건 = 45. 실제는 디스플레이 부품의 시험만 1,000건 줄었다 */
   const LAB = { fix: 27, vr: 0.0018, plan: DRV["시험 건수"], act: [5200, 1400, 600, 1800], cost: 47.1 };
   const DATA = {
@@ -67,6 +68,12 @@
     });
     const charge = row((_, i) => sum(pools.map((p) => p.parts[i]))), hq = sum(pools.map((p) => p.hq)), after = S.rows.map((r, i) => r.seg - charge[i]);
     return { stages: S, pools: pools, charge: charge, hq: hq, after: after, op: sum(after) - hq };
+  }
+  /* 공용 공정 비용: 공정마다 따로 나눌 때(split)와 세 공정 시간을 더해 한 번에 나눌 때(lump) */
+  function process() {
+    const P = allocate().pools.filter((p) => HOURS[p.driver]), h = DRV["공정 시간 합계"], amt = sum(P.map((p) => p.amount));
+    return { rows: P.map((p) => ({ pool: p.pool, amount: p.amount, hours: sum(HOURS[p.driver]), rate: p.amount * 1e4 / sum(HOURS[p.driver]) })), amount: amt, rate: amt * 1e4 / sum(h),
+      split: row((_, i) => sum(P.map((p) => p.parts[i]))), lump: h.map((x) => amt * x / sum(h)) };
   }
   /* 3. 배부율 세 가지. 반환: 사업부별 청구액과 공통부서에 남는 금액 */
   function rates(act, cost) {
@@ -147,5 +154,5 @@ ORDER BY u.seq` }
       q3: BU.map((b, i) => ({ bu: b, actual_single: R.actual.charge[i], budget_single: R.budget.charge[i], dual_rate: R.dual.charge[i] }))
     };
   }
-  return { BU: BU, IC: IC, POOLS: POOLS, DRV: DRV, LAB: LAB, EXPO: EXPO, CAUSE: CAUSE, DATA: DATA, all: all, stages: stages, allocate: allocate, rates: rates, exit: exit, alone: alone, core: core, shapley: shapley, SQL: SQL, SAVE_AS: SAVE_AS, expected: expected };
+  return { BU: BU, IC: IC, POOLS: POOLS, DRV: DRV, LAB: LAB, EXPO: EXPO, CAUSE: CAUSE, DATA: DATA, all: all, stages: stages, allocate: allocate, process: process, rates: rates, exit: exit, alone: alone, core: core, shapley: shapley, SQL: SQL, SAVE_AS: SAVE_AS, expected: expected };
 });
