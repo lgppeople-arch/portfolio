@@ -135,7 +135,8 @@ def hub_trips():
 
 def hub_cards(pages=None, up="../", at=""):
     out = []
-    for p in pages or MAP["pages"]:
+    # 큰 카드(먼저 볼 것) 사이에 작은 카드가 끼면 줄이 어긋나므로 앞에 모은다
+    for p in sorted(pages or MAP["pages"], key=lambda x: not x.get("star")):
         tags = "".join('<span class="ht">%s</span>' % esc(x) for x in p.get("kw", []))
         star = ' <b class="star">먼저 볼 것</b>' if p.get("star") else ""
         star += ' <b class="wip">연구과제</b>' if p.get("research") else ""
