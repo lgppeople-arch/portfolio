@@ -14,6 +14,8 @@ ZIP = os.path.join(ROOT, "dist", "업무도구_아이디어_모음.zip")
 MAP = json.load(open(os.path.join(ROOT, "scripts", "site-map.json"), encoding="utf-8"))
 KINDS = ("도구", "아이디어", "노트")
 EXCLUDE = {"mem-scenario.html", "ai-workflow.html"}   # 상장사 주가·적정주가를 다루는 페이지, 이 저장소를 설명하는 페이지
+# 화면이 누를 때 불러오는 라이브러리는 HTML에 적혀 있지 않으므로 따로 담는다
+LAZY = {"assets/sqlrun.js": ["sql-wasm-inline.js", "sql.js-LICENSE"], "assets/xlsx-out.js": ["write-excel-file.min.js", "write-excel-file-LICENSE"]}
 PAGES = [p for p in MAP["pages"] if p["kind"] in KINDS and p["file"] not in EXCLUDE]
 INC = {p["file"] for p in PAGES}
 # 메뉴 묶음 = 직무 갈래(2026-12-09 재분류로 menus가 roles[].groups로 바뀜). 도구·아이디어·노트만 남긴다
@@ -120,6 +122,9 @@ def main():
             if h not in INC and h not in ("../index.html",):
                 problems.append((f, "link " + h))
         open(os.path.join(OUT, "tools", f), "w", encoding="utf-8").write(s)
+    for a, files in LAZY.items():
+        if a in need:
+            need |= {"assets/vendor/" + v for v in files}
     for a in sorted(need):
         src = os.path.join(ROOT, a)
         if os.path.exists(src):
