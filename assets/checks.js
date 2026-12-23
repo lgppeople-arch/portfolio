@@ -1386,6 +1386,11 @@
       const nr = W.nearest(W.PKG, 3), hd = W.headroom(W.PKG, 3), nl = Math.sqrt(sm(nr.u.map((x) => x * x)));
       add(G, "3.0배까지 가장 짧은 충격 조합: 경계 위에 있고(G = 0) 거리 0.77은 하나씩 갈 때의 어느 거리보다 짧음, 판매 비용 50%·회수 28%, 환원 25%면 1.30", Math.abs(nr.gap) < 1e-9 && near(nl, nr.beta, 1e-12) && r2(nr.beta) === 0.77 && hd.every((h) => h.t == null || h.t > nr.beta) && Math.round(nr.w[3] * 100) === 50 && Math.round(nr.w[1] * 100) === 28 && r2(W.nearest(Object.assign({}, W.PKG, { pay: 0.25 }), 3).beta) === 1.3, "β " + nr.beta.toFixed(2));
       add(G, "채권 100원의 한 해 마진: 조달금리 4.0% +0.15원, 4.7% −0.41원, 4.18%에서 0. LG전자는 벌어들인 현금의 21%, 코웨이는 121%를 채권에 넣음", r2(W.carry(0.04)) === 0.15 && r2(W.carry(0.047)) === -0.41 && Math.abs(W.carry(0.0418)) < 0.005 && Math.round(11379 / (11379 + D.lg.ocf[2]) * 100) === 21 && D.lg.lt[2] - D.lg.lt[1] === 11379 && Math.round(D.ltm.line / (D.ltm.line - 1761) * 100) === 121, W.carry(0.047).toFixed(2) + "원");
+      const M = {}; D.models.forEach((m) => { M[m.n] = m; });
+      const oc = (n) => (M[n].ocf / M[n].rev * 100).toFixed(1), rc = (n) => (M[n].rec / M[n].rev * 100).toFixed(1), fcx = (n) => ((M[n].ocf - M[n].capex) / M[n].rev * 100).toFixed(1), sk = D.us.shark, six = ["코웨이", "쿠쿠 말레이시아", "업바운드", "프리모 브랜즈", "프리미엄워터", "유레카 포브스"];
+      add(G, "해외 여섯 회사: 매출 100원당 영업현금 코웨이 0.7·쿠쿠 1.8·업바운드 6.5·프리모 10.2·프리미엄워터 27.0·유레카 9.2원, 투자까지 빼면 프리모 3.7·프리미엄워터 13.6원, 업바운드의 빌려준 물건은 매출의 26%, 샤크닌자 부문 +51%", six.map(oc).join() === "0.7,1.8,6.5,10.2,27.0,9.2" && ["업바운드", "프리모 브랜즈", "유레카 포브스"].map(rc).join() === "4.3,6.5,8.5" && fcx("프리모 브랜즈") === "3.7" && fcx("프리미엄워터") === "13.6" && Math.round(M["업바운드"].goods / M["업바운드"].rev * 100) === 26 && Math.round((sk.home[1] / sk.home[0] - 1) * 100) === 51, six.map((n) => oc(n) + "원").join(" "));
+      const nd0 = n.end, o0 = D.ltm.op, cut = (nd0 - 100 * dN) / (o0 - 100 * B.m), eb = o0 + D.ltm.dep, lgx = D.lg.lt[2] - D.lg.lt[1];
+      add(G, "쉬운 설명의 예: 새 계약 100억을 줄이면 빚 87억·이익 34억이 줄어 빚 배율은 오히려 오름, 등급 배율은 지금 2.09배이고 3.0배까지 여유 1조 2,224억, 고객에게 묶인 돈 코웨이 121원·LG 21원", Math.round(100 * dN) === 87 && Math.round(100 * B.m) === 34 && cut > nd0 / o0 && r2(D.ltm.debt / eb) === 2.09 && Math.round(3 * eb - D.ltm.debt) === 12224 && Math.round(lgx / (lgx + D.lg.ocf[2]) * 100) === 21, (nd0 / o0).toFixed(4) + " → " + cut.toFixed(4));
     }
 
     /* ---------- 제도 노트: 통합투자세액공제 ---------- */
