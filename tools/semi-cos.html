@@ -89,6 +89,31 @@
   svg.plot text.lab.on { fill: var(--ink); font-weight: 700; }
   svg.plot text.lab { fill: var(--ink-2); font-size: 11.5px; }
   svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
+  /* 8대 공정 */
+  .s8-tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 16px 0 0; }
+  .s8-tab { font: inherit; position: relative; display: grid; gap: 2px; align-content: start; text-align: left; padding: 6px 8px 9px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); cursor: pointer; min-width: 0; }
+  .s8-tab b { font-size: 12.5px; line-height: 1.35; } .s8-tab small { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .s8-tab .s8-n { font-family: var(--f-num); font-size: 12px; color: var(--accent); }
+  .s8-tab:hover { background: var(--tab); }
+  .s8-tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+  .s8-tab.mid { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 12px; border-style: dashed; }
+  .s8-svg { display: block; width: 100%; height: auto; }
+  .s8-panel { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 24px; margin: 10px 0 8px; padding: 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); }
+  .s8-panel.on { display: grid; }
+  .s8-fig > .s8-svg { background: var(--paper); border-radius: var(--radius); }
+  .s8-w2 { margin: 10px 0 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.55; } .s8-w2 div { display: flex; gap: 8px; } .s8-w2 dt { font-weight: 600; color: var(--ink); flex: 0 0 92px; } .s8-w2 dd { margin: 0; color: var(--ink-2); }
+  .s8-txt h3 { font-size: var(--s-3); } .s8-txt p, .s8-txt ol { margin: 8px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); } .s8-txt ol { padding-left: 20px; display: grid; gap: 3px; } .s8-txt .s8-one { font-size: var(--s-2); color: var(--ink); } .s8-txt p b { color: var(--ink); }
+  .s8-who { grid-column: 1 / -1; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px 12px; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--rule-soft); }
+  .s8-who .s8-k { font-size: 12px; font-weight: 600; color: var(--muted); } .s8-who p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+  @media (max-width: 860px) { .s8-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .s8-panel { grid-template-columns: minmax(0, 1fr); padding: 14px; } .s8-who { grid-template-columns: minmax(0, 1fr); gap: 5px; } .s8-who .s8-k { margin-top: 6px; } .s8-tab { padding: 5px 6px 8px; } .s8-tab b { font-size: 12px; } }
+  @media print { .s8-tabs { display: none; } .s8-panel { display: grid; break-inside: avoid; } }
+  .s8-si { fill: color-mix(in srgb, var(--mark-muted) 45%, var(--surface)); } .s8-si2 { fill: color-mix(in srgb, var(--mark-muted) 75%, var(--surface)); } .s8-die { fill: color-mix(in srgb, var(--input) 22%, var(--surface)); } .s8-bg { fill: var(--paper); }
+  .s8-ox { fill: color-mix(in srgb, var(--input) 26%, var(--surface)); } .s8-pr { fill: color-mix(in srgb, var(--violet) 38%, var(--surface)); } .s8-prx { fill: color-mix(in srgb, var(--violet) 14%, var(--surface)); } .s8-mask { fill: var(--total); }
+  .s8-film { fill: color-mix(in srgb, var(--pos) 55%, var(--surface)); } .s8-dop { fill: color-mix(in srgb, var(--accent) 45%, var(--surface)); } .s8-cu { fill: color-mix(in srgb, var(--accent) 70%, var(--surface)); } .s8-w { fill: var(--mark-muted); }
+  .s8-bad { fill: color-mix(in srgb, var(--neg) 60%, var(--surface)); } .s8-pcb { fill: color-mix(in srgb, var(--pos) 45%, var(--surface)); } .s8-mold { fill: color-mix(in srgb, var(--ink) 14%, var(--surface)); } .s8-drop { fill: color-mix(in srgb, var(--input) 40%, var(--surface)); } .s8-lens { fill: none; stroke: var(--input); stroke-width: 3; }
+  .s8-l { fill: none; stroke: var(--ink-2); stroke-width: 2; } .s8-l.thin { stroke-width: 1; } .s8-l.in { stroke: var(--input); } .s8-l.ac { stroke: var(--accent); } .s8-l.cu { stroke: var(--accent); stroke-width: 3; } .s8-l.ray { stroke: var(--violet); stroke-width: 1.5; stroke-dasharray: 4 3; } .s8-l.dash { stroke-dasharray: 3 3; }
+  .s8-t { font-family: var(--f-body); font-size: 11.5px; font-weight: 600; fill: var(--ink); }
 </style>
 </head>
 <body>
@@ -158,6 +183,27 @@
               <tr><th scope="row">후공정(조립·테스트)</th><td>앰코</td><td>ASE, PTI, KYEC</td><td>하나마이크론</td><td>–</td><td>물량 장사라 이익률이 낮지만, HBM·CoWoS 같은 첨단 패키징이 부가가치를 올림</td></tr>
               <tr><th scope="row">수요처(참고)</th><td>마이크로소프트·구글·아마존·메타(하이퍼스케일러), 애플</td><td>콴타, 위윈, 폭스콘(서버 조립)</td><td>삼성 DX(스마트폰·가전)</td><td>–</td><td>반도체 회사는 아니지만 설비투자 계획과 서버 출하가 수요의 출발점</td></tr>
             </tbody></table></div>
+        </section>
+
+        <section id="s-steps" data-toc="8대 공정">
+          <h2>8대 공정: 칩이 만들어지는 순서와 파는 회사</h2>
+          <p>웨이퍼가 칩이 되기까지의 일을 여덟 단계로 나눈 것이 8대 공정입니다. 3~6단계는 층을 올릴 때마다 되풀이됩니다. 단계를 누르면 하는 일, 돈이 들어오는 때, 그 공정에 파는 회사가 나옵니다. 회사를 누르면 아래 설명으로 이동합니다.</p>
+          <div class="s8-tabs" id="s8-tabs" role="tablist" aria-label="8대 공정 단계"></div>
+          <div id="s8-panels"></div>
+          <p class="muted" style="font-size:13px">그림은 원리를 보여 주는 개념도라 비율이 실제와 다릅니다. 이익률은 2025년 회사 전체 영업이익률이며 그 공정만의 숫자가 아닙니다.</p>
+          <h3 style="margin-top:26px">같은 공정에서도 이익률은 크게 갈린다</h3>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>공정별 국내 상장사의 2025년 영업이익률</h4><span class="muted" style="font-size: 12px">점 하나가 회사 하나. 양 끝 회사만 이름 표시</span></div>
+            <div class="fig-b"><div class="chart" id="c-steps"><div class="plot-host"></div></div></div>
+            <div class="fig-s" id="s8-list"></div>
+          </div>
+          <ul class="refs">
+            <li><b>증착에 파는 5곳은 이익률이 8~18%에 모여 있습니다.</b> 국내외 장비사가 같은 고객을 두고 겨루는 공정입니다.</li>
+            <li><b>패키징은 8%에서 48%까지 벌어집니다.</b> 위탁 조립(하나마이크론)은 낮고, 테스트 소켓(리노공업)과 HBM용 본더(한미반도체)는 높습니다. 어느 공정이냐보다 바꾸기 어려운 물건을 파느냐가 이익률을 더 크게 가르는 것으로 보입니다.</li>
+            <li><b>이익률이 가장 높은 HPSP(52%)는 8대 공정 이름에 없는 열처리에 있습니다.</b> 공정 이름만 따라가면 놓치는 회사입니다.</li>
+            <li>숫자 있는 국내 23곳 가운데 칩을 직접 만들거나 설계하는 4곳(삼성전자·SK하이닉스·DB하이텍·LX세미콘)을 뺀 19곳입니다. 여러 공정에 걸친 회사는 주력 공정 하나에만 넣었습니다. 웨이퍼·산화·금속 배선·EDS를 주력으로 하는 회사는 이 19곳 안에 없습니다.</li>
+          </ul>
+          <p class="muted" style="font-size:13px">공정마다 쓰는 장비와 부품을 더 자세히 보려면 <a href="equip-map.html">반도체 장비·부품 지도</a>로 이어집니다.</p>
         </section>
 
         <section id="s-tech" data-toc="기술·분야 지도">
@@ -289,6 +335,7 @@
             <li>SOX 비중·방법론: <a href="https://www.disruptionbanking.com/2026/08/31/what-is-the-philadelphia-semiconductor-index-and-who-still-moves-it/" rel="noopener">Disruption Banking(2026.8.31, 나스닥 6.30 비중 자료 인용)</a>, <a href="https://indexes.nasdaqomx.com/Index/Overview/SOX" rel="noopener">나스닥 SOX 개요</a></li>
             <li>해외 기업 숫자: 마이크론 2026 회계연도 3분기 실적, 브로드컴 2026 회계연도 2분기 실적 발표, 마벨 2027 회계연도 2분기 자료, 인텔 2026년 2분기 실적(위 기사 인용), Mercury Research 2Q26 서버 CPU 점유율</li>
             <li>HBM 고객 구성: <a href="https://kr.investing.com/news/stock-market-news/article-1943201" rel="noopener">UBS 2027 HBM 전망(Investing.com)</a>, <a href="https://zdnet.co.kr/view/?no=20260327105032" rel="noopener">ZDNet(하이닉스·삼성 HBM 출하)</a></li>
+            <li>8대 공정(2026.12.23 확인): 단계 구분은 <a href="https://semiconductor.samsung.com/kr/support/tools-resources/fabrication-process/semiconductor-encyclopedia-the-eight-essential-semiconductor-fabrication-processes-at-a-glance/" rel="noopener">삼성전자 반도체 '8대 공정 한눈에 보기'</a>와 이어지는 글을 따랐고, 설명과 그림은 새로 만들었습니다. 구리 배선은 <a href="https://news.skhynix.co.kr/damascene-process/" rel="noopener">SK하이닉스 뉴스룸(다마신 공정)</a>과 <a href="https://magazine.hankyung.com/business/article/202605283958b" rel="noopener">한경비즈니스(2026.6.2)</a>를 참고했습니다. 중국 회사는 각 사 2025년 연차보고서와 2026년 3분기보고서(<a href="https://www.cninfo.com.cn/" rel="noopener">cninfo</a>, 미감사)입니다.</li>
             <li>수출통제: <a href="https://www.newspim.com/news/view/20261127000037" rel="noopener">뉴스핌(2026.11.27, CNBC 인용)</a></li>
             <li>삼성전자 소부장 지분: <a href="https://www.newsspace.kr/news/article.html?no=14304" rel="noopener">뉴스스페이스(2026.6.12)</a>, <a href="https://ibtomato.com/View.aspx?no=14712&amp;type=1" rel="noopener">IB토마토(2025.4.9, 2024 사업보고서 타법인출자 현황)</a>, <a href="https://www.fnnews.com/news/202011021344290118" rel="noopener">파이낸셜뉴스(2020.11.2)</a>, <a href="https://m.ceoscoredaily.com/page/view/2017032415532777187" rel="noopener">CEO스코어데일리(2017, 원익 지분)</a>, 동진쎄미켐·뉴파워프라즈마 증자 공시 요약(MarketScreener)</li>
           </ul>
@@ -476,7 +523,7 @@ Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensu
 <!-- /build:flow -->
 
 <footer class="site-foot">
-  <div class="wrap wide"><span class="upd">페이지 수정 2026.11.30</span><span>다른 리포트: <a href="equip-cos.html">장비사 심층 분석</a> · <a href="semi-cycle.html">반도체 사이클</a></span><a href="../index.html">← 홈으로</a></div>
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.23</span><span>다른 리포트: <a href="equip-cos.html">장비사 심층 분석</a> · <a href="semi-cycle.html">반도체 사이클</a></span><a href="../index.html">← 홈으로</a></div>
 </footer>
 
 <script src="../assets/fin.js"></script>
@@ -487,7 +534,9 @@ Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensu
 <script src="../assets/stats.js"></script>
 <script src="../assets/engines/expert.js"></script>
 <script src="../assets/expert.js"></script>
+<script src="../assets/data/semi-steps.js"></script>
 <script src="../assets/semi-cos.js"></script>
+<script src="../assets/semi-steps.js"></script>
 <script src="../assets/expert-semi.js"></script>
 <script>
 (function () {

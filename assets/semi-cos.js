@@ -195,6 +195,7 @@
     drawCos();
     $("s-global").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  window.SEMI_GO = goCo;   /* 8대 공정(semi-steps.js)의 회사 칩도 같은 곳으로 보낸다 */
   (function () {
     const box = $("tech-reg"); if (!box) return;
     [["all", "전체"]].concat(REG.map((r) => [r[0], r[1]])).forEach((x, i) => {
