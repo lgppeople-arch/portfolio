@@ -170,6 +170,7 @@
 
         <section id="s-chain" data-toc="가치사슬 한 장" data-group="지도">
           <h2>가치사슬 한 장: 칸마다 누가 있나</h2>
+          <p class="ans">칩 하나를 만드는 데 여러 나라의 회사가 나눠 일합니다. 미국은 <b>설계와 장비</b>, 대만은 <b>위탁 생산</b>, 한국은 <b>메모리</b>가 강합니다.</p>
           <p>칩 한 개가 나오기까지의 순서대로 칸을 나눴습니다. 같은 회사가 여러 칸에 걸치기도 합니다(삼성전자는 메모리·파운드리·설계를 모두 합니다). 오른쪽 끝 열이 그 칸에서 돈을 버는 방식입니다.</p>
           <div class="tw" role="region" aria-label="반도체 가치사슬과 지역별 대표 기업" tabindex="0"><table class="pick" id="chain-tb">
             <thead><tr><th scope="col">칸</th><th scope="col">미국</th><th scope="col">대만</th><th scope="col">한국</th><th scope="col">일본 · 유럽</th><th scope="col">돈 버는 방식</th></tr></thead>
@@ -189,6 +190,7 @@
 
         <section id="s-steps" data-toc="8대 공정">
           <h2>8대 공정: 칩이 만들어지는 순서와 파는 회사</h2>
+          <p class="ans">칩은 여덟 단계를 거쳐 만들어집니다. 단계를 누르면 <b>하는 일과 그 단계에 물건을 파는 회사</b>가 나옵니다.</p>
           <p>웨이퍼가 칩이 되기까지의 일을 여덟 단계로 나눈 것이 8대 공정입니다. 3~6단계는 층을 올릴 때마다 되풀이됩니다. 단계를 누르면 하는 일, 돈이 들어오는 때, 그 공정에 파는 회사가 나옵니다. 회사를 누르면 아래 설명으로 이동합니다.</p>
           <div data-keep class="s8-tabs" id="s8-tabs" role="tablist" aria-label="8대 공정 단계"></div>
           <div data-keep id="s8-panels"></div>
@@ -196,7 +198,9 @@
           <h3 style="margin-top:26px">같은 공정에서도 이익률은 크게 갈린다</h3>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>공정별 국내 상장사의 2025년 영업이익률</h4><span class="muted" style="font-size: 12px">점 하나가 회사 하나. 양 끝 회사만 이름 표시</span></div>
+            <p class="how"><b>읽는 법</b>점 하나가 회사 하나입니다. 오른쪽에 있을수록 이익률이 높고, 선이 길수록 같은 공정 안에서도 차이가 큽니다.</p>
             <div class="fig-b"><div class="chart" id="c-steps"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>증착은 8~18%에 모여 있고, 패키징은 8%에서 48%까지 벌어집니다.</p>
             <div class="fig-s" id="s8-list"></div>
           </div>
           <ul class="refs">
@@ -210,6 +214,7 @@
 
         <section id="s-tech" data-toc="기술·분야 지도">
           <h2>기술·분야 지도: 어느 나라가 어느 칸에 강한가</h2>
+          <p class="ans">한국은 메모리와 그 주변에 몰려 있고, <b>노광·설계 도구·첨단 검사</b>는 해외에 기댑니다.</p>
           <p>설계에서 소재·부품까지 공정 흐름 순서로 16칸을 나누고, 칸마다 회사를 나라별 색으로 놓았습니다(같은 칸의 국내 중소형사는 묶어서 한 칩으로). 칸 위의 막대는 나라별 칩 수입니다(여러 회사를 묶은 칩은 하나로 셉니다). 한 회사가 여러 칸에 걸치면 여러 번 나옵니다(삼성전자는 파운드리·메모리, 램리서치는 증착·식각). 회사를 누르면 아래 설명이나 국내 산점도로 이동합니다.</p>
           <div class="ctl-row"><div class="seg2" id="tech-reg" role="group" aria-label="나라 강조"></div><span class="tlgd" aria-hidden="true"><span><i class="r-us"></i>미국</span><span><i class="r-tw"></i>대만</span><span><i class="r-kr"></i>한국</span><span><i class="r-jp"></i>일본</span><span><i class="r-eu"></i>유럽</span><span><i class="r-ot"></i>기타</span></span></div>
           <div class="tech-map" id="tech-map"></div>
@@ -218,12 +223,15 @@
 
         <section id="s-sim" data-toc="기술 유사성 지도">
           <h2>기술 유사성 지도: 무엇이 닮았나</h2>
+          <p class="ans">하는 일이 비슷한 회사끼리 가까이 놓은 지도입니다. <b>가까운 회사는 경기도 비슷하게</b> 탑니다.</p>
           <p>회사마다 공정(증착·식각·테스트 등), 제품 성격(장비·소모품·소재), 노출(HBM·메모리·로직 고객, 전공정·후공정)을 태그로 붙이고, 두 회사의 태그가 겹치는 비율(자카드 유사도 = 공통 태그 ÷ 전체 태그)을 거리로 바꿔 2차원에 펼쳤습니다(고전적 다차원척도법). 가까운 점일수록 하는 일과 타는 사이클이 닮았습니다. 축은 계산이 정한 방향을 사후에 해석한 것으로, 가로는 '전공정·소재 ↔ 후공정·테스트', 세로는 '설비투자형 장비 ↔ 설계·소모성 부품'에 가깝게 나옵니다.</p>
           <div class="ctl-row"><div class="seg2" id="sim-scope" role="group" aria-label="범위"></div><label class="q"><span class="sr">회사 고르기</span><select id="sim-sel" aria-label="회사 고르기"></select></label><span class="tlgd" id="sim-lgd" aria-hidden="true"></span></div>
           <div class="sim-wrap">
             <div class="fig" data-rv>
               <div class="fig-h"><h4>태그 유사도로 펼친 회사 지도</h4><span class="muted" style="font-size: 12px">선: 가장 비슷한 회사끼리</span></div>
+              <p class="how"><b>읽는 법</b>가까운 점일수록 하는 일이 비슷합니다. 색은 업종이고, 선은 가장 비슷한 회사끼리 이은 것입니다. 거리는 어림으로만 봅니다.</p>
               <div class="fig-b"><div class="chart" id="c-sim"><div class="plot-host"></div></div></div>
+              <p class="say"><b>결론</b>왼쪽은 계속 팔리는 소재·소모품, 아래쪽은 고객이 투자할 때 한꺼번에 팔리는 장비입니다.</p>
               <div class="fig-s" id="sim-note"></div>
             </div>
             <div class="sim-list" id="sim-list" aria-live="polite"></div>
@@ -237,6 +245,7 @@
 
         <section id="s-model" data-toc="칸마다 볼 지표">
           <h2>칸마다 이익을 좌우하는 것과 리포트에서 볼 지표</h2>
+          <p class="ans">같은 PER이라도 칸마다 뜻이 다릅니다. 메모리는 <b>이익이 가장 좋을 때 PER이 가장 낮습니다.</b></p>
           <p>업종 리포트의 표에는 회사마다 같은 열(시가총액, PER, 수익률)이 나오지만, 같은 숫자의 뜻이 칸마다 다릅니다. 칸별로 무엇을 먼저 봐야 하는지 정리했습니다.</p>
           <div class="tw" role="region" aria-label="사업 모델별 체크포인트" tabindex="0"><table class="pick" id="model-tb">
             <thead><tr><th scope="col">칸</th><th scope="col">이익을 좌우하는 것</th><th scope="col">경기에서의 위치</th><th scope="col">먼저 볼 지표</th></tr></thead>
@@ -254,6 +263,7 @@
 
         <section id="s-global" data-toc="해외 기업 한 줄씩" data-group="기업">
           <h2>기업 한 줄씩: 미국·대만·한국·일본·유럽·기타</h2>
+          <p class="ans">회사 이름을 찾으면 <b>무엇을 팔고, 무엇이 이익을 좌우하는지</b> 한 줄로 볼 수 있습니다.</p>
           <p>범위는 증권사(하나증권) 반도체 업종 자료의 기업 목록(미국·대만·글로벌 장비·소재, 국내 장비·소재·후공정·설계, 서버·모바일·PC 수요처)에 맞췄고, 설계 도구 회사 몇 곳을 더했습니다. 국내 숫자 23곳은 2025 이익률과 함께 이 표에도 붙습니다. 미국 상장 기업은 필라델피아 반도체지수(SOX)에 자주 들어가는 회사를 중심으로 골랐습니다. 지수는 미국에 상장된 반도체 회사 30곳으로 짜고, 대만 TSMC와 네덜란드 ASML은 미국 예탁증서로 들어갑니다. 구성은 정기 변경 때 바뀌므로 정확한 목록은 나스닥의 지수 자료로 확인해야 합니다. 이름이나 제품으로 찾아볼 수 있습니다.</p>
           <div class="ctl-row">
             <div class="seg2" id="co-reg" role="group" aria-label="지역 고르기"></div>
@@ -265,17 +275,21 @@
 
         <section id="s-size" data-toc="규모 × 수익성">
           <h2>규모 × 수익성: 국내 23곳을 네 무리로</h2>
+          <p class="ans">크다고 잘 버는 것은 아닙니다. 이익률이 높은 쪽은 <b>작아도 대신할 회사가 드문 곳</b>입니다.</p>
           <p>가로는 매출(로그 눈금), 세로는 영업이익률, 원 크기는 영업이익(로그), 색은 칸입니다. 점선은 매출 5,000억원과 영업이익률 20%입니다. 기본은 삼성전자·SK하이닉스를 뺀 21곳이라 매출 수백억~수조 원 구간이 넓게 펼쳐지고, 축 범위는 보이는 회사에 맞춰 바뀝니다. 두 회사를 넣고 2026 컨센서스로 바꾸면 메모리 두 회사만 오른쪽 위로 크게 움직이고 장비·부품은 거의 제자리인 것이 보입니다. 원에 마우스를 올리면 숫자가 나옵니다.</p>
           <div class="ctl-row"><div class="seg2" id="sc-big" role="group" aria-label="삼성전자·SK하이닉스 포함 여부"></div><div class="seg2" id="sc-year" role="group" aria-label="연도"></div><span class="tlgd" id="sc-lgd" aria-hidden="true"></span></div>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>매출과 영업이익률</h4><span class="muted" style="font-size: 12px">네이버 증권(FnGuide), 2026.11.30 조회</span></div>
+            <p class="how"><b>읽는 법</b>오른쪽일수록 매출이 크고, 위일수록 이익률이 높습니다. 점선이 네 무리를 나눕니다.</p>
             <div class="fig-b"><div class="chart" id="c-sc"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>처음 화면(2025년 실적, 삼성·하이닉스 제외)에서 크면서 이익률도 20%를 넘는 곳은 한미반도체 하나입니다.</p>
           </div>
           <div class="sc-groups" id="sc-groups" aria-live="polite"></div>
         </section>
 
         <section id="s-kr" data-toc="국내 23곳 숫자">
           <h2>국내 23곳: 2024~2025 실적과 2026 컨센서스</h2>
+          <p class="ans">2026년 전망은 메모리 두 회사가 압도적입니다. 나머지는 <b>같은 업종 안에서도 크게 갈립니다.</b></p>
           <p>메모리 두 회사, 파운드리·팹리스, 전공정·후공정 장비, 계측·검사, 검사·공정 부품, 소재, 후공정까지 칸마다 대표 상장사를 골랐습니다. 2026년 값은 증권사 컨센서스이고, PER은 조회 시점(2026.11.30) 주가를 2026 컨센서스 주당순이익으로 나눈 값입니다. 컨센서스가 없는 회사는 비웠습니다.</p>
           <div class="ctl-row"><div class="seg2" id="kr-sort" role="group" aria-label="정렬"></div></div>
           <div class="tw" role="region" aria-label="국내 반도체 기업 23곳 실적" tabindex="0"><table class="pick" id="kr-tb"></table></div>
@@ -283,6 +297,7 @@
 
         <section id="s-stake" data-toc="고객이 지분을 넣은 공급사">
           <h2>고객이 지분을 넣은 공급사: 삼성전자의 소부장 지분</h2>
+          <p class="ans">삼성전자는 협력사 지분을 조금씩 갖고 있습니다. 경영권이 아니라 <b>공급을 안정시키려는 투자</b>입니다.</p>
           <p>삼성전자는 2017년부터 국내 소재·부품·장비 협력사에 직접 지분을 넣어 왔고, 일본의 수출 규제(2019.7) 뒤인 2020년 하반기에 집중했습니다. 대부분 5~12%로 경영권에는 닿지 않는 대신, 공급을 안정시키고 공정 로드맵을 함께 가져가는 '전략 파트너' 수준입니다(뉴스스페이스 2026.6.12). 아래 지분율은 삼성전자 2024 사업보고서의 타법인출자 현황을 정리한 보도 기준이고, 투자 금액은 각 회사의 유상증자 공시·보도 기준입니다. 위 기술·분야 지도의 칩에도 '삼성 지분'을 표시했고, 칩을 누르면 이 표의 해당 행으로 옵니다.</p>
           <div class="tw" role="region" aria-label="삼성전자가 지분을 가진 국내 반도체 상장사" tabindex="0"><table class="pick" id="stake-tb">
             <thead><tr><th scope="col">회사</th><th scope="col">칸 · 제품</th><th scope="col">투자 시점 · 규모(공시·보도)</th><th scope="col">삼성 지분(2024 말)</th></tr></thead>
@@ -307,6 +322,7 @@
 
         <section id="s-ins" data-toc="인사이트" data-group="해석">
           <h2>인사이트: 표에서 읽히는 것</h2>
+          <p class="ans">이익률을 가르는 것은 회사의 크기보다 <b>고객이 다른 곳으로 바꾸기 어려운지</b>입니다.</p>
           <div data-keep class="notecards">
             <div class="notecard"><span class="n">병목</span><b>대체하기 어려운 공정을 쥔 회사가 가격을 정한다</b><p>HPSP(고압 수소 어닐링, 52%), 리노공업(검사 핀·소켓, 48%), 한미반도체(HBM용 TC 본더, 44%)는 장비·부품인데도 메모리 회사 못지않은 이익률입니다. 반대로 경쟁사가 많은 증착 장비(원익IPS 8%)와 물량 중심 후공정(하나마이크론 8%)은 매출이 커도 이익률이 낮습니다. 해외도 같습니다. EUV 노광(ASML), 코터·디벨로퍼(도쿄일렉트론), 검사·계측(KLA)처럼 독점에 가까운 칸이 높은 이익률을 냅니다.</p><p class="q">고객이 두 번째 공급사를 키우고 있는지(HBM 본더, 소켓)가 이익률의 지속성을 가릅니다.</p></div>
             <div class="notecard"><span class="n">두 개의 업황</span><b>AI·메모리와 나머지는 따로 움직인다</b><p>2026 컨센서스 영업이익률은 SK하이닉스 78%, 삼성전자 53%인데, 디스플레이 구동칩 LX세미콘은 2025년 매출이 12% 줄고 이익률이 6.6%였습니다. 스마트폰·TV·PC 같은 소비자 기기와 차량·산업용 칩은 메모리 호황의 혜택을 받지 못하고, 오히려 메모리 값이 오르면 기기 원가가 올라 수요가 줄 수 있습니다.</p><p class="q">'반도체 업황'을 말할 때 어느 칸의 업황인지 먼저 정합니다.</p></div>
@@ -321,6 +337,7 @@
 
         <section id="s-read" data-toc="업종 리포트 읽는 법">
           <h2>업종 리포트 읽는 법</h2>
+          <p class="ans">증권사 업종 리포트는 <b>기준일을 먼저 보고, 숫자의 높낮이보다 바뀌는 방향</b>을 봅니다.</p>
           <ol class="traps">
             <li><b>표의 기준일과 통화를 먼저 본다.</b> 해외 기업 비교표는 주가 기준일, 회계연도(마이크론·엔비디아는 결산월이 다름), 달러·원화 환산이 섞여 있습니다. 이익 증가율이 '회계연도'인지 '달력 연도'인지 확인합니다.</li>
             <li><b>수준보다 변화의 방향을 본다.</b> 컨센서스 PER보다 최근 1~3개월 이익 추정치가 오르는지 내리는지(EPS 수정률)가 주가와 더 자주 같이 움직입니다.</li>
@@ -332,6 +349,7 @@
 
         <section id="s-src" data-toc="출처·한계" data-group="출처">
           <h2>출처와 한계</h2>
+          <p class="ans">숫자는 2026년 11월 30일에 조회했습니다. 2026년 값은 <b>증권사 전망의 평균</b>이라 바뀔 수 있습니다.</p>
           <ul class="refs">
             <li>국내 숫자: 네이버 증권 기업 재무 요약(FnGuide 제공) 연간, 2026.11.30 조회. 정리 과정과 원표는 저장소 examples/semicos/에 있습니다. 2027년 3월 사업보고서 뒤 DART 원문 숫자로 바꿀 예정입니다.</li>
             <li>SOX 비중·방법론: <a href="https://www.disruptionbanking.com/2026/08/31/what-is-the-philadelphia-semiconductor-index-and-who-still-moves-it/" rel="noopener">Disruption Banking(2026.8.31, 나스닥 6.30 비중 자료 인용)</a>, <a href="https://indexes.nasdaqomx.com/Index/Overview/SOX" rel="noopener">나스닥 SOX 개요</a></li>

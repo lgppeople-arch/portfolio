@@ -173,6 +173,7 @@
 
         <section id="s-why" data-toc="왜 지금인가" data-group="배경">
           <h2>왜 지금인가: 2026년에 바뀐 판</h2>
+          <p class="ans">2026년에 법이 바뀌어 대주주가 <b>회사가 가진 자기 주식으로 경영권을 지키기</b> 어려워졌습니다.</p>
           <p>한국에서 대주주 동의 없는 경영권 거래는 드물었습니다. 대주주 지분이 두껍고, 자기주식을 우호 세력에 넘기는 방어가 가능했기 때문입니다. 2026년에 이 조건 일부가 바뀌었습니다.</p>
           <ol class="traps">
             <li><b>자기주식 소각 의무(개정 상법, 2026.2.25 국회 통과, 공포 즉시 시행).</b> 취득한 자기주식은 원칙적으로 1년 안에 소각해야 하고, 주주총회 승인을 받은 보유·처분 계획이 있어야 예외가 됩니다. 경영권 분쟁 때 자기주식을 백기사에게 넘기는 방어가 어려워졌습니다.</li>
@@ -185,6 +186,7 @@
 
         <section id="s-method" data-toc="방법과 점수" data-group="방법">
           <h2>방법: 세 단계 거름망과 점수</h2>
+          <p class="ans">상장사 1,244곳에서 시작해 <b>싸고, 돈을 벌고, 대주주 지분이 적은</b> 59곳을 남겼습니다.</p>
           <div class="readout" id="funnel"></div>
           <div class="tw" role="region" aria-label="점수 구성" tabindex="0"><table class="pick" id="w-tb">
             <thead><tr><th scope="col">축</th><th scope="col">비중</th><th scope="col">지표(같은 후보군 안의 백분위)</th><th scope="col">왜</th></tr></thead>
@@ -199,22 +201,28 @@
 
         <section id="s-map" data-toc="시장 지도" data-group="후보">
           <h2>시장 지도: 지분 구조 × 가격</h2>
+          <p class="ans">대부분의 회사는 대주주 지분이 30~60%입니다. <b>지분도 적고 값도 싼 회사는 드뭅니다.</b></p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>최대주주 등 지분(가로)과 EV/EBIT(세로)</h4><span class="muted" style="font-size: 12px">점 하나 = 회사 하나, 크기 = 시가총액</span></div>
+            <p class="how"><b>읽는 법</b>왼쪽일수록 대주주 지분이 적고, 아래일수록 이익에 비해 값이 쌉니다. 원이 클수록 큰 회사입니다.</p>
             <div class="fig-b plotbox" id="f-map"></div>
+            <p class="say"><b>결론</b>조건에 맞는 왼쪽 아래는 한산합니다. 주황 점이 점수가 높은 20곳입니다.</p>
             <div class="fig-s" id="map-note"></div>
           </div>
         </section>
 
         <section id="s-a" data-toc="후보 상위 20">
           <h2>경영권 거래 후보 상위 20</h2>
+          <p class="ans">점수가 높은 회사는 좋은 회사가 아니라 <b>세 조건이 함께 맞는 회사</b>입니다.</p>
           <p>점수가 높다고 좋은 회사라는 뜻은 아닙니다. '싸고, 돈을 벌고, 대주주 지분이 얇다'는 세 조건이 함께 맞는 정도입니다. 이름을 누르면 아래 추진안 계산기로 넘어갑니다.</p>
           <div class="tw" role="region" aria-label="경영권 거래 후보" tabindex="0"><table class="pick" id="a-tb"></table></div>
         </section>
 
         <section id="s-plan" data-toc="추진안 계산기" data-group="추진안">
           <h2>추진안: 얼마에, 얼마나, 무엇으로 사나</h2>
+          <p class="ans">회사를 고르면 <b>과반을 사는 데 얼마가 드는지</b> 계산합니다. 1위 후보는 프리미엄 30%에서 775억원입니다.</p>
           <div class="fig" data-rv>
+            <p class="how"><b>읽는 법</b>위 막대는 지금 주주 구성입니다. 검은 세로선까지 사 모아야 목표를 채웁니다. 아래 선은 지금 주가를 100으로 놓은 3년 주가입니다.</p>
             <div class="ctl">
               <label><span class="lbl">대상</span><select id="p-co" aria-label="대상 회사"></select></label>
               <label><span class="lbl">목표 지분</span><select id="p-mode" aria-label="목표 지분"><option value="majority">의결권 과반(50% + 1주)</option><option value="beat">최대주주 측 + 5%p</option><option value="full">전량(상장폐지 전제)</option></select></label>
@@ -226,6 +234,7 @@
             <div class="fig-b plotbox" id="f-px"></div>
             <div class="kpis" id="p-kpi"></div>
             <ul class="sig" id="p-sig"></ul>
+            <p class="say"><b>결론</b>처음 보이는 회사는 대주주가 15%만 갖고 있습니다. 다만 사려는 값이 52주 고점보다 낮아 주주들이 팔지 않을 수 있습니다.</p>
           </div>
           <h3>실행 순서(일반 절차)</h3>
           <ol class="steps5" id="p-steps">
@@ -239,17 +248,21 @@
 
         <section id="s-b" data-toc="업종별 볼트온" data-group="볼트온">
           <h2>업종별 볼트온 후보 순위</h2>
+          <p class="ans">같은 업종의 작은 회사를 사서 붙이는 경우입니다. 이때는 <b>대주주 지분이 모여 있는 쪽</b>이 오히려 편합니다.</p>
           <p>볼트온은 이미 그 업종에 있는 회사가 작은 회사를 사서 붙이는 인수입니다. 적대적 인수와 반대로 <b>대주주 지분이 30~70%로 모여 있는 편이 낫습니다</b>. 한 번의 협상으로 거래가 끝나기 때문입니다. 업종 안에서 성장률 30%, 영업이익률 25%, EV/EBIT 20%, 거래 경로(대주주 지분) 15%, 잉여현금흐름 흑자 10%로 점수를 매겼고, 시가총액 1조원 이하만 넣었습니다.</p>
           <div class="fig" data-rv>
+            <p class="how"><b>읽는 법</b>업종을 고르면 그 안에서 순위를 매깁니다. 작은 막대 네 개가 길수록 성장, 이익률, 가격, 거래 조건이 좋습니다.</p>
             <div class="ctl"><label><span class="lbl">업종</span><select id="b-grp" aria-label="업종 고르기"></select></label></div>
             <div class="readout" id="b-out"></div>
             <div class="tw" role="region" aria-label="볼트온 후보 순위" tabindex="0" style="margin: 10px 18px 14px"><table class="pick" id="b-tb"></table></div>
+            <p class="say"><b>결론</b>점수가 비슷해도 이유가 다릅니다. 처음 업종에서 1위는 네 조건이 고르고, 2위는 성장이 앞서지만 값이 비싼 편입니다.</p>
             <div class="fig-s" id="b-note"></div>
           </div>
         </section>
 
         <section id="s-lim" data-toc="한계와 다음 단계" data-group="한계">
           <h2>한계와 다음 단계</h2>
+          <p class="ans">한 해 실적과 하루 주가로 매긴 점수입니다. <b>살 회사를 정하는 답이 아니라 더 살펴볼 목록</b>입니다.</p>
           <ol class="traps">
             <li><b>한 해 숫자.</b> 2025년 한 해의 영업이익·현금흐름으로 값을 매겼습니다. 일회성 이익이나 사이클 정점이면 싸 보입니다. 다음 단계에서 3년 평균과 2026년 분기 실적으로 바꿉니다.</li>
             <li><b>계정 자동 추출.</b> 현금·차입금·설비투자는 전체 재무제표에서 계정 이름으로 뽑았습니다. 회사마다 이름이 달라 일부가 빠지거나 겹칠 수 있어, 상위 후보는 원문으로 다시 확인해야 합니다.</li>

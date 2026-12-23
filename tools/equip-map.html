@@ -156,21 +156,27 @@
 
         <section id="s-flow" data-toc="한 장으로 보기" data-group="장비: 지도">
           <h2>한 장으로 보기: 공정에서 업체까지</h2>
+          <p class="ans">장비를 하나 고르면 <b>어떤 부품이 들어가고 누가 만드는지</b> 한 줄로 이어집니다.</p>
           <p>장비마다 한 줄기로 다섯 기둥을 잇습니다. 보고 싶은 변수만 켜고 칸을 눌러 조건을 거세요. 예를 들어 '정전척'을 포함하고 '중국 장비사군'을 제외하면, 정전척을 쓰는 장비 중 중국 업체가 아직 들어오지 않은 장비만 남습니다. 칸 오른쪽 숫자는 지금 조건에서 그 칸을 지나는 장비 수입니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>공정 단계 → 장비 → 핵심 기술 → 주요 부품군 → 업체</h4><span class="muted" style="font-size: 12px">기둥 켜고 끄기 · 칸 포함·제외</span></div>
+            <p class="how"><b>읽는 법</b>왼쪽에서 오른쪽으로 읽습니다. 칸을 누르면 그 칸과 이어진 것만 진하게 남습니다. 칸의 숫자는 이어진 장비 수입니다.</p>
             <div id="lm-equip"></div>
+            <p class="say"><b>결론</b>로봇, 가스 공급, 센서처럼 두루 쓰이는 부품이 있고, 포커스링처럼 식각에만 쓰이는 부품이 있습니다.</p>
           </div>
         </section>
 
         <section id="s-eval" data-toc="세그먼트 평가">
           <h2>세그먼트 평가: 집중도와 성장 동인</h2>
+          <p class="ans">EUV 노광과 결함 검사 장비는 <b>만드는 회사가 거의 하나뿐이고 수요도 늘고 있습니다.</b> 점수는 제 판단입니다.</p>
           <p>다섯 가지를 1~5점으로 매겼습니다. <b>집중도</b>는 공급자가 몇 곳에 몰려 있는지(5는 사실상 한 회사), <b>성장 동인</b>은 AI·HBM·선단 공정 투자와의 연동, <b>서비스 중요도</b>는 설치된 장비가 돌아가며 만드는 부품·서비스 매출의 크기, <b>중국 노출</b>은 중국 투자 비중과 국산화 압력입니다. 회사별 점유율 숫자는 출처마다 정의가 달라 넣지 않았습니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>집중도 × 성장 동인 (원 크기 = 서비스 중요도)</h4><span class="muted" style="font-size: 12px">정성 점수 1~5</span></div>
+            <p class="how"><b>읽는 법</b>오른쪽일수록 만드는 회사가 적고, 위일수록 수요가 빨리 늘어나는 장비입니다. 번호는 그림 아래에 있습니다.</p>
             <div class="lgd" id="lgd"></div>
             <div class="fig-b plotbox" id="f-sc"></div>
             <div class="readout" id="sc-key"></div>
+            <p class="say"><b>결론</b>가장 좋은 오른쪽 위 끝에 EUV 노광(1번)이 있습니다.</p>
             <div class="fig-s" id="sc-note"></div>
           </div>
           <div class="tw" role="region" aria-label="장비 세그먼트 점수와 근거" tabindex="0"><table class="pick" id="eval-tb"></table></div>
@@ -178,32 +184,39 @@
 
         <section id="s-co" data-toc="업체별 사업 폭">
           <h2>업체별 사업 폭</h2>
+          <p class="ans">Applied Materials는 여러 장비를 넓게, ASML과 KLA는 <b>몇 가지를 깊게</b> 합니다.</p>
           <p>지도에서 업체마다 주력·참여 세그먼트 수를 세었습니다. 한 장비에 집중한 회사와 여러 공정에 걸친 회사는 사이클을 겪는 방식이 다릅니다. 실제 매출 구성은 <a href="equip-cos.html">장비사 심층 분석(해외 5곳·국내 9곳)</a>에서 공시 숫자로 확인할 수 있습니다.</p>
           <div class="tw" role="region" aria-label="업체별 사업 폭" tabindex="0"><table class="pick" id="co-tb"></table></div>
         </section>
 
         <section id="s-part" data-toc="부품 수요로 읽기" data-group="장비: 연결">
           <h2>부품 수요로 읽기</h2>
+          <p class="ans">여러 장비에 두루 들어가는 부품은 경기를 덜 타고, <b>식각처럼 닳는 곳의 부품</b>은 계속 다시 팔립니다.</p>
           <p>주요 부품군마다 그것을 쓰는 장비 세그먼트 수를 셌습니다. 많은 장비에 들어가는 부품일수록 특정 장비 사이클에 덜 흔들리고, 식각처럼 소모가 큰 장비에 몰린 부품일수록 설치 기반이 늘 때 반복 수요가 커집니다. 세라믹·쿼츠·실리콘 부품은 <a href="#s-parts">2부 부품 지도</a>와 이어집니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>부품군별로 그 부품을 쓰는 장비 세그먼트 수</h4><span class="muted" style="font-size: 12px">진한 막대: 주력으로 씀 · 옅은 막대: 일부 포함</span></div>
+            <p class="how"><b>읽는 법</b>막대가 길수록 많은 장비에 들어가는 부품입니다. 진한 부분이 주로 쓰이는 장비 수입니다.</p>
             <div class="fig-b plotbox" id="f-part"></div>
+            <p class="say"><b>결론</b>로봇·핸들러가 11개 장비로 가장 넓지만, 주로 쓰이는 곳은 가스·약액 공급과 진공 펌프가 6개로 가장 많습니다.</p>
             <div class="fig-s" id="part-note"></div>
           </div>
         </section>
 
         <section id="s-ext" data-toc="외부 변수" data-group="장비: 환경">
           <h2>지도를 흔드는 외부 변수</h2>
+          <p class="ans">장비 투자는 2028년까지 늘어날 전망입니다. 다만 전망이 <b>반년 사이 20%쯤</b> 바뀔 만큼 움직입니다.</p>
           <ul class="facts" id="facts"></ul>
         </section>
 
         <section id="s-use" data-toc="실무에서 쓰는 법" data-group="장비: 활용">
           <h2>실무에서 쓰는 법</h2>
+          <p class="ans">장비 시장 전체의 성장률을 그대로 쓰지 말고, <b>내 부품이 들어가는 장비</b>의 성장률을 따로 봅니다.</p>
           <ol class="traps" id="use-list"></ol>
         </section>
 
         <section id="s-lim" data-toc="한계와 출처">
           <h2>한계와 출처</h2>
+          <p class="ans">점수는 공개 자료를 보고 <b>제가 매긴 판단</b>입니다. 점유율 숫자가 아닙니다.</p>
           <ol class="traps" id="lim-list"></ol>
           <ul class="refs">
             <li>장비 시장 전망: <a href="https://www.semi.org/en/semi-press-release/global-semiconductor-equipment-sales-projected-to-reach-a-record-of-279-billion-dollars-in-2028-semi-reports">SEMI 연말 전망(2026.12.9)</a>, 비교한 숫자는 SEMI 중간 전망(EMSNow 보도, 2026년 7월)</li>
@@ -218,27 +231,33 @@
 
         <section id="s-parts" class="part-start" data-toc="부품 지도 요약" data-group="2부 · 부품">
           <h2>2부 · 부품 지도 요약</h2>
+          <p class="ans">부품은 소재 이름이 아니라 <b>어디에 들어가고 어떻게 만드는지</b>로 나눠야 진짜 경쟁자가 보입니다.</p>
           <p>장비 부품 시장을 '세라믹 부품', '쿼츠 부품'처럼 소재 이름으로만 나누면, 서로 경쟁하지 않는 사업을 한 칸에 넣고 실제로 자리를 다투는 사업은 다른 칸에 넣게 됩니다. 이 지도는 <b>어느 공정의 어느 자리에 들어가는지(수요)</b>와 <b>어떤 설비와 손기술로 만드는지(공급)</b>를 겹쳐 세그먼트를 다시 나눕니다.</p>
           <div class="takeaways" id="p-tk"></div>
         </section>
 
         <section id="s-p-flow" data-toc="한 장으로 보기" data-group="부품: 지도">
           <h2>한 장으로 보기: 공정에서 업체까지</h2>
+          <p class="ans">부품을 하나 고르면 <b>어느 공정에 쓰이고, 어떻게 만들고, 누가 만드는지</b>가 이어집니다.</p>
           <p>다섯 기둥을 왼쪽부터 <b>공정 → 부품 → 제조기술 → 가공 등급 → 업체 유형</b> 순서로 세우고, 부품마다 한 줄기로 이었습니다. 보고 싶은 변수(기둥)만 켜고, 칸을 눌러 조건을 겁니다. 예를 들어 '식각 CCP'를 포함하고 '가공 1~2'를 제외하면 식각 공정에서 극초정밀 가공이 필요한 부품만 남고, 그 부품을 누가 만드는지가 한 번에 보입니다. 칸 오른쪽 숫자는 지금 조건에서 그 칸을 지나는 부품 수입니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>공정 → 부품 → 제조기술 → 가공 등급 → 업체 유형</h4><span class="muted" style="font-size: 12px">기둥 켜고 끄기 · 칸 포함·제외</span></div>
+            <p class="how"><b>읽는 법</b>위의 장비 지도와 같은 방식입니다. 칸을 누르면 그 부품과 이어진 공정, 만드는 방법, 업체가 남습니다.</p>
             <div id="lm-parts"></div>
+            <p class="say"><b>결론</b>부품 대부분이 식각과 증착에 이어지고, 절반이 넘는 부품에 가공 3~4등급의 높은 정밀도가 필요합니다.</p>
           </div>
         </section>
 
         <section id="s-proc" data-toc="공정 × 부품" data-group="부품: 지도">
           <h2>1. 어느 공정에 무엇이 들어가나</h2>
+          <p class="ans">같은 장비 부품이라도 증착은 <b>열을 고르게</b>, 식각은 <b>깎이지 않게</b> 버티는 것이 중요합니다.</p>
           <p>칸의 진하기는 그 공정에서 부품이 쓰이는 정도입니다(진함: 주로 쓰임, 옅음: 일부 장비에서 쓰임). 증착과 식각은 같은 '챔버 부품'이라도 요구 성질이 정반대에 가깝습니다. 증착은 고온에서 온도를 고르게 유지하는 것이, 식각은 플라즈마에 깎이지 않는 것이 핵심입니다.</p>
           <div class="tw" role="region" aria-label="공정별 부품 사용" tabindex="0"><table class="hm" id="proc-tb"></table></div>
         </section>
 
         <section id="s-tech" data-toc="제조기술">
           <h2>2. 어떻게 만드나: 소결 방식과 가공 등급</h2>
+          <p class="ans">세라믹 부품은 <b>굽는 방법과 깎는 정밀도</b>가 원가와 진입 장벽을 정합니다.</p>
           <p>세라믹 부품의 원가와 진입장벽은 대부분 두 단계에서 정해집니다. 가루를 굳히는 <b>소결</b>과, 굳힌 덩어리를 마이크로미터 단위로 깎고 다듬는 <b>정밀 가공</b>입니다. 소결 방식이 다르면 설비·인력·노하우가 겹치지 않고, 가공 등급이 다르면 숙련 기간과 외주 가능성이 달라집니다. 온도·압력은 문헌에 나오는 일반 범위로, 회사·제품마다 다를 수 있습니다.</p>
           <div class="tw" role="region" aria-label="소결 방식 비교" tabindex="0"><table class="pick" id="tech-tb"></table></div>
           <div class="tw" role="region" aria-label="가공 정밀도 등급" tabindex="0"><table class="pick" id="tier-tb"></table></div>
@@ -247,6 +266,7 @@
 
         <section id="s-mat" data-toc="소재 대체 경쟁">
           <h2>3. 같은 자리를 두고 다투는 소재</h2>
+          <p class="ans">부품 회사의 큰 위협은 옆 회사보다 <b>다른 소재로 바뀌는 것</b>입니다.</p>
           <p>링과 창은 자리마다 필요한 성질이 다르고, 그 성질을 내는 소재가 여럿입니다. 진한 칸은 지금 주로 쓰이는 소재, 옅은 칸은 대체 후보입니다. 소재가 바뀌면 그 자리의 공급자 집단이 통째로 바뀌므로, 부품 사업의 가장 큰 위협은 같은 소재의 경쟁사보다 <b>다른 소재로의 전환</b>인 경우가 많습니다.</p>
           <div class="tw" role="region" aria-label="링 자리별 소재" tabindex="0"><table class="hm" id="ring-tb"></table></div>
           <p id="ring-note"></p>
@@ -254,6 +274,7 @@
 
         <section id="s-player" data-toc="업체 유형">
           <h2>4. 누가 만드나: 업체 유형 지도</h2>
+          <p class="ans">만드는 곳이 많은 부품은 값 경쟁이 붙고, <b>정전척과 히터</b>는 일본 회사의 비중이 높습니다.</p>
           <p>개별 회사가 아니라 <b>유형</b>으로 묶었습니다. 같은 유형 안에서도 회사마다 제품 구성이 다르고, 칸은 공개된 제품 소개를 바탕으로 한 유형 수준의 판단입니다. 예시 회사는 해외 공개 자료에 널리 나온 곳만 적었으며, 순위나 점유율 평가가 아닙니다.</p>
           <div class="tw" role="region" aria-label="업체 유형별 참여" tabindex="0"><table class="hm" id="player-tb"></table></div>
           <p id="player-note"></p>
@@ -262,14 +283,17 @@
 
         <section id="s-p-eval" data-toc="성숙도·수익성·확장성" data-group="부품: 평가">
           <h2>5. 성숙도·수익성·확장성</h2>
+          <p class="ans">오래 벌 수 있는 부품은 <b>만들기 어렵고, 닳아서 다시 사야 하는</b> 부품입니다. SiC 링과 정전척이 앞섭니다.</p>
           <p>세 가지를 1~5점으로 매겼습니다. <b>수익성</b>은 이익률 자료가 아니라, 이익률을 높게 유지시키는 구조적 요인(진입장벽, 반복 매출, 가격 방어, 원료 안정성)의 가중 평균입니다. <b>확장성</b>은 성장 동인(HBM·3D 낸드·선단 로직 투자)과의 연동과 다른 공정·용도로 넓힐 여지의 평균, <b>성숙도</b>는 기술 수명주기상의 위치입니다. 모두 정성 판단이므로 가중치를 바꿔 결론이 얼마나 흔들리는지 함께 보시기 바랍니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>성숙도 × 수익성 (원 크기 = 확장성)</h4><span class="muted" style="font-size: 12px">정성 점수 1~5</span></div>
+            <p class="how"><b>읽는 법</b>오른쪽일수록 오래된 기술, 위일수록 돈을 벌기 좋은 구조입니다. 위의 막대로 무엇을 중요하게 볼지 바꿀 수 있습니다.</p>
             <div class="wts" id="wts"></div>
             <div class="readout" id="w-out" aria-live="polite"></div>
             <div class="lgd" id="p-lgd"></div>
             <div class="fig-b plotbox" id="f-bub"></div>
             <div class="readout" id="bub-key"></div>
+            <p class="say"><b>결론</b>처음 기준에서 SiC 링이 가장 높고, 구조·이송 부품이 가장 낮습니다.</p>
             <div class="fig-s" id="bub-note"></div>
           </div>
           <div class="tw" role="region" aria-label="세그먼트별 점수와 근거" tabindex="0"><table class="pick" id="p-eval-tb"></table></div>
@@ -277,18 +301,22 @@
 
         <section id="s-adj" data-toc="역량 인접성">
           <h2>6. 어디로 넓히기 쉬운가: 역량 유형별 인접성</h2>
+          <p class="ans">새 부품은 시장이 큰 쪽보다 <b>지금 가진 기술을 다시 쓸 수 있는 쪽</b>이 성공하기 쉽습니다.</p>
           <p>확장은 시장이 커 보이는 곳이 아니라 <b>이미 가진 소결·가공·인증 역량을 다시 쓸 수 있는 곳</b>에서 성공 확률이 높습니다. 일곱 가지 역량 유형마다 각 세그먼트를 얼마나 그대로 할 수 있는지 0~3으로 매겼습니다(3 거의 그대로, 2 일부 개조, 1 신규 구축, 0 별개 역량). 특정 회사가 아니라 '이 역량을 가진 회사라면'의 일반론입니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>역량 유형 × 세그먼트 인접성</h4><span class="muted" style="font-size: 12px">0~3</span></div>
+            <p class="how"><b>읽는 법</b>세로 칸이 지금 가진 기술, 가로줄이 만들려는 부품입니다. 3이면 거의 그대로, 0이면 처음부터 새로 갖춰야 합니다.</p>
             <div class="ctl"><label><span class="lbl">역량 유형 고르기</span><select id="base-sel" aria-label="역량 유형 고르기"></select></label></div>
             <div class="readout" id="adj-out" aria-live="polite"></div>
             <div class="tw" role="region" aria-label="역량 유형별 인접성" tabindex="0" style="margin: 10px 18px 14px"><table class="hm" id="adj-tb"></table></div>
+            <p class="say"><b>결론</b>3은 대부분 한 줄에 하나뿐입니다. 부품마다 잘 맞는 기술이 따로 있다는 뜻입니다.</p>
           </div>
           <p id="adj-note"></p>
         </section>
 
         <section id="s-p-ext" data-toc="외부 변수" data-group="부품: 환경">
           <h2>7. 지도를 흔드는 외부 변수</h2>
+          <p class="ans">부품 회사는 <b>장비 투자, 중국의 국산화, 이트륨 공급</b> 세 가지에 흔들립니다.</p>
           <ul class="facts" id="p-facts"></ul>
           <div class="tw" role="region" aria-label="세그먼트별 외부 변수 노출" tabindex="0"><table class="hm" id="ext-tb"></table></div>
           <p id="ext-note"></p>
@@ -296,11 +324,13 @@
 
         <section id="s-p-use" data-toc="실무에서 쓰는 법" data-group="부품: 활용">
           <h2>실무에서 쓰는 법</h2>
+          <p class="ans">매출과 손익을 소재가 아니라 <b>공정과 만드는 방법</b>으로 묶어 봅니다.</p>
           <ol class="traps" id="p-use-list"></ol>
         </section>
 
         <section id="s-p-lim" data-toc="한계와 출처">
           <h2>한계와 출처</h2>
+          <p class="ans">이 지도의 점수도 <b>제가 매긴 판단</b>입니다. 시장 규모나 이익률 숫자는 넣지 않았습니다.</p>
           <ol class="traps" id="p-lim-list"></ol>
           <ul class="refs">
             <li>장비 시장 전망: <a href="https://www.semi.org/en/semi-press-release/global-semiconductor-equipment-sales-projected-to-reach-a-record-of-279-billion-dollars-in-2028-semi-reports">SEMI 연말 전망(2026.12.9)</a></li>

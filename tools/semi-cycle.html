@@ -174,6 +174,7 @@
 
         <section id="s-chain">
           <h2>단계마다 돈 버는 방식이 다릅니다</h2>
+          <p class="ans">같은 반도체 회사라도 <b>무엇을 파느냐</b>에 따라 돈 버는 방식도, 먼저 볼 숫자도 다릅니다.</p>
           <p>같은 반도체 산업이어도 설계, 생산, 장비, 소재·부품은 자본이 드는 정도와 사이클을 타는 정도가 다릅니다. 그래서 먼저 볼 재무 숫자도 다릅니다. 단계를 눌러 보세요.</p>
           <div class="chain" id="chain" role="group" aria-label="반도체 밸류체인 단계"></div>
           <div class="stage-detail" id="stage-detail" aria-live="polite"></div>
@@ -182,15 +183,18 @@
 
         <section id="s-clock">
           <h2>국면마다 재무제표에 찍히는 신호</h2>
+          <p class="ans">반도체 경기는 여덟 단계를 차례로 돕니다. 지금은 가격 상승과 이익 정점을 지나 <b>증설 결정</b>이 이어지는 자리로 봅니다.</p>
           <p>사이클은 대체로 같은 순서로 돕니다. 국면을 누르면 그때 어떤 계정이 움직이는지, 재무기획은 무엇을 챙기는지 볼 수 있습니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>사이클 시계</h4><div class="phase-nav"><button type="button" id="ph-prev" aria-label="이전 국면">← 이전</button><button type="button" id="ph-next" aria-label="다음 국면">다음 →</button></div></div>
+            <p class="how"><b>읽는 법</b>시계 방향으로 돕니다. 번호를 누르면 그때 재무제표의 어느 숫자가 움직이는지 오른쪽에 나옵니다.</p>
             <div class="fig-b">
               <div class="clock">
                 <div id="clock-svg"></div>
                 <div class="phase-card" id="phase-card" aria-live="polite"></div>
               </div>
             </div>
+            <p class="say"><b>결론</b>호황의 끝(증설 결정)이 다음 불황(공급 증가, 가격 하락)의 시작이 됩니다.</p>
             <div class="fig-s">화면에 보이는 동안 국면이 저절로 넘어갑니다. 국면을 직접 누르면 멈춥니다.</div>
           </div>
           <div class="callout" style="margin-top: 18px"><b>2026년의 실제 흐름:</b> WSTS는 12월 가을 전망에서 올해 세계 반도체 시장을 1조 8,032억 달러(+127%), 2027년을 2조 5,986억 달러(+44%)로 봤습니다. 메모리만 보면 올해 약 1조 달러(+345%)이고 2027년에도 50% 더 는다는 전망입니다. 반대 의견도 있습니다. 한 시장조사회사는 클라우드 업체의 투자 증가율이 꺾이고 범용 메모리 가격이 약해진다며 2027년 성장률을 29%로 봅니다. 위 시계로 보면 가격 상승과 이익 정점을 지나 증설 결정이 이어지는 자리입니다. 아래 모형이 보여 주듯 다음에 볼 것은 이 증설 물량이 언제 한꺼번에 나오느냐입니다. WSTS의 올해 전망은 6월보다 37%p 올라갔습니다. 시장 가정은 한 숫자가 아니라 범위로 두고 발표일을 적습니다. <a href="sources.html#i-wsts">출처와 확인 방법</a></div>
@@ -198,6 +202,7 @@
 
         <section id="s-model">
           <h2>사이클이 생기는 원리를 움직여 봅니다</h2>
+          <p class="ans">값이 오를 때 결정한 공장이 <b>한참 뒤 한꺼번에 완성</b>되면서 불황이 옵니다. 숫자를 바꿔 직접 확인할 수 있습니다.</p>
           <p>가상의 메모리 회사를 8년(32분기) 동안 굴리는 개념 모형입니다. 수요는 연 20%씩 늘고 원가는 연 18%씩 내려가는 정상 상태에서 출발합니다. 1년 차 3분기부터 네 분기 동안 수요가 갑자기 늘면 무슨 일이 생기는지, 투자 반응과 시차, 감산을 바꿔 가며 보세요.</p>
           <div class="ctrl" id="ctrl">
             <label class="c"><span>수요 충격 <b id="v-shock"></b></span><input type="range" id="i-shock" min="-20" max="20" step="5"></label>
@@ -232,16 +237,17 @@
           <div class="callout" id="story"></div>
 
           <div class="multi" data-rv>
-            <div class="fig"><div class="fig-h"><h4>가격과 원가</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>가격</span><span><i class="key-line" style="background: var(--ink-2)"></i>단위원가</span></div></div><div class="fig-b"><div class="chart" id="c-price"><div class="plot-host"></div></div></div></div>
-            <div class="fig"><div class="fig-h"><h4>매출총이익률</h4><div class="legend"><span><i class="key-line" style="background: var(--input)"></i>이익률</span><span><i class="key-bar" style="background: var(--neg)"></i>재고평가손실</span><span><i class="key-bar" style="background: var(--pos)"></i>환입</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>저조업 비용</span></div></div><div class="fig-b"><div class="chart" id="c-gpm"><div class="plot-host"></div></div></div></div>
-            <div class="fig"><div class="fig-h"><h4>설비투자 = 장비·부품사의 매출</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>설비투자</span><span><i class="key-line" style="background: var(--ink-2)"></i>메모리 매출</span></div></div><div class="fig-b"><div class="chart" id="c-capex"><div class="plot-host"></div></div></div></div>
-            <div class="fig"><div class="fig-h"><h4>재고 주수와 가동률</h4><div class="legend"><span><i class="key-line" style="background: var(--neg)"></i>재고 주수 (왼쪽)</span><span><i class="key-line" style="background: var(--pos)"></i>가동률 (오른쪽)</span></div></div><div class="fig-b"><div class="chart" id="c-inv"><div class="plot-host"></div></div></div></div>
+            <div class="fig"><div class="fig-h"><h4>가격과 원가</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>가격</span><span><i class="key-line" style="background: var(--ink-2)"></i>단위원가</span></div></div><p class="how"><b>읽는 법</b>주황 선이 파는 값, 검은 선이 만드는 값입니다. 주황이 검은 선 아래로 가면 팔수록 손해입니다.</p><div class="fig-b"><div class="chart" id="c-price"><div class="plot-host"></div></div></div><p class="say"><b>결론</b>처음 조건에서는 가격이 크게 올랐다가 4년 차에 원가 아래로 내려갑니다.</p></div>
+            <div class="fig"><div class="fig-h"><h4>매출총이익률</h4><div class="legend"><span><i class="key-line" style="background: var(--input)"></i>이익률</span><span><i class="key-bar" style="background: var(--neg)"></i>재고평가손실</span><span><i class="key-bar" style="background: var(--pos)"></i>환입</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>저조업 비용</span></div></div><p class="how"><b>읽는 법</b>파란 선이 0% 아래면 손해 보고 파는 분기입니다. 붉게 칠한 기간이 그때입니다.</p><div class="fig-b"><div class="chart" id="c-gpm"><div class="plot-host"></div></div></div><p class="say"><b>결론</b>처음 조건에서 이익률은 64%까지 올랐다가 −19%까지 떨어집니다.</p></div>
+            <div class="fig"><div class="fig-h"><h4>설비투자 = 장비·부품사의 매출</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>설비투자</span><span><i class="key-line" style="background: var(--ink-2)"></i>메모리 매출</span></div></div><p class="how"><b>읽는 법</b>주황 막대는 공장에 쓴 돈이고, 장비·부품 회사에는 매출입니다. 검은 선은 메모리 회사의 매출입니다.</p><div class="fig-b"><div class="chart" id="c-capex"><div class="plot-host"></div></div></div><p class="say"><b>결론</b>막대가 선보다 훨씬 크게 출렁입니다. 장비·부품 회사가 경기를 더 크게 탑니다.</p></div>
+            <div class="fig"><div class="fig-h"><h4>재고 주수와 가동률</h4><div class="legend"><span><i class="key-line" style="background: var(--neg)"></i>재고 주수 (왼쪽)</span><span><i class="key-line" style="background: var(--pos)"></i>가동률 (오른쪽)</span></div></div><p class="how"><b>읽는 법</b>빨간 선은 창고에 쌓인 재고가 몇 주 치인지, 초록 점선은 공장을 얼마나 돌리는지입니다.</p><div class="fig-b"><div class="chart" id="c-inv"><div class="plot-host"></div></div></div><p class="say"><b>결론</b>재고가 정상(6주)의 두 배까지 쌓이는 때가 가격이 가장 낮은 때와 거의 겹칩니다.</p></div>
           </div>
           <p class="hint"><span class="bandkey"><i style="background: color-mix(in srgb, var(--input) 18%, transparent)"></i>수요 충격 기간</span> · <span class="bandkey"><i style="background: color-mix(in srgb, var(--neg) 20%, transparent)"></i>매출총손실 분기</span> · 그래프에 마우스를 올리면 분기별 숫자가 나옵니다.</p>
         </section>
 
         <section id="s-parts">
           <h2>부품·소재 기업을 볼 때 확인하는 것</h2>
+          <p class="ans">부품·소재 회사는 <b>쓰면 닳는 제품이 얼마나 되는지</b>와 <b>큰 고객에게 얼마나 기대는지</b>부터 확인합니다.</p>
           <p>부품·소재 회사는 고객의 가동률과 설비투자를 함께 탑니다. 아래 질문의 답은 대부분 사업보고서의 사업의 내용과 주석에 있습니다.</p>
           <div class="scroll" style="border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface)">
             <table class="chk">
@@ -262,6 +268,7 @@
 
         <section id="s-plays">
           <h2>국면마다 재무기획이 할 일</h2>
+          <p class="ans">경기를 피할 수는 없습니다. 그래서 <b>국면마다 할 일을 미리 정해</b> 두면 손익이 덜 흔들립니다.</p>
           <p>사이클을 피할 수는 없어도, 국면마다 미리 할 일을 정해 두면 숫자가 덜 흔들립니다. 이 사이트의 도구를 국면에 맞춰 연결했습니다.</p>
           <div class="plays">
             <div class="play" style="--c: var(--pos)"><span class="k">호황 · 가격 상승 ~ 이익 정점</span><b>정점 가격으로 투자하지 않기</b><ul><li>증설 투자는 사이클 평균 가격으로 심의하고, 하강 시나리오를 반드시 넣습니다.</li><li>늘어난 수출만큼 환헤지 비율을 다시 맞춥니다.</li></ul><div class="to"><a href="capex-kit.html">설비투자 키트 →</a><a href="fx-hedge.html">환리스크 →</a></div></div>

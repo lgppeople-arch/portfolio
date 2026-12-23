@@ -124,28 +124,36 @@
 
         <section id="s-link">
           <h2>세 재무제표는 하나로 이어집니다</h2>
+          <p class="ans">세 표는 따로 노는 표가 아닙니다. <b>번 돈이 현금을 거쳐 재산과 빚으로</b> 이어집니다. 숫자를 바꿔 직접 볼 수 있습니다.</p>
           <p>아래는 가상의 제조사를 5년 동안 굴려 보는 모형입니다. 성장률, 원가율, 회전일수, 설비투자, 배당성향을 바꾸면 손익계산서가 먼저 바뀌고, 그 결과가 현금흐름표를 거쳐 재무상태표로 이어집니다. 현금이 최소 보유현금보다 모자라면 차입하고, 남으면 차입금부터 갚습니다.</p>
           <div class="legend-inputs"><span><i style="color: var(--input)">123</i> 바꿀 수 있는 입력값</span><span><i>123</i> 계산값</span><span><i style="color: var(--neg-ink)">(123)</i> 음수</span><span>금액 단위 억원</span><span><a class="guide-link" href="guide.html#how-fsa">처음이면 쉬운 사용법 보기 →</a></span></div>
           <div class="drv" id="drv"></div>
           <div class="fig rv-up" data-rv>
             <div class="fig-h"><h4>2026년, 세 표를 잇는 세 개의 다리</h4><span class="hint" id="link-year"></span></div>
+            <p class="how"><b>읽는 법</b>한 줄이 두 표를 잇는 다리 하나입니다. 왼쪽 숫자를 더하고 빼면 오른쪽 끝의 숫자가 됩니다.</p>
             <div class="fig-b links3" id="links"></div>
+            <p class="say"><b>결론</b>이익은 자본을 늘리고, 현금은 이익에서 출발해 재산의 현금으로 끝납니다.</p>
             <div class="fig-s">순이익은 이익잉여금으로, 영업현금흐름은 순이익에서 출발해 현금으로, 현금흐름표의 기말현금은 재무상태표의 현금으로 이어집니다.</div>
           </div>
           <div class="fig">
             <div class="fig-h"><h4>5년 요약 재무제표</h4><span class="hint">억원 · 가상 기업</span></div>
+            <p class="how"><b>읽는 법</b>위에서 아래로 번 돈, 현금, 재산의 순서입니다. 괄호는 마이너스입니다.</p>
             <div class="fig-b"><div class="scroll" style="border: 0"><table class="three" id="three"></table></div></div>
+            <p class="say"><b>결론</b>맨 아래 ✓는 해마다 세 표가 서로 맞는다는 뜻입니다. 숫자를 바꿔도 맞아야 합니다.</p>
             <div class="fig-s">마지막 줄의 ✓는 해마다 자산 = 부채 + 자본, 현금흐름표 기말현금 = 재무상태표 현금이 맞는지 확인한 결과입니다. 표시는 소수 첫째 자리 반올림이라 합계가 0.1 정도 다를 수 있습니다.</div>
           </div>
           <div class="fig" data-rv id="cf-fig">
             <div class="fig-h"><h4>이익과 현금, 그리고 투자</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>순이익</span><span><i class="key-bar" style="background: var(--input)"></i>영업현금흐름</span><span><i class="key-bar" style="background: var(--accent)"></i>설비투자</span></div></div>
+            <p class="how"><b>읽는 법</b>회색은 이익, 파랑은 실제로 들어온 현금, 주황은 설비에 쓴 돈입니다.</p>
             <div class="fig-b"><div class="chart" id="cf-chart"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>처음 숫자에서는 파란 막대가 주황보다 높습니다. 번 현금으로 투자를 하고도 남는다는 뜻입니다.</p>
             <div class="fig-s">영업현금흐름이 순이익보다 크고 설비투자를 감당하면, 성장하면서도 차입을 줄일 수 있습니다.</div>
           </div>
         </section>
 
         <section id="s-order">
           <h2>읽는 순서 일곱 단계</h2>
+          <p class="ans">처음부터 다 읽지 않아도 됩니다. <b>질문 일곱 개</b>를 순서대로 따라가며 필요한 숫자만 찾습니다.</p>
           <p>보고서를 처음부터 끝까지 읽기보다, 질문을 정해 놓고 필요한 숫자를 찾아갑니다.</p>
           <ol class="order">
             <li><div><b>사업 구조: 무엇으로 돈을 버나</b><span>사업보고서의 사업 내용과 부문 정보 주석으로 매출과 이익이 어디서 나오는지 봅니다.</span></div><span class="num-s">부문별 매출·영업이익, 지역별 매출, 주요 고객 비중</span></li>
@@ -160,6 +168,7 @@
 
         <section id="s-notes">
           <h2>꼭 읽는 주석 열 가지</h2>
+          <p class="ans">본문은 결과이고 주석은 이유입니다. 이익이 <b>계속될지</b>는 주석에서 갈립니다.</p>
           <p>주석은 본문 숫자의 근거입니다. 같은 영업이익이라도 주석을 읽으면 지속될 이익인지 아닌지가 갈립니다.</p>
           <div class="notecards">
             <div class="notecard"><span class="n">주석 01</span><b>영업부문 정보</b><p>사업부별 매출, 영업이익, 자산.</p><p class="q">부문 이익률 추세, 부문 간 내부거래 제거 규모</p></div>
@@ -177,6 +186,7 @@
 
         <section id="s-industry">
           <h2>업종마다 먼저 보는 숫자가 다릅니다</h2>
+          <p class="ans">메모리는 재고, 장비는 수주처럼 <b>업종마다 먼저 볼 숫자</b>가 따로 있습니다.</p>
           <p>같은 재무제표라도 업종에 따라 이익을 움직이는 계정과 숨어 있는 함정이 다릅니다. DART와 SEC 공시로 업종별 분석을 공부하며 정리한 출발점입니다. 실제 7개사 공시로 확인한 결과는 <a href="sectors.html">업종별 재무제표 읽기</a>에 있습니다.</p>
           <div class="inds">
             <article class="ind"><h4>메모리 반도체</h4><p class="t">설비투자가 크고 가격은 수요·공급이 정합니다.</p><ul><li>재고 주수와 재고평가충당금</li><li>비트 출하 증가율과 평균판매가격 (실적 발표)</li><li>설비투자 ÷ 감가상각</li></ul><p class="w">호황기 이익률을 정상 이익률로 보면 가치를 크게 잘못 잡습니다. <a href="semi-cycle.html">반도체 사이클 →</a></p></article>
@@ -196,10 +206,13 @@
 
         <section id="s-ratios">
           <h2>비율 사전과 ROE 분해</h2>
+          <p class="ans">ROE(주주 돈으로 얼마를 벌었는지)는 <b>많이 남겼는지, 빨리 돌렸는지, 빚을 썼는지</b>로 나뉩니다.</p>
           <p>비율은 숫자 사이의 관계를 보는 도구입니다. 아래 값은 위 모형의 2026년 숫자로 계산되고, 동인을 바꾸면 함께 바뀝니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>ROE를 세 갈래로 나누기 (듀폰 분해)</h4><span class="hint">2026년</span></div>
+            <p class="how"><b>읽는 법</b>앞의 세 숫자를 곱하면 맨 끝의 ROE가 됩니다.</p>
             <div class="fig-b"><div class="dupont" id="dupont"></div></div>
+            <p class="say"><b>결론</b>처음 숫자에서는 100원을 팔아 12.3원을 남기고, 자산은 자기 돈의 1.49배여서 ROE가 16.7%입니다.</p>
             <div class="fig-s">ROE가 같아도 이익률로 버는 회사, 자산을 빨리 돌리는 회사, 빚으로 키운 회사는 위험이 다릅니다.</div>
           </div>
           <div class="scroll" style="border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface)"><table class="dict" id="dict"></table></div>
@@ -207,6 +220,7 @@
 
         <section id="s-1118">
           <h2>2027년부터 영업이익의 뜻이 바뀝니다</h2>
+          <p class="ans">2027년부터 영업이익에 <b>일회성 손익까지</b> 들어옵니다. 예전 숫자와 그대로 비교하면 안 됩니다.</p>
           <p>새 기준서 K-IFRS 제1118호가 2027년 1월 1일 이후 시작하는 회계연도부터 적용됩니다. 12월 결산 회사는 2027년 1분기 보고서부터입니다. 지금은 회사가 주된 영업활동에서 나온 손익만 영업이익에 넣지만, 앞으로는 <b>투자·재무 범주에 들지 않는 손익이 모두 영업이익</b>에 들어갑니다. 같은 회사라도 영업이익이 달라질 수 있어, 이 프레임워크의 이익률과 배수도 기준을 맞춰 읽어야 합니다.</p>
           <ul class="flaglist">
             <li><span><b>영업이익으로 들어오는 것.</b> 유형자산 처분손익, 유·무형자산 손상처럼 영업외로 빼 두던 항목입니다. 일회성 손익이 영업이익에 섞이므로 걸러 내는 일이 더 중요해집니다.</span></li>
@@ -220,6 +234,7 @@
 
         <section id="s-flags">
           <h2>이익의 질과 위험 신호</h2>
+          <p class="ans">가장 먼저 볼 신호는 <b>이익은 느는데 현금이 따라오지 않는 것</b>입니다.</p>
           <p>하나만으로 결론을 내리지 않고, 두세 개가 함께 나타나면 깊게 들여다봅니다.</p>
           <ul class="flaglist">
             <li><span><b>순이익은 느는데 영업현금흐름이 따라오지 못합니다.</b> 현금전환이 몇 해 연속 1을 밑돌면 매출채권이나 재고에 현금이 쌓이고 있을 수 있습니다.</span></li>
@@ -234,6 +249,7 @@
 
         <section id="s-apply">
           <h2>이 틀을 실무에 쓰는 곳</h2>
+          <p class="ans">여기서 정리한 순서를 이 사이트의 <b>계산 도구</b>에도 똑같이 썼습니다.</p>
           <p>같은 순서와 확인 항목을 이 사이트의 도구에 그대로 썼습니다.</p>
           <ul class="plain">
             <li><a href="pl-report.html">월 손익 보고</a>: 손익의 질과 차이 분석을 매달 반복합니다.</li>
