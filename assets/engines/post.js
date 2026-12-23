@@ -126,7 +126,7 @@
     };
   }
 
-  /* 샤플리 값: 가능한 모든 대체 순서에서 각 동인의 한계 기여를 평균한다.
+  /* 섀플리 값: 가능한 모든 대체 순서에서 각 동인의 한계 기여를 평균한다.
      lo·hi는 순서에 따라 그 동인의 기여가 움직이는 범위, seq는 위 목록 순서대로 하나씩 바꾼 단계 대체법 결과 */
   function attribution(p, plan, act) {
     const n = DRIVERS.length, size = 1 << n, v = new Array(size);

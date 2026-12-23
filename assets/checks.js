@@ -54,6 +54,7 @@
     SemiTags: require("./data/semi-tags.js"),
     ExpertMath: require("./engines/expert.js"),
     CoClose: require("./engines/coclose.js"),
+    SapManual: require("./engines/sapmanual.js"),
     Forecast: require("./engines/forecast.js"),
     Cashflow: require("./engines/cashflow.js"),
     Cxmt: require("./engines/cxmt.js"),
@@ -108,7 +109,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, MemMicron, Coway, SimMap, SemiTags, ExpertMath, CoClose, Forecast, Cashflow, Ledger } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, MemMicron, Coway, SimMap, SemiTags, ExpertMath, CoClose, SapManual, Forecast, Cashflow, Ledger } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -150,9 +151,9 @@
         const r = Post.analyze(p, Post.sampleActual(p, k));
         const total = r.ma.npv - r.mp.npv;
         const sumS = Fin.sum(r.att.shapley), sumQ = Fin.sum(r.att.seq);
-        add("사후관리", "동인별 기여도를 더하면 총 NPV 차이 (경과 " + k + "년)", near(sumS, total) && near(sumQ, total), "총 차이 " + total.toFixed(4) + ", 샤플리 합 " + sumS.toFixed(4) + ", 단계 대체 합 " + sumQ.toFixed(4));
+        add("사후관리", "동인별 기여도를 더하면 총 NPV 차이 (경과 " + k + "년)", near(sumS, total) && near(sumQ, total), "총 차이 " + total.toFixed(4) + ", 섀플리 합 " + sumS.toFixed(4) + ", 단계 대체 합 " + sumQ.toFixed(4));
         const inside = r.att.shapley.every((v, i) => v >= r.att.lo[i] - TOL && v <= r.att.hi[i] + TOL);
-        add("사후관리", "샤플리 값은 대체 순서별 기여 범위 안에 있다 (경과 " + k + "년)", inside, "");
+        add("사후관리", "섀플리 값은 대체 순서별 기여 범위 안에 있다 (경과 " + k + "년)", inside, "");
       });
     }
 
@@ -674,16 +675,16 @@
     /* ---------- KPI 트리 ---------- */
     if (KpiTree) {
       const K = KpiTree, x = clone(K.LEAVES), a = K.analyze(x), sumSh = Fin.sum(K.KEYS.map((k) => a.shapley.by[k]));
-      add("KPI 트리", "샤플리 기여의 합 = 실적 ROIC − 계획 ROIC, 계획과 같은 지표의 기여 = 0", near(sumSh, a.act.roic - a.plan.roic, 1e-9) && Math.abs(a.shapley.by.tax) < 1e-15, "ROIC " + a.plan.roic.toFixed(2) + "% → " + a.act.roic.toFixed(2) + "%");
+      add("KPI 트리", "섀플리 기여의 합 = 실적 ROIC − 계획 ROIC, 계획과 같은 지표의 기여 = 0", near(sumSh, a.act.roic - a.plan.roic, 1e-9) && Math.abs(a.shapley.by.tax) < 1e-15, "ROIC " + a.plan.roic.toFixed(2) + "% → " + a.act.roic.toFixed(2) + "%");
       const c = a.plan;
       add("KPI 트리", "트리 항등식: 영업이익 = 매출 − 매출원가 − 판관비, 순운전자본 = 채권 + 재고 − 채무, ROIC = NOPAT ÷ 투하자본", near(c.op, c.rev - c.cogs - c.sga) && near(c.nwc, c.ar + c.inv - c.ap) && near(c.roic, c.nopat / c.ic * 100), "영업이익 " + c.op.toFixed(1) + "억원");
-      /* 순열 평균 = 샤플리: 참가자 순서를 모두 따지는 정의와 같은지(무작위 순열 2,000개 평균이 오차 안) */
+      /* 순열 평균 = 섀플리: 참가자 순서를 모두 따지는 정의와 같은지(무작위 순열 2,000개 평균이 오차 안) */
       const P = K.pick(x, "plan"), A = K.pick(x, "act"), keys = a.shapley.players, rnd = rng(31), acc = {}; keys.forEach((k) => { acc[k] = 0; });
       const N = 2000;
       for (let t = 0; t < N; t++) { const ord = keys.slice(); for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = ord[i]; ord[i] = ord[j]; ord[j] = tmp; }
         const v = Object.assign({}, P); let prev = K.calc(v).roic; ord.forEach((k) => { v[k] = A[k]; const now = K.calc(v).roic; acc[k] += now - prev; prev = now; }); }
       const maxErr = Math.max.apply(null, keys.map((k) => Math.abs(acc[k] / N - a.shapley.by[k])));
-      add("KPI 트리", "정확한 샤플리 값 = 무작위 순서 2,000개로 대입한 평균(오차 0.01%p 이내)", maxErr < 0.01, "최대 차이 " + maxErr.toFixed(4) + "%p");
+      add("KPI 트리", "정확한 섀플리 값 = 무작위 순서 2,000개로 대입한 평균(오차 0.01%p 이내)", maxErr < 0.01, "최대 차이 " + maxErr.toFixed(4) + "%p");
       const y = clone(x); K.KEYS.forEach((k) => { y[k].act = y[k].plan; }); y.p.act = y.p.plan * 1.02;
       const b = K.analyze(y);
       add("KPI 트리", "한 지표만 바뀌면 그 지표가 차이를 모두 가져간다(단가 +2%)", near(b.shapley.by.p, b.act.roic - b.plan.roic, 1e-12), "+" + b.shapley.by.p.toFixed(3) + "%p");
@@ -857,7 +858,7 @@
       const rc = E2.recent(D2), rAs = rc.find((r) => r.id === "ASML");
       add(G, "최근 분기: 5곳 모두 있음, 증분 이익률 = 영업이익 증가액 ÷ 매출 증가액, 그리고 이익률 변화 = (증분 이익률 − 전년 이익률) × 매출 증가액 ÷ 이번 매출", rc.length === 5 && near(rAs.incr, (5172.8 - 2468.4) / (11662 - 7516) * 100, 1e-9) && rc.every((r) => near(r.dOpm, (r.incr - r.opmPy) * (r.rev - r.revPy) / r.rev, 1e-9)), rc.map((r) => r.id + " " + r.incr.toFixed(0) + "%").join(" · "));
       if (EquipKr) { const KA = E2.krAnalyze(EquipKr), wy = EquipKr.cos[0].years;
-        add(G, "국내 장비사: 9곳 모두 2025년 매출 3,000억 원 이상·연속 5년, 부품·부대설비로 뺀 회사는 대상에 없음, 영업이익률 = 영업이익 ÷ 매출, 2023 변화 = 2023 ÷ 2022 − 1, 중앙값 손계산", EquipKr.cos.every((co) => co.years.length === 5 && co.years[4].fy === 2025 && co.years[4].revenue >= 3000) && EquipKr.cos.every((co) => !EquipKr.excluded.some((x) => x.name === co.name)) && near(KA[0].opm, wy[4].op / wy[4].revenue * 100, 1e-9) && near(KA[0].down23, (wy[2].revenue / wy[1].revenue - 1) * 100, 1e-9) && E2.median([3, 1, 2]) === 2 && E2.median([4, 1, 3, 2]) === 2.5, EquipKr.cos.length + "곳"); }
+        add(G, "국내 장비사: 9곳 모두 2025년 매출 3,000억원 이상·연속 5년, 부품·부대설비로 뺀 회사는 대상에 없음, 영업이익률 = 영업이익 ÷ 매출, 2023 변화 = 2023 ÷ 2022 − 1, 중앙값 손계산", EquipKr.cos.every((co) => co.years.length === 5 && co.years[4].fy === 2025 && co.years[4].revenue >= 3000) && EquipKr.cos.every((co) => !EquipKr.excluded.some((x) => x.name === co.name)) && near(KA[0].opm, wy[4].op / wy[4].revenue * 100, 1e-9) && near(KA[0].down23, (wy[2].revenue / wy[1].revenue - 1) * 100, 1e-9) && E2.median([3, 1, 2]) === 2 && E2.median([4, 1, 3, 2]) === 2.5, EquipKr.cos.length + "곳"); }
       add(G, "비율·환산 손계산 일치: 영업이익률 = 영업이익 ÷ 매출, 연평균 성장률 = (마지막/처음)^(1/5) − 1, 유로는 같은 해·엔(3월 결산)은 앞 해 연준 연평균 환율", near(k.last.opm, ky[5].op / ky[5].rev * 100, 1e-9) && near(k.cagr, (Math.pow(ky[5].rev / ky[0].rev, 1 / 5) - 1) * 100, 1e-9) && E2.usdRate(asml, D2.fx) === D2.fx.EUR[2025] && near(E2.usdRate(tel, D2.fx), 1 / D2.fx.JPY[2025], 1e-15) && E2.usdRate(D2.cos[1], D2.fx) === 1, "KLA 영업이익률 " + k.last.opm.toFixed(1) + "%");
     }
 
@@ -1162,7 +1163,7 @@
       if (KpiTree) {
         const KL = KpiTree.LEAVES, KK = KpiTree.KEYS, kP = KK.map((k) => KL[k].plan), kA = KK.map((k) => KL[k].act), kf = (x) => { const v = {}; KK.forEach((k, i) => { v[k] = x[i]; }); return KpiTree.calc(v).roic; };
         const ksh = KpiTree.shapley(KL, "roic"), gm = XM.jacobian((x) => [kf(x)], kP.map((p, i) => (p + kA[i]) / 2), kP.map((v) => Math.abs(v) * 1e-5))[0], tm = gm.reduce((s, g, i) => s + g * (kA[i] - kP[i]), 0);
-        add(G, "KPI 트리 Expert E1: 중간점 기울기 × 변화의 합이 샤플리 총차이(실적 ROIC − 계획 ROIC)와 0.01%p 안에서 같다", Math.abs(tm - ksh.total) < 0.01 && near(ksh.total, kf(kA) - kf(kP), 1e-9), tm.toFixed(3) + " / " + ksh.total.toFixed(3));
+        add(G, "KPI 트리 Expert E1: 중간점 기울기 × 변화의 합이 섀플리 총차이(실적 ROIC − 계획 ROIC)와 0.01%p 안에서 같다", Math.abs(tm - ksh.total) < 0.01 && near(ksh.total, kf(kA) - kf(kP), 1e-9), tm.toFixed(3) + " / " + ksh.total.toFixed(3));
       }
       if (PlanRisk) {
         const px = PlanRisk.DEFAULTS, PK = PlanRisk.KEYS, sg = PK.map((k) => px.drivers[k].sd / 100);
@@ -1290,14 +1291,38 @@
       add(G, "CO-PA 세그먼트 이익 합계 = 매출 − 1차 원가 − 재료 = 영업이익(ABC·매출 비율 모두), 공헌이익 I ≥ II ≥ 세그먼트 이익", near(sAbc, op, 1e-9) && near(sRev, op, 1e-9) && near(op, 610, 1e-9) && abc.copa.rows.every((x) => x.cm1 >= x.cm2 && x.cm2 >= x.profit), op.toFixed(1));
       const t1 = C.close(null, { tpMethod: "cost", markup: 0.2 }).tp, k2 = abc.copa.rows.filter((x) => x.via === 1).reduce((s, x) => s + x.profit, 0);
       add(G, "이전가격: 원가가산법·재판매가격법 모두 공장 이익 + 법인 이익 = K2 세그먼트 이익, 가산율을 올리면 공장 이익만 는다", near(t1.cost_plus.total, k2, 1e-9) && near(t1.resale.total, k2, 1e-9) && t1.cost_plus.factory > abc.tp.cost_plus.factory, k2.toFixed(1));
+      if (AdvViz) {
+        const cut = [abc, rev].map((q) => { const d = C.flow(C.DATA, q), S = AdvViz.sankey(d), byCol = {}; S.nodes.forEach((n) => { byCol[n.col] = (byCol[n.col] || 0) + n.value; }); return S.balanced && Object.keys(byCol).length === 7 && Object.keys(byCol).every((k) => near(byCol[k], d.total, 1e-9)) && q.copa.rows.every((x, i) => near(S.nodes.find((n) => n.id === "S" + i).value, x.revenue - x.profit, 1e-9)); });
+        const f = C.flow(C.DATA, r);
+        add(G, "원가 흐름도: 일곱 열의 합이 모두 1차 원가 + 직접재료, 중간 마디는 들어온 양 = 나간 양, 끝의 세그먼트 원가 = 매출 − 세그먼트 이익(ABC·매출 비율)", cut.every(Boolean) && near(f.total, 3510, 1e-9), f.convAlloc.toFixed(1) + " / " + f.conv.toFixed(1));
+      }
       const X = C.exitOptions(r), noK3 = r.copa.rows.filter((x) => x.customer.indexOf("K3") < 0).reduce((s, x) => s + x.cm1, 0) - r.copa.rows.reduce((s, x) => s + x.fixCost + x.sga, 0);
       add(G, "K3 선택지: 고정비를 그대로 두고 접은 이익 변화 = K3를 뺀 손익 − 지금 영업이익, 손익분기 비율에서 변화 0", near(noK3 - r.opProfit, X.closeKeep, 1e-9) && near(X.breakEven * X.loaded - X.row.cm1, 0, 1e-9), X.closeKeep.toFixed(1));
-      const E = C.expected(), same = Object.keys(E).every((k) => C.SQL.some((q) => q.id === k)) && C.SQL.length === 5;
-      add(G, "화면의 SQL 다섯 개마다 엔진 기대 결과가 있다(실제 실행 대조는 scripts/check-sql.py)", same, C.SQL.length + "개");
+      const IB = C.inventoryBridge(C.DATA, r), IN = IB.normal, IA = IB.actual, IVr = C.inventory(C.DATA, r, "var"), S_ = (a, k) => a.reduce((s, x) => s + x[k], 0);
+      const rawOk = IN.raw.every((m) => near(m.open + m.receipt, m.use_amt + m.end_amt, 1e-9) && near(m.use_std + m.use_diff, m.use_amt, 1e-9) && near(m.end_std + m.end_diff, m.end_amt, 1e-9)) && r.products.every((p) => near(C.DATA.raw_issue.filter((x) => x.product === p.product).reduce((s, x) => s + x.qty * IN.raw.find((m) => m.mat === x.mat).act, 0), p.material, 1e-9));
+      add(G, "자재원장: 기초 + 입고 = 출고 + 기말, 표준 + 가격차이 = 실제, 출고 금액이 제품별 직접재료와 같다", rawOk, S_(IN.raw, "use_amt").toFixed(1));
+      add(G, "재공품·제품: 기초재고 + 당기 투입 = 매출원가 + 기말재고, 투입 + 유휴 원가 = 이번 달 제조원가(정상·실제·변동 모두)", [IN, IA, IVr].every((I) => near(I.wipOpen + I.fgOpen + I.input, I.cogs + I.wipEnd + I.fgEnd, 1e-9) && near(I.input + I.idle, 3195, 1e-9)), IN.cogs.toFixed(1));
+      add(G, "관리손익 610.0 + 재고 조정 다섯 항목 = 재무회계 이익 605.9", Math.abs(IB.diff) < 1e-9 && near(IB.start, 610, 1e-9) && IB.end.toFixed(1) === "605.9", IB.steps.map((s) => s[1].toFixed(1)).join(" · "));
+      const net = C.rollForward(C.DATA, IN), Fo = S_(C.DATA.wip, "open_f") + S_(C.DATA.fg, "open_f");
+      add(G, "전부원가 이익 − 변동원가 이익 = 재고에 실린 고정비 증가, 저가법 뒤 재고 단가는 순실현가능가치를 넘지 않는다", near(IN.pre - IVr.pre, IN.fixedEnd - Fo, 1e-9) && IN.rows.every((x) => x.unit - x.fg_allow / x.count_qty <= x.nrv + 1e-12) && net.every((x) => x.net > 0), (IN.pre - IVr.pre).toFixed(1));
+      const ov = ["H", "E", "C"].map((p) => { const o = C.overproduce(C.DATA, r, [p], 0.1), w = IN.rows.find((x) => x.product === p), n = w.done_qty * 0.1; return [o.fi / n, Math.min(w.add_f, w.nrv - w.add_v), o.cash / n, -w.add_v]; });
+      add(G, "팔지 않은 한 개의 이익 = min(f, NRV − v)(가중평균 차이 4% 안, 저가법에 걸린 제품은 0.2% 안), 현금 = −v", ov.every((q) => Math.abs(q[0] / q[1] - 1) < 0.04 && near(q[2], q[3], 1e-9)) && Math.abs(ov[2][0] / ov[2][1] - 1) < 0.002, ov.map((q) => (q[0] * 1000).toFixed(1)).join(" · ") + "천원");
+      const E = C.expected(), same = Object.keys(E).every((k) => C.SQL.some((q) => q.id === k)) && C.SQL.length === 8;
+      add(G, "화면의 SQL 여덟 개마다 엔진 기대 결과가 있다(실제 실행 대조는 scripts/check-sql.py)", same, C.SQL.length + "개");
       if (ExpertMath) {
         const sh = ExpertMath.allocShift(315, abc.copa.rows.map((x) => x.sgaAbc), C.DATA.sales.map((x) => x.revenue)), cp = ExpertMath.capacityRate(100, 2, 80, 100);
         add(G, "배부 기준 이동 Σ Δ = 0, 옮긴 총액 = P × TV = ½ Σ|Δ|, 유휴 원가 = F(1 − q/q₀) = (r − r₀)q", near(sh.delta.reduce((s, d) => s + d, 0), 0, 1e-9) && near(sh.moved, sh.delta.reduce((s, d) => s + Math.abs(d), 0) / 2, 1e-9) && near(cp.idle, 20, 1e-9) && near(cp.idle, (cp.rate - cp.rate0) * 80, 1e-9), sh.moved.toFixed(1));
       }
+    }
+
+    /* ---------- SAP CO 월마감 매뉴얼 ---------- */
+    if (SapManual && CoClose) {
+      const SM = SapManual, G = "SAP CO 매뉴얼", R = CoClose.close(), st = SM.stages(), T = R.cycle.total + R.material;
+      add(G, "마감 다섯 시점의 합계 = 1차 원가 + 직접재료, 비어 있어야 하는 자리는 0", st.length === 5 && st.every((r) => near(r.total, T, 1e-6) && r.zero.every((k) => near(r[k], 0, 1e-6))), T.toFixed(0));
+      const i0 = SM.splitDefault(), a = SM.split(i0), m = CoClose.inventoryBridge(CoClose.DATA, R).normal.raw[0], q = SM.split({ std: 10, openQty: 0, openPrice: 10, grQty: 100, invQty: 200, price: 12, useQty: 40 });
+      add(G, "가격차이 나누기: 기본값 = 월마감 재현의 원재료 수불, 출고 + 기말재고 + 못 나눈 차이 = 전체, 재고 100에 송장 200이면 절반만 붙음", near(a.act, m.act * 1000, 1e-6) && near(a.useDiff, m.use_diff, 1e-6) && near(a.endDiff, m.end_diff, 1e-6) && near(a.useDiff + a.endDiff + a.off, a.diff, 1e-9) && near(q.cover, 0.5, 1e-12) && near(q.off, 0.2, 1e-9) && near(q.useDiff + q.endDiff + q.off, q.diff, 1e-9), a.act.toFixed(1) + "천원");
+      const L = CoClose.DATA.cost_center.map((c) => SM.late(c.cc, 20));
+      add(G, "늦은 전표 20을 어느 원가센터에 넣어도 회사 이익 변화 = 세그먼트 변화의 합 = −20, 판관비면 제품 원가는 그대로", L.every((x) => near(x.op, -20, 1e-6) && near(x.segs.reduce((t, r) => t + r.d, 0), -20, 1e-6) && (x.kind === "판관" ? x.products.every((p) => near(p.pct, 0, 1e-9)) && x.from === 9 : x.products.some((p) => p.pct > 0))), L.length + "곳");
     }
 
     /* ---------- 손익추정·롤링 포캐스트 ---------- */
@@ -1377,13 +1402,27 @@
       add(G, "가정 648가지에서 1·2년 뒤 배율이 2.5배 아래로 온 경우 0, 2년 뒤 흑자는 판매 0%(+315억) 또는 판매 +10%에 회수율 약 38%", R1.n === 648 && R1.under + R2.under === 0 && Math.round(fc(0, 0.32)) === 315 && fc(0.05, 0.32) < 0 && fc(0.1, 0.375) < 0 && fc(0.1, 0.385) > 0, "1년 " + R1.lo.toFixed(2) + "~" + R1.hi.toFixed(2) + " · 2년 " + R2.lo.toFixed(2) + "~" + R2.hi.toFixed(2));
       const O = W.opmBridge(), bk = W.backtest().b;
       add(G, "영업이익률 다리 합 = 18.2% − 18.9%, 맞추지 않은 2026년 9개월에서 채권·영업이익 오차 2% 안, 잉여현금은 모형이 1,300억쯤 낙관", near(O.from + sm(O.items.map((x) => x[1])), O.to, 1e-12) && Math.abs(bk.model.A / bk.actual.A - 1) < 0.02 && Math.abs(bk.model.op / bk.actual.op - 1) < 0.02 && Math.abs(bk.model.fcf - bk.actual.fcf - 1340) < 60, (O.items[1][1] * 100).toFixed(2) + "%p 판매수수료");
+      const p1 = (x) => (x * 100).toFixed(1), my = W.local("my"), tha = W.local("th"), tf = W.twoFirms(), up = sm(D.oq.my.cur) - sm(D.oq.my.prev);
+      add(G, "말레이시아 1~9월 원화 +22.4% = (1 + 링깃 +9.8%) × 환율, 환율 몫 1,301억(56%), 4분기 같은 성장이면 원화 +2.2%, 태국은 환율을 걷어내도 +33%", p1(my.nine.krw) === "22.4" && p1(my.nine.loc) === "9.8" && my.rows.every((r) => near((1 + r.loc) * (1 + r.fx) - 1, r.krw, 1e-12)) && Math.round(my.nine.fxWon) === 1301 && Math.round(up) === 2322 && my.rows.every((r, k) => Math.abs(r.krw - D.oq.my.yoy[k]) < 0.001) && p1(my.q4.same) === "2.2" && Math.round(tha.nine.loc * 100) === 33, my.rows.map((r) => p1(r.loc) + "%").join(" "));
+      const ck = D.cuckooMy.m9, im = (r) => r.imp / r.rev;
+      add(G, "쿠쿠 말레이시아: 매출 −17.4%, 손상 −14.3%라 손상 ÷ 매출은 7.2% → 7.5%, 줄인 매출은 코웨이가 늘린 3억 1,200만 링깃의 48%, 두 회사 합 +4.0%", p1(ck.cur.rev / ck.prev.rev - 1) === "-17.4" && p1(ck.cur.imp / ck.prev.imp - 1) === "-14.3" && p1(im(ck.prev)) === "7.2" && p1(im(ck.cur)) === "7.5" && Math.round(tf.up) === 312 && Math.round(tf.share * 100) === 48 && p1(tf.both) === "4.0", Math.round(tf.down) + " / " + Math.round(tf.up) + "백만 링깃");
+      const K1 = W.stress(W.PKG), K0 = W.stress(), de = (xs) => r2(W.together(W.PKG, xs).debtEbitda), by = (a, id) => a.find((s) => s.id === id);
+      add(G, "충격 시험: 권고 묶음은 여섯 충격 하나씩에 모두 3.0배 아래(판매 비용 2.98배가 최대), 손상 + 회수 3.04배, 지금대로는 충격 없이도 3.65배", K1.every((s) => s.de < 3) && r2(by(K1, "m").de) === 2.98 && K1.every((s) => s.de <= by(K1, "m").de) && de(["l", "c"]) === 3.04 && [["m", "l"], ["m", "c"], ["m", "E"], ["c", "E"]].every((x) => de(x) > 3) && r2(W.together({}, []).debtEbitda) === 3.65 && r2(by(K0, "g").ratio) === 5.69 && Math.abs(W.fxHit - 330) < 5 && Math.abs(W.lossHit - 0.01) < 0.0005, K1.map((s) => s.de.toFixed(2)).join(" "));
+      const nr = W.nearest(W.PKG, 3), hd = W.headroom(W.PKG, 3), nl = Math.sqrt(sm(nr.u.map((x) => x * x)));
+      add(G, "3.0배까지 가장 짧은 충격 조합: 경계 위에 있고(G = 0) 거리 0.77은 하나씩 갈 때의 어느 거리보다 짧음, 판매 비용 50%·회수 28%, 환원 25%면 1.30", Math.abs(nr.gap) < 1e-9 && near(nl, nr.beta, 1e-12) && r2(nr.beta) === 0.77 && hd.every((h) => h.t == null || h.t > nr.beta) && Math.round(nr.w[3] * 100) === 50 && Math.round(nr.w[1] * 100) === 28 && r2(W.nearest(Object.assign({}, W.PKG, { pay: 0.25 }), 3).beta) === 1.3, "β " + nr.beta.toFixed(2));
+      add(G, "채권 100원의 한 해 마진: 조달금리 4.0% +0.15원, 4.7% −0.41원, 4.18%에서 0. LG전자는 벌어들인 현금의 21%, 코웨이는 121%를 채권에 넣음", r2(W.carry(0.04)) === 0.15 && r2(W.carry(0.047)) === -0.41 && Math.abs(W.carry(0.0418)) < 0.005 && Math.round(11379 / (11379 + D.lg.ocf[2]) * 100) === 21 && D.lg.lt[2] - D.lg.lt[1] === 11379 && Math.round(D.ltm.line / (D.ltm.line - 1761) * 100) === 121, W.carry(0.047).toFixed(2) + "원");
+      const M = {}; D.models.forEach((m) => { M[m.n] = m; });
+      const oc = (n) => (M[n].ocf / M[n].rev * 100).toFixed(1), rc = (n) => (M[n].rec / M[n].rev * 100).toFixed(1), fcx = (n) => ((M[n].ocf - M[n].capex) / M[n].rev * 100).toFixed(1), sk = D.us.shark, six = ["코웨이", "쿠쿠 말레이시아", "업바운드", "프리모 브랜즈", "프리미엄워터", "유레카 포브스"];
+      add(G, "해외 여섯 회사: 매출 100원당 영업현금 코웨이 0.7·쿠쿠 1.8·업바운드 6.5·프리모 10.2·프리미엄워터 27.0·유레카 9.2원, 투자까지 빼면 프리모 3.7·프리미엄워터 13.6원, 업바운드의 빌려준 물건은 매출의 26%, 샤크닌자 부문 +51%", six.map(oc).join() === "0.7,1.8,6.5,10.2,27.0,9.2" && ["업바운드", "프리모 브랜즈", "유레카 포브스"].map(rc).join() === "4.3,6.5,8.5" && fcx("프리모 브랜즈") === "3.7" && fcx("프리미엄워터") === "13.6" && Math.round(M["업바운드"].goods / M["업바운드"].rev * 100) === 26 && Math.round((sk.home[1] / sk.home[0] - 1) * 100) === 51, six.map((n) => oc(n) + "원").join(" "));
+      const nd0 = n.end, o0 = D.ltm.op, cut = (nd0 - 100 * dN) / (o0 - 100 * B.m), eb = o0 + D.ltm.dep, lgx = D.lg.lt[2] - D.lg.lt[1];
+      add(G, "쉬운 설명의 예: 새 계약 100억을 줄이면 빚 87억·이익 34억이 줄어 빚 배율은 오히려 오름, 등급 배율은 지금 2.09배이고 3.0배까지 여유 1조 2,224억, 고객에게 묶인 돈 코웨이 121원·LG 21원", Math.round(100 * dN) === 87 && Math.round(100 * B.m) === 34 && cut > nd0 / o0 && r2(D.ltm.debt / eb) === 2.09 && Math.round(3 * eb - D.ltm.debt) === 12224 && Math.round(lgx / (lgx + D.lg.ocf[2]) * 100) === 21, (nd0 / o0).toFixed(4) + " → " + cut.toFixed(4));
     }
 
     /* ---------- 제도 노트: 통합투자세액공제 ---------- */
     if (Rules) {
       const R = Rules, G = "제도 노트";
       const law = { gen: [10, 7.5, 5, 1], new: [12, 9, 6, 3], nst: [25, 20, 15, 15], semi: [30, 25, 20, 20] }; /* 조특법 제24조①2가 [시행 2026.9.18] */
-      add(G, "공제율 표 = 조특법 제24조 원문(16칸), 추가공제 10%·기본공제 2배 한도, 이월 10년", Object.keys(law).every((k) => R.SIZES.every((sz, i) => R.RATE[k][sz[0]] === law[k][i])) && R.ADD === 10 && R.ADD_CAP === 2 && R.CARRY_YEARS === 10, "16칸");
+      add(G, "공제율 표 = 조특법 제24조원문(16칸), 추가공제 10%·기본공제 2배 한도, 이월 10년", Object.keys(law).every((k) => R.SIZES.every((sz, i) => R.RATE[k][sz[0]] === law[k][i])) && R.ADD === 10 && R.ADD_CAP === 2 && R.CARRY_YEARS === 10, "16칸");
       const c0 = R.credit(R.EX), big = R.credit({ inv: 1000, avg3: 0, kind: "gen", size: "large" }), low = R.credit({ inv: 100, avg3: 300, kind: "new", size: "mid" });
       add(G, "공제액 = 기본(투자액 × 공제율) + 추가(min(초과분 × 10%, 기본 × 2)), 투자가 평균 이하면 추가 0", near(c0.base, 60, 1e-12) && near(c0.add, 10, 1e-12) && near(big.add, 20, 1e-12) && big.capped && low.add === 0 && near(low.base, 6, 1e-12), c0.total.toFixed(1) + "억원");
       const r4 = R.credit(Object.assign({}, R.EX, { region: "r4" })), kk = { r1: 1, r2: 1.1, r3: 1.3, r4: 1.5 };

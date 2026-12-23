@@ -56,17 +56,17 @@
     E.RINGS.forEach((r) => { const tr = el("tr"); tr.appendChild(el("th", { text: r.pos, scope: "row" })); tr.appendChild(el("td", { class: "l", text: r.need })); r.v.forEach((v) => tr.appendChild(hmCell(v, v === 2 ? "주력" : v === 1 ? "대체 후보" : "–"))); body.appendChild(tr); });
     tb.appendChild(body);
     const multi = E.RINGS.filter((r) => r.v.filter((v) => v > 0).length >= 3).length;
-    $("ring-note").textContent = E.RINGS.length + "개 자리 중 " + multi + "개 자리에서 세 가지 이상의 소재가 경쟁합니다. 포커스링은 Si와 CVD-SiC가 서로를 대체하고(고단 적층 식각일수록 수명이 긴 SiC 쪽), 커버·인슐레이터링과 윈도우는 쿼츠와 세라믹이 다툽니다. 쿼츠에서 세라믹으로 넘어오는 자리는 세라믹 쪽에 기회, 쿼츠 쪽에 위협입니다.";
+    $("ring-note").textContent = (multi === E.RINGS.length ? multi + "개 자리 모두에서" : E.RINGS.length + "개 자리 중 " + multi + "개 자리에서") + " 세 가지 이상의 소재가 경쟁합니다. 포커스링은 Si와 CVD-SiC가 서로를 대체하고(고단 적층 식각일수록 수명이 긴 SiC 쪽), 커버·인슐레이터링과 윈도우는 쿼츠와 세라믹이 다툽니다. 쿼츠에서 세라믹으로 넘어오는 자리는 세라믹 쪽에 기회, 쿼츠 쪽에 위협입니다.";
   })();
 
-  /* ---------- 4. 플레이어 유형 ---------- */
+  /* ---------- 4. 업체 유형 ---------- */
   (function () {
-    const tb = $("player-tb"); thead(tb, ["플레이어 유형", "예시"].concat(S.map((s) => SHORT[s.id])));
+    const tb = $("player-tb"); thead(tb, ["업체 유형", "예시"].concat(S.map((s) => SHORT[s.id])));
     const body = el("tbody");
     E.PLAYERS.forEach((p) => { const tr = el("tr"); tr.appendChild(el("th", { text: p.name, scope: "row" })); tr.appendChild(el("td", { class: "l", text: p.ex })); S.forEach((s) => { const v = p.v[s.id]; tr.appendChild(hmCell(v, v === 2 ? "●" : v === 1 ? "○" : "–")); }); body.appendChild(tr); });
     tb.appendChild(body);
     const crowd = S.map((s) => ({ s: s, n: E.PLAYERS.filter((p) => p.v[s.id] === 2).length })).sort((a, b) => b.n - a.n);
-    $("player-note").textContent = "●는 주력, ○는 참여입니다. 주력 유형이 가장 많은 세그먼트는 " + crowd.slice(0, 2).map((q) => SHORT[q.s.id] + "(" + q.n + "개 유형)").join("·") + "로, 공급자가 많아 가격 경쟁이 붙기 쉬운 자리입니다. 반대로 정전척·히터처럼 소재 설계와 극초정밀 가공이 함께 필요한 자리는 일본 종합 세라믹사의 비중이 높고, 장비사가 핵심 부품을 직접 만드는 경우도 있어 고객이 곧 경쟁자가 되기도 합니다.";
+    $("player-note").textContent = "●는 주력, ○는 참여입니다. 주력 유형이 가장 많은 세그먼트는 " + crowd.slice(0, 2).map((q) => SHORT[q.s.id] + "(" + q.n + "개 유형)").join(", ") + "입니다. 공급자가 많아 가격 경쟁이 붙기 쉬운 자리입니다. 반대로 정전척·히터처럼 소재 설계와 극초정밀 가공이 함께 필요한 자리는 일본 종합 세라믹사의 비중이 높고, 장비사가 핵심 부품을 직접 만드는 경우도 있어 고객이 곧 경쟁자가 되기도 합니다.";
   })();
 
   /* ---------- 5. 평가 ---------- */
@@ -148,7 +148,7 @@
     S.forEach((s) => { const tr = el("tr"); tr.appendChild(rowHead(s)); [s.cyc, s.y, s.cn].forEach((v) => tr.appendChild(hmCell(v, String(v)))); body.appendChild(tr); });
     tb.appendChild(body);
     const hiY = S.filter((s) => s.y >= 2).map((s) => SHORT[s.id]), hiC = S.filter((s) => s.cyc === 3).map((s) => SHORT[s.id]), lowC = S.filter((s) => s.cyc === 1).map((s) => SHORT[s.id]);
-    $("ext-note").textContent = "이트륨 노출이 2 이상인 세그먼트는 " + hiY.join(", ") + "입니다. Y₂O₃ 부품·코팅만이 아니라 소결조제를 쓰는 AlN 제품까지 닿습니다. 사이클 민감도가 높은 " + hiC.join(", ") + "은 신규 장비 출하와 함께 움직이고, 낮은 " + lowC.join(", ") + "는 이미 깔린 장비가 돌아가는 한 반복 수요가 생겨 하강기에 매출을 받쳐 줍니다.";
+    $("ext-note").textContent = "이트륨 노출이 2 이상인 세그먼트는 " + hiY.join(", ") + "입니다. Y₂O₃ 부품·코팅만이 아니라 소결조제를 쓰는 AlN 제품까지 닿습니다. 사이클 민감도가 높은 " + F.josa(hiC.join(", "), "은", "는") + " 신규 장비 출하와 함께 움직이고, 낮은 " + F.josa(lowC.join(", "), "은", "는") + " 이미 깔린 장비가 돌아가는 한 반복 수요가 생겨 하강기에 매출을 받쳐 줍니다.";
   })();
 
   /* ---------- 요약·실무·한계 ---------- */
@@ -169,7 +169,7 @@
     const lim = $("p-lim-list");
     [["점수는 정성 판단입니다.", " 공개 자료와 일반 공학 지식으로 매긴 1~5점이며, 회사·고객·세대에 따라 달라집니다. 그래서 수익성 가중치를 바꿀 수 있게 하고, 결론이 가중치에 민감한지 함께 표시했습니다."],
      ["시장 규모·점유율·이익률 숫자는 넣지 않았습니다.", " 공개된 세그먼트별 수치는 출처마다 정의가 달라 서로 비교하기 어렵고 검증도 어렵습니다. 대신 이익률을 만드는 구조적 요인을 점수로 나눠 보였습니다."],
-     ["플레이어 유형 칸은 유형 수준의 판단입니다.", " 같은 유형 안에서도 회사마다 제품 구성이 다릅니다. 예시 회사는 공개 자료에 널리 나온 해외 대형사만 적었고, 국내 회사는 실명을 쓰지 않았으며, 회사별 순위·평가를 하지 않습니다."],
+     ["업체 유형 칸은 유형 수준의 판단입니다.", " 같은 유형 안에서도 회사마다 제품 구성이 다릅니다. 예시 회사는 공개 자료에 널리 나온 해외 대형사만 적었고, 국내 회사는 실명을 쓰지 않았으며, 회사별 순위·평가를 하지 않습니다."],
      ["외부 변수는 2026년 11월까지 공개된 보도 기준입니다.", " 수출통제와 유예 조치는 수시로 바뀌므로, 실제 판단 전에 최신 공고를 다시 확인해야 합니다."]
     ].forEach((q) => { const li = el("li"); li.appendChild(el("b", { text: q[0] })); li.appendChild(document.createTextNode(q[1])); lim.appendChild(li); });
   })();

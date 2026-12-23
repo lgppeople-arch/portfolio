@@ -126,7 +126,7 @@
       ["벤포드 첫자리", bf ? bf.verdict : "–", bf ? "MAD " + bf.mad.toFixed(4) + " · " + bf.n.toLocaleString("ko-KR") + "행" : "", bf && bf.mad >= 0.012],
       ["중복 지급 의심", q.nDupes + "건", q.nDupes ? "가장 큰 건 " + eok(q.dupes[0].amt) + "억" : "없음", q.nDupes > 0],
       ["연말 선계상 → 연초 취소", q.reversed.length + "건", q.reversed.length ? eok(q.reversed[0].amt) + "억 (" + q.reversed[0].d0 + " → " + q.reversed[0].d1 + ")" : "없음", q.reversed.length > 0],
-      ["100만 원 단위 딱 떨어지는 금액", pct(q.roundShare), "100만 원 이상 거래 행 가운데", q.roundShare > 0.3]
+      ["100만원 단위 딱 떨어지는 금액", pct(q.roundShare), "100만원 이상 거래 행 가운데", q.roundShare > 0.3]
     ];
     $("q-flags").innerHTML = flags.map((f) => '<div class="' + (f[3] ? "warn" : "") + '"><span class="l">' + esc(f[0]) + '</span><span class="v">' + esc(f[1]) + '</span><span class="s">' + esc(f[2]) + "</span></div>").join("");
     /* 벤포드 그림 */
@@ -145,8 +145,8 @@
     const s = [];
     s.push("전표 " + q.nEntries.toLocaleString("ko-KR") + "건(" + q.nLines.toLocaleString("ko-KR") + "행)" + (q.nUnbalanced ? "에서 차대가 맞지 않는 전표가 " + q.nUnbalanced + "건 있습니다." : "은 모두 차변과 대변이 같습니다."));
     if (bf) s.push("거래 금액의 첫자리 분포는 벤포드 법칙과 '" + bf.verdict + "' 수준(MAD " + bf.mad.toFixed(4) + ")입니다.");
-    if (q.nDupes) { const d = q.dupes[0]; s.push(d.ent + "의 " + d.partner + " " + (d.name || d.acct) + " " + eok(d.amt) + "억 원이 " + d.d0 + "와 " + d.d1 + "에 두 번 계상되어 중복 지급 여부를 확인할 대상입니다."); }
-    q.reversed.forEach((r) => s.push(r.ent + "의 " + r.d0 + " 매출 " + eok(r.amt) + "억 원(" + r.memo + ")이 " + r.d1 + "에 같은 참조번호로 취소되어, 연말 기간 귀속(컷오프) 오류로 그해 매출이 부풀었을 가능성이 있습니다."));
+    if (q.nDupes) { const d = q.dupes[0]; s.push(d.ent + "의 " + d.partner + " " + (d.name || d.acct) + " " + eok(d.amt) + "억원이 " + d.d0 + "와 " + d.d1 + "에 두 번 계상되어 중복 지급 여부를 확인할 대상입니다."); }
+    q.reversed.forEach((r) => s.push(r.ent + "의 " + r.d0 + " 매출 " + eok(r.amt) + "억원(" + r.memo + ")이 " + r.d1 + "에 같은 참조번호로 취소되어, 연말 기간 귀속(컷오프) 오류로 그해 매출이 부풀었을 가능성이 있습니다."));
     $("q-memo").textContent = s.join(" ");
   }
 
@@ -190,10 +190,10 @@
     const s = [], I = IS[y], P = IS[y - 1];
     if (partial(y)) s.push(y + "년 전표는 " + partial(y) + "까지만 있어 연간 숫자가 아닙니다. 전년과의 크기 비교와 ROE는 참고만 합니다.");
     else if (P) {
-      s.push(y + "년 " + (ent === "합산" ? "법인 합산" : ent) + " 매출은 " + eok(I.rev) + "억 원으로 전년보다 " + F.pctSigned(I.rev / P.rev - 1, 1) + ", 영업이익률은 " + pct(P.op / P.rev) + "에서 " + pct(I.op / I.rev) + "로 " + (I.op / I.rev >= P.op / P.rev ? "올랐습니다." : "내렸습니다."));
+      s.push(y + "년 " + (ent === "합산" ? "법인 합산" : ent) + " 매출은 " + eok(I.rev) + "억원으로 전년보다 " + F.pct(Math.abs(I.rev / P.rev - 1), 1) + (I.rev >= P.rev ? " 늘었고" : " 줄었고") + ", 영업이익률은 " + pct(P.op / P.rev) + "에서 " + pct(I.op / I.rev) + "로 " + (I.op / I.rev >= P.op / P.rev ? "올랐습니다." : "내렸습니다."));
     }
     const B = BS[y].tot;
-    s.push("연말 부채비율은 " + pct(B["부채총계"] / B["자본총계"], 0) + ", 영업현금흐름은 " + eok(CF[y].cat["영업"]) + "억 원으로 순이익의 " + (I.ni > 0 ? (CF[y].cat["영업"] / I.ni).toFixed(1) + "배" : "–") + "입니다.");
+    s.push("연말 부채비율은 " + pct(B["부채총계"] / B["자본총계"], 0) + ", 영업현금흐름은 " + eok(CF[y].cat["영업"]) + "억원으로 순이익의 " + (I.ni > 0 ? (CF[y].cat["영업"] / I.ni).toFixed(1) + "배" : "–") + "입니다.");
     if (R.cfDirect) {
       const diff = ["영업", "투자", "재무"].some((k) => R.cfDirect[ent][y][k] !== CF[y].cat[k]);
       s.push(diff ? "직접법과 간접법이 구분별로 다릅니다. 설비 미지급금처럼 계정 분류(영업·투자)가 전표의 현금 표시와 다른 계정이 있는지 계정과목 표를 확인하세요." : "전표의 현금 표시로 만든 직접법과 재무상태표 증감으로 만든 간접법이 영업·투자·재무 모두 원 단위까지 같습니다.");
@@ -220,9 +220,9 @@
       "<tr><th>" + esc(r.p) + "</th><td>" + Math.round(r.q0).toLocaleString("ko-KR") + "</td><td>" + Math.round(r.q1).toLocaleString("ko-KR") + "</td><td" + cls(r.p1 - r.p0) + ">" + F.pctSigned(r.p1 / r.p0 - 1, 1) + "</td><td" + (r.c1 > r.c0 ? ' class="bad"' : "") + ">" + F.pctSigned(r.c1 / r.c0 - 1, 1) + "</td><td" + cls(r.price) + ">" + eok(r.price) + "</td><td" + cls(r.cost) + ">" + eok(r.cost) + "</td></tr>"));
     const big = items.slice(0, -1).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
     const worst = p.rows.slice().sort((a, b) => a.cost - b.cost)[0];
-    $("pv-memo").textContent = p.y1 + "년 매출총이익은 " + eok(p.gp0) + "억 원에서 " + eok(p.gp1) + "억 원으로 " + eok(p.total) + "억 원 변했고, 가장 큰 요인은 " + big[0] + "(" + seok(big[1]) + "억 원)입니다." +
-      (worst && worst.cost < 0 ? " 단위원가가 가장 많이 오른 제품은 " + worst.p + "(" + F.pctSigned(worst.c1 / worst.c0 - 1, 1) + ", 원가 효과 " + seok(worst.cost) + "억 원)입니다." : "") +
-      (Math.abs(p.noQty) > 0.05 * Math.abs(p.total) ? " 수량 없이 제품에 붙은 매출 행(취소·선계상·할인 등)이 " + seok(p.noQty) + "억 원 움직였습니다. 이 몫은 단가 계산에서 빼 두었으니 해당 전표를 따로 확인합니다." : "") +
+    $("pv-memo").textContent = p.y1 + "년 매출총이익은 " + eok(p.gp0) + "억원에서 " + eok(p.gp1) + "억원으로 " + eok(p.total) + "억원 변했고, 가장 큰 요인은 " + big[0] + "(" + seok(big[1]) + "억원)입니다." +
+      (worst && worst.cost < 0 ? " 단위원가가 가장 많이 오른 제품은 " + worst.p + "(" + F.pctSigned(worst.c1 / worst.c0 - 1, 1) + ", 원가 효과 " + seok(worst.cost) + "억원)입니다." : "") +
+      (Math.abs(p.noQty) > 0.05 * Math.abs(p.total) ? " 수량 없이 제품에 붙은 매출 행(취소·선계상·할인 등)이 " + seok(p.noQty) + "억원 움직였습니다. 이 몫은 단가 계산에서 빼 두었으니 해당 전표를 따로 확인합니다." : "") +
       " " + (items.length - 1) + "개 효과를 더하면 매출총이익 변화와 같습니다(차이 " + eok(p.resid) + ").";
   }
 

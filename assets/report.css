@@ -160,7 +160,7 @@
 .rpt-toc a.on { border-left-color: var(--rc, var(--ink)); background: none; font-weight: 700; }
 .sk-btn, .sk-more, .fs-more { font: 600 14px/1.3 var(--f-body); min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--ink); background: none; color: var(--ink); cursor: pointer; }
 .sk-btn:hover, .sk-more:hover, .fs-more:hover { background: var(--ink); color: var(--paper); } .sk-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.rpt-toc .sk-btn { margin: 0 0 16px; justify-self: start; }
+.rpt-toc .sk-btn, .rpt-toc .sk-btn[aria-pressed="true"] { margin: 0 0 16px; justify-self: start; background: none; color: var(--ink); } .rpt-toc .sk-btn:hover { background: var(--ink); color: var(--paper); }
 .rpt-body h2 { font-size: clamp(26px, 3vw, 36px); display: block; margin-bottom: 16px; } .rpt-body h2::before { content: none; }
 .rpt-body h3 { font-size: 20px; margin-top: 36px; }
 .rpt-body p { font-size: 17px; line-height: 1.8; max-width: 66ch; }
@@ -181,12 +181,19 @@
 table.fs-cut tbody tr:not(.tot):not(.sum):not(.grp):not(.chk) { display: none; }
 .fs-wide table.fs tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: 1px 0 0 var(--rule); }
 .fs-wide table.fs tr.tot > :first-child { background: var(--band); }
+table.fs .fs-gl { position: sticky; left: 10px; display: inline-block; max-width: 300px; white-space: normal; }
+@media (max-width: 760px) { .fs-wide table.fs { min-width: 0; width: max-content; } .fs-wide table.fs tbody tr > th:first-child:not([colspan]) { white-space: normal; min-width: 116px; max-width: 116px; line-height: 1.4; overflow-wrap: anywhere; word-break: keep-all; } .numband > div:nth-child(odd) { padding-left: 0; } .chart.wide-m { min-width: 600px; } }
 .fs-more { margin-top: 14px; }
 /* 핵심만 보기 */
 .sk-more { display: none; }
-.skim .rpt-body > section:not(.sk-open) > .sk-x { display: none; }
-.skim .rpt-body > section:not(.sk-open) > .sk-more { display: inline-flex; margin-top: 4px; }
-.skim .rpt-body > section { padding-bottom: 44px; } .skim .rpt-body > section.expert { display: none; }
+.skim .rpt-body > section:not(.sk-open) > .sk-x { height: 0; min-height: 0; margin-block: 0; padding-block: 0; border-block: 0; overflow: hidden; visibility: hidden; }
+.skim .rpt-body > section > .sk-more { display: flex; width: fit-content; margin-top: 14px; } .skim .rpt-body > section:not(.sk-open) > .sk-x + .fs-more { display: none; }
+.skim .rpt-body > section { padding-bottom: 52px; } .skim .rpt-body > section > .fig { margin-bottom: 20px; }
+.sk-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 0 0 32px; padding: 14px 0; border-block: 1px solid var(--rule); font-size: 15px; line-height: 1.6; color: var(--ink-2); } .sk-note > span { flex: 1 1 260px; }
+/* 쉬운 읽기: 구역의 한 줄 답(.ans), 그림 읽는 법(.how), 그림의 결론(.say) */
+.rpt-body p.ans { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.65; font-weight: 600; color: var(--ink); max-width: 46em; margin: 0 0 18px; padding-left: 14px; border-left: 3px solid var(--accent); } .rpt-body p.ans b { color: var(--accent); }
+.fig p.how, .fig p.say { max-width: 74ch; font-size: 15px; line-height: 1.7; margin: 10px 0 0; color: var(--ink-2); } .fig p.say { margin: 4px 0 6px; color: var(--ink); }
+.fig p.how b:first-child, .fig p.say b:first-child { display: inline-block; font-size: 12.5px; font-weight: 700; line-height: 1; padding: 5px 8px; margin-right: 8px; border-radius: 4px; vertical-align: 1px; } .fig p.how b:first-child { background: var(--rule-soft); color: var(--ink-2); } .fig p.say b:first-child { background: var(--ink); color: var(--paper); }
 /* 휴대폰 목차 */
 .m-toc { display: none; }
 @media (max-width: 1000px) {

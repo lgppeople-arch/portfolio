@@ -26,6 +26,7 @@ const PAGES = [
   ["tools/budget-opt.html", "budget-opt", { label: "실무 도구" }],
   ["tools/pl-report.html", "pl-report", { label: "실무 도구" }],
   ["tools/co-close.html", "co-close", { label: "실무 도구" }],
+  ["tools/sap-co-manual.html", "sap-co-manual", { label: "분석·보고 노트" }],
   ["tools/forecast.html", "forecast", { label: "실무 도구" }],
   ["tools/ai-workflow.html", "ai-workflow", { label: "방법 노트" }],
   ["tools/case-capex.html", "case-capex", { label: "사례 리포트" }],

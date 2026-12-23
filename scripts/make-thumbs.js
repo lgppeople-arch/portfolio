@@ -12,7 +12,7 @@ const W = 420, H = 264;
 const PICK = {
   sectors: { sel: "#q-hanmi", clip: true }, "ma-case": { sel: "#hb-gap", clip: true }, "case-capex": { sel: ".itree", clip: true }, "ma-process": { sel: ".flowmap", clip: true },
   "ai-workflow": { sel: ".kpis", clip: true }, roles: { sel: "#role-mgmtacct .rmx", w: 760, clip: true }, checks: { sel: "#groups, #list, #out", clip: true }, guide: { sel: "#read", clip: true },
-  charts: "#f-sankey svg", "equip-map": "#f-bub svg, svg#f-bub", "kpi-tree": "#wf-chart svg, svg#wf-chart", cashflow: { sel: "#p1 svg", w: 760 }, "semi-cos": "#c-sc svg, svg#c-sc"
+  charts: "#f-sankey svg", "equip-map": "#f-bub svg, svg#f-bub", "kpi-tree": "#wf-chart svg, svg#wf-chart", cashflow: { sel: "#p1 svg", w: 760 }, "co-close": { sel: "#p-flow svg", w: 900 }, "sap-co-manual": { sel: "#p-where svg", w: 800 }, "semi-cos": "#c-sc svg, svg#c-sc"
 };
 
 const TYPE = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml" };

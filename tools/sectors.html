@@ -53,6 +53,7 @@
   table.mx thead th { text-align: right; color: var(--ink); font-weight: 600; font-size: 12.5px; line-height: 1.3; }
   table.mx thead th small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
   table.mx tbody th { white-space: normal; min-width: 190px; line-height: 1.35; }
+  @media (max-width: 760px) { table.mx { min-width: 780px; } table.mx tbody th:not([colspan]) { position: sticky; left: 0; z-index: 1; min-width: 118px; max-width: 118px; background: var(--paper); } table.mx tbody tr.tot th { background: var(--band); } }
   table.mx tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 1px; }
   /* 100% 막대 */
   .stack { display: grid; gap: 12px; }
@@ -173,7 +174,7 @@
       <details class="nav-g cur r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html" aria-current="page">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
       <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
       <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
-      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="sap-co-manual.html">SAP CO 월마감 매뉴얼</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
       <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
       <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
       <a href="checks.html">검산</a>
@@ -189,7 +190,7 @@
   <section class="rpt-hero" aria-label="표지">
     <div class="wrap wide">
       <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 업종별 재무제표 읽기</div>
-      <div class="rpt-tag">Sector guide · 05</div>
+      <div class="rpt-tag">업종 비교 · 재무제표</div>
       <h1>업종이 다르면<br>재무제표도 다릅니다</h1>
       <p class="dek">업종마다 재무제표의 생김새와 먼저 볼 숫자가 다릅니다. 반도체 소모품·장비, 2차전지, 자동차, 조선, 지주회사, 플랫폼의 대표 7개사 공시를 원문 쪽수와 함께 옮기고 검산했습니다. 그다음 같은 잣대(듀폰 ROE, 운전자본, 자금의 원천과 쓰임)로 나란히 놓고, 회사마다 그 업종에서만 열어 봐야 하는 주석을 따라 읽었습니다.</p>
       <div class="rpt-meta"><span>자료<b>2025 사업보고서 · 2026 반기·3분기보고서</b></span><span>대상<b>6개 업종 7개사</b></span><span>단위<b>억원 · 조원</b></span><span>기준 시점<b>2026.6.30 재무 · 3분기는 점검표로 추가(2026.12.22)</b></span><span>작성<b>이기표</b></span></div>
@@ -205,37 +206,46 @@
 
     <div class="rpt-grid">
       <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
-      <div class="rpt-body">
+      <div class="rpt-body" data-long>
     <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Financial statements differ by industry.</b> Seven listed companies in six industries (semiconductor consumables and equipment, batteries, autos, shipbuilding, a holding company and a platform), taken from their filings with page references and checked. They are compared on the same yardsticks (asset mix, DuPont ROE, working capital, sources and uses of cash), then each is read through the notes its industry needs: US production tax credits, captive finance, customer advances in shipbuilding, equity-method income.</aside>
 
         <section id="s-why" data-toc="자산과 비용 구조" data-group="7개사 비교">
           <h2>업종이 재무제표의 생김새를 정합니다</h2>
+      <p class="ans">업종이 다르면 돈이 쌓이는 자리가 다릅니다. 그래서 <b>먼저 볼 숫자도 업종마다 다릅니다.</b></p>
           <p>재무제표를 읽는 순서는 같아도, 어느 숫자에서 멈출지는 업종이 정합니다. 소모품 회사는 번 돈이 금융자산으로 쌓이고, 배터리 회사는 공장에 묻히고, 자동차 회사는 고객에게 빌려준 할부채권으로 남습니다. 지주회사와 플랫폼은 다른 회사 지분이 자산의 절반을 넘습니다. 아래는 2025년 말 7개사의 자산 구성과, 2025년 매출 100원이 어디로 갔는지입니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>자산 구성 (2025년 말)</h4><span class="hint">자산총계 = 100</span></div>
+        <p class="how"><b>읽는 법</b>막대 하나가 한 회사의 재산 전부(100)입니다. 색은 재산의 종류입니다.</p>
             <div class="fig-b"><div class="stack" id="st-assets"></div><div class="skey" id="key-assets"></div></div>
+        <p class="say"><b>결론</b>같은 100이라도 어디는 공장, 어디는 금융자산, 어디는 다른 회사 지분이 대부분입니다.</p>
             <div class="fig-s">출처: 각 사 2025 사업보고서 재무상태표(쪽수는 맨 아래 출처 목록). 리노공업만 별도, 나머지는 연결입니다. 투자자산은 관계기업 투자와 장기 금융자산, 금융업채권·리스자산은 현대차 금융 부문의 할부채권과 운용리스 차량입니다.</div>
           </div>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>매출 100원의 쓰임 (2025년)</h4><span class="hint">매출액 = 100</span></div>
+        <p class="how"><b>읽는 법</b>매출을 100원으로 놓고 어디에 썼는지 나눈 것입니다. 영업이익이 회사가 남긴 돈입니다.</p>
             <div class="fig-b"><div class="stack" id="st-cost"></div><div class="skey" id="key-cost"></div></div>
+        <p class="say"><b>결론</b>남긴 돈의 크기도, 가장 많이 쓴 자리도 업종마다 다릅니다.</p>
             <div class="fig-s">LG에너지솔루션은 매출에 미국 세액공제(AMPC)를 더한 값, ㈜LG는 지분법이익을 포함한 '매출 및 지분법손익', NAVER는 비용을 원가와 판관비로 나누지 않고 성격별로 적는 '영업비용'입니다. 한미반도체만 연구개발비를 따로 적습니다.</div>
           </div>
         </section>
 
         <section id="s-cmp" data-toc="핵심 지표표">
           <h2>7개사 핵심 지표</h2>
+      <p class="ans">숫자가 높다고 더 좋은 회사는 아닙니다. 같은 지표라도 <b>업종마다 높거나 낮은 이유</b>가 다릅니다.</p>
           <p>같은 공식으로 계산한 지표를 한 표에 모았습니다. 숫자의 높고 낮음보다, 업종마다 왜 이 숫자가 나오는지를 읽는 것이 목적입니다. 다음 세 절에서 ROE, 운전자본, 현금 흐름을 하나씩 풀어 봅니다.</p>
-          <div class="scroll" style="border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface)"><table class="fs mx" id="t-mx"></table></div>
+          <div data-keep class="scroll" style="border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface)"><table class="fs mx" id="t-mx"></table></div>
           <p class="src">2025년 연간 기준, 재무상태표는 2025년 말. 리노공업은 별도, 나머지는 연결 재무제표. 순이익과 자본은 비지배지분을 포함합니다. NAVER는 매출원가를 따로 적지 않아 재고·매입 일수를 계산하지 않았습니다. LG에너지솔루션은 순이익이 매출의 0.3%라 영업현금흐름 ÷ 순이익과 주주환원 ÷ 순이익을 쓰지 않았습니다. 리노공업·한미반도체는 차입금이 없습니다.</p>
         </section>
 
         <section id="s-dupont" data-toc="ROE 분해">
           <h2>같은 ROE도 엔진이 다릅니다</h2>
+      <p class="ans">ROE를 만드는 힘은 셋입니다. 많이 남기거나, 빨리 돌리거나, 남의 돈을 쓰는 것입니다. <b>회사마다 기대는 힘이 다릅니다.</b></p>
           <p>ROE(자기자본이익률)는 순이익률, 총자산회전율, 자산 ÷ 자본 세 값의 곱입니다(듀폰 분해). 리노공업과 한미반도체는 높은 이익률 하나로 ROE를 만듭니다. 현대차와 HD현대중공업은 이익률이 낮아도 자본보다 자산이 3배 가까이 커서 ROE가 올라갑니다. ㈜LG와 NAVER는 이익률이 괜찮은데도 다른 회사 지분이 자산을 무겁게 만들어 회전율이 낮고, 그래서 ROE가 낮습니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>ROE 분해 (2025년)</h4><span class="hint">막대 길이는 열마다 가장 큰 값 기준</span></div>
+        <p class="how"><b>읽는 법</b>왼쪽부터 순이익률, 회전율, 자산 ÷ 자본입니다. 셋을 곱하면 오른쪽 끝의 ROE입니다.</p>
             <div class="fig-b"><div class="dup" id="dup"></div></div>
+        <p class="say"><b>결론</b>리노공업과 한미반도체는 이익률이, 현대차와 HD현대중공업은 남의 돈이 ROE를 끌어올립니다.</p>
             <div class="fig-s">순이익과 기말 자본 모두 비지배지분을 포함한 값이라, 세 값을 곱하면 표의 ROE와 같습니다. LG에너지솔루션의 지배기업 소유주 기준 ROE는 음수입니다(아래 회사별 절).</div>
           </div>
           <p>레버리지가 높다는 말도 업종마다 내용이 다릅니다. 현대차의 자산 ÷ 자본 2.89배는 금융 자회사의 차입금에서 나오고, HD현대중공업의 2.80배는 선주에게 미리 받은 계약부채에서 나옵니다. 앞의 것은 이자를 내는 빚이고, 뒤의 것은 배를 지어 넘기면 사라지는 의무입니다. 표의 '차입금 ÷ 자본'이 현대차 137%, HD현대중공업 7%로 갈리는 이유입니다.</p>
@@ -243,10 +253,13 @@
 
         <section id="s-wc" data-toc="운전자본">
           <h2>운전자본: 현금이 회사 안에 머무는 시간</h2>
+      <p class="ans">한미반도체는 현금이 <b>232일</b> 묶이고, HD현대중공업은 <b>4일</b>만 묶입니다.</p>
           <p>물건을 팔고 돈을 받기까지(매출채권 회수일), 재료를 사서 팔기까지(재고 보유일)는 현금이 묶이는 시간이고, 거래처에 돈을 늦게 주는 기간(매입채무 지급일)은 현금을 빌리는 시간입니다. 둘의 차이가 현금전환주기입니다. 주문형 장비를 만드는 한미반도체는 재고가 길고, HD현대중공업은 지급일이 회수일과 보유일을 거의 덮습니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>현금전환주기 (2025년)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>매입채무 지급일(왼쪽)</span><span><i class="key-bar" style="background: var(--accent)"></i>매출채권 회수일</span><span><i class="key-bar" style="background: var(--neg)"></i>재고 보유일</span></div></div>
+        <p class="how"><b>읽는 법</b>오른쪽 막대는 현금이 묶이는 날, 왼쪽 막대는 거래처에 늦게 주어 버는 날입니다.</p>
             <div class="fig-b"><div class="wc" id="wc"></div></div>
+        <p class="say"><b>결론</b>묶이는 날이 가장 긴 곳은 한미반도체(232일)로, 재고를 224일 치 들고 있기 때문입니다.</p>
             <div class="fig-s">회수일 = 기말 매출채권 ÷ 매출 × 365, 보유일·지급일 = 기말 재고·매입채무 ÷ 매출원가 × 365. 오른쪽 숫자가 현금전환주기입니다. 현대차의 매출채권에는 금융업채권(할부)이 빠져 있고, HD현대중공업의 계약자산·계약부채도 빠져 있습니다. 두 회사는 아래 회사별 절에서 따로 봅니다.</div>
           </div>
           <p>조선사는 이 표보다 한 줄을 더 봐야 합니다. HD현대중공업은 2025년 말 계약부채(10.8조원)가 계약자산(5.1조원)보다 5.7조원 많습니다. 공사가 진행된 것보다 대금을 먼저 받았다는 뜻이라, 이 돈까지 넣으면 현금전환주기는 사실상 음수입니다. 반대로 현대차는 할부채권과 리스 차량이 운전자본처럼 움직여, 금융 자산이 늘수록 영업현금흐름이 줄어듭니다.</p>
@@ -254,10 +267,13 @@
 
         <section id="s-cash" data-toc="자금의 원천과 쓰임">
           <h2>번 돈은 어디로 갔나: 3년 자금의 원천과 쓰임</h2>
+      <p class="ans">번 돈으로 투자하는 회사와 <b>빌린 돈으로 투자하는 회사</b>가 갈립니다.</p>
           <p>현금흐름표를 3년(2023~2025년) 합쳐 들어온 돈과 나간 돈으로 다시 나눴습니다. 두 막대의 길이는 항상 같습니다(기초 현금 + 들어온 돈 − 나간 돈 = 기말 현금). 영업에서 번 돈이 들어온 돈의 대부분인 회사와, 차입·증자로 투자를 메우는 회사가 한눈에 갈립니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>자금의 원천과 쓰임 (2023~2025년 누적)</h4><span class="hint">들어온 돈 합계 = 100</span></div>
+        <p class="how"><b>읽는 법</b>위 막대는 들어온 돈, 아래 막대는 나간 돈입니다. 둘의 길이는 같습니다.</p>
             <div class="fig-b"><div class="su" id="su"></div><div class="skey" id="key-su"></div></div>
+        <p class="say"><b>결론</b>들어온 돈에서 영업이 차지하는 몫이 작을수록 차입이나 증자에 기댄 회사입니다.</p>
             <div class="fig-s">영업현금흐름이 음수면(현대차) 나간 돈 쪽에, 현금이 줄었으면 '보유 현금'이 들어온 돈 쪽에 나타납니다. 차입·증자 등은 재무활동현금흐름에서 배당과 자기주식 취득을 뺀 값으로, 차입과 상환, 리스부채 상환, 비지배주주 출자가 들어 있습니다.</div>
           </div>
           <ul class="look three" id="su-read" style="margin-top: 4px"></ul>
@@ -265,12 +281,15 @@
 
         <section id="s-rino" data-toc="리노공업 · 소모품" data-group="회사별 읽기">
           <h2>리노공업: 소모품은 매출이 잔잔합니다</h2>
+      <p class="ans">검사용 소모품은 꾸준히 팔립니다. 그래서 이익률이 높고, 번 돈은 <b>금융자산</b>으로 쌓입니다.</p>
           <div class="co-head"><b>리노공업 (058470, 코스닥)</b><span>반도체 검사용 소켓(IC TEST SOCKET)과 검사용 핀(LEENO PIN)</span><span>별도 재무제표 · 연결 대상 종속기업 없음</span></div>
           <div class="numband" data-rv id="nb-rino"></div>
           <p>칩을 검사할 때마다 닳는 소켓과 핀을 팝니다. 고객 공장의 검사 물량에 매출이 따라가므로 장비처럼 한 번에 몰리지 않고, 제품이 작고 단가가 낮아 재고와 매출채권도 가볍습니다. 대신 번 돈이 쌓이는 자리가 금융자산이라, 영업이익 밖의 이자수익이 순이익의 한 축이 됩니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>제품별 매출</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>검사 소켓</span><span><i class="key-bar" style="background: var(--input)"></i>검사 핀</span><span><i class="key-bar" style="background: var(--pos)"></i>의료기기 부품</span></div></div>
+        <p class="how"><b>읽는 법</b>막대 전체가 1년 매출이고 색이 제품입니다.</p>
             <div class="fig-b"><div class="qbars" id="q-rino" style="--n: 3"></div><div class="qlab" id="ql-rino" style="--n: 3"></div></div>
+        <p class="say"><b>결론</b>매출이 2년 연속 늘었고, 대부분이 검사 소켓과 검사 핀입니다.</p>
             <div class="fig-s">출처: 사업보고서 19쪽(매출실적). 단위 억원, 막대 위 숫자는 합계입니다.</div>
           </div>
           <div class="fig" data-rv>
@@ -283,12 +302,15 @@
 
         <section id="s-hanmi" data-toc="한미반도체 · 장비">
           <h2>한미반도체: 장비는 분기마다 출렁입니다</h2>
+      <p class="ans">장비는 납품이 몰리는 분기에 실적이 한꺼번에 잡힙니다. 2026년 상반기 매출의 <b>83%</b>가 2분기에 나왔습니다.</p>
           <div class="co-head"><b>한미반도체 (042700, 유가증권)</b><span>반도체 후공정 장비 · 주력은 HBM용 TC 본더</span><span>연결 재무제표</span></div>
           <div class="numband" data-rv id="nb-hanmi"></div>
           <p>고객이 HBM 증설을 결정하면 장비를 주문받아 만들고, 고객 입회 검사(Buy-Off)를 거쳐 출하할 때 매출이 잡힙니다. 그래서 매출은 고객의 투자 일정에 따라 분기마다 크게 움직이고, 출하가 몰린 분기 끝에는 매출채권이 한꺼번에 불어납니다. 주문형 장비라 부품과 재공품 재고도 매출 대비 큽니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>분기 매출과 영업이익</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>매출</span><span><i class="key-bar" style="background: var(--accent)"></i>영업이익</span></div></div>
+        <p class="how"><b>읽는 법</b>분기마다 짝을 이룬 막대가 매출과 영업이익입니다.</p>
             <div class="fig-b"><div class="qbars" id="q-hanmi" style="--n: 4"></div><div class="qlab" id="ql-hanmi" style="--n: 4"></div></div>
+        <p class="say"><b>결론</b>2026년은 1분기 509억원, 2분기 2,512억원으로 분기 하나만 보면 판단을 그르치기 쉽습니다.</p>
             <div class="fig-s">출처: 반기보고서 34쪽(3개월·누적). 1분기 = 상반기 누적 − 2분기 3개월입니다. 막대 위 숫자는 매출입니다.</div>
           </div>
           <div class="fig" data-rv>
@@ -301,12 +323,15 @@
 
         <section id="s-lges" data-toc="LG에너지솔루션 · 2차전지">
           <h2>LG에너지솔루션: 영업이익 안의 세액공제</h2>
+      <p class="ans">2025년 영업이익 1.35조원에는 미국 세액공제 1.65조원이 들어 있습니다. <b>빼면 적자</b>입니다.</p>
           <div class="co-head"><b>LG에너지솔루션 (373220, 유가증권)</b><span>2차전지 셀·모듈 · 완성차와 미국 합작 공장</span><span>연결 재무제표</span></div>
           <div class="numband" data-rv id="nb-lges"></div>
           <p>배터리 셀을 만들어 완성차 회사와 전력저장장치(ESS) 고객에게 팝니다. 미국 공장 여러 곳이 완성차 회사와의 합작이라, 연결 재무제표에는 파트너 몫(비지배지분)이 크게 잡힙니다. 미국 인플레이션감축법(IRA)의 첨단제조 생산세액공제(AMPC)가 영업이익 안으로 들어오고, 증설 투자는 차입과 파트너 출자로 메웁니다. 그래서 이 회사는 'AMPC를 뺀 영업이익', '지배기업 소유주 순이익', '설비투자를 무엇으로 메웠나' 세 가지를 먼저 봅니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>영업이익과 AMPC 제외 영업이익</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>영업이익</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>AMPC 제외</span></div></div>
+        <p class="how"><b>읽는 법</b>짝을 이룬 막대의 차이가 미국 세액공제(AMPC)입니다. 0 아래는 적자입니다.</p>
             <div class="fig-b"><div class="fbars" id="fb-lges"></div><div class="qlab" id="fl-lges"></div></div>
+        <p class="say"><b>결론</b>세액공제를 빼면 2024년부터 계속 적자입니다.</p>
             <div class="fig-s">출처: 사업보고서 34~35·137쪽, 반기보고서 33~34·42쪽. 단위 조원. 2025년까지는 AMPC를 '기타영업수익'으로 따로 적었고, 2026년부터는 매출과 합쳐 '매출액 및 기타수익'으로 적습니다(반기 주석 2.3). 비교를 위해 2025년 이전도 합친 기준으로 맞췄습니다.</div>
           </div>
           <div class="fig" data-rv>
@@ -320,6 +345,7 @@
 
         <section id="s-hmc" data-toc="현대차 · 자동차">
           <h2>현대자동차: 차를 파는 회사와 돈을 빌려주는 회사</h2>
+      <p class="ans">부채비율 189%만 보면 높아 보이지만, <b>차를 파는 쪽만 보면 65%</b>입니다. 나머지는 할부와 리스를 해 주는 금융 부문의 빚입니다.</p>
           <div class="co-head"><b>현대자동차 (005380, 유가증권)</b><span>완성차 · 현대캐피탈 등 금융 자회사 연결</span><span>연결 재무제표</span></div>
           <div class="numband" data-rv id="nb-hmc"></div>
           <p>완성차를 만들어 팔고, 현대캐피탈 등 금융 자회사가 차를 사는 고객에게 할부와 리스를 제공합니다. 금융 자회사를 연결하기 때문에 재무상태표에 금융업채권과 운용리스자산이 크게 잡히고, 그 돈을 마련한 차입금이 부채비율을 끌어올립니다. 할부·리스 자산이 늘어나는 만큼은 영업현금흐름에서 빠집니다. 그래서 현대차 재무제표는 부문 정보로 '차량'과 '금융'을 나눠 읽어야 합니다.</p>
@@ -339,13 +365,16 @@
 
         <section id="s-hhi" data-toc="HD현대중공업 · 조선">
           <h2>HD현대중공업: 수주잔고와 고객의 돈</h2>
+      <p class="ans">이미 받아 둔 일감이 56.4조원으로 <b>3년 치가 넘습니다.</b> 배를 짓는 돈의 일부는 고객이 먼저 냅니다.</p>
           <div class="co-head"><b>HD현대중공업 (329180, 유가증권)</b><span>조선·해양플랜트·선박 엔진</span><span>연결 재무제표 · 2025년 12월 HD현대미포 흡수합병</span></div>
           <div class="numband" data-rv id="nb-hhi"></div>
           <p>배 한 척은 계약부터 인도까지 몇 년이 걸려, 공사가 진행된 만큼 매출을 나눠 인식합니다(진행기준). 대금은 공정 단계마다 나눠 받는데, 받은 돈이 인식한 매출보다 많으면 계약부채, 적으면 계약자산이 됩니다. 그래서 조선사는 손익계산서보다 수주잔고와 계약자산·부채를 먼저 봅니다. 지금 매출은 몇 년 전에 정한 선가로 짓는 배라, 이익률은 잔고의 가격과 지금 원가의 차이가 정합니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>수주잔고 변동 (2025년)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>잔고</span><span><i class="key-bar" style="background: var(--pos)"></i>증가</span><span><i class="key-bar" style="background: var(--neg)"></i>매출로 인식</span></div></div>
+        <p class="how"><b>읽는 법</b>왼쪽 끝이 연초 일감입니다. 새로 받은 일은 더하고, 매출로 바뀐 일은 뺍니다.</p>
             <div class="fig-b"><div class="fbars" id="fb-hhi" style="height: 220px"></div><div class="qlab" id="fl-hhi"></div>
               <div style="margin-top: 22px"><div class="stack" id="st-hhi"></div><div class="skey" id="key-hhi"></div></div></div>
+        <p class="say"><b>결론</b>1년 동안 17.58조원어치를 짓고도 남은 일감은 46.93조원에서 56.38조원으로 늘었습니다.</p>
             <div class="fig-s">출처: 사업보고서 32~33쪽(수주상황), 132~133쪽(주석 31 수익). 단위 조원. 합병분이 어떻게 회계처리됐는지는 <a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a>에 따로 정리했습니다. 신규·변동에는 신규 수주와 외화 계약의 환율 변동, 계약 변경이 함께 들어 있습니다. 아래 막대는 2025년 말 잔고가 언제 매출로 인식될 예정인지입니다.</div>
           </div>
           <div class="fig" data-rv>
@@ -358,17 +387,22 @@
 
         <section id="s-lg" data-toc="㈜LG · 지주회사">
           <h2>㈜LG: 연결과 별도를 같이 읽는 지주회사</h2>
+      <p class="ans">지주회사는 직접 물건을 팔아 벌지 않습니다. 버는 돈은 주로 <b>자회사 배당금과 LG 상표 사용료</b>입니다.</p>
           <div class="co-head"><b>㈜LG (003550, 유가증권)</b><span>순수지주회사 · 배당·상표권 수익</span><span>연결 재무제표 + 별도 재무제표</span></div>
           <div class="numband" data-rv id="nb-lg"></div>
           <p>직접 만드는 제품보다 자회사와 관계사 지분을 들고 있는 지주회사입니다. 연결 재무제표에는 LG씨엔에스 같은 종속회사의 매출과, LG화학·LG전자처럼 지분법으로 반영하는 관계기업의 이익이 함께 들어갑니다. ㈜LG는 지분법이익을 '매출 및 지분법손익'에 넣어 영업이익에 반영하므로 관계사 실적이 곧 영업이익을 흔듭니다. 지주회사 본체가 어떻게 돈을 버는지는 별도 재무제표에서 따로 봅니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>별도 기준 영업수익 구성</h4><span class="hint">영업수익 = 100</span></div>
+        <p class="how"><b>읽는 법</b>막대 하나가 한 해 수익 전부(100)입니다.</p>
             <div class="fig-b"><div class="stack" id="st-lg"></div><div class="skey" id="key-lg"></div></div>
+        <p class="say"><b>결론</b>배당금과 상표 사용료를 더하면 해마다 80%를 넘습니다.</p>
             <div class="fig-s">출처: 사업보고서 284쪽(별도 손익계산서).</div>
           </div>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>상장 관계기업: 장부가와 시가 (2025년 말)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>연결 장부가</span><span><i class="key-bar" style="background: var(--accent)"></i>보유 주식 시가</span></div></div>
+        <p class="how"><b>읽는 법</b>짝을 이룬 막대는 장부에 적힌 값과 시장에서 팔리는 값입니다.</p>
             <div class="fig-b"><div class="hb" id="hb-lg"></div></div>
+        <p class="say"><b>결론</b>다섯 회사 모두 시장 값이 장부 값보다 낮습니다.</p>
             <div class="fig-s">출처: 사업보고서 222쪽(관계기업 투자 주석). 단위 조원. 이 시가와 별도 재무제표로 ㈜LG의 순자산가치(NAV)와 지주사 할인율을 계산해 볼 수 있습니다: <a href="holdco-nav.html?preset=lg">지주사 포트폴리오 가치 도구에서 ㈜LG 값 열기 →</a></div>
           </div>
           <div class="fig" data-rv>
@@ -381,17 +415,22 @@
 
         <section id="s-naver" data-toc="NAVER · 플랫폼">
           <h2>NAVER: 원가 대신 수수료와 사람, 그리고 큰 지분</h2>
+      <p class="ans">물건을 만들지 않아 원가가 따로 없습니다. 대신 <b>수수료와 인건비</b>가 비용의 큰 자리를 차지합니다.</p>
           <div class="co-head"><b>NAVER (035420, 유가증권)</b><span>검색·커머스·핀테크·콘텐츠·엔터프라이즈</span><span>연결 재무제표</span></div>
           <div class="numband" data-rv id="nb-naver"></div>
           <p>공장과 재고가 거의 없고, 비용은 매출원가와 판관비로 나누지 않고 성격별(지급수수료, 인건비, 광고선전비, 감가상각비)로 적습니다. 그래서 매출총이익률 대신 비용 항목별 비율의 추세를 봅니다. 자산에서는 일본 LY Corporation 등을 거느린 A Holdings 지분이 가장 큰 덩어리라, 본업과 지분 가치를 나눠 보는 것이 출발점입니다.</p>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>부문별 영업수익</h4><div class="legend" id="lg-naver"></div></div>
+        <p class="how"><b>읽는 법</b>막대 전체가 1년 영업수익이고 색이 사업입니다.</p>
             <div class="fig-b"><div class="qbars" id="q-naver" style="--n: 2; height: 240px"></div><div class="qlab" id="ql-naver" style="--n: 2"></div></div>
+        <p class="say"><b>결론</b>가장 큰 것은 검색이고, 가장 빨리 큰 것은 커머스(+26.2%)입니다.</p>
             <div class="fig-s">출처: 사업보고서 15쪽(부문별 영업수익). 단위 억원, 막대 위 숫자는 합계입니다.</div>
           </div>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>영업비용 구성 (2025년)</h4><span class="hint">영업비용 = 100</span></div>
+        <p class="how"><b>읽는 법</b>2025년에 쓴 비용 전부를 100으로 놓고 나눴습니다.</p>
             <div class="fig-b"><div class="stack" id="st-naver"></div><div class="skey" id="key-naver"></div></div>
+        <p class="say"><b>결론</b>지급수수료(41%)와 인건비(25%)가 비용의 3분의 2입니다.</p>
             <div class="fig-s">출처: 사업보고서 169~170쪽(영업비용 주석). 인건비는 종업원급여·주식보상비용·복리후생비, 감가상각은 유형자산·사용권자산·무형자산 상각비의 합입니다.</div>
           </div>
           <div class="fig" data-rv>
@@ -404,6 +443,7 @@
 
         <section id="s-q3" data-toc="3분기에 확인한 답" data-group="정리">
           <h2>상반기에 남긴 질문, 3분기의 답</h2>
+      <p class="ans">회사마다 남겨 둔 질문이 달랐고, <b>3분기의 답도 달랐습니다.</b> 표에서 궁금한 회사 한 줄만 읽어도 됩니다.</p>
           <p>위에서 회사마다 "하반기에 확인할 것"을 적었습니다. 11월에 나온 3분기보고서로 그 답을 맞춰 봤습니다. 업종마다 볼 숫자가 다르다는 말이 여기서도 드러납니다. 같은 분기에 매출채권을 봐야 하는 회사가 있고, 세액공제나 지분법이익을 봐야 하는 회사가 있습니다.</p>
           <div class="scroll" role="region" aria-label="7개사 2026년 3분기 점검표" tabindex="0"><table class="fs" id="t-q3"></table></div>
           <ul class="look" id="q3-look"></ul>
@@ -412,6 +452,7 @@
 
         <section id="s-look" data-toc="업종별 체크리스트">
           <h2>업종별로 먼저 볼 것</h2>
+      <p class="ans">어떤 회사든 다섯 단계로 읽고, <b>업종마다 질문 하나</b>를 더합니다.</p>
           <p>7개사를 읽으며 얻은 순서를 정리했습니다. 어떤 회사든 아래 다섯 단계로 시작하고, 업종마다 표의 질문을 더합니다.</p>
           <ol class="order">
             <li><span><b>돈을 버는 방식부터.</b> 사업보고서 'II. 사업의 내용'에서 매출을 언제, 무엇으로 인식하는지(출하, 진행률, 수수료, 배당) 확인합니다.</span></li>
@@ -721,7 +762,7 @@ for label, rows in [("7곳", f), ("LG엔솔 제외", np.delete(f, 2, axis=0))]:
     const sh = (k, i) => { const t = suTerms(CO[k]); return Math.abs(t[i]) / suTot(t); };
     const tl = suTerms(L), th = suTerms(M), ts = suTerms(S);
     const items = [
-      ["번 돈으로 투자하고 남김", "리노공업·NAVER·㈜LG", "영업현금흐름이 들어온 돈의 " + ["lg", "rino", "naver"].map((k) => [sh(k, 0), SHORT[k]]).sort((a, b) => a[0] - b[0]).map((x) => x[1] + " " + pc(x[0], 0)).join(", ") + "입니다. ㈜LG는 나간 돈의 " + pc(sh("lg", 3), 0) + "가 주주환원(배당 " + won(sum(G.cf.div, Y3)) + ", 자기주식 " + won(sum(G.cf.buyback, Y3)) + ")이고, NAVER는 " + pc(sh("naver", 5), 0) + "가 현금으로 쌓였습니다.", "남는 현금이 많을수록 인수·주주환원 여력이 큽니다. 반대로 쌓아 두기만 하는 현금은 ROE를 낮춥니다."],
+      ["번 돈으로 투자하고 남김", "리노공업·NAVER·㈜LG", "들어온 돈 가운데 영업현금흐름의 비중은 " + ["lg", "rino", "naver"].map((k) => [sh(k, 0), SHORT[k]]).sort((a, b) => a[0] - b[0]).map((x) => x[1] + " " + pc(x[0], 0)).join(", ") + "입니다. ㈜LG는 나간 돈의 " + pc(sh("lg", 3), 0) + "가 주주환원(배당 " + won(sum(G.cf.div, Y3)) + ", 자기주식 " + won(sum(G.cf.buyback, Y3)) + ")이고, NAVER는 " + pc(sh("naver", 5), 0) + "가 현금으로 쌓였습니다.", "남는 현금이 많을수록 인수·주주환원 여력이 큽니다. 반대로 쌓아 두기만 하는 현금은 ROE를 낮춥니다."],
       ["빌리고 출자받아 짓는 성장", "LG에너지솔루션", "3년 설비·무형 투자 " + won(-tl[1], 1) + "이 영업현금흐름 " + won(tl[0], 1) + "의 " + F.mult(-tl[1] / tl[0], 1) + "입니다. 나머지는 차입·증자 등 " + won(tl[4], 1) + "(합작 파트너 출자 " + won(sum(L.cf.nciIn, Y3), 1) + " 포함)으로 메웠습니다.", "증설기의 회사는 FCF가 음수인 것이 정상입니다. 이자 부담, 가동률이 오르는 시점, 파트너 몫으로 나가는 이익을 함께 봅니다."],
       ["영업이 돈을 쓰는 회사", "현대자동차", "영업현금흐름이 3년 " + won(th[0], 1) + "으로 나간 돈 쪽에 있습니다. 할부·리스 자산이 늘어난 만큼이 빠지고, 이를 차입·증자 등 " + won(th[4], 1) + "으로 메웠습니다.", "금융 자회사를 연결한 제조사는 영업현금흐름만으로 현금 창출력을 판단하지 않습니다. 차량 부문과 금융 부문을 나눠 봅니다."],
       ["선수금으로 빚을 갚음", "HD현대중공업", "들어온 돈의 " + pc(sh("hhi", 0), 0) + "가 영업현금흐름이고, 나간 돈의 " + pc(sh("hhi", 4), 0) + "가 차입금 상환 등이었습니다. 3년 설비·무형 투자는 " + won(-ts[1], 1) + "에 그칩니다.", "조선 호황기에는 선수금이 들어와 빚이 줄지만, 수주가 꺾이면 같은 흐름이 거꾸로 돕니다."]
@@ -886,7 +927,7 @@ for label, rows in [("7곳", f), ("LG엔솔 제외", np.delete(f, 2, axis=0))]:
       ["수출이 매출의 80%", "사업 19쪽", F.num(M25.export / M25.total * 100, 1) + "%", "수출 비중", "2025년 매출 " + F.num(k(M25.total), 0) + "억원 중 수출이 " + F.num(k(M25.export), 0) + "억원입니다. 소켓은 수출이 " + F.num(k(228774242), 0) + "억원으로 소켓 매출의 94%입니다.", "원화 약세는 매출과 이익을 함께 키웁니다. 기타수익·기타비용의 외환차손익을 같이 봅니다."],
       ["상위 3개 고객이 절반 이상", "사업 128쪽", F.num(top3 / I.rev["2025"] * 100, 1) + "%", "매출 10% 이상 고객 3곳", "회사는 고객 이름을 A~C로만 밝힙니다. 세 곳이 각각 " + [R.notes.top3.a, R.notes.top3.b, R.notes.top3.c].map((x) => F.num(E(x), 0)).join("·") + "억원입니다.", "소모품은 고객 공장의 검사 공정에 맞춰 설계돼 바꾸기 어렵습니다. 집중도는 높지만 이탈 위험은 장비보다 낮게 봅니다."],
       ["공장 신설 972억원, 절반 집행", "사업 17쪽", F.num(E(plant.spent), 0) + " / " + F.num(E(plant.total), 0), "억원 · 기지출 / 총 소요", plant.what + ", 기간 " + plant.period + ". 유형자산이 2024년 말 " + eok(B.ppe["2024"]) + "억원에서 2026년 6월 말 " + eok(B.ppe["2026H1"]) + "억원으로 늘었습니다.", "완공 뒤에는 감가상각비가 매출원가에 더해집니다. 새 공장이 차는 속도가 내년 이익률을 정합니다."],
-      ["2026년 상반기 매출채권 두 배", "반기 53쪽", ek(B.ar["2026H1"], 0), "억원 · 2025년 말 " + ek(B.ar["2025"], 0) + "억원", "상반기 매출이 " + F.pctSigned(I.rev["2026H1"] / I.rev["2025H1"] - 1) + " 늘었는데 매출채권은 " + F.pctSigned(B.ar["2026H1"] / B.ar["2025"] - 1) + " 늘었습니다. 순이익은 " + eok(I.ni["2026H1"]) + "억원인데 영업현금흐름은 " + eok(C.cfo["2026H1"]) + "억원입니다.", "2분기 매출이 커서 생긴 기말 효과일 수 있습니다. 하반기에 회수되는지가 이 회사의 첫 확인 포인트입니다."],
+      ["2026년 상반기 매출채권 두 배", "반기 53쪽", ek(B.ar["2026H1"], 0), "억원 · 2025년 말 " + ek(B.ar["2025"], 0) + "억원", "상반기 매출이 " + F.pct(I.rev["2026H1"] / I.rev["2025H1"] - 1) + " 늘었는데 매출채권은 작년 말보다 " + F.pct(B.ar["2026H1"] / B.ar["2025"] - 1) + " 늘었습니다. 순이익은 " + eok(I.ni["2026H1"]) + "억원인데 영업현금흐름은 " + eok(C.cfo["2026H1"]) + "억원입니다.", "2분기 매출이 커서 생긴 기말 효과일 수 있습니다. 하반기에 회수되는지가 이 회사의 첫 확인 포인트입니다."],
       ["이익의 일부는 이자", "사업 54쪽", ek(I.fi["2025"], 0), "억원 · 2025년 금융수익", "금융자산 " + eok(B.stfin["2025"]) + "억원과 장기 금융자산에서 이자가 나옵니다. 2025년 세전이익의 " + F.pct((I.ebt["2025"] - I.op["2025"]) / I.ebt["2025"]) + "가 영업 밖에서 왔습니다.", "주가를 이익으로 나눠 볼 때는 금융자산과 그 이자를 따로 떼어 내야 본업의 가치가 제대로 보입니다."],
       ["연구개발비는 매출의 3.5%", "사업 27쪽", ek(rnd["2025"], 0), "억원 · 2025년", "2023년 " + ek(rnd["2023"], 0) + "억원, 2024년 " + ek(rnd["2024"], 0) + "억원에서 늘었습니다. 판관비 전체는 매출의 " + F.pct(I.sga["2025"] / I.rev["2025"]) + "입니다.", "작은 조직이 높은 이익률을 내는 구조입니다. 이 비율이 갑자기 오르면 새 제품군으로 확장하는 신호입니다."]
     ]);
@@ -936,7 +977,7 @@ for label, rows in [("7곳", f), ("LG엔솔 제외", np.delete(f, 2, axis=0))]:
       ["3년 설비투자는 영업현금의 " + F.num(cap3 / cfo3, 1) + "배", L.src.cf, won(cap3, 1), "유형·무형자산 취득 (2023~2025년)", "같은 기간 영업현금흐름은 " + won(cfo3, 1) + "입니다. 차이는 차입금(2023년 말 " + won(B.debt["2023"], 1) + " → 2025년 말 " + won(B.debt["2025"], 1) + ")과 합작 파트너의 출자(3년 " + won(sum(C.nciIn, Y3), 1) + "), 정부보조금(3년 " + won(sum(C.grant, Y3), 1) + ")으로 메웠습니다.", "증설기 2차전지는 FCF가 음수인 것이 정상입니다. 대신 이자 지급액(2025년 " + won(C.intpaid["2025"]) + ")이 영업이익을 얼마나 잠식하는지 봅니다. 2025년 이자보상배율은 " + F.mult(I.op["2025"] / C.intpaid["2025"], 1) + "입니다."],
       ["공장을 팔고 다시 빌렸습니다", L.src.held, won(C.heldSale["2026H1"]), "매각예정자산 처분 (2026년 상반기)", "2025년 말 혼다 합작 종속회사(L-H Battery)의 건설 중인 공장 건물 " + won(B.held["2025"]) + "을 매각예정자산으로 돌렸고, 2026년 상반기에 이를 혼다 측에 팔고 다시 빌리는 판매후리스 계약을 맺었습니다. 상반기 투자활동현금흐름이 " + won(C.cfi["2026H1"]) + "으로 플러스가 된 이유입니다.", "판매후리스는 현금을 앞당기는 대신 리스부채와 사용권자산을 남깁니다. 투자 현금흐름이 좋아 보이는 기간에는 리스부채가 얼마나 늘었는지 함께 봅니다."],
       ["판매보증충당부채 " + won(w.close, 1), L.src.warranty, won(w.close, 2), "판매보증충당부채 (2025년 말)", "2025년에 " + won(w.add) + "을 새로 쌓고(판관비) " + won(w.use) + "을 썼습니다. 2024년 전입액은 " + won(w.add2024, 2) + "이었습니다. 충당부채 전체는 2026년 6월 말 " + won(n.provTotal["2026H1"]) + "입니다.", "배터리는 리콜·교체 비용이 몇 년 뒤에 나옵니다. 전입액이 판관비를 크게 흔들 수 있어, 판관비율이 움직이면 이 줄부터 봅니다."],
-      ["2026년 상반기는 영업적자", L.src.is, won(I.op["2026H1"]), "영업이익 (2026년 상반기)", "상반기 매출 및 기타수익은 " + won(I.rev["2026H1"]) + "으로 1년 전보다 " + F.pctSigned(I.rev["2026H1"] / I.rev["2025H1"] - 1) + " 늘었지만, 영업이익은 " + won(I.op["2026H1"]) + ", 순이익은 " + won(I.ni["2026H1"]) + "입니다. 영업현금흐름도 " + won(C.cfo["2026H1"]) + "입니다.", "매출이 늘어도 판관비(" + won(I.sga["2025H1"]) + " → " + won(I.sga["2026H1"]) + ")와 원가가 더 빨리 늘면 이익이 따라오지 못합니다. 유형자산 " + won(B.ppe["2026H1"], 1) + "이 언제 제값을 하는지가 핵심입니다."]
+      ["2026년 상반기는 영업적자", L.src.is, won(I.op["2026H1"]), "영업이익 (2026년 상반기)", "상반기 매출 및 기타수익은 " + won(I.rev["2026H1"]) + "으로 1년 전보다 " + F.pct(I.rev["2026H1"] / I.rev["2025H1"] - 1) + " 늘었지만, 영업이익은 " + won(I.op["2026H1"]) + ", 순이익은 " + won(I.ni["2026H1"]) + "입니다. 영업현금흐름도 " + won(C.cfo["2026H1"]) + "입니다.", "매출이 늘어도 판관비(" + won(I.sga["2025H1"]) + " → " + won(I.sga["2026H1"]) + ")와 원가가 더 빨리 늘면 이익이 따라오지 못합니다. 유형자산 " + won(B.ppe["2026H1"], 1) + "이 언제 제값을 하는지가 핵심입니다."]
     ]);
     const jv = n.jv, u = jv[0];
     basis("bs-lges", [["비지배지분 이익이 '합작 파트너 몫'이라는 근거", "공시 사실과 그로부터 한 해석을 나눠 적었습니다", [
@@ -979,7 +1020,7 @@ for label, rows in [("7곳", f), ("LG엔솔 제외", np.delete(f, 2, axis=0))]:
     cardsTo("nc-hmc", [
       ["부채비율 189%는 두 사업의 합", M.src.seg, pc(vDr, 0) + " / " + pc(fDr, 0), "차량 / 금융 부문 부채비율 (2025년 말)", "연결 부채비율은 " + pc(B.tl["2025"] / B.te["2025"], 0) + "입니다. 부문 정보로 나누면 차량 부문은 부채 " + won(sg["2025"].tl["차량"], 1) + ", 자본 " + won(sg["2025"].ta["차량"] - sg["2025"].tl["차량"], 1) + "으로 " + pc(vDr, 0) + "이고, 금융 부문은 부채 " + won(sg["2025"].tl["금융"], 1) + ", 자본 " + won(sg["2025"].ta["금융"] - sg["2025"].tl["금융"], 1) + "으로 " + pc(fDr, 0) + "입니다.", "금융 자회사는 빌려서 빌려주는 사업이라 부채비율이 높은 것이 정상입니다. 제조업으로서의 재무 안정성은 차량 부문 숫자로 봅니다."],
       ["영업현금흐름이 마이너스인 이유", "사업 79~80·201~202쪽", won(C.cfo["2025"], 2), "영업활동현금흐름 (2025년)", "순이익 " + won(br.ni, 1) + "에 감가상각 등 조정 " + won(br.adj, 1) + "을 더해도, 영업 자산·부채 변동이 " + won(br.wc, 1) + "입니다. 이 가운데 운용리스자산 증가가 " + won(br.leaseInc, 1) + ", 금융업채권 변동이 " + won(br.finRecvChg, 1) + "으로 " + pc((br.leaseInc + br.finRecvChg) / br.wc, 0) + "를 차지합니다(현금흐름 주석, 사업 201~202쪽).", "금융 자회사를 연결한 제조사는 영업현금흐름 하나로 현금 창출력을 판단하지 않습니다. 같은 해 재무활동으로 " + won(C.cff["2025"], 1) + "이 들어와 할부·리스 자산 증가를 받쳤습니다."],
-      ["차량 이익이 줄 때 금융이 받쳤습니다", M.src.seg, won(d("2024")["차량"], 1) + " → " + won(d("2025")["차량"], 1), "차량 부문 영업이익 2024 → 2025", "차량 부문 영업이익은 " + F.pctSigned(d("2025")["차량"] / d("2024")["차량"] - 1) + " 줄었고, 금융 부문은 " + won(d("2024")["금융"], 2) + "에서 " + won(d("2025")["금융"], 2) + "으로 " + F.pctSigned(d("2025")["금융"] / d("2024")["금융"] - 1) + " 늘었습니다. 연결 영업이익률은 " + Y3.map((y) => pc(I.op[y] / I.rev[y])).join(" → ") + "입니다.", "부문별로 이익의 방향이 다를 때 연결 숫자만 보면 원인을 놓칩니다. 차량 부문 감익의 원인(판매량, 환율, 판매비 등)은 사업보고서 본문과 IR 자료로 확인합니다."],
+      ["차량 이익이 줄 때 금융이 받쳤습니다", M.src.seg, won(d("2024")["차량"], 1) + " → " + won(d("2025")["차량"], 1), "차량 부문 영업이익 2024 → 2025", "차량 부문 영업이익은 " + F.pct(1 - d("2025")["차량"] / d("2024")["차량"]) + " 줄었고, 금융 부문은 " + won(d("2024")["금융"], 2) + "에서 " + won(d("2025")["금융"], 2) + "으로 " + F.pctSigned(d("2025")["금융"] / d("2024")["금융"] - 1) + " 늘었습니다. 연결 영업이익률은 " + Y3.map((y) => pc(I.op[y] / I.rev[y])).join(" → ") + "입니다.", "부문별로 이익의 방향이 다를 때 연결 숫자만 보면 원인을 놓칩니다. 차량 부문 감익의 원인(판매량, 환율, 판매비 등)은 사업보고서 본문과 IR 자료로 확인합니다."],
       ["지분법이익이 세전이익의 " + pc(I.eq["2025"] / I.ebt["2025"], 0), M.src.is, won(I.eq["2025"], 2), "공동기업·관계기업 지분법이익 (2025년)", "관계기업 투자 장부가는 " + won(B.ltinv["2025"], 1) + "입니다. 지분법이익은 2024년 " + won(I.eq["2024"], 2) + ", 2025년 " + won(I.eq["2025"], 2) + "이었고, 현금으로 받은 배당은 2025년 " + won(n.divRecv["2025"], 2) + "입니다.", "지분법이익은 장부상 이익이고, 현금은 배당으로 들어올 때 생깁니다. 지분법이익과 배당 수취의 차이가 순이익과 현금이 갈라지는 이유 중 하나입니다."],
       ["주주환원 " + won(C.div["2025"] + C.buyback["2025"], 1), M.src.cf, pc((C.div["2025"] + C.buyback["2025"]) / I.niP["2025"], 0), "배당 + 자사주 ÷ 지배주주 순이익 (2025년)", "2025년 배당 " + won(C.div["2025"], 2) + ", 자기주식 취득 " + won(C.buyback["2025"]) + "입니다. 2026년 상반기에도 배당 " + won(C.div["2026H1"], 2) + ", 자기주식 " + won(C.buyback["2026H1"]) + "이 나갔습니다.", "영업현금흐름이 음수인 해에도 환원할 수 있는 것은 금융 부문이 차입으로 자산을 늘리기 때문입니다. 환원 여력은 차량 부문의 현금으로 따집니다."],
       ["이자보상배율 " + F.mult(I.op["2025"] / C.intpaid["2025"], 1) + "의 착시", "사업 79~80·182~183쪽", won(C.intpaid["2025"], 1), "이자 지급액 (2025년, 현금흐름표)", "손익계산서 금융비용 속 이자비용은 " + won(n.finCostInt["2025"], 2) + "인데, 현금흐름표의 이자 지급액은 " + won(C.intpaid["2025"], 2) + "입니다. 차이는 금융 부문이 고객에게 빌려줄 돈을 조달하며 낸 이자로 보입니다(아래 근거). 이 금액으로 영업이익 " + won(I.op["2025"], 1) + "을 나누면 " + F.mult(I.op["2025"] / C.intpaid["2025"], 1) + "가 나옵니다.", "금융업의 이자는 금융 부문의 원가입니다. 제조업의 이자 부담은 차량 부문 차입금과 이자로 따로 계산해야 의미가 있습니다."]
@@ -1077,7 +1118,7 @@ for label, rows in [("7곳", f), ("LG엔솔 제외", np.delete(f, 2, axis=0))]:
       [F.num(ah.book2025 / B.ta["2025"] * 100, 0), "%", "자산 중 A Holdings 지분 장부가 (2025년 말)"]
     ]);
     cardsTo("nc-naver", [
-      ["커머스가 가장 빨리 큽니다", N.src.seg, F.pctSigned(g("커머스")), "커머스 매출 증가율 (2025년)", "2025년 영업수익 중 서치플랫폼 " + won(sg["2025"]["서치플랫폼"], 2) + "(" + pc(sg["2025"]["서치플랫폼"] / tot25) + "), 커머스 " + won(sg["2025"]["커머스"], 2) + "(" + pc(sg["2025"]["커머스"] / tot25) + "), 콘텐츠 " + won(sg["2025"]["콘텐츠"], 2) + ", 핀테크 " + won(sg["2025"]["핀테크"], 2) + ", 엔터프라이즈 " + won(sg["2025"]["엔터프라이즈"]) + "입니다. 서치플랫폼은 " + F.pctSigned(g("서치플랫폼")) + ", 핀테크는 " + F.pctSigned(g("핀테크")) + " 컸습니다.", "검색 광고는 경기에, 커머스·핀테크는 거래액에 연동됩니다. 부문 이익률을 공시하지 않으므로, 부문 구성 변화와 비용 구조를 함께 놓고 이익률의 방향을 추정합니다."],
+      ["커머스가 가장 빨리 큽니다", N.src.seg, F.pctSigned(g("커머스")), "커머스 매출 증가율 (2025년)", "2025년 영업수익 중 서치플랫폼 " + won(sg["2025"]["서치플랫폼"], 2) + "(" + pc(sg["2025"]["서치플랫폼"] / tot25) + "), 커머스 " + won(sg["2025"]["커머스"], 2) + "(" + pc(sg["2025"]["커머스"] / tot25) + "), 콘텐츠 " + won(sg["2025"]["콘텐츠"], 2) + ", 핀테크 " + won(sg["2025"]["핀테크"], 2) + ", 엔터프라이즈 " + won(sg["2025"]["엔터프라이즈"]) + "입니다. 서치플랫폼은 " + F.pctSigned(g("서치플랫폼")) + ", 핀테크는 " + F.pct(g("핀테크")) + " 늘었습니다.", "검색 광고는 경기에, 커머스·핀테크는 거래액에 연동됩니다. 부문 이익률을 공시하지 않으므로, 부문 구성 변화와 비용 구조를 함께 놓고 이익률의 방향을 추정합니다."],
       ["원가 대신 성격별 비용", N.src.opex, pc(ox["지급수수료"] / ot), "영업비용 중 지급수수료 (2025년)", "NAVER는 매출원가와 판관비를 나누지 않고 비용을 성격별로 공시합니다. 영업비용 " + won(ot, 2) + " 중 지급수수료 " + won(ox["지급수수료"], 2) + ", 인건비(급여·주식보상·복리후생) " + won(ox["인건비"], 2) + ", 광고선전비 " + won(ox["광고선전비"], 2) + "입니다. 이 가운데 주식보상비용이 " + won(n.sbc) + "입니다.", "매출총이익률을 계산할 수 없으니, 외부에 주는 수수료의 비율과 인건비 비율의 추세로 수익 구조를 봅니다. 주식보상비용은 현금이 나가지 않는 비용이라 영업현금흐름에서 다시 더해집니다."],
       ["자산의 " + pc(ah.book2025 / B.ta["2025"], 0) + "가 A Holdings", N.src.aHold, won(ah.book2025, 1), "A Holdings 지분 장부가 (2025년 말)", "일본 LY Corporation 등을 거느린 A Holdings(관계기업)의 장부가가 자산 " + won(B.ta["2025"], 1) + "의 " + pc(ah.book2025 / B.ta["2025"], 0) + "입니다(2024년 말 " + won(ah.book2024, 1) + "). 2025년에 이 회사로부터 받은 배당은 " + won(ah.divRecv2025) + "입니다.", "영업과 떨어진 대형 지분이 자산을 키워 ROE(" + pc(I.ni["2025"] / B.te["2025"]) + ")를 낮춥니다. 본업 가치와 지분 가치를 나눠(SOTP) 보는 것이 출발점입니다."],
       ["순현금 " + won(net, 1), N.src.bs, won(fcf, 2), "잉여현금흐름 (2025년)", "영업현금흐름 " + won(C.cfo["2025"], 2) + "에서 유형·무형자산 취득 " + won(C.capex["2025"] + C.intg["2025"], 2) + "을 빼면 " + won(fcf, 2) + "이 남습니다. 현금과 단기 금융자산이 차입금보다 " + won(net, 1) + " 많고, 2026년 상반기에는 사업결합으로 " + won(n.acq2026H1) + "이 나갔습니다.", "현금이 쌓이는 구조라 인수·주주환원 여력이 큽니다. 인수가 늘면 영업권과 무형자산이 커지므로, 이후 손상 검사 주석을 함께 봅니다."],

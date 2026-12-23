@@ -10,7 +10,7 @@
 
   /* 1) 출발점 */
   const q = { skh: M.q4("skh"), sec: M.q4("sec") };
-  $("vf-start").innerHTML = "<thead><tr><th scope='col'>4Q26</th><th scope='col'>v2.4 모형</th><th scope='col'>v2.5 모형</th><th scope='col'>컨센서스</th></tr></thead><tbody>" + CO.map((co) => "<tr><th scope='row'>" + NAME[co] + "</th><td class='n'>영업이익 " + jo(OLD[co].op) + " · 이익률 " + Math.round(OLD[co].m * 100) + "%</td><td class='n'>매출 " + jo(q[co].rev) + " · 영업이익 " + jo(q[co].op) + " · " + Math.round(q[co].margin * 100) + "%</td><td>" + M.CONS.q4[co].src + "</td></tr>").join("") + "</tbody>";
+  $("vf-start").innerHTML = "<thead><tr><th scope='col'>4Q26</th><th scope='col'>고치기 전 모형</th><th scope='col'>고친 모형</th><th scope='col'>컨센서스</th></tr></thead><tbody>" + CO.map((co) => "<tr><th scope='row'>" + NAME[co] + "</th><td class='n'>영업이익 " + jo(OLD[co].op) + " · 이익률 " + Math.round(OLD[co].m * 100) + "%</td><td class='n'>매출 " + jo(q[co].rev) + " · 영업이익 " + jo(q[co].op) + " · " + Math.round(q[co].margin * 100) + "%</td><td>" + M.CONS.q4[co].src + "</td></tr>").join("") + "</tbody>";
 
   /* 2) 2027 영업이익 대조 */
   const e = { skh: M.evaluate("skh", C), sec: M.evaluate("sec", C) };
@@ -27,7 +27,7 @@
   const bust = M.PRESETS.find((p) => p.id === "bust").lv;
   const T = {}; CO.forEach((co) => { T[co] = { c: {}, b: {} }; M.tornado(co, C).forEach((t) => { T[co].c[t.id] = t.span / t.base; }); M.tornado(co, bust).forEach((t) => { T[co].b[t.id] = t.span / t.base; }); });
   const WHY = {
-    hbm: "점유율을 잃으면 HBM 매출이 줄지만 남는 웨이퍼의 절반을 범용 D램으로 돌려(전환 50% 가정) 일부 상쇄됩니다. v2.5에서 점유율 다툼에 따른 HBM 가격 인하(2028부터, 삼성 독주 ×0.80)를 넣어 하이닉스 폭이 커졌고, 삼성은 점유율 이득을 가격 인하가 깎아 폭이 작습니다.",
+    hbm: "점유율을 잃으면 HBM 매출이 줄지만 남는 웨이퍼의 절반을 범용 D램으로 돌려(전환 50% 가정) 일부 상쇄됩니다. 고친 모형에서는 점유율 다툼에 따른 HBM 가격 인하(2028부터, 삼성 독주 ×0.80)를 넣어 하이닉스 폭이 커졌고, 삼성은 점유율 이득을 가격 인하가 깎아 폭이 작습니다.",
     lta: "장기공급계약은 가격이 떨어질 때 하한으로, 오를 때 상한(1.10배)으로만 작동합니다. 중심은 가격이 오르는 길이라 거의 0이고, 'AI 투자 급랭'에서는 두 번째로 큰 변수입니다.",
     cxmt: "중심이 2단계(지연)라 1단계로 가는 폭이 작고, 중국 물량은 범용 D램 공급에만 더해집니다."
   };

@@ -23,7 +23,7 @@
       ["1위 후보 과반 확보 비용: " + eok(d0.cost) + "원(프리미엄 30%)", top[0].name + " 기준. 프리미엄을 얹은 인수가로도 EV/EBIT " + xx(d0.evebitAtPrem) + "입니다. 다만 대주주의 우호 지분 결집, 의무공개매수 입법 여부가 실제 성패를 가릅니다."]
     ];
     items.forEach((q) => { const d = el("div"); d.appendChild(el("b", { text: q[0] })); d.appendChild(el("p", { text: q[1] })); $("tk").appendChild(d); });
-    $("funnel").textContent = "상장사(시가총액 741억 원 이상, 우선주·스팩·리츠 제외) " + m.listed.toLocaleString() + "곳 → 금융업을 빼고 2025 사업보고서 주요 계정이 있는 " + m.universe.toLocaleString() + "곳의 1차 점수 → 상위 " + m.deep + "곳 정밀 조회(전체 재무제표, 최대주주·자기주식·5% 보유자) → 경영권 거래 거름망 통과 " + m.nA + "곳, 볼트온 후보군 " + m.nB + "곳.";
+    $("funnel").textContent = "상장사(시가총액 741억원 이상, 우선주·스팩·리츠 제외) " + m.listed.toLocaleString() + "곳 → 금융업을 빼고 2025 사업보고서 주요 계정이 있는 " + m.universe.toLocaleString() + "곳의 1차 점수 → 상위 " + m.deep + "곳 정밀 조회(전체 재무제표, 최대주주·자기주식·5% 보유자) → 경영권 거래 거름망 통과 " + m.nA + "곳, 볼트온 후보군 " + m.nB + "곳.";
   })();
 
   /* ---------- 시장 지도 ---------- */
