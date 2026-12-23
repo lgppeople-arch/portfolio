@@ -68,7 +68,7 @@
     var set = box.setFold = function (o) { box.classList.toggle("open", o); t.setAttribute("aria-expanded", o ? "true" : "false"); };
     t.addEventListener("click", function () { set(!box.classList.contains("open")); }); set(!!open); return box;
   }
-  UI.openAll = function () { $$(".fold").forEach(function (f) { f.setFold(true); }); $$(".fs-cut").forEach(function (t) { t.classList.remove("fs-cut"); }); D.documentElement.classList.remove("skim"); };
+  UI.openAll = function () { $$(".fold").forEach(function (f) { f.setFold(true); }); $$(".fs-cut").forEach(function (t) { t.classList.remove("fs-cut"); }); if (UI.skim) UI.skim(false); };
   $$("aside.en-sum").forEach(function (a) { fold(a, Array.prototype.slice.call(a.childNodes), "English summary"); });
   $$(".toolpanel .method, .tool-body .method").forEach(function (m) { var h = m.querySelector("h4"), ns = Array.prototype.slice.call(m.children).filter(function (n) { return n !== h; }); if (!h || !ns.length) return; var n = m.querySelectorAll("li").length; h.remove(); fold(m, ns, h.innerHTML + (n ? ' <span class="muted">' + n + "가지</span>" : "")); });
   $$("section.expert").forEach(function (sec) {
@@ -79,9 +79,10 @@
     });
   });
   function openTo(node) { for (var p = node; p && p !== body; p = p.parentElement) if (p.setFold) p.setFold(true); }
-  function toHash() { var t = location.hash.length > 1 && D.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.closest(".fold")) { openTo(t); t.scrollIntoView(); } }
+  function toHash() { var t = location.hash.length > 1 && D.getElementById(decodeURIComponent(location.hash.slice(1))); if (!t) return; var x = t.closest(".sk-x"), s = x && x.closest(".rpt-body > section"); if (s && s.skOpen && D.documentElement.classList.contains("skim")) s.skOpen(true); if (t.closest(".fold") || x) { openTo(t); t.scrollIntoView(); } }
+  var OPEN_ALL = /[?&]open=all/.test(location.search);
   toHash(); window.addEventListener("hashchange", toHash);
-  if (/[?&]open=all/.test(location.search)) UI.openAll();
+  if (OPEN_ALL) UI.openAll();
   window.addEventListener("beforeprint", UI.openAll);
 
   /* ---------- 3. 도구 ---------- */
@@ -158,15 +159,35 @@
   UI.report = function () {
     var rb = D.querySelector(".rpt-body"), toc = D.querySelector(".rpt-toc"); if (!rb) return;
     var root = D.documentElement, secs = $$(":scope > section", rb);
-    /* 핵심만: 구역마다 제목, 첫 문단, 첫 그림(또는 숫자 띠)만 남긴다 */
+    /* 핵심만: 구역마다 제목, 한 줄 답(.ans, 없으면 첫 문단), 첫 그림(또는 숫자 띠), data-keep 요소만 남긴다.
+       가린 것(.sk-x)은 안의 그래프가 폭을 잴 수 있게 display:none 대신 높이만 0으로 둔다. */
     secs.forEach(function (s) {
       if (s.classList.contains("expert")) return;
-      var kids = Array.prototype.slice.call(s.children), p = kids.filter(function (k) { return k.tagName === "P" && !k.classList.contains("src") && !k.classList.contains("hint"); })[0], g = kids.filter(function (k) { return k.matches(".numband, .fig, .takeaways"); })[0];
-      var rest = kids.filter(function (k) { if (k.tagName === "H2" || k === p || k === g) return false; k.classList.add("sk-x"); return true; });
-      if (rest.length) { var b = el("button", "sk-more", "이 구역 전체 보기"); b.type = "button"; b.onclick = function () { s.classList.add("sk-open"); window.dispatchEvent(new Event("resize")); }; s.appendChild(b); }
+      var kids = Array.prototype.slice.call(s.children);
+      var p = kids.filter(function (k) { return k.matches("p.ans"); })[0] || kids.filter(function (k) { return k.tagName === "P" && !k.classList.contains("src") && !k.classList.contains("hint"); })[0];
+      var g = kids.filter(function (k) { return k.matches(".numband, .fig, .takeaways"); })[0];
+      var rest = kids.filter(function (k) { if (k.tagName === "H2" || k === p || k === g || k.hasAttribute("data-keep")) return false; k.classList.add("sk-x"); return true; });
+      if (!rest.length) return;
+      var figs = rest.filter(function (k) { return k.matches(".fig, .tw, .scroll"); }).length;
+      var b = el("button", "sk-more"); b.type = "button";
+      s.skOpen = function (o) { s.classList.toggle("sk-open", o); b.setAttribute("aria-expanded", o ? "true" : "false"); b.textContent = o ? "이 구역 접기" : "자세히 보기" + (figs ? " (그림·표 " + figs + "개 더)" : ""); };
+      b.onclick = function () { var o = !s.classList.contains("sk-open"); s.skOpen(o); if (!o && s.getBoundingClientRect().top < 0) s.scrollIntoView({ behavior: "instant" }); window.dispatchEvent(new Event("resize")); };
+      s.skOpen(false); s.appendChild(b);
     });
-    function skim(on) { var a = secs.filter(function (s) { return s.getBoundingClientRect().bottom > 90; })[0]; root.classList.toggle("skim", on); secs.forEach(function (s) { s.classList.remove("sk-open"); }); $$(".sk-btn").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.lastChild.textContent = on ? "전체 보기" : "핵심만 보기"; }); if (a && a.getBoundingClientRect().top < 0 | on && scrollY > 400) a.scrollIntoView({ behavior: "instant" }); window.dispatchEvent(new Event("resize")); setTimeout(function () { window.dispatchEvent(new Event("scroll")); }, 60); }
-    var mk = function () { var b = el("button", "sk-btn"); b.type = "button"; b.appendChild(el("span", "", "핵심만 보기")); b.setAttribute("aria-pressed", "false"); b.onclick = function () { skim(!root.classList.contains("skim")); }; return b; };
+    var KEY = "rpt-view", note = null;
+    function skim(on) {
+      root.classList.toggle("skim", on); secs.forEach(function (s) { if (s.skOpen) s.skOpen(false); });
+      $$(".sk-btn").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.lastChild.textContent = on ? "전체 보기" : "핵심만 보기"; });
+      if (note) note.firstChild.textContent = on ? "핵심만 보이는 상태입니다. 구역마다 답과 대표 그림 하나를 먼저 보여 줍니다." : "모든 글과 표를 펼친 상태입니다.";
+    }
+    UI.skim = skim;
+    function choose(on) {
+      var a = secs.filter(function (s) { return s.getBoundingClientRect().bottom > 90; })[0], y = a && a.getBoundingClientRect().top;
+      skim(on); try { localStorage.setItem(KEY, on ? "skim" : "full"); } catch (e) { /* 저장이 막혀도 화면은 바뀐다 */ }
+      if (a && y < 0) a.scrollIntoView({ behavior: "instant" });
+      window.dispatchEvent(new Event("resize")); setTimeout(function () { window.dispatchEvent(new Event("scroll")); }, 60);
+    }
+    var mk = function () { var b = el("button", "sk-btn"); b.type = "button"; b.appendChild(el("span", "", "핵심만 보기")); b.setAttribute("aria-pressed", "false"); b.onclick = function () { choose(!root.classList.contains("skim")); }; return b; };
     if (toc) toc.insertBefore(mk(), toc.firstChild);
     /* 그림 번호는 접어도 바뀌지 않게 고정 */
     $$(".fig", rb).forEach(function (f, i) { var h = f.querySelector(".fig-h h4"); if (h) h.dataset.n = i + 1; });
@@ -179,7 +200,7 @@
       b.onclick = function () { t.classList.toggle("fs-cut"); lab(); }; lab(); (t.closest(".scroll") || t).insertAdjacentElement("afterend", b);
     });
     /* 좁은 화면의 넓은 표: 첫 열은 고정하고 강조한 최근 기간부터 보여 준다 */
-    $$("table.fs", rb).forEach(function (t) { var b = t.closest(".scroll") || t.parentNode; if (t.querySelector(".hl") && b.scrollWidth > b.clientWidth + 8) { b.classList.add("fs-wide"); b.scrollLeft = b.scrollWidth; } });
+    $$("table.fs", rb).forEach(function (t) { var b = t.closest(".scroll") || t.parentNode; if (t.querySelector(".hl") && b.scrollWidth > b.clientWidth + 8) { b.classList.add("fs-wide"); $$("tr > [colspan]:only-child", t).forEach(function (c) { var w = el("span", "fs-gl"); while (c.firstChild) w.appendChild(c.firstChild); c.appendChild(w); }); b.scrollLeft = b.scrollWidth; } });
     /* 휴대폰 목차 */
     if (toc) {
       var bar = el("div", "m-toc"), d = el("details"), sm = el("summary"), nm = el("b", "", "목차"), nav = el("nav"); nav.setAttribute("aria-label", "목차");
@@ -188,6 +209,40 @@
       var upd = function () { var k = -1; secs.forEach(function (s, i) { if (s.offsetHeight && s.getBoundingClientRect().top < innerHeight * .4) k = i; }); bar.classList.toggle("on", k >= 0 && rb.getBoundingClientRect().bottom > innerHeight * .5); if (k >= 0) nm.textContent = (k + 1) + "/" + secs.length + "  " + (secs[k].dataset.toc || (secs[k].querySelector("h2") || {}).textContent || ""); };
       window.addEventListener("scroll", upd, { passive: true }); upd();
     }
+    /* 긴 리포트(data-long)는 핵심만 보이는 상태로 연다. 한 번 고른 보기는 다음 리포트에서도 이어진다. */
+    if (rb.hasAttribute("data-long")) {
+      note = el("div", "sk-note"); note.appendChild(el("span")); note.appendChild(mk()); rb.insertBefore(note, rb.firstChild);
+      var v = null; try { v = localStorage.getItem(KEY); } catch (e) { /* 저장이 막히면 기본 보기 */ }
+      skim(v !== "full" && !OPEN_ALL); toHash();
+    }
+  };
+
+  /* ---------- 4-1. 휴대폰의 넓은 표와 그림: 잘린 채 두지 않고 옆으로 밀 수 있다고 알린다 ---------- */
+  UI.swipe = function () {
+    var phone = matchMedia("(max-width: 760px)");
+    function svgs() {
+      /* 고정 폭 그림이 0.8배 아래로 줄면 글자가 10px보다 작아진다. 읽히는 크기로 두고 상자 안에서 민다 */
+      $$("main svg[viewBox], .tool-body svg[viewBox]").forEach(function (s) {
+        if (s.closest(".hero-fig, .slide, [data-nofit]") || !s.querySelector("text")) return;
+        var w = s.viewBox.baseVal.width, p = s.parentElement; if (w < 440 || !p || !p.clientWidth) return;
+        var need = phone.matches && p.clientWidth / w < 0.8; p.classList.toggle("svg-x", need); s.style.minWidth = need ? Math.round(w * 0.9) + "px" : "";
+      });
+    }
+    function mark() {
+      svgs();
+      $$("main .scroll, main .tw, main .svg-x").forEach(function (b) {
+        var over = phone.matches && b.clientWidth > 0 && b.scrollWidth > b.clientWidth + 12, tip = b.swTip;
+        if (over && !tip) {
+          tip = b.swTip = el("p", "sw-tip", b.classList.contains("svg-x") ? "그림을 옆으로 밀면 나머지가 보입니다" : "표를 옆으로 밀면 나머지가 보입니다");
+          tip.setAttribute("aria-hidden", "true"); if (b.classList.contains("sk-x")) tip.classList.add("sk-x"); b.parentNode.insertBefore(tip, b);
+          b.addEventListener("scroll", function () { b.classList.toggle("sw-more", b.scrollLeft + b.clientWidth < b.scrollWidth - 8); }, { passive: true });
+        }
+        if (tip) tip.hidden = !over;
+        b.classList.toggle("sw-more", over && b.scrollLeft + b.clientWidth < b.scrollWidth - 8);
+      });
+    }
+    var tm = 0, later = function () { clearTimeout(tm); tm = setTimeout(mark, 120); };
+    mark(); window.addEventListener("resize", later); D.addEventListener("click", later); setTimeout(mark, 900);
   };
 
   /* ---------- 5. 긴 페이지의 읽기 진행 막대 ---------- */
@@ -202,6 +257,6 @@
   /* 가로로 미는 표는 키보드로도 밀 수 있게 초점을 준다 */
   UI.scrollers = function () { $$(".scroll, .etable-wrap").forEach(function (b) { if (b.tabIndex < 0 && b.scrollWidth > b.clientWidth + 1 && !b.querySelector("a[href], button, input, select, [tabindex]")) b.tabIndex = 0; }); };
 
-  function start() { UI.scrollers(); UI.progress(); UI.report(); setTimeout(UI.tool, 60); }
+  function start() { UI.scrollers(); UI.progress(); UI.report(); setTimeout(UI.swipe, 200); setTimeout(UI.tool, 60); }
   if (D.readyState === "complete") start(); else window.addEventListener("load", start);
 })();

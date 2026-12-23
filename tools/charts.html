@@ -186,7 +186,7 @@
   <section class="rpt-hero" aria-label="표지">
     <div class="wrap wide">
       <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 보고·시각화 원칙</div>
-      <div class="rpt-tag">Practice note · 07</div>
+      <div class="rpt-tag">업무 노트 · 보고서와 차트</div>
       <h1>결론부터 쓰고,<br>질문이 차트를 고른다</h1>
       <p class="dek">경영회의 자료는 읽히는 시간이 짧습니다. 앞부분은 보고서의 구조(결론부터, 제목은 문장으로, MECE, 그리드·색, IBCS 표기)를 고치기 전·후 슬라이드로 보여 주고, 뒷부분은 그 안에 넣을 차트를 질문별로 고르고 다듬는 법을 다룹니다. 차트는 예쁘게 보이려는 장식이 아니라 질문에 답하는 도구입니다. "무엇이 큰가", "어떻게 변했나", "왜 달라졌나", "얼마나 불확실한가"에 따라 맞는 모양이 다릅니다. 재무·경영관리에서 자주 쓰는 차트 17가지를 실제로 그려 두고, 언제 쓰고 언제 피하는지, 엑셀에서 어떻게 만드는지 정리했습니다. 생키·트리맵·평행 좌표처럼 복잡해서 잘 안 쓰이는 차트 8가지도 쓸모와 한계를 따져 함께 그렸습니다.</p>
       <div class="rpt-meta"><span>보고서<b>구조 · 제목 · 설계 · 표기</b></span><span>차트<b>17종 + 고급 8종</b></span><span>함께<b>나쁜 예 고치기 · 색 · 엑셀·PPT 만드는 법</b></span><span>작성<b>이기표</b></span></div>
@@ -640,7 +640,7 @@
     inn.appendChild(el("div", "foot", "<span></span><span>3</span>"));
 
     const gap = (P.op - A.op) * r, qm = -(sh.q + sh.mat) * r;
-    const body = shell("s1-good", "월 경영회의 · 2026년 1~9월 누계", "영업이익은 계획보다 " + n0(gap) + "억원 적고, 판매량과 재료비가 " + n0(qm) + "억원을 깎았습니다", "자료: 관리손익(가상), 2026년 9월 마감 · 단위 억원 · 차이는 샤플리 값으로 나눔", "3");
+    const body = shell("s1-good", "월 경영회의 · 2026년 1~9월 누계", "영업이익은 계획보다 " + n0(gap) + "억원 적고, 판매량과 재료비가 " + n0(qm) + "억원을 깎았습니다", "자료: 관리손익(가상), 2026년 9월 마감 · 단위 억원 · 차이는 섀플리 값으로 나눔", "3");
     const svg = s("svg", { viewBox: "0 0 520 300", preserveAspectRatio: "xMidYMid meet" }, body);
     const rest = (sh.fconv + sh.vconv + sh.fsga + sh.vsga + sh.tax + sh.dso + sh.dio + sh.dpo + sh.ppe) * r;
     const items = [["계획 영업이익", P.op * r, "t"], ["판매량", sh.q * r], ["투입 재료비", sh.mat * r], ["수율", sh.yld * r], ["단가", sh.p * r], ["가공비·판관비", rest], ["실적 영업이익", A.op * r, "t"]];

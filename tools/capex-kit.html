@@ -431,7 +431,7 @@
           <div class="chart-head">
             <h4>NPV 차이 분해 <span class="muted">(억원)</span></h4>
             <div class="seg" role="radiogroup" aria-label="기여도 계산 방식">
-              <label><input type="radio" name="att" id="att-shap" value="shapley" checked>샤플리 값</label>
+              <label><input type="radio" name="att" id="att-shap" value="shapley" checked>섀플리 값</label>
               <label><input type="radio" name="att" id="att-seq" value="seq">단계 대체</label>
             </div>
           </div>
@@ -470,7 +470,7 @@
         <li>프로젝트 모형은 설비투자 분석 키트의 투자 타당성 계산과 같습니다. 검산 페이지에서 무작위 가정 200개로 두 계산이 같은 값을 내는지 확인합니다.</li>
         <li>지난 연도는 실적, 남은 연도는 재추정 가정으로 채웁니다. 투자비 실적이 바뀌면 감가상각, 유지보수 투자, 잔존가치도 함께 바뀝니다. 할인율과 세율은 승인 당시 값을 그대로 씁니다.</li>
         <li>NPV 차이는 투자비, 초기 가동률(1~2년차), 정상 가동률(3년차부터), 판매단가, 단위 변동비, 고정비 6개 동인으로 나눕니다.</li>
-        <li>한 동인씩 계획값을 실적값으로 바꿔 가는 단계 대체법은 순서에 따라 결과가 달라집니다. 가동률이 이미 낮아진 뒤에 단가를 바꾸면 단가 효과가 작게 잡히는 식입니다. 그래서 기본값은 가능한 720가지 순서의 평균인 샤플리 값이고, 막대 위 가는 선은 순서에 따라 그 동인의 기여가 움직이는 범위입니다. 단계 대체는 위 목록 순서를 따릅니다.</li>
+        <li>한 동인씩 계획값을 실적값으로 바꿔 가는 단계 대체법은 순서에 따라 결과가 달라집니다. 가동률이 이미 낮아진 뒤에 단가를 바꾸면 단가 효과가 작게 잡히는 식입니다. 그래서 기본값은 가능한 720가지 순서의 평균인 섀플리 값이고, 막대 위 가는 선은 순서에 따라 그 동인의 기여가 움직이는 범위입니다. 단계 대체는 위 목록 순서를 따릅니다.</li>
         <li>어느 방식이든 기여도를 모두 더하면 총 NPV 차이와 정확히 같습니다. 실적을 계획과 똑같이 넣으면 모든 기여도가 0이 되는지도 매번 다시 계산해 아래에 표시합니다.</li>
         <li>손익분기 가동률은 다른 실적·재추정 가정을 그대로 두고 남은 기간 정상 가동률만 바꿨을 때 NPV가 0이 되는 값입니다.</li>
         <li>사후관리 기록은 다음 심의의 기준율이 됩니다. 플루비에르의 1만 6천여 개 대형 사업 자료에서 예산과 일정을 함께 지킨 사업은 8.5%였습니다(<a href="sources.html#i-mega">출처</a>). 우리 회사의 투자비·가동률 초과율 분포를 쌓아 두면 다음 투자안의 가정을 그 분포와 비교할 수 있습니다.</li>
@@ -666,7 +666,7 @@ for key, lo, hi in [("fUtil", 0, 100), ("fCr", -20, 20), ("fUvc", 0, 130), ("fFi
         <ol class="fsteps"><li class="cur" aria-current="step"><span>타당성</span></li><li><a href="case-capex.html">사례 풀기</a></li><li><a href="rules-note.html">세금·제도</a></li><li><a href="doa.html">승인 권한</a></li><li><a href="capital.html">차입 여력</a></li><li><a href="cash-13w.html">자금 일정</a></li><li><a href="fx-hedge.html">외화 대금</a></li><li><a href="capex-panel.html">업계 평균 검증</a></li><li><a href="asset-kit.html">손상·운전자본</a></li></ol>
         <div class="fnav"><span class="fprev none"><small>경로의 첫 단계</small>여기서 시작합니다</span><a class="fnext" href="case-capex.html"><small>다음 단계 →</small>컨설팅 방식 사례: 설비투자</a></div>
       </div>
-      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>공장 확장·부지 인수 투자안의 NPV·IRR·회수기간과 민감도 분석, 투자심의 자료 작성</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="stats-notes.html#s-mc">통계 기법: 몬테카를로와 토네이도</a></li><li><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)</a></li><li><a href="kpi-tree.html">KPI 트리(같은 샤플리 분해)</a></li></ul></div></div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>공장 확장·부지 인수 투자안의 NPV·IRR·회수기간과 민감도 분석, 투자심의 자료 작성</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="stats-notes.html#s-mc">통계 기법: 몬테카를로와 토네이도</a></li><li><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까(공시 패널 분석)</a></li><li><a href="kpi-tree.html">KPI 트리(같은 섀플리 분해)</a></li></ul></div></div>
     </div>
     <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
   </div>
@@ -1645,7 +1645,7 @@ for key, lo, hi in [("fUtil", 0, 100), ("fCr", -20, 20), ("fUvc", 0, 130), ("fFi
       const hit = F.svgEl("rect", { class: "hit", x: labW, y: y, width: W - labW, height: rowH }, svg);
       F.wireHit(hit, fr.plot, tip, () => row.total
         ? { title: row.label, rows: [["NPV", won(row.v), total]] }
-        : { title: row.label, rows: [[mode === "seq" ? "단계 대체 기여" : "샤플리 기여", wonS(row.v), col], ["순서별 범위", F.signed(row.lo, 1) + " ~ " + F.signed(row.hi, 1), ink2], ["누적 NPV", won(endVal), null]] });
+        : { title: row.label, rows: [[mode === "seq" ? "단계 대체 기여" : "섀플리 기여", wonS(row.v), col], ["순서별 범위", F.signed(row.lo, 1) + " ~ " + F.signed(row.hi, 1), ink2], ["누적 NPV", won(endVal), null]] });
     });
   }
 
@@ -1722,7 +1722,7 @@ for key, lo, hi in [("fUtil", 0, 100), ("fCr", -20, 20), ("fUvc", 0, 130), ("fFi
     const tb = $("att-table"), att = r.att;
     tb.textContent = "";
     const hr = F.el("tr");
-    ["동인", "계획 → 실적·재추정", "샤플리 값", "단계 대체", "순서별 최소", "순서별 최대"].forEach((h, i) => hr.appendChild(F.el("th", { class: i < 2 ? "lft" : null, text: h })));
+    ["동인", "계획 → 실적·재추정", "섀플리 값", "단계 대체", "순서별 최소", "순서별 최대"].forEach((h, i) => hr.appendChild(F.el("th", { class: i < 2 ? "lft" : null, text: h })));
     tb.appendChild(F.el("thead", null, [hr]));
     const P = r.plan, A = r.act, k = r.k;
     const pctList = (arr, a, b) => arr.slice(a, b).map((u) => F.num(u * 100, 0)).join("/") + "%";
@@ -1789,7 +1789,7 @@ for key, lo, hi in [("fUtil", 0, 100), ("fCr", -20, 20), ("fUvc", 0, 130), ("fFi
     const spread = Math.max.apply(null, r.att.hi.map((h, i) => h - r.att.lo[i]));
     $("wf-note").textContent = mode === "seq"
       ? "단계 대체: 위에서부터 차례로 실적을 넣은 결과입니다. 순서를 바꾸면 동인 하나의 기여가 최대 " + F.money(spread, 1) + "억원까지 달라집니다."
-      : "샤플리 값: 720가지 대체 순서의 평균입니다. 순서에 따라 동인 하나의 기여가 움직이는 폭은 최대 " + F.money(spread, 1) + "억원입니다.";
+      : "섀플리 값: 720가지 대체 순서의 평균입니다. 순서에 따라 동인 하나의 기여가 움직이는 폭은 최대 " + F.money(spread, 1) + "억원입니다.";
 
     /* 보고 문장 */
     const vals = mode === "seq" ? r.att.seq : r.att.shapley;

@@ -710,7 +710,7 @@ print(np.percentile(Y, [5, 50, 95]).round(0), round(float((Y &gt; 2540).mean()),
 
     const where = aboveAll ? "다섯 가지 방법의 범위를 모두 넘습니다" : belowAll ? "모든 방법의 범위보다 낮습니다" : rs.length + "가지 방법 중 " + inside + "가지의 범위 안에 있습니다";
     $("ma-verdict").innerHTML = "";
-    $("ma-verdict").append("제시가의 기업가치 ", F.el("b", { text: won(o.ev) }), "(2026E EBITDA의 " + F.mult(o.evLtm) + ")는 " + where + ".");
+    $("ma-verdict").append("제시가의 기업가치 ", F.el("b", { text: won(o.ev) }), "(2026E EBITDA의 " + F.mult(o.evLtm) + ")은 " + where + ".");
 
     drawFF(v, x);
 

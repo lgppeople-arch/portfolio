@@ -1033,7 +1033,12 @@ table.ledger tbody tr:hover > * { background: var(--band); }
 @media (max-width: 900px) { .rbar.lean > div { display: none; } .rbar.lean { left: auto; right: 12px; padding: 0; background: none; box-shadow: none; } .rbar.lean button { background: var(--navy); min-height: 48px; padding: 0 20px; border-radius: 14px; box-shadow: 0 12px 34px rgb(5 15 25 / .35); } }
 :root[data-theme="dark"] .rbar, :root[data-theme="dark"] .m-toc details, :root[data-theme="dark"] .rbar.lean button { background: #1D3045; }
 pre, code, .xeq, .method2 code, .expert details.xcode pre, .sqlq pre, .sqlq textarea { font-family: var(--f-code) !important; }
-@media print { .rbar, .rline, .m-toc, .sk-btn, .fs-more, .nav-find { display: none !important; } }
+/* 그림 속 글자는 10.5px 아래로 두지 않는다 */
+svg text[font-size="8"], svg text[font-size="8.5"], svg text[font-size="9"], svg text[font-size="9.5"], svg text[font-size="10"] { font-size: 10.5px; }
+/* 휴대폰에서 옆으로 미는 표·그림: 오른쪽 끝을 흐려 더 있음을 보이고 한 줄로 알린다 */
+.sw-tip { margin: 6px 0 4px !important; font-size: 13px !important; line-height: 1.5; color: var(--muted); } .sw-tip::after { content: " ↔"; } .sw-tip[hidden] { display: none; }
+.svg-x { overflow-x: auto; } .sw-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+@media print { .rbar, .rline, .m-toc, .sk-btn, .sk-more, .sk-note, .sw-tip, .fs-more, .nav-find { display: none !important; } }
 
 /* ---------- 4. 접기: 영어 요약, 계산 기준, Expert ---------- */
 .fold-b { height: 0; overflow: hidden; visibility: hidden; } .fold.open > .fold-b { height: auto; overflow: visible; visibility: visible; }

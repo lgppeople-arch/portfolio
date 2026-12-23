@@ -586,7 +586,7 @@ for sc in ["전사", "1사업부", "2사업부"]:
     const name = (i) => i.label + "(" + sg(i.v) + "억원)";
     memo.textContent = "";
     memo.append(r.asOf + "월 누계 " + r.scope + " 매출은 " + won(Y.act.rev) + "으로 계획 대비 " + won(Math.abs(dRev)) + (dRev < 0 ? " 부족하고" : " 많고") + ", 영업이익은 ", F.el("b", { text: won(Y.act.op) }), "으로 " + won(Math.abs(dOp)) + "(" + F.pct(Math.abs(dOp / Y.plan.op), 1) + ") " + (dOp < 0 ? "미달입니다. " : "초과입니다. "));
-    if (dOp < 0 && worst.length) memo.append("가장 큰 원인은 " + worst.slice(0, 2).map(name).join("과 ") + "입니다. ");
+    if (dOp < 0 && worst.length) memo.append("가장 큰 원인은 " + worst.slice(0, 2).map(name).join(", ") + "입니다. ");
     else if (best.length) memo.append("가장 크게 기여한 것은 " + best.slice(0, 2).map(name).join("과 ") + "입니다. ");
     if (r.scope === "전사") {
       const bu = E.BUS.map((b) => { const q = E.report(rows, r.asOf, b, r.method); return { b: b, d: q.ytd.act.op - q.ytd.plan.op }; });

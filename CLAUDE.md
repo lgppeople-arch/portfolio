@@ -35,6 +35,14 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 
 - 카드 그림 `assets/thumb/<이름>.webp`: `NODE_PATH=/opt/node-tools/node_modules node scripts/make-thumbs.js <이름>`. 첫 그래프가 알맞지 않으면 스크립트의 `PICK`에 선택자를 적는다. 그림이 없으면 카드와 영문 목록은 글만 나온다.
 - 접힌 구역(영어 요약·계산 기준·Expert)은 `display: none` 대신 높이만 0으로 둔다(안의 그래프가 폭을 재기 때문). 인쇄·PDF·`?open=all`에서는 `UI.openAll()`이 모두 편다.
 
+## 쉬운 읽기와 핵심 먼저 보기 (2026-12-23, Paul의 선택)
+
+- 먼저 보는 사람은 채용 담당자다. 홈 첫 화면은 경력 요약, 업무 사례, 대표 결과물 세 곳으로 바로 가는 목록(`.start`)을 둔다.
+- 긴 리포트는 `<div class="rpt-body" data-long>`로 두면 핵심만 보이는 상태로 열린다(samsung, sectors, mem-scenario, semi-cos, equip-map, cxmt, naura-kematek). 구역마다 제목, `.ans`(없으면 첫 문단), 첫 그림만 남고 나머지는 '자세히 보기'로 펼친다. 조작 칸이나 꼭 보여야 할 표에는 `data-keep`을 붙인다. 읽는 사람이 고른 보기는 `rpt-view`(localStorage)에 남고, 인쇄·PDF·`?open=all`에서는 모두 펼친다.
+- 쉬운 글: 구역 제목 바로 뒤에 `<p class="ans">`(한 줄 답), 그림 제목 뒤에 `<p class="how"><b>읽는 법</b>…</p>`, 그림 뒤에 `<p class="say"><b>결론</b>…</p>`. 스타일은 `report.css`. 지금은 samsung, sectors, mem-scenario 세 편이고, 넓힐지는 Paul이 본 뒤 정한다. 이 문장 속 숫자는 손으로 쓴 값이므로 자료나 모형을 고치면 함께 고친다. mem-scenario의 문장은 읽는 사람이 조합을 바꿔도 맞도록 '중심 시나리오' 기준으로 쓴다.
+- 휴대폰의 넓은 표와 그림은 `UI.swipe`가 옆으로 미는 안내를 붙이고, 고정 폭 그림은 글자가 읽히는 크기로 둔다. 줄이면 안 되는 그림은 `data-nofit`.
+- 표기: 섀플리, 듀폰 분해, D램, '조원·억원·만원'(붙여 쓰기). 화면 글에는 모형 판 번호(v2.5 등)를 쓰지 않는다. 표지의 분류 이름(`rpt-tag`)은 한국어로 '기업 분석 · …'처럼 쓴다.
+
 ## 화면의 SQL (2026-12-09 시작)
 
 - 관리회계 페이지는 단계마다 같은 결과를 내는 SQL을 `<details class="sqlq" data-q="q1">`로 붙인다. SQL 문과 표(DATA)는 엔진에 두고(`SQL`, `SAVE_AS`, `expected()`), 화면은 `assets/sqlrun.js`가 sql.js(`assets/vendor/sql-wasm-inline.js`, MIT, 첫 실행 때만 불러옴)로 돌려 엔진과 대조한다.

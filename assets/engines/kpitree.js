@@ -4,7 +4,7 @@
        매출 = 판매량 × 단가, 매출원가 = 재료비(판매량 × 투입 재료비 ÷ 수율) + 가공비(고정 + 판매량 × 변동)
        판관비 = 고정 판관비 + 매출 × 변동 판관비율
      IC = 순운전자본(매출채권 + 재고 − 매입채무) + 유형자산, 각 운전자본 = 해당 금액 × 회전일수 ÷ 365
-   - 차이 분해: 말단 지표를 계획 → 실적으로 바꿀 때 ROIC 변화를 샤플리 값으로 나눈다(순서와 무관, 합계 = 총차이)
+   - 차이 분해: 말단 지표를 계획 → 실적으로 바꿀 때 ROIC 변화를 섀플리 값으로 나눈다(순서와 무관, 합계 = 총차이)
    - 탄력성: 말단 하나를 1% 개선할 때 ROIC가 몇 %p 바뀌는지, ROIC 1%p를 올리려면 하나만으로 얼마나 바꿔야 하는지 */
 (function (root, factory) {
   const api = factory();
@@ -60,7 +60,7 @@
   }
   const pick = (x, which) => { const o = {}; KEYS.forEach((k) => { o[k] = x[k][which]; }); return o; };
 
-  /* 샤플리 값: 값이 다른 말단만 참가자. v(S) = S는 실적, 나머지는 계획일 때의 지표 */
+  /* 섀플리 값: 값이 다른 말단만 참가자. v(S) = S는 실적, 나머지는 계획일 때의 지표 */
   function shapley(x, metric) {
     metric = metric || "roic";
     const P = pick(x, "plan"), A = pick(x, "act"), players = KEYS.filter((k) => P[k] !== A[k]), n = players.length;

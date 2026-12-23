@@ -19,14 +19,14 @@
   (function () {
     const r = M.CO, h = "<thead><tr><th scope='col'>항목</th><th scope='col'>SK하이닉스</th><th scope='col'>삼성전자</th><th scope='col'>근거</th></tr></thead><tbody>"
       + [["3Q26 매출 / 영업이익", jo(r.skh.q3.rev) + " / " + jo(r.skh.q3.op), "DS " + jo(r.sec.q3.rev) + " / " + jo(r.sec.q3.op), "실적 발표(하이닉스 D램 78.2조·낸드 26.0조)"],
-        ["4Q26E 연환산 메모리 매출", jo(r.skh.exit.hbm + r.skh.exit.conv + r.skh.exit.nand), jo(r.sec.exit.hbm + r.sec.exit.conv + r.sec.exit.nand), "v2.5: 4Q26 컨센서스 매출(하이닉스 126~136조)·삼성 메모리 168조로 추정"],
+        ["4Q26E 연환산 메모리 매출", jo(r.skh.exit.hbm + r.skh.exit.conv + r.skh.exit.nand), jo(r.sec.exit.hbm + r.sec.exit.conv + r.sec.exit.nand), "4Q26 컨센서스 매출(하이닉스 126~136조)·삼성 메모리 168조로 추정"],
         ["그중 HBM / 범용 D램 / 낸드", [r.skh.exit.hbm, r.skh.exit.conv, r.skh.exit.nand].map(jo).join(" / "), [r.sec.exit.hbm, r.sec.exit.conv, r.sec.exit.nand].map(jo).join(" / "), "제품 비중은 추정"],
-        ["원가율(HBM / 범용 / 낸드)", [r.skh.costR.hbm, r.skh.costR.conv, r.skh.costR.nand].map((v) => Math.round(v * 100) + "%").join(" / "), [r.sec.costR.hbm, r.sec.costR.conv, r.sec.costR.nand].map((v) => Math.round(v * 100) + "%").join(" / "), "성과급 뒤 4Q26 영업이익률이 컨센서스(하이닉스 80%·삼성 메모리 79%)가 되게 맞춤(v2.5)"],
+        ["원가율(HBM / 범용 / 낸드)", [r.skh.costR.hbm, r.skh.costR.conv, r.skh.costR.nand].map((v) => Math.round(v * 100) + "%").join(" / "), [r.sec.costR.hbm, r.sec.costR.conv, r.sec.costR.nand].map((v) => Math.round(v * 100) + "%").join(" / "), "성과급 뒤 4Q26 영업이익률이 컨센서스(하이닉스 80%·삼성 메모리 79%)가 되게 맞춤"],
         ["HBM 비트 점유율(3Q26)", Math.round(r.skh.hbmShare0 * 100) + "%", Math.round(r.sec.hbmShare0 * 100) + "%", "추정: 삼성 'D램 점유율(2Q 38%)과 같은 HBM 점유율 달성'(3Q26 실적발표), 하이닉스 약 50%(서울경제)"],
         ["HBM 중 엔비디아 몫", Math.round(r.skh.nv * 100) + "%", Math.round(r.sec.nv * 100) + "%", "하이닉스 2026 HBM 출하의 약 3분의 2(ZDNet), 삼성은 약 65%가 엔비디아 밖(KB증권 추정)"],
         ["D램 웨이퍼 중 HBM", Math.round(r.skh.hbmW0 * 100) + "%", Math.round(r.sec.hbmW0 * 100) + "%", "업계 23%(TrendForce) × HBM 점유율 ÷ D램 점유율로 추정"],
         ["기준주가(2026.12.17 종가)", won(r.skh.price), won(r.sec.price), "한국거래소(KIS 시세)"],
-        ["주식 수(십억 주)", r.skh.shares.toFixed(3), r.sec.shares.toFixed(3), "하이닉스는 40조 원 자사주 소각 후 추정, 삼성은 보통주+우선주"],
+        ["주식 수(십억 주)", r.skh.shares.toFixed(3), r.sec.shares.toFixed(3), "하이닉스는 40조원 자사주 소각 후 추정, 삼성은 보통주+우선주"],
         ["2026E BPS", won(r.skh.bps0), won(r.sec.bps0), "메리츠증권(2026.11.6)"],
         ["자기자본비용(현행)", (r.skh.coe * 100).toFixed(1) + "%", (r.sec.coe * 100).toFixed(1) + "%", "국고채 10년 4.2% + 베타(1.47·1.22) × 한국 ERP 4.87%(Damodaran). 할인율 단계로 ±1.5%p"]]
         .map((q) => "<tr><th scope='row'>" + q[0] + "</th><td class='n'>" + q[1] + "</td><td class='n'>" + q[2] + "</td><td>" + q[3] + "</td></tr>").join("") + "</tbody>";
@@ -39,13 +39,13 @@
     const items = [
       ["중심 시나리오 적정주가: 하이닉스 " + man(a.value) + "(" + pc(a.upside) + "), 삼성 " + man(b.value) + "(" + pc(b.upside) + ")", "증권사 수급 표(2027 D램 수요 +" + Math.round(I[0].d.dram * 100) + "%·공급 +" + Math.round(I[0].s.dram * 100) + "%)와 TrendForce 계약가 경로를 그대로 넣은 값입니다. 2027년 영업이익 하이닉스 " + jo(a.years[0].op) + "·삼성 " + jo(b.years[0].op) + ", 범용 D램 값은 2027 " + I[0].price.conv.toFixed(2) + " → 2029 " + I[2].price.conv.toFixed(2) + "(4Q26 = 1). 낙관적인 쪽의 값입니다. WSTS의 2027 메모리 시장 전망에 맞춰 가격을 낮추면 하이닉스 " + man(mk.fit.skh.value) + ", 삼성 " + man(mk.fit.sec.value) + "입니다(모형 기초 검증)."],
       ["지금 주가는 중심 가격의 " + Math.round(ia * 100) + "%·" + Math.round(ib * 100) + "%를 전제한다", "주가를 설명하려면 메모리 값이 중심 경로의 " + Math.round(ia * 100) + "%(하이닉스)·" + Math.round(ib * 100) + "%(삼성)여야 합니다. '2028 공급 과잉' 시나리오(신규 팹 네 곳의 증설이 2028년에 한꺼번에 풀림)도 적정가가 하이닉스 " + pc(ga.upside) + "·삼성 " + pc(gb.upside) + "로 주가보다 높아, 주가는 그보다 깊은 하락을 전제합니다. 남은 차이는 수급·심리(선거 뒤 위험 회피, 엔비디아 사태, 수출통제 입법)로 따로 봅니다."],
-      ["단기 주가는 외국인 수급이 먼저 움직였다", (window.MEM_FLOWS ? "59거래일 외국인 순매도 하이닉스 " + Math.abs(window.MEM_FLOWS["000660"].cumF).toFixed(0) + "조·삼성 " + Math.abs(window.MEM_FLOWS["005930"].cumF).toFixed(0) + "조 원, 일별 수익률 변동의 약 " + Math.round(window.MEM_FLOWS["000660"].r2 * 100) + "%가 같은 날 외국인 매매와 함께 움직였습니다. 회사 자사주 매입이 받아 주던 9월에는 버텼고, 그 매수가 줄자 같은 매도에 크게 빠졌습니다. " : "") + "상관을 넣은 분포에서 주가 이상일 확률은 하이닉스 " + Math.round(S.skh.above * 100) + "%, 삼성 " + Math.round(S.sec.above * 100) + "%(증설 확대·과잉 45% 가정)."],
+      ["단기 주가는 외국인 수급이 먼저 움직였다", (window.MEM_FLOWS ? "59거래일 외국인 순매도 하이닉스 " + Math.abs(window.MEM_FLOWS["000660"].cumF).toFixed(0) + "조·삼성 " + Math.abs(window.MEM_FLOWS["005930"].cumF).toFixed(0) + "조원, 일별 수익률 변동의 약 " + Math.round(window.MEM_FLOWS["000660"].r2 * 100) + "%가 같은 날 외국인 매매와 함께 움직였습니다. 회사 자사주 매입이 받아 주던 9월에는 버텼고, 그 매수가 줄자 같은 매도에 크게 빠졌습니다. " : "") + "상관을 넣은 분포에서 주가 이상일 확률은 하이닉스 " + Math.round(S.skh.above * 100) + "%, 삼성 " + Math.round(S.sec.above * 100) + "%(증설 확대·과잉 45% 가정)."],
       ["중심에 삼성 HBM 점유율 확대를 넣었다: 2027 하이닉스 " + Math.round(a.years[0].hbmShare * 100) + "%·삼성 " + Math.round(b.years[0].hbmShare * 100) + "%", "3Q26에 이미 하이닉스 약 50%·삼성 30% 후반이고, UBS는 2027 비트 기준 약 40:40, 번스타인은 삼성 46%·하이닉스 37%를 봅니다. 그래도 하이닉스 적정가는 거의 줄지 않습니다. 지금은 범용 D램이 웨이퍼당 더 벌기 때문에, HBM에 덜 쓰는 웨이퍼를 범용으로 돌리면 이익이 비슷하게 유지됩니다(UBS도 하이닉스가 범용에 생산능력을 더 배정했다고 봄). 네오클라우드 노출은 하이닉스 매출의 약 " + (M.CO.skh.exit.hbm / (M.CO.skh.exit.hbm + M.CO.skh.exit.conv + M.CO.skh.exit.nand) * M.CO.skh.nv * M.PARAMS.ncW * 100).toFixed(1) + "%로 작고, 더 큰 차이는 HBM 가격 민감도와 시장이 주는 할인(베타·외국인 매도)입니다."]
     ];
     /* 마이크론 FQ1-27 점검(assets/engines/memmicron.js가 있을 때만) */
     if (window.MemMicron) {
       const U = window.MemMicron, Hm = U.hbmTam(M), bo = U.overlays(M).find((r) => r.id === "both");
-      items.splice(1, 0, ["마이크론 실적(12.17): 출발점과 맞고, HBM은 v2.5 중심보다 조금 더 밝게 본다", "D램 가격 +" + Math.round(U.MU.dram.px * 100) + "%와 다음 분기 매출 가이던스 +" + ((U.MU.guide.rev / U.MU.rev - 1) * 100).toFixed(1) + "%는 4Q26 출발점·2027 닻과 맞습니다. 마이크론은 2027년 업계 HBM 시장을 약 3배로 보는데 모형 중심은 " + Hm.center.mult.toFixed(2) + "배입니다. 이 차이와 낸드 부족 지속을 가격으로 덧씌우면 적정가는 하이닉스 " + pc(bo.skh.dv, 1) + "(" + man(bo.skh.value) + ")·삼성 " + pc(bo.sec.dv, 1) + "(" + man(bo.sec.value) + "). 파는 쪽의 전망이라 중심은 그대로 두었습니다."]);
+      items.splice(1, 0, ["마이크론 실적(12.17): 출발점과 맞고, HBM은 중심 시나리오보다 조금 더 밝게 본다", "D램 가격 +" + Math.round(U.MU.dram.px * 100) + "%와 다음 분기 매출 가이던스 +" + ((U.MU.guide.rev / U.MU.rev - 1) * 100).toFixed(1) + "%는 4Q26 출발점·2027 닻과 맞습니다. 마이크론은 2027년 업계 HBM 시장을 약 3배로 보는데 모형 중심은 " + Hm.center.mult.toFixed(2) + "배입니다. 이 차이와 낸드 부족 지속을 가격으로 덧씌우면 적정가는 하이닉스 " + pc(bo.skh.dv, 1) + "(" + man(bo.skh.value) + ")·삼성 " + pc(bo.sec.dv, 1) + "(" + man(bo.sec.value) + "). 파는 쪽의 전망이라 중심은 그대로 두었습니다."]);
     }
     const tk = $("tk"); tk.textContent = "";
     items.forEach((q) => { const d = el("div"); d.appendChild(el("b", { text: q[0] })); d.appendChild(el("p", { text: q[1] })); tk.appendChild(d); });
@@ -68,7 +68,7 @@
   function drawFlows() {
     const FL = window.MEM_FLOWS; if (!FL || !$("f-flow")) return;
     const K = [["000660", "skh"], ["005930", "sec"]];
-    $("fl-out").textContent = K.map((k) => { const x = FL[k[0]]; return x.name + ": 59거래일 주가 " + pc(x.move) + ", 외국인 누적 " + x.cumF.toFixed(1) + "조 원(보유율 " + x.holdFrom.toFixed(2) + "% → " + x.holdTo.toFixed(2) + "%). 일별 수익률의 " + Math.round(x.r2 * 100) + "%가 같은 날 외국인 순매수와 함께 움직였고(기관은 " + Math.round(x.r2Org * 100) + "%). 순매수 1조 원 차이가 같은 날 수익률 " + (x.beta * 100).toFixed(1) + "%p 차이와 함께 움직임"; }).join(". ") + ".";
+    $("fl-out").textContent = K.map((k) => { const x = FL[k[0]]; return x.name + ": 59거래일 주가 " + pc(x.move) + ", 외국인 누적 " + x.cumF.toFixed(1) + "조원(보유율 " + x.holdFrom.toFixed(2) + "% → " + x.holdTo.toFixed(2) + "%). 일별 수익률의 " + Math.round(x.r2 * 100) + "%가 같은 날 외국인 순매수와 함께 움직였고(기관은 " + Math.round(x.r2Org * 100) + "%). 순매수 1조원 차이가 같은 날 수익률 " + (x.beta * 100).toFixed(1) + "%p 차이와 함께 움직임"; }).join(". ") + ".";
     const host = $("f-flow"); host.textContent = "";
     const W = Math.max(300, Math.round(host.clientWidth || 680)), nar = W < 600, cw = nar ? W : W / 2, ch = 200, H = nar ? ch * 2 : ch;
     const s = sv("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": "두 회사의 외국인 누적 순매수와 주가 지수 59거래일" }, host);
@@ -86,7 +86,7 @@
     let h = "<thead><tr><th scope='col'>회사·월</th><th scope='col'>외국인</th><th scope='col'>기관</th><th scope='col'>개인</th><th scope='col'>기타(자사주 매입 등)</th><th scope='col'>주가</th></tr></thead><tbody>";
     K.forEach((k) => FL[k[0]].month.forEach((m) => { h += "<tr><th scope='row'>" + FL[k[0]].name + " " + +m[0].slice(4) + "월</th>" + [m[1], m[2], m[3], m[4]].map((v) => "<td class='n'>" + (v >= 0 ? "+" : "") + v.toFixed(1) + "조</td>").join("") + "<td class='n'><b>" + pc(m[5], 1) + "</b></td></tr>"; }));
     $("fl-tb").innerHTML = h + "</tbody>";
-    $("fl-note").textContent = "기타 = −(외국인 + 기관 + 개인)으로, 회사의 자사주 매입과 기타법인이 들어갑니다. 하이닉스는 9월 외국인이 11.6조 원을 팔았는데도 기타가 21.9조 원을 사들여 주가가 올랐고(8월 결의 40조 원 자사주 매입 집행 구간), 기타 매수가 9.7조·7.0조로 줄어든 10~11월에는 비슷한 외국인 매도에 −20%·−27%였습니다. 삼성도 기타 매수가 10.3조 → 1.3조 → 0조로 줄며 하락 폭이 커졌습니다. 외국인 지분율은 삼성 45.8%(2009년 이후 최저), 하이닉스 49%대입니다(11.17 하이닉스 보유율이 1.5%p 뛴 것은 자사주 소각으로 주식 수가 줄어든 효과로 보입니다).";
+    $("fl-note").textContent = "기타 = −(외국인 + 기관 + 개인)으로, 회사의 자사주 매입과 기타법인이 들어갑니다. 하이닉스는 9월 외국인이 11.6조원을 팔았는데도 기타가 21.9조원을 사들여 주가가 올랐고(8월 결의 40조원 자사주 매입 집행 구간), 기타 매수가 9.7조·7.0조로 줄어든 10~11월에는 비슷한 외국인 매도에 −20%·−27%였습니다. 삼성도 기타 매수가 10.3조 → 1.3조 → 0조로 줄며 하락 폭이 커졌습니다. 외국인 지분율은 삼성 45.8%(2009년 이후 최저), 하이닉스 49%대입니다(11.17 하이닉스 보유율이 1.5%p 뛴 것은 자사주 소각으로 주식 수가 줄어든 효과로 보입니다).";
   }
   function drawCmp() {
     if (!$("cmp-tb")) return;

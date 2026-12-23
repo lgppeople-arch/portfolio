@@ -28,7 +28,7 @@
     { id: "etch_c", name: "도체 식각", grp: "etch", step: { s_etch: 2 }, tech: { t_plasma: 2, t_vac: 2, t_heat: 1, t_sw: 1 }, part: { pt_esc: 2, pt_ring: 2, pt_cer: 2, pt_shower: 2, pt_coat: 2, pt_rf: 2, pt_vac: 2, pt_gas: 2 },
       co: { c_lam: 2, c_amat: 1, c_tel: 1, c_hht: 1, c_kr: 1, c_cn: 1 }, m: 3, con: 3, g: 5, cn: 4, svc: 5, why: "게이트·배선 패턴을 깎는다. 소모 부품이 가장 많이 도는 장비라 설치 기반 매출이 크다" },
     { id: "etch_d", name: "유전체 식각(고종횡비 포함)", grp: "etch", step: { s_etch: 2 }, tech: { t_plasma: 2, t_vac: 2, t_heat: 1 }, part: { pt_esc: 2, pt_ring: 2, pt_cer: 1, pt_shower: 2, pt_coat: 2, pt_rf: 2, pt_vac: 2, pt_gas: 2 },
-      co: { c_tel: 2, c_lam: 2, c_cn: 1 }, m: 3, con: 4, g: 5, cn: 4, svc: 5, why: "3D 낸드 채널홀·DRAM 커패시터처럼 깊고 좁은 구멍을 뚫는다. 적층이 높아질수록 수요가 커진다" },
+      co: { c_tel: 2, c_lam: 2, c_cn: 1 }, m: 3, con: 4, g: 5, cn: 4, svc: 5, why: "3D 낸드 채널홀·D램 커패시터처럼 깊고 좁은 구멍을 뚫는다. 적층이 높아질수록 수요가 커진다" },
     { id: "cvd", name: "CVD(플라즈마·열)", grp: "dep", step: { s_dep: 2 }, tech: { t_chem: 2, t_plasma: 1, t_heat: 2, t_vac: 2 }, part: { pt_heater: 2, pt_esc: 1, pt_shower: 2, pt_cer: 1, pt_rf: 1, pt_vac: 2, pt_gas: 2 },
       co: { c_amat: 2, c_lam: 2, c_tel: 1, c_asm: 1, c_kr: 1, c_cn: 1 }, m: 3, con: 3, g: 4, cn: 4, svc: 4, why: "절연막·하드마스크를 쌓는다. 공급자가 비교적 많고 한국·중국 업체의 진입이 활발하다" },
     { id: "ald", name: "ALD(원자층 증착)", grp: "dep", step: { s_dep: 2 }, tech: { t_chem: 2, t_vac: 2, t_heat: 1 }, part: { pt_heater: 2, pt_shower: 2, pt_vac: 2, pt_gas: 2, pt_rf: 1 },

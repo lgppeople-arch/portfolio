@@ -52,7 +52,7 @@
     $("t2").innerHTML = "<thead><tr><th>제품</th>" + keys.map((k) => "<th>" + k[1] + "</th>").join("") + "<th>합계</th></tr></thead><tbody>" +
       P.map((p) => { const r = B.byProduct[p.product], t = sum(keys.map((k) => r[k[0]])); return "<tr>" + td(p.product + " " + p.name) + keys.map((k) => td(sg(r[k[0]]), neg(r[k[0]]))).join("") + td("<b>" + sg(t) + "</b>", neg(t)) + "</tr>"; }).join("") +
       '<tr class="sum">' + td("합계(고정비 " + sg(e.fixed) + " 별도)") + keys.map((k) => td(sg(e[k[0]]), neg(e[k[0]]))).join("") + td(sg(e.total - e.fixed)) + "</tr></tbody>";
-    $("c2").innerHTML = "누계 영업이익은 계획보다 <b>" + sg(B.diff) + "</b>백만원 많지만, 환율 효과 " + sg(e.fx) + "을 빼면 <b>" + sg(B.diff - e.fx) + "</b>입니다. 물량은 " + sg(e.volume) + "이지만 늘어난 것이 단위 공헌이익이 작은 범용 세라믹, 줄어든 것이 히터라 믹스가 " + sg(e.mix) + "를 깎았습니다. 경영회의에서는 '환율 덕분의 초과달성'과 '제품 구성 악화'를 따로 보고해야 다음 분기 판단을 그르치지 않습니다.";
+    $("c2").innerHTML = "누계 영업이익은 계획보다 <b>" + sg(B.diff) + "</b>백만원 차이가 나지만, 환율 효과(" + sg(e.fx) + ")를 빼면 <b>" + sg(B.diff - e.fx) + "</b>입니다. 물량은 " + sg(e.volume) + "입니다. 다만 늘어난 것은 단위 공헌이익이 작은 범용 세라믹이고 줄어든 것은 히터라서, 믹스 효과는 " + sg(e.mix) + "입니다. 경영회의에서는 '환율 덕분의 초과달성'과 '제품 구성 악화'를 따로 보고해야 다음 분기 판단을 그르치지 않습니다.";
     $("id2").innerHTML = "<div>" + ok(Math.abs(e.total - B.diff) < 1e-9) + " 일곱 효과의 합 " + n1(e.total) + " = 실적 " + n1(B.opActual) + " − 계획 " + n1(B.opPlan) + "</div>";
     /* 3. 정확도 */
     $("t3").innerHTML = "<thead><tr><th>시차</th><th>건수</th><th>MAPE</th><th>평균 오차(편향)</th><th>순진한 추정 MAPE</th><th>판정</th></tr></thead><tbody>" +

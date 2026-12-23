@@ -1,4 +1,4 @@
-/* KPI 트리 Expert 구역(예시값 기준): E1 샤플리 값 대 기울기 근사(계획 시점 ∇f · Δx, 중간점 ∇f · Δx),
+/* KPI 트리 Expert 구역(예시값 기준): E1 섀플리 값 대 기울기 근사(계획 시점 ∇f · Δx, 중간점 ∇f · Δx),
    E2 말단 지표끼리의 상호작용 행렬 Iᵢⱼ = f(i, j) − f(i) − f(j) + f(∅)와 '주효과 + ½ Σ 상호작용' 근사 */
 (function () {
   "use strict";
@@ -27,12 +27,12 @@
   function draw() {
     const pts = [];
     ix.forEach((i) => { const k = KS[i], big = Math.abs(sh.by[k]) > 0.5;
-      pts.push({ x: sh.by[k], y: tP[i], r: 4, color: F.css("--mark-muted"), title: L[k].label + " · 계획 시점 기울기", rows: [["샤플리", sh.by[k].toFixed(3) + "%p"], ["∇f(계획) · Δx", tP[i].toFixed(3) + "%p"]] });
-      pts.push({ x: sh.by[k], y: tM[i], r: 4, color: F.css("--accent"), label: big ? L[k].label : "", title: L[k].label + " · 중간점 기울기", rows: [["샤플리", sh.by[k].toFixed(3) + "%p"], ["∇f(중간점) · Δx", tM[i].toFixed(3) + "%p"]] }); });
-    X.scatter($("x-kt-sc"), pts, { line: [0, 1], xName: "샤플리 값(%p)", yName: "기울기 × 변화(%p)", fx: (v) => v.toFixed(1), fy: (v) => v.toFixed(1), label: "샤플리 값과 기울기 근사", H: 340 });
+      pts.push({ x: sh.by[k], y: tP[i], r: 4, color: F.css("--mark-muted"), title: L[k].label + " · 계획 시점 기울기", rows: [["섀플리", sh.by[k].toFixed(3) + "%p"], ["∇f(계획) · Δx", tP[i].toFixed(3) + "%p"]] });
+      pts.push({ x: sh.by[k], y: tM[i], r: 4, color: F.css("--accent"), label: big ? L[k].label : "", title: L[k].label + " · 중간점 기울기", rows: [["섀플리", sh.by[k].toFixed(3) + "%p"], ["∇f(중간점) · Δx", tM[i].toFixed(3) + "%p"]] }); });
+    X.scatter($("x-kt-sc"), pts, { line: [0, 1], xName: "섀플리 값(%p)", yName: "기울기 × 변화(%p)", fx: (v) => v.toFixed(1), fy: (v) => v.toFixed(1), label: "섀플리 값과 기울기 근사", H: 340 });
     X.heatmap($("x-kt-int"), I.map((r) => r.map((v) => v * 100)), { rows: pl.map((k) => L[k].label), label: "말단 지표 상호작용 행렬(bp)", valueName: "상호작용(bp)", max: 4, digits: 1, cell: 46 });
   }
-  $("x-kt-e1-stat").innerHTML = "<span>ROIC <b>" + sh.plan.toFixed(2) + "% → " + sh.act.toFixed(2) + "%</b>(차이 " + sh.total.toFixed(3) + "%p, 바뀐 지표 " + pl.length + "개)</span><span>합계 샤플리 <b>" + sh.total.toFixed(3) + "</b> · 계획 기울기 <b>" + sum(tP).toFixed(3) + "</b> · 중간점 기울기 <b>" + sum(tM).toFixed(3) + "</b></span><span>지표별 오차(RMS) 계획 <b>" + gap(tP).toFixed(3) + "</b> · 중간점 <b>" + gap(tM).toFixed(4) + "%p</b></span>";
-  $("x-kt-e2-stat").innerHTML = "<span>가장 큰 상호작용 <b>" + L[pl[mx[1]]].label + " × " + L[pl[mx[2]]].label + " " + (mx[0] * 100).toFixed(1) + "bp</b></span><span>상호작용 합(쌍) <b>" + (sum(I.map(sum)) / 2 * 100).toFixed(1) + "bp</b> · 주효과 합 <b>" + sum(main).toFixed(3) + "%p</b></span><span>주효과 + ½ Σ 상호작용 vs 샤플리 최대 오차 <b>" + (err2 * 100).toFixed(2) + "bp</b></span>";
+  $("x-kt-e1-stat").innerHTML = "<span>ROIC <b>" + sh.plan.toFixed(2) + "% → " + sh.act.toFixed(2) + "%</b>(차이 " + sh.total.toFixed(3) + "%p, 바뀐 지표 " + pl.length + "개)</span><span>합계 섀플리 <b>" + sh.total.toFixed(3) + "</b> · 계획 기울기 <b>" + sum(tP).toFixed(3) + "</b> · 중간점 기울기 <b>" + sum(tM).toFixed(3) + "</b></span><span>지표별 오차(RMS) 계획 <b>" + gap(tP).toFixed(3) + "</b> · 중간점 <b>" + gap(tM).toFixed(4) + "%p</b></span>";
+  $("x-kt-e2-stat").innerHTML = "<span>가장 큰 상호작용 <b>" + L[pl[mx[1]]].label + " × " + L[pl[mx[2]]].label + " " + (mx[0] * 100).toFixed(1) + "bp</b></span><span>상호작용 합(쌍) <b>" + (sum(I.map(sum)) / 2 * 100).toFixed(1) + "bp</b> · 주효과 합 <b>" + sum(main).toFixed(3) + "%p</b></span><span>주효과 + ½ Σ 상호작용 vs 섀플리 최대 오차 <b>" + (err2 * 100).toFixed(2) + "bp</b></span>";
   draw(); F.onRedraw(draw);
 })();
