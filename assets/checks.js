@@ -57,6 +57,7 @@
     SapManual: require("./engines/sapmanual.js"),
     Forecast: require("./engines/forecast.js"),
     Cashflow: require("./engines/cashflow.js"),
+    BuPl: require("./engines/bupl.js"),
     Cxmt: require("./engines/cxmt.js"),
     CxmtData: require("./data/cxmt.js"),
     Coway: require("./engines/coway.js"),
@@ -109,7 +110,7 @@
   }
 
   function run(env) {
-    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, MemMicron, Coway, SimMap, SemiTags, ExpertMath, CoClose, SapManual, Forecast, Cashflow, Ledger } = env;
+    const { Fin, Stats, Capital, PlanRisk, Budget, Costs, CapexMc, KpiTree, Bsc, StatLab, ProLab, Mgmt, Asset, Rules, OpSim, AdvViz, TradeLead, TradeSemi, CapexPanel, CapexPanelData, PartsMap, LinkMap, EquipMap, EquipCosEngine, EquipCos, EquipKr, Ideas, Post, MA, Holdco, Cash, Fx, Mbo, Pl, Three, Cycle, Samsung, Doa, Sectors, Deal, MemScen, MnaEngine, MnaData, MemFlows, MemDrivers, MemDriversData, MemMicron, Coway, SimMap, SemiTags, ExpertMath, CoClose, SapManual, Forecast, Cashflow, BuPl, Ledger } = env;
     const out = [];
     const add = (group, name, ok, detail) => out.push({ group: group, name: name, ok: !!ok, detail: detail || "" });
     const near = (a, b, tol) => Math.abs(a - b) <= (tol || TOL) * Math.max(1, Math.abs(a), Math.abs(b));
@@ -1368,6 +1369,23 @@
         const r = S.rows[0], t = ExpertMath.twoFactorSplit(r.days0, r.days1, r.perDay0, r.perDay1);
         add(G, "성장 먼저 분해 = 두 요인 분해의 '하루 금액 먼저' 순서, 두 순서 차이 = Δ일수 × Δ하루 금액", near(t.bFirst[0], r.days, 1e-9) && near(t.bFirst[1], r.growth, 1e-9) && near(t.aFirst[1] - t.bFirst[1], (r.days1 - r.days0) * (r.perDay1 - r.perDay0), 1e-9), t.interaction.toFixed(1));
       }
+    }
+
+    /* ---------- 사업부 손익배부 ---------- */
+    if (BuPl) {
+      const B = BuPl, G = "사업부 손익배부", sm = (a) => a.reduce((s, x) => s + x, 0), D = Object.keys(B.DRV).concat(["hq"]);
+      const picks = [B.CAUSE].concat(D.map(B.all)), S = [400, 600, 800].map((p) => B.stages(p));
+      add(G, "배부 기준과 사내 단가를 바꿔도 회사 영업이익은 110, 묶음마다 배부액 + 본사에 남긴 금액 = 원래 금액", picks.every((p) => [400, 600, 800].every((pr) => { const a = B.allocate(p, pr); return near(a.op, 110, 1e-9) && a.pools.every((x) => near(sm(x.parts) + x.hq, x.amount, 1e-9)); })), picks.length + "가지 × 단가 3");
+      add(G, "사내 매출 합 = 사내 매입 합, 단가 200만원/톤 차이는 파는 쪽 +20·사는 쪽 −20, 나머지 사업부는 그대로", S.every((s) => near(s.total.inSale, s.total.inBuy, 1e-12)) && near(S[1].rows[2].seg - S[0].rows[2].seg, 20, 1e-9) && near(S[1].rows[0].seg - S[0].rows[0].seg, -20, 1e-9) && S[0].rows[1].seg === S[2].rows[1].seg && S[0].rows[3].seg === S[2].rows[3].seg);
+      const A = B.allocate(), V = B.allocate(B.all("면적"));
+      add(G, "본문 숫자: 산업용 세라믹 37.7(원인별)·−22.8(면적), 신사업 −31.5, 신사업 배부액 47.5를 손으로 더한 값과 같다", near(A.after[2], 37.7, 1e-9) && near(V.after[2], -22.8, 1e-9) && near(A.after[3], -31.5, 1e-9) && near(5 + 3.2 + 3 + 7.2 + 8.1 + 18 + 3, A.charge[3], 1e-9), A.after.map((x) => x.toFixed(1)).join(" "));
+      const R = B.rates(), P = B.LAB.plan, more = B.rates([5200, 0, 600, 1800]);
+      add(G, "배부율: 청구액 + 남은 금액 = 실제 원가, 예산 단일에서 남은 금액 = 지출 차이 3.9 + 유휴 2.7, 이중에서 남은 금액 = 지출 차이", ["actual", "budget", "dual"].every((k) => near(sm(R[k].charge) + R[k].left, B.LAB.cost, 1e-9)) && near(R.budget.left, 6.6, 1e-9) && near(R.dual.left, 3.9, 1e-9) && near(R.idle, 2.7, 1e-9), R.budget.left.toFixed(1));
+      add(G, "계획대로 쓴 사업부: 이중 배부율은 남이 얼마를 쓰든 계획 금액 그대로, 실제 단일은 오른다", [0, 2, 3].every((i) => near(R.dual.charge[i], R.plan[i], 1e-9) && near(more.dual.charge[i], R.plan[i], 1e-9) && more.actual.charge[i] > R.actual.charge[i] && R.actual.charge[i] > R.plan[i]), "+" + (R.actual.charge[0] - R.plan[0]).toFixed(2));
+      const X = B.exit(3), at = B.exit(3, B.POOLS.map((p) => p[2] === "hq" ? 0 : X.need));
+      add(G, "철수: 신사업을 접으면 −30 + 17.38 = −12.62, 줄어드는 비율이 63.2%면 회사 이익 변화 0", near(X.change, -12.62, 1e-9) && near(at.change, 0, 1e-9) && near(X.need, 30 / 47.5, 1e-12), X.change.toFixed(2));
+      const t = B.alone(sm(P)), use = P.map((x) => t * x / sm(P)), rv = B.DRV["매출액"].map((x) => t * x / 2700), sh = B.shapley(), over = (c) => B.core(c).filter((x) => x.over > 1e-9);
+      add(G, "코어: 사용량 배부와 섀플리는 14개 묶음 모두 따로 하는 것보다 싸고, 매출액 배부는 산업용 세라믹 +2.26 등 3개 묶음이 비싸다. 섀플리 합 = 전체 원가", B.core(use).length === 14 && !over(use).length && !over(sh).length && over(rv).length === 3 && Math.abs(over(rv)[0].over - 2.26) < 0.005 && near(sm(sh), t, 1e-9), sh.map((x) => x.toFixed(2)).join(" "));
     }
 
     /* ---------- 코웨이 기업분석 ---------- */
