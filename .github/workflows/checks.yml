@@ -40,3 +40,25 @@ jobs:
       - name: 화면에 접어 둔 Python 실행
         if: ${{ !cancelled() }}
         run: python3 scripts/check-python.py
+
+  xlsx:
+    name: 엑셀 수식
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: LibreOffice와 openpyxl
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libreoffice-calc
+          pip install openpyxl
+      - name: 받는 엑셀의 수식을 다시 계산해 화면과 대조
+        run: python3 scripts/check-xlsx.py

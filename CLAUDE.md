@@ -112,6 +112,12 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 
 - `check-python.py`는 한 페이지의 Python 코드를 위에서 아래로 이어 붙여 저장소 루트에서 실행하고, 오류 없이 끝나는지만 본다. 출력 숫자와 본문의 대조는 하지 않는다. 새 라이브러리를 쓰면 워크플로의 `pip install` 줄에도 넣는다.
 - 화면 점검(`qa.js`)은 자동으로 돌리지 않는다. 배포를 막는 장치도 아니다.
 
+## 엑셀로 받기 (2026-12-23)
+
+- 설비투자 키트의 투자 타당성 탭에 있다. 수식은 `assets/engines/capexxlsx.js`(셀마다 수식과 지금 값), 파일 만들기는 공용 `assets/xlsx-out.js`(누를 때만 `assets/vendor/write-excel-file.min.js`를 불러옴)가 맡는다.
+- `capex-kit.html`의 `runModel`을 고치면 `capexxlsx.js`의 수식도 함께 고친다. `python3 scripts/check-xlsx.py`가 가정 10벌로 엑셀을 만들어 LibreOffice로 다시 계산하고 화면 계산과 맞춘다(LibreOffice·openpyxl 필요, 자동 검사에도 들어 있음).
+- 다른 도구에 붙일 때는 도구마다 수식 엔진을 새로 쓰고 `check-xlsx.py`에 대조를 더한다. 값만 옮긴 엑셀은 넣지 않는다.
+
 ## 최근 변경: 전체 리뷰 수정 (2026-12-09)
 
 - Expert 29쪽의 숫자를 접어 둔 Python 코드 실행 결과와 대조하고, 틀린 문장·라벨을 고쳤다(cash-13w 기본 경로 확률, mbo-kpi 제곱합 라벨, reading 로그 증가율과 연평균 성장률, ma-valuation 소볼 해석).
