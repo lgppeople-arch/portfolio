@@ -1,4 +1,4 @@
-/* 코웨이 Expert 구역. E1: 채권 재고–유량식의 정상상태와 한계 배율, 만기 구조로 본 이론 회수율. E2: 리스 내재이자율과 금융업으로 본 마진. E3: 판매 코호트로 푼 만기(5년 규칙의 맞음과 어긋남) */
+/* 코웨이 Expert 구역. E1: 채권 재고–유량식의 정상상태와 한계 배율, 만기 구조로 본 이론 회수율. E2: 리스 내재이자율과 금융업으로 본 마진. E3: 판매 코호트로 푼 만기(5년 규칙의 맞음과 어긋남). E4: 등급선 3.0배까지 가장 짧은 충격 조합(1차 신뢰도법) */
 (function () {
   "use strict";
   const F = window.Fin, C = window.CowayEngine, X = window.Expert;
@@ -24,18 +24,23 @@
   }
 
   const st = C.steady(D.ltm.S, B.c, B.i - B.l), dND = 1 - B.m * (1 - B.tc) + B.pay * B.ni * B.m, G = [0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30];
+  const fm = C.nearest(C.PKG, 3), fm2 = C.nearest(Object.assign({}, C.PKG, { pay: 0.25 }), 3), ord = fm.u.map((u, i) => [fm.n[i], u]).sort((a, b) => b[1] - a[1]);
   function draw() {
     const cs = [col("accent"), col("input"), col("pos")];
     const r = lines("x-cw-theory", 300, "판매 증가율과 이론 회수율", [5, 6, 7].map((t, k) => ({ n: t + "년 계약", c: cs[k], pts: G.map((g) => [g, C.collectionTheory(g, t, 0.059)]) })), { x0: 0, x1: 0.30, y0: 0.26, y1: 0.46, xt: [0, 0.1, 0.2, 0.3], fx: (v) => pc(v, 0), fy: (v, d) => pc(v, d || 0), xName: "판매 증가율(해마다)" });
     const y = r.Y(0.32); S("line", { x1: r.X(0), x2: r.X(0.30), y1: y, y2: y, stroke: col("ink"), "stroke-dasharray": "4 3" }, r.svg); T(r.svg, r.X(0) + 4, y - 5, "실제 32%", { style: "fill: var(--ink); font-weight: 600" });
     const c = C.collection()[2];
     X.bars($("x-cw-spread"), [["받는 이자", c.i * 100], ["손상차손", -c.l * 100], ["조달이자(80% 차입)", -B.r * 80], ["남는 몫", (c.i - c.l - B.r * 0.8) * 100]], { label: "채권 100원이 한 해 남기는 것", f: (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(Math.abs(v) > 5 ? 1 : 2) + "원" });
+    X.bars($("x-cw-form"), ord, { label: "3.0배에 닿는 가장 짧은 충격 조합", f: (v) => v.toFixed(2) + "배" });
     const A = C.accountBridge();
     lines("x-cw-cohort", 300, "만기 계정: 계산과 5년 규칙", [
       { n: "5년 규칙", c: col("input"), dash: "5 4", pts: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028].map((y2) => [y2, C.cohortMaturity(y2, 5)]) },
       { n: "실제(역산)", c: col("accent"), pts: A.map((r2) => [r2.y, r2.expiry]).concat([[2026, m26.year]]) }
     ], { x0: 2019, x1: 2028, y0: 400, y1: 1300, xt: [2019, 2021, 2023, 2025, 2027], fx: (v) => v + "년", fy: (v) => n0(v) });
   }
+  /* E4 */
+  $("x-cw-s4").innerHTML = "<span>충격이 없을 때 <b>" + C.together(C.PKG, []).debtEbitda.toFixed(2) + "배</b></span><span>3.0배까지 거리 β <b>" + fm.beta.toFixed(2) + "</b></span>" + ord.map((x) => "<span>" + x[0] + " <b>" + pc(x[1] * x[1] / (fm.beta * fm.beta), 0) + "</b></span>").join("") + "<span>환원 25%면 거리 <b>" + fm2.beta.toFixed(2) + "</b></span>";
+  $("x-cw-b2").textContent = fm2.beta.toFixed(2);
   /* 2026년: 9개월 이탈에서 해약(2025년 해약률 유지로 가정)을 빼고 1년으로 늘린다 */
   const m9 = D.acc.m9.cur, out9 = m9.sales - m9.net, can9 = D.acc.churn[2025] / 100 * 9 * (7292 + 7936) / 2, m26 = { nine: out9 - can9, year: (out9 - can9) / 9 * 12 };
   $("x-cw-s1").innerHTML = "<span>정상상태 채권 <b>" + n0(st.A) + "억</b>(지금 " + n0(B.A) + "억)</span><span>거리가 절반으로 주는 데 <b>" + st.half.toFixed(1) + "년</b></span><span>판매 1원 → 빚 <b>+" + dND.toFixed(2) + "원</b>, 이익 <b>+" + B.m.toFixed(2) + "원</b></span><span>한계 배율 <b>" + (dND / B.m).toFixed(2) + "배</b></span>";
