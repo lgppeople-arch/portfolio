@@ -181,8 +181,8 @@
 table.fs-cut tbody tr:not(.tot):not(.sum):not(.grp):not(.chk) { display: none; }
 .fs-wide table.fs tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: 1px 0 0 var(--rule); }
 .fs-wide table.fs tr.tot > :first-child { background: var(--band); }
-.fs-wide .fs-gl { position: sticky; left: 10px; display: inline-block; max-width: 300px; white-space: normal; }
-@media (max-width: 760px) { .fs-wide table.fs { min-width: 0; width: max-content; } .fs-wide table.fs tbody tr > th:first-child:not([colspan]) { white-space: normal; min-width: 116px; max-width: 116px; line-height: 1.4; overflow-wrap: anywhere; word-break: keep-all; } .numband > div:nth-child(odd) { padding-left: 0; } }
+table.fs .fs-gl { position: sticky; left: 10px; display: inline-block; max-width: 300px; white-space: normal; }
+@media (max-width: 760px) { .fs-wide table.fs { min-width: 0; width: max-content; } .fs-wide table.fs tbody tr > th:first-child:not([colspan]) { white-space: normal; min-width: 116px; max-width: 116px; line-height: 1.4; overflow-wrap: anywhere; word-break: keep-all; } .numband > div:nth-child(odd) { padding-left: 0; } .chart.wide-m { min-width: 600px; } }
 .fs-more { margin-top: 14px; }
 /* 핵심만 보기 */
 .sk-more { display: none; }

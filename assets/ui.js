@@ -200,7 +200,7 @@
       b.onclick = function () { t.classList.toggle("fs-cut"); lab(); }; lab(); (t.closest(".scroll") || t).insertAdjacentElement("afterend", b);
     });
     /* 좁은 화면의 넓은 표: 첫 열은 고정하고 강조한 최근 기간부터 보여 준다 */
-    $$("table.fs", rb).forEach(function (t) { var b = t.closest(".scroll") || t.parentNode; if (t.querySelector(".hl") && b.scrollWidth > b.clientWidth + 8) { b.classList.add("fs-wide"); $$("tr > [colspan]:only-child", t).forEach(function (c) { var w = el("span", "fs-gl"); while (c.firstChild) w.appendChild(c.firstChild); c.appendChild(w); }); b.scrollLeft = b.scrollWidth; } });
+    $$("table.fs", rb).forEach(function (t) { var b = t.closest(".scroll") || t.parentNode; if (t.querySelector(".hl") && b.scrollWidth > b.clientWidth + 8) { b.classList.add("fs-wide"); b.scrollLeft = b.scrollWidth; } });
     /* 휴대폰 목차 */
     if (toc) {
       var bar = el("div", "m-toc"), d = el("details"), sm = el("summary"), nm = el("b", "", "목차"), nav = el("nav"); nav.setAttribute("aria-label", "목차");
@@ -230,10 +230,12 @@
     }
     function mark() {
       svgs();
+      /* 묶음 제목은 옆으로 밀어도 왼쪽에 남긴다. 표를 다시 그리면 사라지므로 여기서 매번 확인한다 */
+      $$("table.fs tr > [colspan]:only-child").forEach(function (c) { if (c.querySelector(".fs-gl")) return; var w = el("span", "fs-gl"); while (c.firstChild) w.appendChild(c.firstChild); c.appendChild(w); });
       $$("main .scroll, main .tw, main .svg-x").forEach(function (b) {
         var over = phone.matches && b.clientWidth > 0 && b.scrollWidth > b.clientWidth + 12, tip = b.swTip;
         if (over && !tip) {
-          tip = b.swTip = el("p", "sw-tip", b.classList.contains("svg-x") ? "그림을 옆으로 밀면 나머지가 보입니다" : "표를 옆으로 밀면 나머지가 보입니다");
+          tip = b.swTip = el("p", "sw-tip", b.classList.contains("svg-x") || b.querySelector(".chart") ? "그림을 옆으로 밀면 나머지가 보입니다" : "표를 옆으로 밀면 나머지가 보입니다");
           tip.setAttribute("aria-hidden", "true"); if (b.classList.contains("sk-x")) tip.classList.add("sk-x"); b.parentNode.insertBefore(tip, b);
           b.addEventListener("scroll", function () { b.classList.toggle("sw-more", b.scrollLeft + b.clientWidth < b.scrollWidth - 8); }, { passive: true });
         }
