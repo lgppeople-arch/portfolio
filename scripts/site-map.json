@@ -12,6 +12,7 @@
           "기업·산업 분석",
           [
             "samsung.html",
+            "cxmt.html",
             "sectors.html",
             "equip-cos.html",
             "fsa.html"
@@ -325,6 +326,27 @@
       ],
       "star": true,
       "short": "삼성전자 재무"
+    },
+    {
+      "file": "cxmt.html",
+      "title": "CXMT, 가격이 만든 이익과 남은 제약",
+      "nav": "CXMT 공시 분석",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "산업·경쟁사 분석"
+      ],
+      "career": "중국 상장 경쟁사의 투자설명서 원문을 사업구조·원가구조·설비투자·고객·재무지표로 분석해 분기마다 보고",
+      "more": [
+        [
+          "samsung.html",
+          "삼성전자 재무 분석"
+        ],
+        [
+          "mem-scenario.html",
+          "메모리 시나리오 가치평가(중국 증설 변수)"
+        ]
+      ]
     },
     {
       "file": "mem-scenario.html",
@@ -1373,6 +1395,10 @@
         [
           "samsung.html",
           "한 회사 깊게"
+        ],
+        [
+          "cxmt.html",
+          "중국 경쟁사"
         ],
         [
           "sectors.html",

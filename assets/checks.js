@@ -56,6 +56,8 @@
     CoClose: require("./engines/coclose.js"),
     Forecast: require("./engines/forecast.js"),
     Cashflow: require("./engines/cashflow.js"),
+    Cxmt: require("./engines/cxmt.js"),
+    CxmtData: require("./data/cxmt.js"),
     Ledger: require("./engines/ledger.js")
   } : null;
   const api = factory();
@@ -1377,7 +1379,27 @@
       const rj = Ledger.readJournal(csv), miss = Ledger.readJournal("법인,일자,차변,대변\nX,2025-01-01,1,0\n");
       add(G, "전표 읽기: BOM·별칭 머리글·따옴표 속 쉼표·천 단위 쉼표를 읽고, 필수 열(계정코드)이 없으면 알린다", rj.errors.length === 0 && rj.lines.length === 2 && rj.lines[0].dr === 1000 && rj.lines[0].partner === "a, b" && miss.errors.length === 1 && /계정코드/.test(miss.errors[0]), rj.lines.length + "행");
     }
-
+    /* ---------- CXMT 공시 분석 ---------- */
+    if (env.Cxmt && env.CxmtData) {
+      const C = env.Cxmt, D = env.CxmtData, G = "CXMT 공시", I = D.is, q = C.quarters(D), b = C.breakEven(D), A = C.split26(D, D.path.A), B = C.split26(D, D.path.B), r2 = (x, d) => x.toFixed(d == null ? 2 : d);
+      add(G, "순이익 = 지배주주 + 비지배주주(일곱 기간)", Object.keys(I).every((k) => near(I[k].ni, I[k].nip + I[k].nmi, 0.0011)));
+      add(G, "단일 분기의 합 = 누적 공시, 3분기 매출총이익률 = 회사 발표 89.53%", near(q["1H25"].rev + q["3Q25"].rev + q["4Q25"].rev, I["2025"].rev, 1e-9) && near(q["1Q26"].cogs + q["2Q26"].cogs + q["3Q26"].cogs, I["9M26"].cogs, 1e-9) && Math.abs(C.gm(q["3Q26"]) - D.gm3q26) < 5e-5, r2(C.gm(q["3Q26"]) * 100) + "%");
+      add(G, "상반기 제품별 매출·원가의 합 = 손익계산서", near(D.prod1h26.DDR.rev + D.prod1h26.LPDDR.rev + D.prod1h26.etc.rev, I["1H26"].rev, 1e-5) && near(D.prod1h26.DDR.cogs + D.prod1h26.LPDDR.cogs + D.prod1h26.etc.cogs, I["1H26"].cogs, 1e-5));
+      add(G, "단가·단위원가 변동률로 다시 구한 매출총이익률 = 공시(DDR·LPDDR, 2024·2025, 0.03%p 안)", ["DDR", "LPDDR"].every((k) => { const u = C.unitSplit(D.unit[k]); return Math.abs(u.gm24 - D.unit[k].gm["2024"]) < 3e-4 && Math.abs(u.gm25 - D.unit[k].gm["2025"]) < 3e-4; }));
+      add(G, "2026 분해: 단가 × 물량 = 매출 배수, 단위원가 × 물량 = 원가 배수, 가격 몫 + 원가 몫 = 1", [A, B].every((s) => near(s.P * s.V, C.base26(D).R, 1e-9) && near(s.U * s.V, C.base26(D).K, 1e-9) && near(s.share - Math.log(s.U) / C.base26(D).dln, 1, 1e-9) && near(C.fromVolume(D, s.V).share, s.share, 1e-9)), "가격 몫 " + r2(B.share * 100, 0) + "~" + r2(A.share * 100, 0) + "%");
+      const s0 = C.shock(D, { x: b.drop }), s1 = C.shock(D, { x: 0 });
+      add(G, "손익분기 가격에서 영업이익 0, 하락 0이면 3분기 한국식 영업이익, 현금 손익분기가 더 깊음", Math.abs(s0.op) < 1e-9 && near(s0.be, b.drop, 1e-9) && near(s1.op, C.core(q["3Q26"]), 1e-9) && b.cashDrop > b.drop, "−" + r2(b.drop * 100, 1) + "% · 현금 −" + r2(b.cashDrop * 100, 1) + "%");
+      add(G, "순현금 = 현금성 자산 − 차입금: −738억 → +2,160억 위안", Math.round(C.netCash(D.bs["2025"]) * 10) === -738 && Math.round(C.netCash(D.bs["9M26"]) * 10) === 2160);
+      add(G, "버티는 햇수 × 연간 부족액 = 순현금, 가격이 더 내리면 기간이 짧아짐", (() => { const y = [b.drop, 0.9, 0.95].map((x) => C.runway(D, { x: x, capex: 71.23 })); return y.every((r) => near(r.years * -r.fcf, r.net, 1e-9)) && y[0].years > y[1].years && y[1].years > y[2].years; })());
+      add(G, "회사 민감도 표: 단가·물량이 늘면 흑자 연도가 늦어지지 않음(원문 옮김 확인)", D.sens.rows.every((r) => r.y.every((y, i) => !i || y <= r.y[i - 1])) && D.sens.rows.every((r, j) => !j || r.y.every((y, i) => y <= D.sens.rows[j - 1].y[i])));
+      add(G, "구매 물량 × 단가 지수 = 구매 금액 배수(여섯 품목), 부품은 2025년 단가 −49.5%·물량 +48%", Object.keys(D.buy.amt).every((k) => C.parts(D, k).every((r) => near(r.qty * r.idx / 100, r.amt / D.buy.amt[k][0], 1e-9))) && (() => { const p = C.parts(D, "부품(备件) 및 기타"); return Math.round((p[2].idx / p[1].idx - 1) * 1000) === -495 && Math.round((p[2].qty / p[1].qty - 1) * 100) === 48; })());
+      const w = D.wpmNext / D.wafer.CXMT.wpm - 1, f = C.bitGrowth(w, 0.3);
+      add(G, "비트 공급: 계획 51%, 웨이퍼 동결 15%, 로그 몫의 합 = 전체", Math.round(f * 100) === 51 && Math.round(C.bitGrowth(0, 0.3) * 100) === 15 && near(Math.log(1 + w) + Math.log(1.15), Math.log(1 + f), 1e-12));
+      if (env.MemDriversData) {
+        const M = env.MemDriversData.asp, wr = (n) => Math.round(-C.worstRun(M, n).drop * 100);
+        add(G, "마이크론 20년 단가의 최악 누적: 1년 −52%, 2년 −76%, 3년 −82%, 손익분기는 그보다 깊음", wr(1) === 52 && wr(2) === 76 && wr(3) === 82 && b.drop > 0.82);
+      }
+    }
     return out;
   }
 
