@@ -1,5 +1,6 @@
 /* 화면 점검: 모든 페이지를 실제 브라우저로 열어 본다. Playwright 필요.
    실행: node scripts/qa.js            오류, 가로 넘침, 비어 있는 숫자 자리 (넓은 화면·휴대폰 × 밝은·어두운 화면)
+                                       + 펼친 상단 메뉴의 겹침·잘림 (폭 1081·1360·1920)
          node scripts/qa.js --shard=1/4 페이지를 네 묶음으로 나눈 첫 묶음만(여러 개를 동시에 돌릴 때)
          node scripts/qa.js samsung en.html 이름이 들어간 페이지만
          node scripts/qa.js --axe      접근성 자동 검사까지(axe-core 필요: npm i --no-save axe-core)
@@ -25,6 +26,25 @@ const srv = require("http").createServer((q, r) => {
   if (!f.startsWith(root)) { r.writeHead(403); return r.end(); }
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": TYPE[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : d); });
 });
+
+/* 상단 메뉴를 하나씩 눌러 펼치고, 상자가 화면 밖으로 나가는지와 글자끼리 겹치거나 상자를 벗어나는지 본다(페이지 안에서 실행) */
+async function checkMenus() {
+  const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))), out = [], vw = document.documentElement.clientWidth;
+  for (const g of document.querySelectorAll("details.nav-g")) {
+    const s = g.querySelector("summary"), m = g.querySelector(".nav-m");
+    if (!s.getClientRects().length) continue;
+    s.click(); await frame();
+    const box = m.getBoundingClientRect(), name = s.textContent;
+    if (box.left < 0 || box.right > vw) out.push(name + " 메뉴가 화면 밖으로 나감");
+    const t = Array.from(m.querySelectorAll("a, .nav-h")).map((a) => { const r = document.createRange(); r.selectNodeContents(a); return [a.textContent, r.getBoundingClientRect()]; });
+    t.forEach((a, i) => {
+      if (a[1].left < box.left || a[1].right > box.right) out.push(name + " 상자 밖: " + a[0]);
+      t.slice(i + 1).forEach((b) => { if (Math.min(a[1].right, b[1].right) - Math.max(a[1].left, b[1].left) > 1 && Math.min(a[1].bottom, b[1].bottom) - Math.max(a[1].top, b[1].top) > 2) out.push(name + " 겹침: " + a[0] + " / " + b[0]); });
+    });
+    s.click(); await frame();
+  }
+  return out;
+}
 
 (async () => {
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
@@ -57,6 +77,10 @@ const srv = require("http").createServer((q, r) => {
         await p.evaluate(axeSrc);
         const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] } })).violations.map((x) => [x.id, x.impact, x.nodes.length, x.nodes[0].html.slice(0, 100)]));
         v.forEach((x) => { const k = x[0] + " [" + x[1] + "]"; a11y[k] = a11y[k] || []; a11y[k].push(theme + " " + f + " ×" + x[2] + "  " + x[3]); });
+      }
+      if (w === 1360 && theme === "light") for (const mw of [1081, 1360, 1920]) {
+        await p.setViewportSize({ width: mw, height: 900 });
+        (await p.evaluate(checkMenus)).forEach((x) => bad.push(mw + " " + f + ": " + x));
       }
       await p.close();
     }

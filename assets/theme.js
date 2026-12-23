@@ -34,10 +34,21 @@
     var open = document.querySelectorAll("details.nav-g[open]");
     for (var i = 0; i < open.length; i++) if (open[i] !== except) open[i].removeAttribute("open");
   }
+  /* 펼친 상자가 화면 옆으로 나가면 나간 만큼만 안쪽으로 옮긴다 */
+  function placeMenus() {
+    var open = document.querySelectorAll("details.nav-g[open] > .nav-m"), w = root.clientWidth, gap = 16;
+    for (var i = 0; i < open.length; i++) {
+      open[i].style.removeProperty("--nx");
+      var r = open[i].getBoundingClientRect(), dx = Math.max(gap - r.left, Math.min(0, w - gap - r.right));
+      if (dx) open[i].style.setProperty("--nx", Math.round(dx) + "px");
+    }
+  }
   document.addEventListener("click", function (e) {
     var d = e.target.closest ? e.target.closest("details.nav-g") : null;
     closeMenus(d);
+    if (d) requestAnimationFrame(placeMenus); /* 누른 뒤 펼쳐진 다음, 화면에 그려지기 전에 */
   });
+  window.addEventListener("resize", placeMenus);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenus(null); });
   /* 표의 빈 머리글 칸(왼쪽 위 모서리)에 화면 낭독기용 이름을 넣는다. 표를 다시 그릴 때마다 적용 */
   function nameCorners() {
