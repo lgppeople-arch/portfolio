@@ -174,6 +174,7 @@
           "원가·배부",
           [
             "co-close.html",
+            "sap-co-manual.html",
             "mgmt-kit.html",
             "cost-stats.html"
           ]
@@ -701,6 +702,10 @@
       "career": "SAP 관리손익 월 마감, 월 경영회의 자료 작성, 계획 대비 차이와 추정손익 보고",
       "more": [
         [
+          "sap-co-manual.html",
+          "SAP CO 월마감 매뉴얼(보고 앞의 마감 절차)"
+        ],
+        [
           "stats-notes.html#s-ts",
           "통계 기법: 시계열 분해"
         ],
@@ -764,6 +769,10 @@
       "career": "SAP CO로 사업부 관리손익 월 마감, 공장·제품별 원가 산출과 사업부별 구분회계",
       "more": [
         [
+          "sap-co-manual.html",
+          "SAP CO 월마감 매뉴얼(화면 순서·T-Code)"
+        ],
+        [
           "mgmt-kit.html",
           "관리회계 키트(보조부문 상호배부·사업부 손익)"
         ],
@@ -778,6 +787,34 @@
       ],
       "short": "SAP CO 월마감",
       "find": "ABC 배부 원가 SAP 재고 재고자산 재공품 자재원장 저가법 실사 CKMLCP"
+    },
+    {
+      "file": "sap-co-manual.html",
+      "title": "SAP CO 월마감 매뉴얼",
+      "nav": "SAP CO 월마감 매뉴얼",
+      "kind": "노트",
+      "role": "관리회계",
+      "kw": [
+        "SAP CO 마감",
+        "원가·배부"
+      ],
+      "career": "SAP CO로 사업부 관리손익 월 마감, 공장·제품별 원가 산출과 사업부별 구분회계",
+      "more": [
+        [
+          "co-close.html",
+          "SAP CO 월마감 재현(같은 공장의 계산)"
+        ],
+        [
+          "pl-report.html",
+          "월 손익 보고(마감 다음 일)"
+        ],
+        [
+          "mgmt-kit.html",
+          "관리회계 키트(보조부문 상호배부)"
+        ]
+      ],
+      "short": "SAP CO 매뉴얼",
+      "find": "T-Code 티코드 트랜잭션 KSU5 KSV5 KSII KKAO CO88 CKMLCP CKM3N KEU5 OKP1 COGI S/4HANA ACDOCA 월마감 절차 결산 체크리스트"
     },
     {
       "file": "forecast.html",
@@ -1378,6 +1415,10 @@
         [
           "co-close.html",
           "월마감"
+        ],
+        [
+          "sap-co-manual.html",
+          "마감 절차"
         ],
         [
           "mgmt-kit.html",
