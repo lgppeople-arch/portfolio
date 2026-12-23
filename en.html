@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Reading complex businesses through finance, with quantitative valuation and practical tools">
+<meta property="og:image:alt" content="Reading complex businesses through finance">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/en.png">
@@ -27,17 +27,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/home.css">
 <style>
-  .hero2 h1 { font-size: clamp(36px, 5.6vw, 64px); }
-  .note-ko { font-size: var(--s-1); color: var(--muted); }
-  .list2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin: 0; padding: 0; list-style: none; }
-  .list2 li { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--rule); min-width: 0; }
-  .list2 li a { font-weight: 700; color: var(--ink); text-decoration: none; }
-  .list2 li a:hover { color: var(--accent); }
-  .list2 li span { font-size: var(--s-1); color: var(--ink-2); line-height: 1.6; }
-  .list2 li small { font-family: var(--f-num); font-size: 11.5px; color: var(--muted); }
-  @media (max-width: 760px) { .list2 { grid-template-columns: minmax(0, 1fr); } }
-  .sub-h { font-family: var(--f-display); font-weight: 800; font-size: var(--s-3); margin: 28px 0 12px; }
+  .hero3 h1 { letter-spacing: -.025em; }
+  .note-ko { color: var(--muted); }
+  .list2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 44px; margin: 0; padding: 0; list-style: none; }
+  .list2 li { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 4px 18px; align-content: start; padding: 20px 0; border-top: 1px solid var(--rule); min-width: 0; }
+  .list2 li > * { grid-column: 2; }
+  .list2 .li-th { grid-column: 1; grid-row: 1 / span 4; align-self: start; display: block; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: #fff; } .list2 .li-th img { display: block; width: 100%; height: auto; }
+  :root[data-theme="dark"] .list2 .li-th { background: #E9EBEA; } :root[data-theme="dark"] .list2 .li-th img { filter: brightness(.9); }
+  .list2 li > a:not(.li-th) { font-weight: 700; font-size: 18px; line-height: 1.35; color: var(--ink); text-decoration: none; } .list2 li > a:not(.li-th):hover { text-decoration: underline; text-underline-offset: 3px; }
+  .list2 li > span { font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+  .list2 li > small { font-size: 13px; color: var(--muted); }
+  .sub-h { font-family: var(--f-display); font-weight: 800; font-size: 24px; letter-spacing: -.02em; margin: 56px 0 14px; } .block-head + .sub-h { margin-top: 0; }
+  @media (max-width: 1000px) { .list2 { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 620px) {
+    .list2 li { grid-template-columns: 96px minmax(0, 1fr); gap: 4px 14px; padding: 16px 0; } .list2 li > a:not(.li-th) { font-size: 17px; }
+    .list2 li > span { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  }
 </style>
 </head>
 <body>
@@ -45,8 +52,8 @@
   <div class="wrap wide">
     <a class="brand" href="#top"><span class="mono">LGP</span><b>Gipyo Lee</b><span>Financial &amp; strategic planning</span></a>
     <nav class="site-nav" aria-label="Sections">
-      <a href="#experience">Experience</a>
       <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
       <a href="#reports">Reports</a>
       <a href="#tools">Tools</a>
       <a href="#contact">Contact</a>
@@ -57,20 +64,36 @@
 </header>
 
 <main id="top">
-  <section class="hero2">
+  <section class="hero3">
     <div class="wrap wide grid">
-      <div>
-        <div class="eyebrow">FP&amp;A · Corporate Finance · M&amp;A · Practical AI Tooling</div>
-        <h1>Reading complex businesses through finance, with <em>quantitative valuation and practical tools</em> for investment decisions</h1>
-        <p class="lede">I have spent six years in financial planning and management accounting at two Korean manufacturers: a construction-materials company (revenue about KRW 1 trillion) and a semiconductor-components maker (about KRW 300 billion). Starting from business plans, budgets, monthly P&amp;L and MBO, I moved into capex review and post-investment tracking, a production-site acquisition, board and governance work, and finance support on a confidential acquisition team. I hand repetitive spreadsheet calculations and checks to calculators I build with AI coding assistants, and spend the time on testing whether the assumptions hold. I am looking for corporate finance and strategic planning roles at advanced-technology companies and holding companies, where the business structure is complex.</p>
+      <div class="h-l">
+        <h1>Reading complex businesses through finance, with quantitative valuation and practical tools for investment decisions</h1>
+        <p class="lede">I have spent six years in financial planning and management accounting at two Korean manufacturers: a construction-materials company (revenue about KRW 1 trillion) and a semiconductor-components maker (about KRW 300 billion). Starting from business plans, budgets, monthly P&amp;L and MBO, I moved into capex review and post-investment tracking, a production-site acquisition, board and governance work, and finance support on a confidential acquisition team.</p>
+        <p class="lede2">I hand repetitive spreadsheet calculations and checks to calculators I build with AI coding assistants, and spend the time on testing whether the assumptions hold. I am looking for corporate finance and strategic planning roles at advanced-technology companies and holding companies, where the business structure is complex.</p>
         <div class="cta">
-          <a class="btn primary" href="#experience">Experience ↓</a>
-          <a class="btn" href="#reports">Reports</a>
-          <a class="btn" href="index.html" lang="ko">Korean site</a>
+          <a class="btn primary" href="#work">Selected work ↓</a>
+          <a class="btn" href="#reports">Reports and tools</a>
+          <a class="btn" href="index.html" lang="ko">한국어</a>
         </div>
       </div>
-      <div class="idwrap">
-        <div class="id-av"><img src="assets/img/avatar.webp" width="96" height="96" alt="3D character portrait of Lee Gipyo: swept-back black hair, dark suit and white shirt"><span lang="ko">이기표<small lang="en">Financial planning · Strategy</small></span></div>
+      <div class="try" id="try-capex" aria-label="Try an investment decision">
+        <div class="t-h"><h2>Would you approve this KRW 30 billion investment?</h2><p>An illustrative production-line expansion. Move the three inputs and it recalculates at once.</p></div>
+        <div class="t-o"><div><span>NPV</span><b id="t-npv">4.2</b><small>bn KRW</small></div><div><span>IRR</span><b id="t-irr">10.7</b><small>%</small></div></div>
+        <p class="t-v" id="t-v" aria-live="polite">The numbers support approval, but the project loses money if utilisation from year 3 falls below 75.3%.</p>
+        <svg id="t-svg" role="img" aria-label="Free cash flow by year and cumulative"></svg>
+        <div class="t-s">
+          <label><span>Utilisation <b id="t-u-v">85%</b></span><input type="range" id="t-u" min="55" max="100" step="1" value="85"></label>
+          <label><span>Unit price <b id="t-a-v">₩130k</b></span><input type="range" id="t-a" min="110" max="150" step="1" value="130"></label>
+          <label><span>Discount rate <b id="t-r-v">8%</b></span><input type="range" id="t-r" min="4" max="14" step="0.5" value="8"></label>
+        </div>
+        <a class="t-more" href="tools/capex-kit.html" lang="ko">Change all 16 assumptions (Korean) →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="idstrip" aria-label="Now and before">
+    <div class="wrap wide">
+      <div class="id-av"><img src="assets/img/avatar.webp" width="96" height="96" alt="3D character portrait of Lee Gipyo: swept-back black hair, dark suit and white shirt"><span>Gipyo Lee<small>Financial planning · Strategy</small></span></div>
       <dl class="idcard">
         <div><dt>Now</dt><dd>MiCo Ceramics Co., Ltd.<small>Financial Planning Team · Assistant Manager · Dec 2024 –</small></dd></div>
         <div><dt>Before</dt><dd>Eugene Corporation<small>Business Management Team · Jun 2020 – Dec 2024</small></dd></div>
@@ -78,25 +101,92 @@
         <div><dt>Aiming</dt><dd>Advanced technology &amp; holding companies<small>Corporate finance, strategic planning, investment and M&amp;A</small></dd></div>
         <div><dt>Base</dt><dd>Seoul, Korea<small>Korean (native), English (TOEIC 865)</small></dd></div>
       </dl>
-      </div>
     </div>
   </section>
 
-  <div class="wrap wide">
-    <div class="figures">
+  <section class="block brief" id="brief">
+    <div class="wrap wide b-grid">
+      <div class="b-l">
+        <div><h2>In three minutes</h2><p>The short version. Details follow below, and the key pages on the Korean site open with an English summary.</p></div>
+        <div><h3>What I have done</h3><ul>
+          <li>Six years in financial planning and management control at manufacturers, moving from construction materials to semiconductor parts</li>
+          <li>Business plans and budgets, monthly P&amp;L and rolling forecasts, cost-volume-profit analysis, MBO and incentives</li>
+          <li>Investment appraisal (NPV, IRR, sensitivity) and post-investment review, finance support on an acquisition team under confidentiality, board and governance rules</li>
+        </ul></div>
+      </div>
+      <div class="figures">
       <div><b class="num">6<small>yrs</small></b><p>Two manufacturers of very different scale (construction materials ~KRW 1 trillion, semiconductor components ~KRW 300 billion): six years of business plans, budgets, monthly P&amp;L and cost management</p></div>
       <div><b class="num">150<small>bn KRW</small></b><p>Largest asset investment of the year (Gumi production site and buildings, disclosed in 2026): co-prepared the investment rationale and the borrowing plan</p></div>
       <div><b class="num">3<small>bn KRW/yr</small></b><p>Owner of cost-budget increase requests: total approved per year, excluding asset investments</p></div>
       <div><b class="num">Kept<small></small></b><p>Reviewed a restructuring proposal for a KRW ~1 trillion core business: re-estimated profit by segment and set out six considerations beyond profitability; the proposal was rejected and the business retained</p></div>
     </div>
-  </div>
+  </section>
+
+  <section class="block" id="work">
+    <div class="wrap wide">
+      <div class="block-head">
+        <div><h2>Selected work</h2><p>Internal figures and site details are left out. Where company material cannot be shown, I rebuilt the same method on public filings.</p></div>
+      </div>
+      <div class="ctabs" role="tablist" aria-label="Selected cases">
+        <button type="button" role="tab" id="ct-gumi" aria-controls="case-gumi" aria-selected="true"><b>150<small>bn KRW</small></b><span>Production site acquisition</span></button>
+        <button type="button" role="tab" id="ct-restructure" aria-controls="case-restructure" aria-selected="false" tabindex="-1"><b>Kept<small>, not restructured</small></b><span>Restructuring review of a core business</span></button>
+        <button type="button" role="tab" id="ct-research" aria-controls="case-research" aria-selected="false" tabindex="-1"><b>50<small>pages, every quarter</small></b><span>Competitor filings research</span></button>
+      </div>
+      <div class="cases cases3" id="case-panels">
+        <div class="case" id="case-gumi" role="tabpanel" aria-labelledby="ct-gumi">
+          <div><h3>Gumi production site and buildings</h3><div class="meta">Semiconductor-parts maker · disclosed in 2026 · Financial Planning</div></div>
+          <dl class="srnr">
+            <div><dt>Situation</dt><dd>The company decided to acquire a production site and buildings in Gumi. It was the largest asset investment of the year for a company with about KRW 300 billion in revenue, so it needed a document explaining the rationale and an investment and payback plan for borrowing.</dd></div>
+            <div><dt>What I did</dt><dd>Co-prepared the investment rationale and the investment and payback cash-flow plan used for bank borrowing, as a member of the financial planning team.</dd></div>
+            <div><dt>Numbers</dt><dd><ul class="nums"><li><b>~KRW 150bn</b>acquisition</li><li><b>~KRW 300bn</b>company revenue</li><li><b>Largest</b>asset investment of the year</li></ul></dd></div>
+            <div><dt>Result</dt><dd>The acquisition was disclosed in 2026. The same framework (NPV, IRR, payback, sensitivity) is rebuilt with illustrative numbers in the <a href="tools/capex-kit.html" lang="ko">capex appraisal kit</a>.</dd></div>
+          </dl>
+        </div>
+        <div class="case" id="case-restructure" role="tabpanel" aria-labelledby="ct-restructure">
+          <div><h3>Restructuring review of a core business</h3><div class="meta">Building-materials maker · 2022</div></div>
+          <dl class="srnr">
+            <div><dt>Situation</dt><dd>The group asked whether to keep the core manufacturing business as it was or restructure how it was run.</dd></div>
+            <div><dt>What I did</dt><dd>Re-estimated segment revenue and operating profit under both cases, then set out six factors that profitability alone could not settle: operator, business continuity, raw-material supply, sales network, asset value and ancillary assets.</dd></div>
+            <div><dt>Result</dt><dd>The restructuring case showed lower profit and risks that were hard to resolve; it was rejected and the business retained.</dd></div>
+          </dl>
+        </div>
+        <div class="case" id="case-research" role="tabpanel" aria-labelledby="ct-research">
+          <div><h3>Competitor filings research</h3><div class="meta">Semiconductor-parts maker · Financial Planning</div></div>
+          <dl class="srnr">
+            <div><dt>Method</dt><dd>Read a Chinese listed competitor's prospectus and quarterly filings in the original, organised along five lenses (business, cost structure, capex, customers, financials) and updated every quarter.</dd></div>
+            <div><dt>Output</dt><dd>A 50-page research booklet circulated to management through the division head.</dd></div>
+            <div><dt>Public version</dt><dd>The same method applied to Samsung Electronics and seven other Korean companies (see Reports).</dd></div>
+          </dl>
+        </div>
+      </div>
+      <details class="more-cases">
+        <summary>Two more <span>Governance and systems · In-house capex appraisal tool</span></summary>
+        <div class="cases">
+        <article class="case">
+          <div><h3>Governance and systems</h3><div class="meta">Both companies</div></div>
+          <dl>
+            <div><dt>RULES</dt><dd>Articles, board regulations and delegation-of-authority rules aligned with the Commercial Act: scope of board matters, resolution requirements, bond-issuance authority.</dd></div>
+            <div><dt>SYSTEMS</dt><dd>Budget owner on the ERP replacement; Microsoft 365 migration; SAP CO management-P&amp;L close.</dd></div>
+          </dl>
+        </article>
+        <article class="case">
+          <div><h3>In-house capex appraisal tool</h3><div class="meta">Semiconductor-parts maker · internal, not shown</div></div>
+          <dl>
+            <div><dt>WHAT</dt><dd>A browser-based tool, built with AI coding assistants, that puts capex reviews on one template and keeps the assumptions for later plan-versus-actual checks.</dd></div>
+            <div><dt>STATUS</dt><dd>I use it in my own reviews. I have reported a proposal to use it in the monthly close and investment reviews and am aligning the roll-out with team leaders and above. It has not been adopted team-wide yet.</dd></div>
+          </dl>
+        </article>
+        </div>
+      </details>
+    </div>
+  </section>
 
   <section class="block" id="experience">
     <div class="wrap wide">
       <div class="block-head">
-        <div class="kicker">EXPERIENCE</div>
         <div><h2>Experience</h2><p>Management accounting and P&amp;L analysis at a building-materials company, then capex review, a site acquisition, an acquisition team and board work at a semiconductor-parts company.</p></div>
       </div>
+      <div class="cax" id="cax" aria-hidden="true"><div class="cb a"><b>Eugene Corporation</b><span>Building materials, ~KRW 1tn revenue</span></div><div class="cb b"><b>MiCo Ceramics</b><span>Semiconductor parts, ~KRW 300bn</span></div><ol></ol></div>
       <div class="jobs2">
         <article class="job2">
           <div class="when"><span class="num">Dec 2024 – present</span><span>Financial Planning · Assistant Manager</span></div>
@@ -130,62 +220,23 @@
     </div>
   </section>
 
-  <section class="block" id="work">
-    <div class="wrap wide">
-      <div class="block-head">
-        <div class="kicker">SELECTED WORK</div>
-        <div><h2>Selected work</h2><p>Internal figures and site details are left out. Where company material cannot be shown, I rebuilt the same method on public filings.</p></div>
-      </div>
-      <div class="cases">
-        <article class="case">
-          <div><h3>Restructuring review of a core business</h3><div class="meta">Building-materials maker · 2022</div></div>
-          <dl>
-            <div><dt>SITUATION</dt><dd>The group asked whether to keep the core manufacturing business as it was or restructure how it was run.</dd></div>
-            <div><dt>WHAT I DID</dt><dd>Re-estimated segment revenue and operating profit under both cases, then set out six factors that profitability alone could not settle: operator, business continuity, raw-material supply, sales network, asset value and ancillary assets.</dd></div>
-            <div><dt>RESULT</dt><dd>The restructuring case showed lower profit and risks that were hard to resolve; it was rejected and the business retained.</dd></div>
-          </dl>
-        </article>
-        <article class="case">
-          <div><h3>Competitor filings research</h3><div class="meta">Semiconductor-parts maker · Financial Planning</div></div>
-          <dl>
-            <div><dt>METHOD</dt><dd>Read a Chinese listed competitor's prospectus and quarterly filings in the original, organised along five lenses (business, cost structure, capex, customers, financials) and updated every quarter.</dd></div>
-            <div><dt>OUTPUT</dt><dd>A 50-page research booklet circulated to management through the division head.</dd></div>
-            <div><dt>PUBLIC VERSION</dt><dd>The same method applied to Samsung Electronics and seven other Korean companies (see Reports).</dd></div>
-          </dl>
-        </article>
-        <article class="case">
-          <div><h3>Governance and systems</h3><div class="meta">Both companies</div></div>
-          <dl>
-            <div><dt>RULES</dt><dd>Articles, board regulations and delegation-of-authority rules aligned with the Commercial Act: scope of board matters, resolution requirements, bond-issuance authority.</dd></div>
-            <div><dt>SYSTEMS</dt><dd>Budget owner on the ERP replacement; Microsoft 365 migration; SAP CO management-P&amp;L close.</dd></div>
-          </dl>
-        </article>
-        <article class="case">
-          <div><h3>In-house capex appraisal tool</h3><div class="meta">Semiconductor-parts maker · internal, not shown</div></div>
-          <dl>
-            <div><dt>WHAT</dt><dd>A browser-based tool, built with AI coding assistants, that puts capex reviews on one template and keeps the assumptions for later plan-versus-actual checks.</dd></div>
-            <div><dt>STATUS</dt><dd>I use it in my own reviews. I have reported a proposal to use it in the monthly close and investment reviews and am aligning the roll-out with team leaders and above. It has not been adopted team-wide yet.</dd></div>
-          </dl>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <section class="block" id="reports">
     <div class="wrap wide">
       <div class="block-head">
-        <div class="kicker">REPORTS</div>
         <div><h2>Reports on public filings</h2><p>Figures are taken from DART filings with page references and checked with accounting identities. <span class="note-ko">The reports are in Korean.</span></p></div>
       </div>
       <ul class="list2">
         <li><a href="tools/sectors.html" lang="ko">Financial statements by industry: seven companies</a><span>Semiconductor consumables and equipment, batteries, autos, shipbuilding, a holding company and a platform: asset mix, DuPont ROE, cash conversion cycle and three-year sources and uses of cash, plus the notes each industry needs (US production tax credits, captive finance, order backlog, equity-method income).</span><small>LEENO Industrial · Hanmi Semiconductor · LG Energy Solution · Hyundai Motor · HD Hyundai Heavy Industries · LG Corp · NAVER</small></li>
-        <li><a href="tools/ma-case.html" lang="ko">M&amp;A case: HD Hyundai Heavy Industries merges HD Hyundai Mipo</a><span>A merger between listed group companies (Dec 2025): merger price set by the statutory market-price formula, common-control accounting at carrying amounts with no goodwill, and the effects on equity, backlog and the parent's stake.</span><small>Disclosed figures, cross-checked</small></li>
-        <li><a href="tools/samsung.html" lang="ko">Samsung Electronics in the memory upturn</a><span>2025 annual and 2026 half-year statements and notes: where the profit came from, working capital, contract liabilities, provisions, the cycle and what the market prices in.</span><small>Statements, segments and notes</small></li>
+        <li><a href="tools/ma-case.html" lang="ko">M&amp;A case: HD Hyundai Heavy Industries merges HD Hyundai Mipo</a><span>A merger between listed group companies (Dec 2025): merger price set by the statutory market-price formula, common-control accounting at carrying amounts with no goodwill, and the effects on equity, backlog and the parent's stake. Adds a one-year-on comparison with the target included in both years, and the December 2026 change from the price formula to fair value with an external appraisal.</span><small>Disclosed figures, cross-checked</small></li>
+        <li><a href="tools/coway.html" lang="ko">Coway: rising profit, shrinking cash</a><span>Why a rental and subscription company earns more every year yet runs out of cash: unit economics of finance versus operating leases, a stock-and-flow model of receivables and net debt, the account bridge and the coming wave of contract maturities, overseas units, peers, nine strategic options tested on the same yardstick and five recommendations.</span><small>Company analysis and strategy, non-manufacturing</small></li>
+        <li><a href="tools/samsung.html" lang="ko">Samsung Electronics in the memory upturn</a><span>2025 annual, 2026 half-year and third-quarter statements and notes: where the profit came from, working capital, contract liabilities, provisions, the cycle and what the market prices in.</span><small>Statements, segments and notes</small></li>
+        <li><a href="tools/cxmt.html" lang="ko">CXMT: profits made by price, and the constraint that remains</a><span>The Chinese DRAM maker read from its prospectus, exchange replies and 2026 interim reports: margin gains split into price and unit cost, the break-even price, cash runway, minority leakage, spare-parts prices and export controls. English summary on the page.</span><small>Filings to December 2026</small></li>
         <li><a href="tools/semi-cycle.html" lang="ko">The semiconductor cycle and the financial statements</a><span>How each link of the value chain earns money and which statement lines move in each phase of the cycle.</span><small>Industry note</small></li>
-        <li><a href="tools/trade-lead.html" lang="ko">Data project: equipment trade and the memory cycle</a><span>Eleven years of monthly UN Comtrade data. The starting hypothesis (memory exports lead equipment imports) was rejected; equipment imports led memory exports by about six months. Tested with autocorrelation-adjusted cross-correlation and out-of-sample forecasts; the Python pipeline and the in-browser engine are checked against each other.</span><small>Data project</small></li>
+        <li><a href="tools/trade-lead.html" lang="ko">Data project: equipment trade and the memory cycle</a><span>Eleven years of monthly UN Comtrade data. The starting hypothesis (memory exports lead equipment imports) was rejected; equipment imports appeared to lead memory exports by about six months, but only up to 2020: the link disappears after 2021 and its forecasts do not beat simple mean reversion. Tested with autocorrelation-adjusted cross-correlation, a circular-shift test for lag selection and out-of-sample forecasts; the Python pipeline and the in-browser engine are checked against each other.</span><small>Data project</small></li>
         <li><a href="tools/ideas.html?c=vibe" lang="ko">Idea notes: 24 management ideas made cheaper by AI</a><span>One page with three bundles of proposals, each in the same format (problem, idea, what AI changes, why companies avoid it, controls and rules, first two weeks, success metric): in-house tools built by vibe coding, statistical methods applied to planning decisions, and bold growth strategies such as countercyclical investment, carve-out screening, strategic stakes, tender offers and buybacks, with Korean legal thresholds checked as of November 2026.</span><small>Idea notes</small></li>
         <li><a href="tools/equip-map.html" lang="ko">Semiconductor equipment: a segment map</a><span>Nineteen equipment segments linked through process step, core technology, key part families and suppliers, with an explorer that lets the reader switch variables on and off and include or exclude any node. Qualitative scores for concentration, growth exposure, installed-base service weight and China exposure; part-family demand links back to the parts map. Non-Korean listed suppliers are named; Korean and Chinese suppliers are shown only as groups.</span><small>Industry report</small></li>
         <li><a href="tools/equip-cos.html" lang="ko">Five global equipment makers, six years of filings</a><span>ASML, Applied Materials, Lam Research, Tokyo Electron and KLA compared on revenue, margins, R&amp;D, cash generation, shareholder returns, regional and China mix, installed-base service revenue and downturn resilience, from SEC filings (standardized by Fiscal.ai) and Tokyo Electron IR documents.</span><small>Company analysis</small></li>
+        <li><a href="tools/naura-kematek.html" lang="ko">NAURA and KemaTek: selling more, keeping less</a><span>China's largest chip-equipment maker and its ceramic-parts supplier read from Chinese filings: core profit without subsidies, capitalised R&amp;D, a hidden heater margin solved from two disclosed averages, and a rebuilt model of the new electrostatic-chuck plant. English summary on the page.</span><small>Filings to November 2026</small></li>
         <li><a href="tools/equip-map.html#s-parts" lang="ko">Semiconductor equipment and parts map (part 2: parts)</a><span>Thirteen part segments mapped by process step, manufacturing technology (eight sintering routes, four machining tiers), competing materials, player types and product, with qualitative maturity, profitability and scalability scores whose weights the reader can change. Capability-adjacency map for seven capability types and exposure to the yttrium export controls, the equipment cycle and China localization. Built from public sources only; no company-level assessment.</span><small>Industry report</small></li>
         <li><a href="tools/capex-panel.html" lang="ko">Data project: does investing more pay off three years later?</a><span>A panel of 446 KOSPI manufacturers built from OpenDART filings (2016–2022 investment years). The firms that grew their long-term assets fastest grew sales faster but saw lower operating ROA three years later; most of the gap is mean reversion in profitability, and what remains sits in the top investment quintile. Fama-MacBeth regressions with Newey-West t-statistics and out-of-sample tests; Python and the in-browser engine are checked against each other.</span><small>Data project</small></li>
         <li><a href="tools/case-capex.html" lang="ko">Consulting-style case: should the company keep spending on capex?</a><span>Situation, complication and question; a MECE issue tree; four hypotheses tested with numbers from the management-accounting tools; an answer-first recommendation with a 30/60/90-day plan and the ways it could be wrong. Practice applying the method to illustrative data, not consulting-firm experience.</span><small>Case study</small></li>
@@ -194,7 +245,7 @@
       </ul>
       <h3 class="sub-h">Notes on analysis, reporting and visualisation</h3>
       <ul class="list2">
-        <li><a href="tools/ai-workflow.html" lang="ko">How this site was built with AI, and checked</a><span>Who does what between the analyst, AI coding tools and automated checks; five layers of verification (324 identity checks, 30 site checks, the same SQL on three engines, 72 embedded Python re-calculations, rendering every page); real AI mistakes the checks caught; rules for using AI on company work. English summary on the page.</span></li>
+        <li><a href="tools/ai-workflow.html" lang="ko">How this site was built with AI, and checked</a><span>Who does what between the analyst, AI coding tools and automated checks; five layers of verification (369 identity checks, 30 site checks, the same SQL on three engines, 82 embedded Python re-calculations, rendering every page); real AI mistakes the checks caught; rules for using AI on company work. English summary on the page.</span></li>
         <li><a href="tools/roles.html" lang="ko">Competency map by job family</a><span>Keywords from job postings for strategy, finance, management planning and management accounting, each matched to published career evidence and to the pages that implement it, with gaps marked. English summary on the page.</span></li>
         <li><a href="tools/pro-methods.html" lang="ko">Estimation and valuation techniques</a><span>Eight techniques from valuation textbooks, sell-side research and the academic literature, each explained in plain words with an interactive figure and its source: the value driver formula, reverse DCF, competitive advantage period and fade, base-rate correction, the experience curve, the Bass diffusion model, decision trees and the value of information, and price-volume-mix analysis.</span></li>
         <li><a href="tools/rules-note.html" lang="ko">Tax credits, internal control and sustainability disclosure</a><span>Investment tax credit rates from the statute with the present value of carried-forward credits, the reporting chain for internal control over financial reporting, and the 2028 sustainability disclosure roadmap, each checked against the original text.</span></li>
@@ -209,8 +260,7 @@
   <section class="block" id="tools">
     <div class="wrap wide">
       <div class="block-head">
-        <div class="kicker">TOOLS</div>
-        <div><h2>Tools you can run in the browser</h2><p>Calculators built from the way I work, with the assumptions written under each tool. Example figures are illustrative; the holding-company tool can also load LG Corp's disclosed year-end 2025 values. Every page ends with the next step of one of <a href="tools/index.html#paths" lang="ko">five reading paths</a> (a year of planning and control, one investment, an M&amp;A deal, reading companies through filings, from analysis to reporting), and the <a href="tools/index.html" lang="ko">full index</a> can be filtered by field. <span class="note-ko">The tools are in Korean; the key pages open with a short English summary.</span></p></div>
+        <div><h2>Tools you can run in the browser</h2><p>Calculators built from the way I work, with the assumptions written under each tool. Example figures are illustrative; the holding-company tool can also load LG Corp's disclosed year-end 2025 values. Every page ends with the next step of one of <a href="tools/index.html#paths" lang="ko">six reading paths</a> (a year of planning and control, one investment, an M&amp;A deal, reading companies through filings, from analysis to reporting, changing how work gets done with AI), and the <a href="tools/index.html" lang="ko">full index</a> can be filtered by field. <span class="note-ko">The tools are in Korean; the key pages open with a short English summary.</span></p></div>
       </div>
       <h3 class="sub-h">Investment and M&amp;A</h3>
       <ul class="list2">
@@ -221,7 +271,7 @@
         <li><a href="tools/ma-valuation.html" lang="ko">M&amp;A valuation</a><span>DCF and multiples, normalised EBITDA from due diligence, and the bridge from enterprise value to equity price.</span></li>
         <li><a href="tools/holdco-nav.html?preset=lg" lang="ko">Holding-company NAV</a><span>Sum-of-the-parts NAV, holding discount, Fair Trade Act holding-company tests and stake-sale scenarios. Opens with LG Corp's disclosed values.</span></li>
         <li><a href="tools/fx-hedge.html" lang="ko">FX hedging</a><span>Forward and option hedges for foreign-currency capex or acquisition payments.</span></li>
-        <li><a href="tools/mem-scenario.html" lang="ko">Memory-cycle scenario valuation</a><span>Eight drivers (cycle, rates, FX, tariffs, Chinese DRAM supply, AI demand shock, long-term supply agreements, valuation re-rating) at five levels each, flowing through supply gap, price, profit and a residual-income value for Samsung Electronics and SK hynix. Analysis date and reference prices are shown on the page; educational only, not investment advice.</span></li>
+        <li><a href="tools/mem-scenario.html" lang="ko">Memory-cycle scenario valuation</a><span>Nine drivers (AI investment, conventional demand, industry and Chinese capacity, HBM competition, long-term supply agreements, FX, trade and tariffs, discount rate) at five levels each, flowing through supply gap, price, profit and a residual-income value for Samsung Electronics and SK hynix. The central case is compared with WSTS and TrendForce market forecasts and sits on the optimistic side. Analysis date and reference prices are shown on the page; educational only, not investment advice.</span></li>
       </ul>
       <h3 class="sub-h">Management accounting (with SQL)</h3>
       <ul class="list2">
@@ -235,6 +285,7 @@
         <li><a href="tools/plan-risk.html" lang="ko">Business-plan risk (Earnings-at-Risk)</a><span>Monte Carlo of correlated drivers (volume, price, FX, materials) via Cholesky factorisation: probability of hitting the plan, 5th-percentile profit, and an Euler variance decomposition that accounts for correlation.</span></li>
         <li><a href="tools/budget-opt.html" lang="ko">Budget-request prioritisation</a><span>Expected value from three-point estimates and success probabilities, an exact 0-1 knapsack (dynamic programming) under the approval limit, risk-adjusted certainty equivalents, and the marginal value of one more unit of budget.</span></li>
         <li><a href="tools/pl-report.html" lang="ko">Monthly P&amp;L report</a><span>Builds the report from SAP-style data, with variance analysis against plan, a seasonally adjusted trend line with ±1σ bands and outlier flags, and a t-test for systematic plan bias.</span></li>
+        <li><a href="tools/ledger-report.html" lang="ko">General-ledger analysis report</a><span>Load a journal-entry CSV and the page rebuilds the financial statements, tests entry quality and audit exceptions, and runs a DuPont ROE and a price, volume and mix breakdown in the browser. Opens with an illustrative group ledger.</span></li>
         <li><a href="tools/mgmt-kit.html" lang="ko">Management accounting kit</a><span>Standard cost variances split into price, usage, rate, efficiency, spending and volume; absorption versus variable costing profit; divisional P&amp;L with common-cost allocation bases and service-department methods (direct, step-down, reciprocal); inventory days, ageing reserves, lower of cost and NRV, EOQ and safety stock; special orders, make-or-buy, bottleneck product mix and multi-product break-even. A sales-variance tab bridges budget to actual operating profit through volume, mix, price, variable cost and fixed cost.</span></li>
         <li><a href="tools/cost-stats.html" lang="ko">Cost behaviour and defect control charts</a><span>Fixed and variable cost by regression with confidence intervals, a Chow test for a structural break after a line expansion, p-charts with Nelson rules and EWMA, and a two-proportion test of a process fix.</span></li>
         <li><a href="tools/mbo-kpi.html" lang="ko">MBO and KPI evaluation</a><span>Target setting, scoring and incentive allocation, plus distribution analysis of results: dispersion, central tendency, a chi-square test against the grade guide, rater bias by ANOVA, z-score calibration and a Gini check on incentives.</span></li>
@@ -249,7 +300,6 @@
   <section class="block" id="skills">
     <div class="wrap wide">
       <div class="block-head">
-        <div class="kicker">SKILLS · EDUCATION</div>
         <div><h2>Skills and education</h2></div>
       </div>
       <div class="skills2">
@@ -278,7 +328,6 @@
   <section class="block" id="contact">
     <div class="wrap wide">
       <div class="block-head">
-        <div class="kicker">CONTACT</div>
         <div><h2>Contact</h2></div>
       </div>
       <div class="contact2">
@@ -296,18 +345,27 @@
 
 <footer class="site-foot">
   <div class="wrap wide">
-    <span>English summary · updated 2026-11-25</span>
+    <span>English summary · updated 2026-12-22</span>
     <span>Tool examples are illustrative; company analyses use public filings only and no internal company data. <a href="index.html" lang="ko">Korean site</a></span>
   </div>
 </footer>
 
+<script src="assets/stats.js"></script>
+<script src="assets/engines/capexmc.js"></script>
+<script src="assets/home.js"></script>
 <script>
 (function () {
   "use strict";
+  /* 목록 앞에 그 페이지의 실제 그래프를 붙인다(그림이 없는 페이지는 글만) */
+  document.querySelectorAll(".list2 li").forEach((li) => {
+    const a = li.querySelector("a"), slug = (/tools\/([\w-]+)\.html/.exec(a.getAttribute("href")) || [])[1]; if (!slug) return;
+    const t = document.createElement("a"), im = new Image(420, 264); t.className = "li-th"; t.href = a.getAttribute("href"); t.tabIndex = -1; t.setAttribute("aria-hidden", "true");
+    im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.onerror = () => t.remove(); im.src = "assets/thumb/" + slug + ".webp"; t.append(im); li.prepend(t);
+  });
   /* 테마 버튼 글자를 영어로 */
   const btn = document.getElementById("theme-btn");
   const fix = () => { const l = btn && btn.querySelector(".lbl"); if (!l) return; const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    l.textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"); };
+    l.textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Light mode" : "Dark mode"); };
   /* theme.js가 DOMContentLoaded에서 한국어로 칠하므로 그 뒤에 다시 쓴다 */
   if (btn) { document.addEventListener("DOMContentLoaded", fix); fix(); btn.addEventListener("click", () => setTimeout(fix, 0)); }
   const copy = document.getElementById("copy-mail"), out = document.getElementById("copied");

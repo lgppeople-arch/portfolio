@@ -43,7 +43,7 @@
   }
   (function () {
     const hot = S.filter((sg) => sg.con >= 4 && sg.g >= 4).map((sg) => SHORT[sg.id]), open = S.filter((sg) => sg.con <= 3 && sg.g >= 4).map((sg) => SHORT[sg.id]);
-    $("sc-note").textContent = "오른쪽 위(공급자가 적고 성장 동인이 강한 자리)는 " + hot.join(", ") + "입니다. 이 장비를 만드는 회사는 가격 결정력이 크고, 이 장비에 들어가는 부품은 고객 인증 문턱이 높습니다. 왼쪽 위(성장은 강한데 공급자가 여럿인 자리)는 " + open.join(", ") + "로, 새 공급자가 자리를 얻을 여지가 상대적으로 큰 곳입니다.";
+    $("sc-note").textContent = "오른쪽 위(공급자가 적고 성장 동인이 강한 자리)는 " + hot.join(", ") + "입니다. 이 장비를 만드는 회사는 가격 결정력이 크고, 이 장비에 들어가는 부품은 고객 인증 문턱이 높습니다. 왼쪽 위(성장은 강한데 공급자가 여럿인 자리)는 " + open.join(", ") + "입니다. 새 공급자가 자리를 얻을 여지가 상대적으로 큰 곳입니다.";
     const tb = $("eval-tb"); tb.appendChild(el("thead", null, [el("tr", null, ["장비", "공정 단계", "성숙도", "집중도", "성장 동인", "중국 노출", "서비스 중요도", "주력 업체", "근거"].map((h) => el("th", { text: h, scope: "col" })))]));
     const body = el("tbody"), stepName = {}; E.STEPS.forEach((q) => { stepName[q[0]] = q[1]; });
     S.forEach((sg) => { const tr = el("tr"); tr.appendChild(el("th", { text: sg.name, scope: "row" }));
@@ -74,7 +74,7 @@
   /* ---------- 외부 변수·실무·한계 ---------- */
   (function () {
     const ul = $("facts");
-    [["장비 투자는 2028년까지 커지는 전망입니다.", "SEMI는 웨이퍼 팹 장비 매출이 2025년 1,169억 달러에서 2026년 1,439억 달러(+23.1%), 2027년 +21.8%, 2028년 +14.1%로 2,000억 달러 수준에 이를 것으로 봤습니다. 선단 로직과 HBM용 DRAM 투자가 이끈다는 설명입니다.", "SEMI 2026년 중간 전망(EMSNow 보도)"],
+    [["장비 투자는 2028년까지 커지는 전망입니다.", "SEMI의 12월 전망에서 웨이퍼 팹 장비 매출은 2025년 1,169억 달러에서 2026년 1,567억 달러(+34.1%), 2027년 +32.0%, 2028년 +15.8%로 2,396억 달러에 이릅니다. 2026년에 가장 빨리 느는 쪽은 D램 장비(+65.0%, 461억 달러)와 낸드 장비(+56.3%, 166억 달러)입니다. 7월 전망의 2028년 숫자는 약 2,000억 달러였습니다. 반년 사이에 20%쯤 올라간 전망이라, 사업계획에는 한 숫자보다 범위로 넣는 편이 안전합니다.", "SEMI 연말 전망(2026.12.9), 중간 전망(2026년 7월)"],
      ["중국은 장비를 빠르게 국산화하고 있습니다.", "중국 반도체 장비 국산화율은 2021년 8%에서 2025년 23.2%로 올랐고 2030년 39%로 전망됩니다. 중국 노출 점수가 높은 장비(식각, CVD, 세정, DUV)일수록 외국 업체의 중국 몫이 줄어드는 방향입니다.", "Yole Group, 2026.6.22"],
      ["해외 대형 장비사의 중국 매출 비중은 30% 안팎입니다.", "최근 회계연도 기준 ASML 29%, Applied Materials 27%, Lam Research 34%, Tokyo Electron 34%, KLA 30%입니다. 한두 해 전보다 낮아졌지만 여전히 가장 큰 단일 지역입니다.", "각사 공시(심층 분석 페이지에서 계산)"]
     ].forEach((q) => { const x = el("li"); x.appendChild(el("b", { text: q[0] + " " })); x.appendChild(document.createTextNode(q[1])); x.appendChild(el("small", { text: "출처: " + q[2] })); ul.appendChild(x); });
@@ -94,9 +94,9 @@
   function all() { drawSc(); drawPart(); }
   all(); F.onRedraw(all);
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "장비" }, { x: 0.90, y: 0.22, label: "기술" }, { x: 0.90, y: 0.50, label: "부품" }, { x: 0.90, y: 0.78, label: "업체" }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "공정" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "소모" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 12, label: "경쟁" }] });
+    const hp = E.partDemand().slice().sort((a, b) => b.any - a.any || b.main - a.main).slice(0, 7);
+    Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "부품별로 쓰이는 장비 종류의 수", unit: "장비 " + S.length + "종 중", max: S.length, suffix: "종",
+      data: hp.map((p, i) => ({ l: p.name, v: p.any, hi: i === 0 })) });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();

@@ -12,8 +12,11 @@
           "기업·산업 분석",
           [
             "samsung.html",
+            "cxmt.html",
+            "coway.html",
             "sectors.html",
             "equip-cos.html",
+            "naura-kematek.html",
             "fsa.html"
           ]
         ],
@@ -299,7 +302,9 @@
           "KPI 트리(같은 샤플리 분해)"
         ]
       ],
-      "star": true
+      "star": true,
+      "short": "설비투자 키트",
+      "find": "NPV IRR 회수기간 할인율 ROI 증설"
     },
     {
       "file": "samsung.html",
@@ -319,9 +324,37 @@
         [
           "fsa.html",
           "재무제표 분석 프레임워크"
+        ],
+        [
+          "cxmt.html",
+          "CXMT 공시 분석(중국 D램 경쟁사)"
         ]
       ],
-      "star": true
+      "star": true,
+      "short": "삼성전자 재무"
+    },
+    {
+      "file": "cxmt.html",
+      "title": "CXMT, 가격이 만든 이익과 남은 제약",
+      "nav": "CXMT 공시 분석",
+      "short": "CXMT 공시",
+      "find": "창신메모리 长鑫 중국 D램 메모리 투자설명서",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "산업·경쟁사 분석"
+      ],
+      "career": "중국 상장 경쟁사의 투자설명서 원문을 사업구조·원가구조·설비투자·고객·재무지표로 분석해 분기마다 보고",
+      "more": [
+        [
+          "samsung.html",
+          "삼성전자 재무 분석"
+        ],
+        [
+          "mem-scenario.html",
+          "메모리 시나리오 가치평가(중국 증설 변수)"
+        ]
+      ]
     },
     {
       "file": "mem-scenario.html",
@@ -346,9 +379,15 @@
         [
           "pro-methods.html",
           "추정과 가치의 기법"
+        ],
+        [
+          "cxmt.html",
+          "CXMT 공시 분석(중국 증설 변수의 근거)"
         ]
       ],
-      "star": true
+      "star": true,
+      "short": "메모리 시나리오",
+      "find": "HBM D램 하이닉스 마이크론 주가"
     },
     {
       "file": "sectors.html",
@@ -363,9 +402,15 @@
         [
           "holdco-nav.html?preset=lg",
           "지주사 포트폴리오 가치(㈜LG 공시값)"
+        ],
+        [
+          "coway.html",
+          "코웨이 기업분석(렌탈·구독)"
         ]
       ],
-      "star": true
+      "star": true,
+      "short": "업종별 재무제표",
+      "find": "지주사 조선 자동차 배터리 네이버"
     },
     {
       "file": "plan-risk.html",
@@ -383,7 +428,9 @@
           "통계 기법: 몬테카를로와 토네이도"
         ]
       ],
-      "star": true
+      "star": true,
+      "short": "계획 달성 확률",
+      "find": "예산 EaR 시뮬레이션"
     },
     {
       "file": "kpi-tree.html",
@@ -401,7 +448,33 @@
           "통계 기법: 상관, 숫자보다 그림 먼저"
         ]
       ],
-      "star": true
+      "star": true,
+      "short": "KPI 트리",
+      "find": "ROIC 가치동인 BSC"
+    },
+    {
+      "file": "coway.html",
+      "title": "코웨이 기업분석과 전략 도출",
+      "nav": "코웨이 기업분석과 전략",
+      "short": "코웨이 전략",
+      "find": "렌탈 구독 정수기 넷마블 금융리스 운전자본",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "산업·경쟁사 분석",
+        "컨설팅형 문제 해결"
+      ],
+      "career": "경쟁사 공시 리서치 체계: 원문 공시를 다섯 관점으로 정리하고 분기마다 갱신해 약 50쪽 책자로 배포",
+      "more": [
+        [
+          "capital.html",
+          "적정 부채와 파산 위험(배율 말고 다른 잣대)"
+        ],
+        [
+          "case-capex.html",
+          "컨설팅 방식 사례(가설로 푸는 순서)"
+        ]
+      ]
     },
     {
       "file": "semi-cycle.html",
@@ -418,7 +491,8 @@
           "samsung.html",
           "삼성전자 재무 분석"
         ]
-      ]
+      ],
+      "short": "반도체 사이클"
     },
     {
       "file": "semi-cos.html",
@@ -442,8 +516,13 @@
         [
           "mem-scenario.html",
           "메모리 사이클 시나리오 가치평가"
+        ],
+        [
+          "naura-kematek.html",
+          "나우라·커마텍 공시 분석"
         ]
-      ]
+      ],
+      "short": "반도체 기업 지도"
     },
     {
       "file": "equip-cos.html",
@@ -467,6 +546,39 @@
         [
           "sectors.html",
           "업종별 재무제표 읽기"
+        ],
+        [
+          "naura-kematek.html",
+          "나우라·커마텍 공시 분석(중국 장비·부품)"
+        ]
+      ],
+      "short": "장비사 비교"
+    },
+    {
+      "file": "naura-kematek.html",
+      "title": "나우라와 커마텍, 더 팔아도 덜 남는 이유",
+      "nav": "나우라·커마텍 공시 분석",
+      "short": "나우라·커마텍",
+      "find": "北方华创 珂玛科技 중국 장비 세라믹 히터 정전척 부품",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "산업·경쟁사 분석",
+        "투자타당성 분석"
+      ],
+      "career": "중국 상장 경쟁사의 투자설명서 원문을 사업구조·원가구조·설비투자·고객·재무지표로 분석해 분기마다 보고",
+      "more": [
+        [
+          "equip-cos.html",
+          "장비사 심층 분석: 해외 5곳·국내 9곳"
+        ],
+        [
+          "equip-map.html",
+          "반도체 장비·부품 지도"
+        ],
+        [
+          "capex-kit.html",
+          "설비투자 분석 키트"
         ]
       ]
     },
@@ -485,7 +597,9 @@
           "ma-process.html",
           "M&A 절차 지도"
         ]
-      ]
+      ],
+      "short": "조선 합병 사례",
+      "find": "HD현대 조선 합병비율"
     },
     {
       "file": "trade-lead.html",
@@ -511,7 +625,8 @@
           "mem-scenario.html",
           "메모리 시나리오 가치평가"
         ]
-      ]
+      ],
+      "short": "장비 수출입"
     },
     {
       "file": "capex-panel.html",
@@ -538,7 +653,8 @@
           "stats-notes.html",
           "통계 기법과 활용(회귀·검정)"
         ]
-      ]
+      ],
+      "short": "투자 뒤 3년 검증"
     },
     {
       "file": "case-capex.html",
@@ -568,7 +684,8 @@
           "capex-kit.html",
           "설비투자 분석 키트"
         ]
-      ]
+      ],
+      "short": "컨설팅형 사례"
     },
     {
       "file": "pl-report.html",
@@ -591,7 +708,8 @@
           "charts.html#s-pyr",
           "보고·시각화 원칙: 보고서 작성"
         ]
-      ]
+      ],
+      "short": "월 손익 보고"
     },
     {
       "file": "ledger-report.html",
@@ -611,7 +729,8 @@
           "fsa.html",
           "재무제표 분석(듀폰 분해)"
         ]
-      ]
+      ],
+      "short": "전표 종합 분석"
     },
     {
       "file": "budget-opt.html",
@@ -627,7 +746,8 @@
           "stats-notes.html#s-bayes",
           "통계 기법: 베이지안 갱신"
         ]
-      ]
+      ],
+      "short": "예산 우선순위"
     },
     {
       "file": "co-close.html",
@@ -655,7 +775,9 @@
           "cost-stats.html",
           "원가 행태와 조업도"
         ]
-      ]
+      ],
+      "short": "SAP CO 월마감",
+      "find": "ABC 배부 원가 SAP"
     },
     {
       "file": "forecast.html",
@@ -683,7 +805,8 @@
           "plan-risk.html",
           "사업계획 달성 확률"
         ]
-      ]
+      ],
+      "short": "롤링 포캐스트"
     },
     {
       "file": "cashflow.html",
@@ -708,8 +831,13 @@
         [
           "fsa.html",
           "재무제표 분석 프레임워크(현금흐름표)"
+        ],
+        [
+          "coway.html",
+          "코웨이 기업분석(이익은 늘고 현금은 마르는 실제 회사)"
         ]
-      ]
+      ],
+      "short": "이익과 현금"
     },
     {
       "file": "mgmt-kit.html",
@@ -734,7 +862,8 @@
           "pl-report.html",
           "월 손익 보고"
         ]
-      ]
+      ],
+      "short": "관리회계 키트"
     },
     {
       "file": "cost-stats.html",
@@ -755,7 +884,8 @@
           "capex-kit.html#bep",
           "가동률과 원가"
         ]
-      ]
+      ],
+      "short": "원가·불량 통계"
     },
     {
       "file": "cash-13w.html",
@@ -773,7 +903,9 @@
           "capital.html",
           "적정 부채와 파산 위험"
         ]
-      ]
+      ],
+      "short": "13주 자금",
+      "find": "유동성 자금계획 캐시"
     },
     {
       "file": "capital.html",
@@ -790,8 +922,14 @@
         [
           "sectors.html",
           "업종별 재무제표 읽기"
+        ],
+        [
+          "coway.html",
+          "코웨이 기업분석(배율 목표를 지키는 선택지)"
         ]
-      ]
+      ],
+      "short": "적정 부채",
+      "find": "부채비율 차입 WACC 신용등급"
     },
     {
       "file": "mbo-kpi.html",
@@ -808,7 +946,9 @@
           "stats-notes.html#s-rttm",
           "통계 기법: 평균으로의 회귀"
         ]
-      ]
+      ],
+      "short": "MBO·KPI 평가",
+      "find": "인사평가 인센티브 성과급"
     },
     {
       "file": "doa.html",
@@ -818,7 +958,9 @@
       "kw": [
         "규정·전결"
       ],
-      "career": "정관·이사회규정·위임전결규정 개정안 작성, 이사회 안건·의사록과 주주총회 준비 지원"
+      "career": "정관·이사회규정·위임전결규정 개정안 작성, 이사회 안건·의사록과 주주총회 준비 지원",
+      "short": "위임전결 점검",
+      "find": "전결 결재 이사회 상법"
     },
     {
       "file": "ma-valuation.html",
@@ -836,7 +978,9 @@
           "fx-hedge.html",
           "환리스크 헤지(인수대금)"
         ]
-      ]
+      ],
+      "short": "M&A 가치평가",
+      "find": "DCF EBITDA 멀티플 인수가격"
     },
     {
       "file": "holdco-nav.html",
@@ -852,7 +996,9 @@
           "sectors.html",
           "업종별 재무제표 읽기(지주회사 ㈜LG)"
         ]
-      ]
+      ],
+      "short": "지주사 가치",
+      "find": "지주회사 NAV 할인율 LG"
     },
     {
       "file": "asset-kit.html",
@@ -877,7 +1023,9 @@
           "kpi-tree.html",
           "KPI 트리(ROIC 동인)"
         ]
-      ]
+      ],
+      "short": "손상·운전자본",
+      "find": "손상검사 매출채권 재고 CCC"
     },
     {
       "file": "ma-process.html",
@@ -887,7 +1035,8 @@
       "kw": [
         "인수(M&A)"
       ],
-      "career": "비밀유지 하 인수 TFT 재무 실무 지원(세부는 면접에서 설명)"
+      "career": "비밀유지 하 인수 TFT 재무 실무 지원(세부는 면접에서 설명)",
+      "short": "M&A 절차"
     },
     {
       "file": "fx-hedge.html",
@@ -904,7 +1053,9 @@
           "ma-valuation.html",
           "M&A 가치평가"
         ]
-      ]
+      ],
+      "short": "환헤지",
+      "find": "환율 외환 FX 선물환 옵션"
     },
     {
       "file": "fsa.html",
@@ -920,7 +1071,9 @@
           "sectors.html",
           "업종별 재무제표 읽기"
         ]
-      ]
+      ],
+      "short": "재무제표 읽는 틀",
+      "find": "듀폰 ROE 현금흐름표"
     },
     {
       "file": "ai-workflow.html",
@@ -948,7 +1101,8 @@
           "ideas.html",
           "아이디어 노트(AI로 비용이 낮아진 일)"
         ]
-      ]
+      ],
+      "short": "AI 활용 사례"
     },
     {
       "file": "stats-notes.html",
@@ -968,7 +1122,9 @@
           "cost-stats.html",
           "원가 행태·불량 관리도"
         ]
-      ]
+      ],
+      "short": "통계 기법",
+      "find": "회귀 몬테카를로 t검정"
     },
     {
       "file": "pro-methods.html",
@@ -989,7 +1145,9 @@
           "stats-notes.html",
           "통계 기법과 활용"
         ]
-      ]
+      ],
+      "short": "추정·가치 기법",
+      "find": "역DCF 의사결정나무 경험곡선"
     },
     {
       "file": "charts.html",
@@ -1005,7 +1163,8 @@
           "pl-report.html",
           "월 손익 보고(보고 문장과 차트)"
         ]
-      ]
+      ],
+      "short": "보고·시각화"
     },
     {
       "file": "rules-note.html",
@@ -1029,7 +1188,9 @@
           "doa.html",
           "위임전결 기준 점검"
         ]
-      ]
+      ],
+      "short": "세제·공시 제도",
+      "find": "세액공제 내부회계 ESG 지속가능성"
     },
     {
       "file": "sources.html",
@@ -1045,7 +1206,8 @@
           "samsung.html",
           "삼성전자 재무 분석(공시 원문 검산)"
         ]
-      ]
+      ],
+      "short": "정보 출처"
     },
     {
       "file": "mna-screen.html",
@@ -1074,7 +1236,8 @@
           "아이디어 노트"
         ]
       ],
-      "research": true
+      "research": true,
+      "short": "인수 후보 찾기"
     },
     {
       "file": "equip-map.html",
@@ -1101,9 +1264,14 @@
         [
           "capex-kit.html",
           "설비투자 키트(단계 투자)"
+        ],
+        [
+          "naura-kematek.html",
+          "나우라·커마텍 공시 분석(정전척·히터)"
         ]
       ],
-      "research": true
+      "research": true,
+      "short": "장비·부품 지도"
     },
     {
       "file": "reading.html",
@@ -1121,7 +1289,8 @@
           "반도체 사이클과 재무"
         ]
       ],
-      "research": true
+      "research": true,
+      "short": "AI 인프라 읽기"
     },
     {
       "file": "ideas.html",
@@ -1149,7 +1318,8 @@
           "plan-risk.html",
           "사업계획 달성 확률"
         ]
-      ]
+      ],
+      "short": "아이디어 노트"
     },
     {
       "file": "guide.html",
@@ -1157,14 +1327,16 @@
       "kind": "참고",
       "role": "플러스알파",
       "kw": [],
-      "career": ""
+      "career": "",
+      "short": "쉬운 가이드"
     },
     {
       "file": "roles.html",
       "title": "직무별 역량 지도",
       "nav": "직무별 역량 지도",
       "kind": "참고",
-      "kw": []
+      "kw": [],
+      "short": "직무 지도"
     },
     {
       "file": "checks.html",
@@ -1173,7 +1345,8 @@
       "kw": [
         "AI 활용"
       ],
-      "career": ""
+      "career": "",
+      "short": "계산 검산"
     }
   ],
   "paths": [
@@ -1312,6 +1485,14 @@
           "한 회사 깊게"
         ],
         [
+          "cxmt.html",
+          "중국 경쟁사"
+        ],
+        [
+          "coway.html",
+          "다른 업종 깊게"
+        ],
+        [
           "sectors.html",
           "업종 넓게"
         ],
@@ -1330,6 +1511,10 @@
         [
           "equip-cos.html",
           "장비사 비교"
+        ],
+        [
+          "naura-kematek.html",
+          "중국 장비·부품"
         ],
         [
           "trade-lead.html",

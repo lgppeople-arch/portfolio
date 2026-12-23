@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>CXMT 공시 분석 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="중국 D램 회사 CXMT의 공시 원문을 읽고 이익의 출처, 손익분기 가격, 하강기를 버티는 힘, 장비 규제의 영향을 계산한 리포트">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="CXMT 공시 분석 · 이기표">
+<meta property="og:description" content="투자설명서와 3분기보고서 원문으로 CXMT의 이익을 가격과 원가로 나누고, 가격이 어디까지 내려가면 멈추는지 계산한 리포트">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/cxmt.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/cxmt.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CXMT, 가격이 만든 이익과 남은 제약">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/cxmt.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/report.css">
+<style>
+  .numband b span { font-size: inherit; color: inherit; }
+  .numband b small { font-size: 0.45em; font-weight: 700; margin-left: 2px; }
+  table.fs { border-collapse: collapse; width: 100%; min-width: 660px; font-size: var(--s-1); }
+  table.fs th, table.fs td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft); }
+  table.fs thead th { color: var(--muted); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+  table.fs tbody th { text-align: left; font-weight: 500; color: var(--ink-2); }
+  table.fs td { font-family: var(--f-num); }
+  table.fs tr.grp th { font-size: 12px; font-weight: 600; color: var(--accent); padding-top: 14px; }
+  table.fs tr.tot th, table.fs tr.tot td { font-weight: 700; color: var(--ink); }
+  table.fs tr.chk td, table.fs tr.chk th { color: var(--pos); font-size: 12px; font-family: var(--f-body); }
+  table.fs td.neg { color: var(--neg-ink); }
+  table.fs .sub { color: var(--muted); font-size: 11.5px; }
+  table.fs th.hl, table.fs td.hl { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .src, .rpt-body p.src { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .src b { font-weight: 600; color: var(--ink-2); }
+  .ncards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 8px; }
+  @media (max-width: 760px) { .ncards { grid-template-columns: minmax(0, 1fr); } }
+  .nc { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+  .nc .h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .nc .h b { font-size: var(--s-2); }
+  .nc .h span { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .nc .big { font-family: var(--f-display); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .nc .big small { font-family: var(--f-body); font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .rpt-body .nc p { margin: 0; max-width: none; font-size: var(--s-1); line-height: 1.7; }
+  .nc .so { color: var(--ink); border-top: 1px solid var(--rule-soft); padding-top: 8px; }
+  .nc .so::before { content: "읽기  "; font-weight: 700; color: var(--accent); white-space: pre; }
+  .pbr-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0; }
+  @media (max-width: 640px) { .pbr-ctl { grid-template-columns: minmax(0, 1fr); } }
+  .pbr-ctl label { display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .pbr-ctl label span { display: flex; justify-content: space-between; }
+  .pbr-ctl label b { color: var(--input); font-weight: 600; }
+  svg.plot .cline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  svg.plot .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  svg.plot text.lab { fill: var(--ink-2); font-size: 11px; }
+  svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
+  svg.plot .conn { stroke: var(--mark-muted); stroke-width: 1; stroke-dasharray: 2 2; }
+  .watch { list-style: none; margin: 10px 0; padding: 0; border-top: 1px solid var(--rule); max-width: 86ch; }
+  .watch li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); font-size: var(--s-2); line-height: 1.65; color: var(--ink-2); counter-increment: w; }
+  .watch { counter-reset: w; }
+  .watch li::before { content: counter(w, decimal-leading-zero); font-family: var(--f-num); font-size: 12px; color: var(--accent); padding-top: 3px; }
+  .watch b { color: var(--ink); }
+  .checks-list { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .checks-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
+  .checks-list li::before { content: "✓"; color: var(--pos); font-weight: 700; }
+  .checks-list li.bad::before { content: "✕"; color: var(--neg); }
+  .pbr-ctl.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .pbr-ctl.three { grid-template-columns: minmax(0, 1fr); } }
+  table.fs.kr td { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+  table.fs td.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); }
+  table.fs td.txt, table.fs th.txt { text-align: left; white-space: normal; font-family: var(--f-body); line-height: 1.6; }
+  .tscroll { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0 6px; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g cur r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html" aria-current="page">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-strategy" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-strategy"><i></i>전략</a><span class="ln-g">기업·산업 분석</span><div class="ln-p"><a class="ln-pn" href="index.html#path-read">공시로 기업 읽기 <b>3/12</b></a><ol><li class="done"><a href="fsa.html" title="재무제표 읽는 틀"><span class="sr">재무제표 읽는 틀</span></a></li><li class="done"><a href="samsung.html" title="삼성전자 재무"><span class="sr">삼성전자 재무</span></a></li><li class="cur"><a href="cxmt.html" title="CXMT 공시" aria-current="step"><span class="sr">CXMT 공시</span></a></li><li class=""><a href="coway.html" title="코웨이 전략"><span class="sr">코웨이 전략</span></a></li><li class=""><a href="sectors.html" title="업종별 재무제표"><span class="sr">업종별 재무제표</span></a></li><li class=""><a href="semi-cycle.html" title="반도체 사이클"><span class="sr">반도체 사이클</span></a></li><li class=""><a href="semi-cos.html" title="반도체 기업 지도"><span class="sr">반도체 기업 지도</span></a></li><li class=""><a href="equip-map.html" title="장비·부품 지도"><span class="sr">장비·부품 지도</span></a></li><li class=""><a href="equip-cos.html" title="장비사 비교"><span class="sr">장비사 비교</span></a></li><li class=""><a href="naura-kematek.html" title="나우라·커마텍"><span class="sr">나우라·커마텍</span></a></li><li class=""><a href="trade-lead.html" title="장비 수출입"><span class="sr">장비 수출입</span></a></li><li class=""><a href="mem-scenario.html" title="메모리 시나리오"><span class="sr">메모리 시나리오</span></a></li></ol><a class="ln-n" href="coway.html"><span>다음</span> 코웨이 전략 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <section class="rpt-hero" aria-label="표지">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 리포트 / CXMT 공시 분석</div>
+      <div class="rpt-tag">Company report · 중국 D램</div>
+      <h1>CXMT, 가격이<br>만든 이익과<br>남은 제약</h1>
+      <p class="dek">중국 최대 D램 회사 CXMT(长鑫科技)는 2026년 3분기에 매출 100원에서 원가 10.5원만 쓰고 남겼습니다. 3년 전에는 100원을 팔려고 213원을 썼던 회사입니다. 투자설명서, 상장심사 회신, 반기·3분기보고서를 원문으로 읽고 이 이익이 어디서 왔는지, 가격이 얼마나 내려가면 멈추는지, 무엇이 이 회사를 늦출 수 있는지 계산했습니다.</p>
+      <div class="rpt-meta"><span>자료<b>투자설명서(2026.7.22) · 반기보고서(8.29) · 3분기보고서(10.31)</b></span><span>단위<b>억 위안, 연결, 중국 회계기준</b></span><span>분석 기준일<b>2026.12.22</b></span><span>작성<b>이기표</b></span></div>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    <div class="takeaways">
+      <div><b>이익의 8할 이상은 가격이 만들었습니다</b><p>1년 사이 매출총이익률이 35.0%에서 89.5%로 올랐습니다. 단가가 4.6~5.0배 오른 몫이 84~89%, 한 단위를 만드는 원가가 내려간 몫이 11~16%입니다(추정).</p></div>
+      <div><b>그래도 쉽게 멈추지 않습니다</b><p>가격이 1년 전으로 돌아가 80% 내려도 영업이익은 남습니다. 손익분기는 −86% 근처이고, 차입금을 모두 뺀 순현금이 2,160억 위안 있습니다.</p></div>
+      <div><b>남은 제약은 돈이 아니라 장비입니다</b><p>12월 21일 미국 의회를 통과한 수출통제 법안은 장비 판매와 유지보수를 함께 겨냥합니다. 다만 웨이퍼를 늘리지 못해도 공정 전환만으로 공급은 더 늘 수 있습니다.</p></div>
+    </div>
+
+    <div class="rpt-grid">
+      <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
+      <div class="rpt-body">
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>CXMT: profits made by price, and the constraint that remains.</b> Read from the prospectus, the exchange inquiry replies and the 2026 half-year and third-quarter reports of ChangXin Memory (688825.SH). Gross margin rose from 35.0% to 89.5% in one year. I estimate that 84–89% of the move came from a 4.6–5.0x price increase and the rest from lower unit cost. At the 3Q26 cost base, prices would have to fall about 86% before operating profit disappears, and net cash has swung from −CNY 74bn to +CNY 216bn in nine months. Money no longer limits CXMT. Equipment and servicing do, which is what the export-control bill cleared by Congress on 21 December 2026 targets.</aside>
+
+        <section id="s-glance">
+          <h2>한눈에 보는 CXMT</h2>
+          <div class="numband" data-rv>
+            <div><b><span data-count="2690" data-dec="0">2,690</span><small>억 위안</small></b><span>2026년 1~9월 매출 · 전년 동기의 8.4배</span></div>
+            <div><b><span data-count="89.5" data-dec="1">89.5</span><small>%</small></b><span>3분기 매출총이익률 · 전년 동기 35.0%</span></div>
+            <div><b><span data-count="1007" data-dec="0">1,007</span><small>억 위안</small></b><span>3분기 영업이익(한국식 계산) · 이익률 84.9%</span></div>
+            <div><b><span data-count="2160" data-dec="0">2,160</span><small>억 위안</small></b><span>9월 말 순현금 · 2025년 말 −738억</span></div>
+          </div>
+          <p>3분기 매출 1,187억 위안은 분기 평균 환율로 약 25.0조원, 176억 달러입니다. 같은 분기 전 세계 D램 매출 1,926억 달러(TrendForce)의 약 9%입니다. 아래 그림에서 매출 막대는 1년 만에 7.1배가 됐는데 매출원가 막대는 1.15배에 그칩니다. 이 리포트는 그 간격이 무엇으로 만들어졌는지를 묻는 데서 시작합니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>분기 매출과 매출원가 (억 위안)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>매출</span><span><i class="key-bar" style="background: var(--accent)"></i>매출원가</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-qtr"><div class="plot-host"></div></div></div>
+            <div class="fig-s">단일 분기 숫자는 누적 공시에서 앞 기간을 빼서 계산했습니다. 1·2분기 원가는 회사가 밝힌 2분기 매출총이익률 87.59%로 나눴습니다. 출처: 투자설명서 209쪽, 반기보고서 66쪽, 3분기보고서 9~12쪽, 3분기 설명회 기록 5쪽.</div>
+          </div>
+          <div class="ncards" id="ncards"></div>
+        </section>
+
+        <section id="s-price">
+          <h2>이익은 무엇이 만들었나</h2>
+          <p>매출총이익률이 오르는 길은 두 가지입니다. 더 비싸게 팔거나, 더 싸게 만들거나. 투자설명서 257쪽은 제품별로 단가와 단위원가가 각각 몇 % 변했는지를 공개합니다. 이 두 줄이 있으면 이익률의 변화를 가격 몫과 원가 몫으로 정확히 나눌 수 있습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>단가와 단위원가 지수 (2023년 = 100)</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>평균단가</span><span><i class="key-line" style="background: var(--input)"></i>단위원가</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-unit"><div class="plot-host"></div></div></div>
+            <div class="fig-s">단가와 단위원가의 전년 대비 변동률을 이어 붙인 지수입니다(계산). 재고평가충당금 환입 효과를 뺀 기준이며, 이어 붙인 지수로 다시 구한 매출총이익률이 공시 숫자와 0.03%p 안에서 맞습니다. 출처: 투자설명서 257쪽.</div>
+          </div>
+          <p>2023년부터 2025년까지는 <b>가격과 원가가 함께 일했습니다.</b> DDR은 단가가 2.5배가 되고 단위원가가 31% 내려갔고, LPDDR은 단가가 1.9배가 되고 단위원가가 45% 내려갔습니다. 로그로 나누면 이익률 개선에서 가격이 차지한 몫은 DDR 71%, LPDDR 52%입니다. 회사 설명대로 규모의 효과와 공정 전환이 실제로 있었습니다.</p>
+          <h3>2026년에는 가격이 대부분입니다</h3>
+          <p>2026년에는 회사가 단가를 공개하지 않습니다. 그래서 가격이 오른 길을 두 가지로 가정했습니다. A는 네 분기 모두 TrendForce의 범용 D램 계약가 변동을 쓰고, B는 앞의 두 분기에 SemiAnalysis가 본 CXMT의 평균단가(+68%, +57%)를 씁니다. 매출이 7.1배, 원가가 1.15배라는 공시 숫자는 그대로이므로, 가격을 정하면 물량과 단위원가가 따라 나옵니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>2025년 3분기에서 2026년 3분기까지 몇 배가 됐나 (로그 눈금)</h4><div class="legend"><span><i class="key-bar" style="background: var(--ink-2)"></i>공시</span><span><i class="key-bar" style="background: var(--accent)"></i>두 경로의 추정 범위</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-split"><div class="plot-host"></div></div></div>
+            <div class="fig-s">단가는 위안 기준입니다(달러 단가에 위안화 강세 −5.8%를 반영). 출처: 위 공시, TrendForce <a href="https://www.trendforce.com/presscenter/news/20260226-12937.html">2025년 4분기</a>·<a href="https://www.trendforce.com/presscenter/news/20260601-13070.html">1분기</a>·<a href="https://www.trendforce.com/presscenter/news/20260907-13219.html">2분기</a>·<a href="https://www.trendforce.com/presscenter/news/20261201-13333.html">3분기</a> D램 매출 순위, <a href="https://newsletter.semianalysis.com/p/chinas-cxmt-is-set-to-challenge-dram">SemiAnalysis</a>, 환율은 유럽중앙은행 고시의 분기 평균.</div>
+          </div>
+          <div class="callout"><b>읽기.</b> 1년 사이 이익률 개선의 84~89%가 가격에서 왔습니다. 단위원가도 19~26% 내려갔지만 단가가 4.6~5.0배가 된 것에 비하면 작습니다. 회사도 반기보고서에서 "가격의 지속적인 큰 폭 상승은 계속될 수 없다"고 썼습니다(24~25쪽).</div>
+        </section>
+
+        <section id="s-peer">
+          <h2>세계 3사와 나란히 놓으면</h2>
+          <p>이익률만 보면 CXMT는 이미 세계 3사와 같은 줄에 있습니다. 투자설명서가 직접 비교한 표를 "매출 100원에 들어간 원가"로 바꿔 보면, 2023년 213원이던 원가가 2025년 62원이 돼 삼성전자 전사(61원)와 마이크론(60원)에 닿았습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>매출 100원당 매출원가 (원)</h4><div class="legend" id="peer-legend"></div></div>
+            <div class="fig-b"><div class="chart" id="c-peer"><div class="plot-host"></div></div></div>
+            <div class="fig-s">CXMT는 재고평가충당금 환입 전 기준입니다. 삼성전자는 스마트폰·가전을 포함한 전사, 마이크론은 8월 결산 회계연도입니다. 출처: 투자설명서 258쪽.</div>
+          </div>
+          <div class="scroll tscroll"><table class="fs kr" id="t-opm"></table></div>
+          <p class="src">CXMT의 영업이익은 중국 기준 영업이익(营业利润)을 쓰지 않고 매출에서 매출원가, 세금및부가, 판매비, 관리비, 연구비를 빼서 다시 계산했습니다. 중국 기준에는 정부보조금과 평가손익, 이자비용이 섞여 있어 한국 기업과 그대로 비교할 수 없습니다. 다른 회사는 각 사 실적 발표 기준입니다.</p>
+          <h3>격차는 웨이퍼 한 장에 남아 있습니다</h3>
+          <p>이익률이 같아졌다고 실력이 같아진 것은 아닙니다. 웨이퍼 한 장이 벌어 오는 매출을 비교하면 CXMT는 약 1만 8천 달러로, 세계 3사 평균 3만 3천 달러의 <b>55%</b>입니다. 회사는 3분기 설명회에서 해외 업체와 가격 차이가 크지 않다고 답했습니다(9쪽). 가격이 비슷하다면 이 차이는 대부분 웨이퍼 한 장에서 나오는 비트 수와 HBM 같은 제품 구성에서 나온 것입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>웨이퍼 한 장당 D램 매출, 2026년 3분기 (천 달러, 추정)</h4></div>
+            <div class="fig-b"><div class="chart" id="c-wafer"><div class="plot-host"></div></div></div>
+            <div class="fig-s">분기 D램 매출 ÷ (월 웨이퍼 투입 능력 × 3)입니다. 투입 능력은 CXMT 월 32만 장(9월), 삼성전자 72만, SK하이닉스 59만, 마이크론 37.5만 장(2026년 전망치)으로 모두 외부 추정입니다. 출처: <a href="https://www.trendforce.com/news/2026/09/24/news-cxmt-ymtc-ramp-memory-capacity-but-chinas-ai-cloud-boom-could-soak-up-new-supply-through-2027/">TrendForce</a>, <a href="https://www.tomshardware.com/pc-components/dram/cxmt-close-to-matching-microns-memory-capacity-in-2026-research-claims-would-put-china-on-track-to-become-worlds-second-largest-dram-producer">Citrini Research(Tom's Hardware 보도)</a>.</div>
+          </div>
+        </section>
+
+        <section id="s-break">
+          <h2>가격이 어디까지 내려가면 멈추나</h2>
+          <p>가격이 만든 이익이라면 가격이 내려갈 때 얼마나 빨리 사라지는지가 다음 질문입니다. 3분기의 비용 구조를 그대로 두고 가격만 내려 봤습니다. 매출원가는 물량과 단위원가를 따라 움직이고, 판매비·관리비·연구비는 고정으로 둡니다.</p>
+          <div class="pbr-ctl three">
+            <label><span>가격 변화 <b id="v-x"></b></span><input type="range" id="i-x" min="-95" max="0" step="1" value="-60" aria-label="가격 변화"></label>
+            <label><span>판매 물량 변화 <b id="v-v"></b></span><input type="range" id="i-v" min="-40" max="60" step="5" value="0" aria-label="판매 물량 변화"></label>
+            <label><span>단위원가 변화 <b id="v-c"></b></span><input type="range" id="i-c" min="-40" max="40" step="5" value="0" aria-label="단위원가 변화"></label>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>가격 하락 폭과 영업이익률</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>영업이익률(한국식)</span><span><i class="key-dash"></i>과거 하락 폭</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-break"><div class="plot-host"></div></div></div>
+            <div class="fig-s" id="break-note"></div>
+          </div>
+          <p>슬라이더를 처음 위치에 두면 손익분기는 <b>가격 −86%</b>입니다. 감가상각을 뺀 현금 기준으로는 −92%입니다. 비교할 만한 하락 폭 셋을 함께 그렸습니다. 마이크론의 20년 기록에서 D램 평균단가가 한 해에 가장 많이 내린 것은 −52%(2009년), 두 해 연속으로는 −76%(2008~2009년)입니다. 그리고 가격이 1년 전 수준으로 돌아가려면 78~80% 내려야 합니다(추정).</p>
+          <div class="callout"><b>읽기.</b> 1년 전 같은 가격에서 CXMT는 한국식 영업이익이 20억 위안 적자였습니다(관리비가 일시적으로 큰 분기). 지금은 같은 가격이라도 분기 67억~89억 위안의 흑자가 납니다. 물량이 늘고 단위원가가 내려가면서 손익분기 가격이 1년 전 평균 가격의 65~71%로 낮아졌기 때문입니다.</div>
+          <h3>회사가 낸 민감도 표와 맞춰 보기</h3>
+          <p>투자설명서 271쪽에는 회사가 직접 만든 표가 있습니다. 2026년 평균단가를 2025년 9월 실제 가격보다 낮게 가정하고, 그 가정에서 단가와 물량이 더 움직이면 언제 지배주주 순이익이 흑자가 되는지를 적었습니다.</p>
+          <div class="scroll tscroll"><table class="fs" id="t-sens"></table></div>
+          <p class="src">출처: 투자설명서 271쪽. 칸의 숫자는 흑자가 되는 해이고, 색칠한 칸이 2026년입니다. 물량이 그대로일 때 2026년 흑자의 경계는 −5%와 −10% 사이에 있습니다. 상장 때 회사는 가격이 가정보다 10%만 낮아도 흑자가 1년 밀린다고 본 셈입니다. 그 뒤 가격은 반대로 4배 넘게 올랐습니다(추정).</p>
+        </section>
+
+        <section id="s-cash">
+          <h2>현금이 바꾼 것</h2>
+          <p>투자설명서는 자금 조달 경로가 제한돼 생기는 자금 부족을 회사 발전의 주요 병목 가운데 하나로 꼽았습니다(187쪽). 아홉 달 만에 이 문장은 옛말이 됐습니다. 1~9월 영업현금흐름 2,548억 위안에 7월 상장으로 받은 666억 위안이 더해져, 차입금이 현금보다 738억 위안 많던 회사가 현금이 2,160억 위안 많은 회사가 됐습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>현금과 차입금 (억 위안)</h4><div class="legend"><span><i class="key-bar" style="background: var(--input)"></i>현금·거래성 금융자산</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>차입금</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-cash"><div class="plot-host"></div></div></div>
+            <div class="fig-s">차입금은 단기차입, 1년 안에 갚을 비유동부채, 장기차입의 합입니다. 9월 말 현금 가운데 공모 자금은 쓸 곳이 정해져 있습니다. 출처: 반기보고서 62~63쪽, 3분기보고서 6~8쪽.</div>
+          </div>
+          <h3>하강기에 몇 년을 버티나</h3>
+          <p>가격이 손익분기 아래로 내려가도 공장을 멈출지는 현금이 정합니다. 3분기 비용 구조를 1년으로 늘려, 가격 하락 폭과 연간 설비투자를 조합했을 때 모자라는 돈과 순현금으로 버틸 수 있는 기간을 계산했습니다.</p>
+          <div class="scroll tscroll"><table class="fs kr" id="t-run"></table></div>
+          <p class="src">칸은 1년 잉여현금흐름(억 위안)과 버틸 수 있는 햇수입니다. 세율은 2026년 1~9월 실제 부담률 9.1%, 이자와 운전자본 변화는 뺐습니다. 설비투자 712억 위안은 지금까지 가장 많았던 2024년 금액입니다. 세금이 낮은 것은 우연이 아닙니다. 28나노 이하 공장은 흑자를 낸 해부터 10년 동안 법인세를 내지 않습니다(반기보고서 106~107쪽).</p>
+          <div class="callout"><b>읽기.</b> 2023년을 떠올리면 이 표의 뜻이 분명해집니다. 재고 충당금 환입을 뺀 매출총이익률이 −113%이던 그해에도 가동률은 87%였고 설비투자는 437억 위안이었습니다. 돈이 없을 때도 줄이지 않은 회사가 이제 돈까지 갖고 다음 하강기를 맞습니다. 메모리 3사가 감산으로 가격을 지키던 방식이 네 번째 회사에도 통할지는 확인된 적이 없습니다.</div>
+          <h3>이익은 다 주주의 것이 아닙니다</h3>
+          <p>CXMT는 새 공장을 지방정부·국유펀드와 함께 짓습니다. 허페이의 长鑫新桥는 지분이 30.68%, 베이징의 长鑫集电는 31.72%인데, 다른 주주와 맺은 약정으로 의결권을 73~75% 확보해 연결합니다(반기보고서 25쪽). 그래서 새 공장이 많이 벌수록 상장회사 주주의 몫은 줄어듭니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>분기 순이익과 지배주주 몫 (억 위안)</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>지배주주</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>비지배주주(공동 투자자)</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-mi"><div class="plot-host"></div></div></div>
+            <div class="fig-s">막대 위 %는 지배주주 몫입니다. 출처: 투자설명서·반기·3분기보고서. 회사는 3분기에 두 공장 자회사의 매출과 이익이 전 분기보다 50% 넘게 늘었다고 설명했습니다(3분기 설명회 3쪽).</div>
+          </div>
+        </section>
+
+        <section id="s-parts">
+          <h2>부품 값은 반토막</h2>
+          <p>원가가 내려간 이유 하나가 구매 표에 있습니다. 투자설명서 189쪽은 원재료별 구매 금액과 단가 지수를 함께 공개합니다. 금액을 단가 지수로 나누면 <b>구매 물량</b>이 나옵니다. 여섯 품목 가운데 부품(备件)의 움직임이 유난합니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>부품: 단가와 물량, 그리고 전력 사용량 (2023년 = 100)</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>부품 단가</span><span><i class="key-line" style="background: var(--input)"></i>부품 물량(계산)</span><span><i class="key-line" style="background: var(--mark-muted)"></i>전력 사용량</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-parts"><div class="plot-host"></div></div></div>
+            <div class="fig-s">부품 금액에는 전자부품 등 기타가 섞여 있고 단가 지수는 부품만의 것이어서 물량은 어림값입니다. 전력 사용량은 공장이 얼마나 돌았는지를 보는 대용 지표입니다. 출처: 투자설명서 189~190쪽.</div>
+          </div>
+          <div class="scroll tscroll"><table class="fs" id="t-buy"></table></div>
+          <p class="src">물량 = 금액 배수 ÷ 단가 지수 배수(계산). 출처: 투자설명서 189쪽.</p>
+          <p>2025년 부품 단가는 한 해에 49.5% 내려갔는데 물량은 48% 늘었습니다. 전력 사용량이 42% 늘었으니 물량은 공장 가동을 따라간 것이고, 값만 따로 무너졌습니다. 이유를 회사가 직접 말하지는 않았습니다. 다만 상장심사 회신에는 국산 공급사의 금액과 비중을 계속 늘렸다는 설명이 있고(96쪽), 3분기에는 공정이 바뀌어 쓰지 않게 된 부품에 4.7억 위안의 재고 손실을 잡았습니다.</p>
+          <ul class="plain">
+            <li><b>사실:</b> 부품 단가 지수 100, 105.6, 53.3. 장기자산 구매 약정은 2025년 말 171억 위안에서 6월 말 524억 위안으로 3.1배가 됐습니다.</li>
+            <li><b>해석:</b> 국산 부품이 들어오면서 기존 공급사도 가격을 낮췄거나, 값싼 품목의 비중이 커진 것으로 봅니다. 지수에 무엇이 들어 있는지 공개되지 않아 둘을 나눌 수는 없습니다.</li>
+            <li><b>부품·장비 회사에 주는 뜻:</b> CXMT가 커지는 만큼 매출이 따라 커진다고 계획하면 틀릴 수 있습니다. 물량 1.8배에 단가 0.53배면 금액은 0.97배로 제자리입니다. 증설 물량보다 단가 방어가 되는 품목인지, 공정 세대가 바뀔 때 재고로 남는 품목인지를 먼저 따져야 합니다.</li>
+          </ul>
+        </section>
+
+        <section id="s-reg">
+          <h2>남은 제약은 장비입니다</h2>
+          <p>가격, 원가, 현금이 모두 증설을 가리킵니다. 그래서 CXMT의 속도를 정하는 것은 살 수 있는 장비와 그 장비를 계속 돌리게 해 줄 유지보수입니다. 지난 반년의 규제도 그쪽으로 옮겨 왔습니다.</p>
+          <div class="scroll tscroll"><table class="fs" style="min-width: 560px"><thead><tr><th class="txt" style="width: 118px">날짜</th><th class="txt">일어난 일</th><th class="txt">무엇을 겨냥하나</th></tr></thead><tbody>
+            <tr><th scope="row">2026.6.8</th><td class="txt">미국 국방부가 CXMT의 핵심 자회사 长鑫存储를 중국 군사기업 명단(1260H)에 올림(반기보고서 25쪽)</td><td class="txt">평판과 미국 정부 조달. 판매나 장비 구매를 직접 막지는 않음</td></tr>
+            <tr><th scope="row">2026.9.9</th><td class="txt">CXMT와 YMTC가 3년치 증설에 쓸 노광장비를 미리 쌓았다는 <a href="https://www.techtimes.com/articles/327083/20260909/china-memory-giants-stockpiled-asml-scanners-servicing-ban-only-lever-left.htm">보도</a></td><td class="txt">판매 금지의 효과가 당장은 작고, 남은 수단은 유지보수라는 해석</td></tr>
+            <tr><th scope="row">2026.12.20~21</th><td class="txt">수출통제 현대화 법안이 상원(만장일치)과 하원(331 대 0)을 통과해 <a href="http://www.rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature">대통령 서명을 기다리는 중</a></td><td class="txt">장비 판매와 유지보수에 대해 동맹국도 같은 통제를 하도록 요구하고, 따르지 않으면 <a href="https://tomshardware.com/tech-industry/artificial-intelligence/china-warns-of-retaliation-if-trump-signs-new-export-controls-into-law-legislation-bundles-an-18-month-blackwell-class-ban-smuggling-detection-and-allied-chipmaking-fab-tool-restrictions">미국이 단독으로 통제</a></td></tr>
+          </tbody></table></div>
+          <p class="src">2026년 12월 22일 기준입니다. 법안은 아직 서명 전이고, 시행 규칙에서 대상 장비와 시설이 정해지기 전이라 영향의 크기는 정해지지 않았습니다.</p>
+          <p>공급은 <b>웨이퍼 수 × 웨이퍼당 비트 × 가동률</b>입니다. 규제가 겨냥하는 곳이 어디인지에 따라 결과가 다릅니다.</p>
+          <ul class="plain">
+            <li><b>장비 판매를 막으면</b> 웨이퍼 수가 늘지 못합니다. 그러나 5세대 공정은 웨이퍼당 다이가 4세대보다 50% 넘게 많아서(3분기 설명회 6쪽), 웨이퍼를 한 장도 늘리지 않고 5세대 비중만 30%p 높여도 비트가 15% 늘어납니다. 다만 전환에도 식각·증착 같은 새 장비가 들어가므로, 통제가 넓을수록 이 길도 좁아집니다.</li>
+            <li><b>유지보수를 막으면</b> 이미 돌고 있는 공장의 가동률과 수율이 내려갑니다. 부품과 기술 인력은 노광장비처럼 한 번에 쌓아 두기 어려워 시간이 갈수록 제약이 커집니다. 그래서 공급에는 이쪽이 더 큰 변수라고 봅니다.</li>
+            <li><b>계획대로 가면</b> 웨이퍼가 월 32만 장에서 42만 장으로 늘고(+31%) 5세대 비중이 30%p 오를 때 비트 공급은 51% 늘어납니다. 계산은 맨 아래 Expert E3에 있습니다.</li>
+          </ul>
+        </section>
+
+        <section id="s-mem">
+          <h2>삼성전자와 SK하이닉스에 주는 뜻</h2>
+          <p>이 분석을 <a href="mem-scenario.html">메모리 사이클 시나리오 모형</a>의 "중국 증설" 변수에 이어 봤습니다. 아래 표는 다른 변수를 중심값에 두고 중국 증설만 다섯 단계로 바꿨을 때 두 회사의 적정주가가 중심값에서 몇 % 움직이는지를 지금 이 화면에서 다시 계산한 결과입니다.</p>
+          <div class="scroll tscroll"><table class="fs kr" id="t-mem"></table></div>
+          <p class="src">모형의 가정과 한계는 해당 페이지에 있습니다. 투자 의견이 아니라 가정이 결과를 얼마나 움직이는지 보는 표입니다.</p>
+          <ul class="plain">
+            <li><b>단계 하나가 대략 4~5%입니다.</b> CXMT가 예상보다 빨리 늘리면 두 회사 모두 내려가고, 범용 D램이 이익에서 차지하는 몫이 큰 SK하이닉스가 조금 더 움직입니다.</li>
+            <li><b>제 판단은 "예상 범위"와 "일부 초과" 사이입니다.</b> 현금과 공정 전환은 초과 쪽을, 12월 법안의 유지보수 통제는 지연 쪽을 가리킵니다. 법안이 서명되고 시행 규칙에 유지보수가 그대로 남는지가 갈림길입니다.</li>
+            <li><b>HBM은 아직 다른 경기장입니다.</b> SemiAnalysis는 CXMT의 HBM3 8단 수율을 약 25%로 봅니다(추정). 범용 D램 가격에는 바로 영향을 주지만, 두 회사의 HBM 이익을 위협하기까지는 시간이 더 필요합니다.</li>
+          </ul>
+        </section>
+
+        <section id="s-watch">
+          <h2>다음 공시에서 볼 것</h2>
+          <ul class="watch">
+            <li><span><b>4분기 매출총이익률.</b> 회사는 안정적일 것이라고 했습니다. 계약가가 10~15% 오르는데 이익률이 그대로라면 판매 구성이나 원가에서 무언가 나빠지고 있다는 뜻입니다.</span></li>
+            <li><span><b>계약부채.</b> 9월 말 70억 위안으로 석 달 만에 5.6배가 됐습니다. 고객 선결제가 계속 느는지는 공급 부족이 이어지는지를 보는 빠른 신호입니다.</span></li>
+            <li><span><b>건설중인자산과 구매 약정.</b> 1~9월 설비투자는 370억 위안으로 작년과 비슷합니다. 약정 524억 위안이 실제 지출로 바뀌는 시점이 증설 속도를 알려 줍니다.</span></li>
+            <li><span><b>지배주주 몫.</b> 8월 증자로 베이징 공장 지분이 올랐다고 합니다. 4분기 지배주주 몫이 61%에서 돌아서는지 봅니다.</span></li>
+            <li><span><b>부품과 소재 단가 지수.</b> 2026년 사업보고서에 같은 표가 나오면 국산화의 가격 효과가 한 번이었는지 계속되는지 알 수 있습니다.</span></li>
+            <li><span><b>수출통제 시행 규칙.</b> 대상 시설에 허페이·베이징 공장이 들어가는지, 유지보수 허가의 예외가 있는지 확인합니다.</span></li>
+          </ul>
+        </section>
+
+        <section id="s-check">
+          <h2>출처와 검산</h2>
+          <p>회사 숫자는 아래 다섯 공시의 PDF 원문에서 옮겼고, 아래 항등식으로 확인했습니다. 같은 검산이 <a href="checks.html">검산 페이지</a>에서 이 브라우저로 다시 돌아갑니다. 쪽수는 PDF 파일의 쪽 순서입니다.</p>
+          <ul class="checks-list" id="checks-list"></ul>
+          <h3>이 분석이 틀릴 수 있는 곳</h3>
+          <ul class="plain">
+            <li><b>2026년 단가와 물량은 공시가 아니라 추정입니다.</b> 제품 구성이 바뀐 효과(DDR5 확대)도 단가에 섞여 있습니다. 실제 단가가 계약가보다 더 올랐다면 가격 몫은 89%보다 커집니다.</li>
+            <li><b>손익분기는 3분기 비용이 그대로라는 가정입니다.</b> 실제 하강기에는 재고평가손실이 생기고 가동률이 내려가 손실이 이보다 빨리 옵니다. 반대로 성과급과 구매 단가는 내려가 손실을 줄입니다.</li>
+            <li><b>웨이퍼 투입 능력은 외부 추정이고 기관마다 다릅니다.</b> 55%라는 비율보다 "절반을 조금 넘는다"는 크기로 읽는 것이 맞습니다.</li>
+            <li><b>3분기보고서는 감사를 받지 않은 숫자입니다.</b> 연말 감사에서 달라질 수 있습니다.</li>
+          </ul>
+          <p class="rpt-end" id="src-list"></p>
+        </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>본문의 "가격 몫 84~89%", "손익분기 −86%", "비트 51%"가 어떤 식에서 나왔고 얼마나 믿을 수 있는지를 적었습니다. 그림의 숫자는 이 페이지가 공시 숫자(<code>assets/data/cxmt.js</code>)로 브라우저에서 직접 계산한 값입니다.</p>
+
+          <h3><span class="xn">E1</span>가격인가 물량인가: 모르는 숫자를 범위로 좁히기</h3>
+          <p class="xq">회사는 2026년 단가도 물량도 공개하지 않습니다. 매출과 원가만 알 때 가격 몫을 어디까지 좁힐 수 있을까?</p>
+          <div class="xeq">매출 배수 R = P · V        P: 단가 배수, V: 물량 배수
+원가 배수 K = U · V        U: 단위원가 배수
+ln(R ÷ K) = ln P − ln U     물량 V는 이익률에서 지워진다
+가격 몫 θ(V) = ln P ÷ ln(R ÷ K) = (ln R − ln V) ÷ ln(R ÷ K)
+공시: R = 7.13, K = 1.149    →  모르는 것은 V 하나
+제약 1 (가격): P ∈ [경로 B, 경로 A]
+제약 2 (물리): V ≤ (1 + 웨이퍼 증가)(1 + 0.5 · 5세대 비중 증가)</div>
+          <div class="xstat" id="x-cx-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>물량 배수에 따른 가격 몫</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>θ(V)</span><span><i class="key-range" style="background: color-mix(in srgb, var(--input) 18%, var(--surface))"></i>웨이퍼와 공정으로 가능한 물량</span></div></div><div class="fig-b"><div class="chart" id="x-cx-pid"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>물량을 몰라도 답은 좁게 정해집니다.</b> 물량이 1.2배든 1.5배든 가격 몫은 97%에서 85% 사이입니다. 매출이 7.13배가 되는 동안 원가는 1.15배에 그쳤기 때문입니다. 가격 몫이 75% 아래로 내려가려면 물량이 1.8배를 넘어야 합니다.</li>
+            <li><b>두 제약이 겹치는 곳은 물량 1.42~1.51배, 가격 몫 85~89%입니다.</b> 경로 B가 요구하는 물량 1.55배는 물리적 범위를 조금 벗어납니다. 2025년에 만들어 두고 다 팔지 못한 재고(그해 판매량은 생산량의 90.7%, 투자설명서 187쪽)를 팔았다면 설명할 수 있는 정도입니다.</li>
+            <li><b>한계:</b> 물리적 상한은 웨이퍼가 월 26.5만 장(2025년, SemiAnalysis)에서 32만 장으로 늘고 5세대 비중이 50%p 올랐다는 가정입니다. DDR5처럼 비싼 제품이 늘어난 효과는 물량이 아니라 단가에 들어 있어, 여기서 "가격"은 시황과 제품 구성을 합친 것입니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 십억 위안. 3Q25 = 9개월 누적 − 상반기, 3Q26도 같음
+rev0, rev1 = 32.083668 - 15.437925, 269.024107 - 150.310077
+cogs0, cogs1 = 24.250940 - 13.430878, 35.369495 - 22.934481
+R, K = rev1 / rev0, cogs1 / cogs0
+D = np.log(R / K)
+fx = 6.7435 / 7.1592                       # 위안/달러 분기 평균의 비율
+paths = {"A": [.475, .955, .605, .155], "B": [.68, .57, .605, .155]}
+for k, p in paths.items():
+    P = np.prod(1 + np.array(p)) * fx; V = R / P; U = K / V
+    print(k, f"단가 x{P:.2f} 물량 x{V:.2f} 단위원가 x{U:.2f} 가격 몫 {np.log(P) / D:.1%}")
+Vmax = (320 / 265) * (1 + 0.5 * 0.5)       # 웨이퍼 +21%, 5세대 비중 +50%p
+print(f"R={R:.2f} K={K:.3f} | V 상한 {Vmax:.2f}일 때 가격 몫 {(np.log(R) - np.log(Vmax)) / D:.1%}")
+# 2023→2025 공시 사슬로 식 확인: DDR 매출총이익률
+r = 1 + 1.0876
+for p, c in [(.5472, -.0598), (.61, -.2626)]:
+    r *= (1 + c) / (1 + p); print(f"GM {1 - r:.2%}")   # 공시 −26.87%, 41.89%</pre></details>
+
+          <h3><span class="xn">E2</span>가격 하락과 원가 하락의 경주</h3>
+          <p class="xq">손익분기 −86%는 지금의 원가를 고정한 숫자입니다. 하강기가 몇 년 이어지면 가격도 내려가고 원가도 내려갑니다. 어느 쪽이 먼저일까?</p>
+          <div class="xeq">ln S_h ~ N(μh, σ²h)            h년 뒤 가격(지금 = 1), 마이크론 20년 연간 단가 변동의 로그 평균 μ·표준편차 σ
+B_h = B₀ (1 + c)^h              손익분기 가격: 단위원가가 해마다 c만큼 변함, B₀ = 1 − 0.859
+P(S_h ≤ B_h) = Φ( (ln B₀ + h·ln(1 + c) − μh) ÷ (σ√h) )
+c = 0        원가가 그대로
+c = −15%     원가가 해마다 15% 내려감 (CXMT 2023~2025: DDR 연 −17%, LPDDR 연 −26%)</div>
+          <div class="xstat" id="x-cx-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>가격 경로의 범위와 손익분기 가격 (2026년 3분기 = 100, 로그 눈금)</h4><div class="legend"><span><i class="key-range" style="background: color-mix(in srgb, var(--input) 18%, var(--surface))"></i>가격 5~95% 범위</span><span><i class="key-line" style="background: var(--input)"></i>중앙값</span><span><i class="key-line" style="background: var(--accent)"></i>손익분기(원가 −15%/년)</span><span><i class="key-dash"></i>손익분기(원가 고정)</span><span><i class="key-bar" style="background: var(--ink); border-radius: 50%"></i>역사상 최악</span></div></div><div class="fig-b"><div class="chart" id="x-cx-race"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>원가가 지금에 멈춰 있어도 3년째에 가격이 손익분기 아래에 있을 확률은 2.0%, 4년째는 5.1%입니다.</b> 역사상 최악의 세 구간(검은 점)도 모두 손익분기 선 위에 있습니다. 가장 가까운 것은 2007~2009년의 −82%로, 손익분기 −86%까지 4%p가 남습니다.</li>
+            <li><b>원가가 해마다 15% 내려가면 시간은 CXMT 편입니다.</b> 지난 20년 단가는 로그 평균으로 해마다 약 12% 내려갔습니다. 원가가 그보다 빨리 내려가면 손익분기 선이 가격 중앙값보다 빨리 멀어져, 4년째에도 확률이 0.9%에 머뭅니다. 하강기를 결정하는 것은 가격의 깊이보다 원가 하락이 멈추는지 여부이고, 장비 규제가 중요한 이유도 여기에 있습니다.</li>
+            <li><b>한계:</b> 이 확률은 "작다"는 크기로만 읽어야 합니다. 20년 기록에는 한 해에 가격이 다섯 배 가까이 오른 적이 없어 되돌림이 기록보다 깊을 수 있습니다. 1년 전 가격으로 돌아가는 것만으로 이미 −80%입니다. 해마다 독립이라고 두었지만 실제 하락은 2007~2009년처럼 몰려서 옵니다. 재고평가손실과 이자, 지배주주 몫을 넣으면 손익분기는 더 얕아집니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+from math import erf, sqrt, log
+# 마이크론 D램 평균단가 전년 대비 %, 2007~2026 회계연도 (10-K, 일부는 범위 표현의 중간값)
+asp = np.array([-23,-51,-52,28,-39,-45,-11,6,-11,-35,19,37,-30,-34,8,1,-48,12,42,180]) / 100
+g = np.log(1 + asp); mu, sd = g.mean(), g.std(ddof=1)
+# 손익분기: 3Q26 비용(십억 위안) ÷ 세금및부가를 뺀 매출
+rev, t = 118.714030, 1.366832 / 118.714030
+fixed = 12.435014 + 0.157814 + 0.811641 + 3.193315
+B0 = fixed / (rev * (1 - t)); Phi = lambda z: (1 + erf(z / sqrt(2))) / 2
+print(f"mu={mu:.3f} sd={sd:.3f} 손익분기 가격={B0:.3f}")
+for h in (1, 2, 3, 4):
+    p = [Phi((log(B0) + h * log(1 + c) - mu * h) / (sd * sqrt(h))) for c in (0, -.15)]
+    print(h, "년: 5% 가격", round(np.exp(mu*h - 1.645*sd*sqrt(h)), 3), "확률(원가 고정, −15%)", [f"{x:.2%}" for x in p])
+for n in (1, 2, 3):
+    w = min(np.prod(1 + asp[i:i+n]) - 1 for i in range(len(asp) - n + 1)); print(n, "년 최악", f"{w:.0%}")</pre></details>
+
+          <h3><span class="xn">E3</span>비트 공급의 곱셈: 규제는 어느 항을 막나</h3>
+          <p class="xq">장비 판매 금지, 공정 전환, 유지보수 통제는 비트 공급에 각각 얼마나 들어가나? 웨이퍼를 막는 것만으로 공급이 멈출까?</p>
+          <div class="xeq">비트 배수 = (1 + w) · (1 + d·s) · (1 + a)
+w: 웨이퍼 증가율,  s: 5세대 비중 증가(%p),  d = 0.5: 5세대의 웨이퍼당 다이 증가(회사 설명의 최솟값),  a: 가동률·수율 변화
+ln(비트 배수) = ln(1 + w) + ln(1 + d·s) + ln(1 + a)      항마다 몫이 더해진다
+전환을 상쇄하는 가동률 하락: a* = 1 ÷ (1 + d·s) − 1</div>
+          <div class="xstat" id="x-cx-e3-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>1년 비트 공급 증가율 (%): 웨이퍼 증가 × 5세대 비중 증가</h4></div><div class="fig-b"><div class="chart" id="x-cx-bit"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>계획된 증가 51% 가운데 웨이퍼 몫이 66%, 공정 전환 몫이 34%입니다.</b> 웨이퍼를 완전히 묶어도(맨 윗줄) 5세대 비중이 30%p 오르면 15%, 60%p 오르면 30%가 늘어납니다. 장비 판매 금지는 증가 속도를 3분의 1 아래로 줄이지만 멈추지는 못합니다.</li>
+            <li><b>유지보수는 다른 항을 건드립니다.</b> 가동률과 수율이 합쳐서 13% 내려가면 공정 전환 효과가 모두 지워집니다. 2025년 가동률 95.7%가 83%로 내려가는 정도로, 2022~2023년의 85~87%보다 조금 낮은 수준입니다. 계획 전체를 지우려면 34%가 내려가야 합니다.</li>
+            <li><b>한계:</b> 세 항을 따로 움직였지만 실제로는 얽혀 있습니다. 공정 전환에도 새 장비가 들고, 바꾸는 동안에는 그 라인의 웨이퍼가 줄어듭니다. HBM으로 옮기는 웨이퍼는 비트 공급을 오히려 줄입니다. d = 0.5는 회사가 말한 "50% 이상"의 최솟값입니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+d = 0.5                                    # 5세대 웨이퍼당 다이 +50% (3분기 설명회 6쪽)
+f = lambda w, s, a=0: (1 + w) * (1 + d * s) * (1 + a) - 1
+w = 420 / 320 - 1                          # 월 32만 → 42만 장
+print(f"계획 {f(w, .3):.1%}, 웨이퍼 동결 {f(0, .3):.1%}, 전환 없음 {f(w, 0):.1%}")
+L = np.log([1 + w, 1 + d * .3]); print("몫(웨이퍼, 공정)", (L / L.sum()).round(2))
+print(f"공정 전환을 지우는 가동률 하락 a* = {1 / (1 + d * .3) - 1:.1%}")
+print(f"계획 전체를 지우는 가동률 하락 = {1 / (1 + f(w, .3)) - 1:.1%}")
+print(np.array([[f(x, s) for s in (0, .15, .3, .45, .6)] for x in (0, .1, .2, .31, .4)]).round(3))</pre></details>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-read">공시로 기업 읽기</a> <b>3</b> / 12</span>
+        <ol class="fsteps"><li><a href="fsa.html">읽는 틀</a></li><li><a href="samsung.html">한 회사 깊게</a></li><li class="cur" aria-current="step"><span>중국 경쟁사</span></li><li><a href="coway.html">다른 업종 깊게</a></li><li><a href="sectors.html">업종 넓게</a></li><li><a href="semi-cycle.html">산업 사이클</a></li><li><a href="semi-cos.html">기업 지도</a></li><li><a href="equip-map.html">장비·부품 지도</a></li><li><a href="equip-cos.html">장비사 비교</a></li><li><a href="naura-kematek.html">중국 장비·부품</a></li><li><a href="trade-lead.html">산업 데이터</a></li><li><a href="mem-scenario.html">시나리오 가치</a></li></ol>
+        <div class="fnav"><a class="fprev" href="samsung.html"><small>← 이전 단계</small>삼성전자 재무 분석</a><a class="fnext" href="coway.html"><small>다음 단계 →</small>코웨이 기업분석과 전략</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>중국 상장 경쟁사의 투자설명서 원문을 사업구조·원가구조·설비투자·고객·재무지표로 분석해 분기마다 보고</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="samsung.html">삼성전자 재무 분석</a></li><li><a href="mem-scenario.html">메모리 시나리오 가치평가(중국 증설 변수)</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.22</span><span>계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+<script src="../assets/fin.js"></script>
+<script src="../assets/data/cxmt.js"></script>
+<script src="../assets/data/mem-drivers.js"></script>
+<script src="../assets/engines/cxmt.js"></script>
+<script src="../assets/engines/memscen.js"></script>
+<script src="../assets/checks.js"></script>
+<script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/cxmt.js"></script>
+<script src="../assets/expert-cxmt.js"></script>
+</body>
+</html>

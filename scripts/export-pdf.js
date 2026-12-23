@@ -16,6 +16,8 @@ const SITE = "lgppeople-arch.github.io/portfolio/";
 const PAGES = [
   ["index.html", "01_홈", "홈"],
   ["tools/samsung.html", "02_삼성전자_재무_분석", "삼성전자 재무 분석"],
+  ["tools/cxmt.html", "02a_CXMT_공시_분석", "CXMT 공시 분석"],
+  ["tools/coway.html", "02b_코웨이_기업분석과_전략", "코웨이 기업분석과 전략 도출"],
   ["tools/sectors.html", "03_업종별_재무제표_읽기", "업종별 재무제표 읽기"],
   ["tools/ma-case.html", "04_M_A_사례_HD현대중공업_미포_합병", "M&A 사례: HD현대중공업·미포 합병"],
   ["tools/reading.html", "05_AI_인프라_읽기_노트", "AI 인프라 읽기 노트"],
@@ -24,6 +26,7 @@ const PAGES = [
   ["tools/semi-cos.html", "07b_반도체_기업_지도", "반도체 기업 지도"],
   ["tools/equip-map.html", "07a_반도체_장비_부품_지도", "반도체 장비·부품 지도"],
   ["tools/equip-cos.html", "07c_장비사_심층_분석", "장비사 심층 분석: 해외 5곳·국내 9곳"],
+  ["tools/naura-kematek.html", "07d_나우라_커마텍_공시_분석", "나우라·커마텍 공시 분석"],
   ["tools/mna-screen.html", "07d_경영권_거래_후보_스크리닝", "경영권 거래 후보 스크리닝"],
   ["tools/trade-lead.html", "08_장비_수출입으로_읽는_반도체_투자_사이클", "장비 수출입으로 읽는 반도체 투자 사이클"],
   ["tools/capex-panel.html", "08a_투자를_늘린_제조업체는_3년_뒤_더_벌까", "투자를 늘린 제조업체는 3년 뒤 더 벌까"],
@@ -72,8 +75,10 @@ const PRINT_CSS = `
   :root, :root[data-theme] { --paper: #FFFFFF !important; }
   html { scroll-behavior: auto !important; }
   .site-head { position: static !important; }
-  .site-nav, .theme-btn, .tip, .pdf-hide, .rpt-toc, .trail { display: none !important; }
+  .site-nav, .theme-btn, .tip, .pdf-hide, .rpt-toc, .trail, .rline, .rbar, .m-toc, .sheet-x, .sl-w, .sk-btn, .sk-more, .fs-more, .finder { display: none !important; }
   .rpt-grid { display: block !important; }
+  .fold-t::after { display: none !important; }
+  .treewrap svg { max-height: 740px; }
   .scroll, .etable-wrap { overflow: visible !important; }
   #cf-table { font-size: 11.5px !important; } #cf-table th, #cf-table td { padding-inline: 5px !important; }
   table.mx { min-width: 0 !important; } table.mx th, table.mx td { padding-inline: 6px !important; } table.mx tbody th { min-width: 150px !important; }
@@ -166,7 +171,7 @@ function keepTogether(pageH) {
     if (layout && h <= fit * 0.5) mark(el);
     if (h <= fit && (TEXT.test(tag) || boxy(cs) || cardish)) mark(el);
   }
-  const HEADS = "h1,h2,h3,h4,h5,.lane-head,.cycle-head,.block-head,.board-head,.chart-head,.detail-head,.df-head,.sec-head,.sc-head,.fig-h,.case-top,.eyebrow,.kicker,.pdf-tab-title";
+  const HEADS = "h1,h2,h3,h4,h5,.fold-t,.lane-head,.cycle-head,.block-head,.board-head,.chart-head,.detail-head,.df-head,.sec-head,.sc-head,.fig-h,.case-top,.eyebrow,.kicker,.pdf-tab-title";
   for (const hd of document.querySelectorAll(HEADS)) {
     hd.style.breakAfter = "avoid";
     const n = hd.nextElementSibling;
@@ -186,7 +191,7 @@ function keepTogether(pageH) {
    반환값의 pages는 예상 쪽수다. 실제 PDF 쪽수와 맞으면 계산대로 나뉜 것이다. */
 function paginate(opt) {
   const H = opt.pageH - opt.safety;
-  const HEADS = "h1,h2,h3,h4,h5,summary,.lane-head,.cycle-head,.block-head,.board-head,.chart-head,.detail-head,.df-head,.sec-head,.sc-head,.fig-h,.case-top,.eyebrow,.kicker,.pdf-tab-title";
+  const HEADS = "h1,h2,h3,h4,h5,.fold-t,summary,.lane-head,.cycle-head,.block-head,.board-head,.chart-head,.detail-head,.df-head,.sec-head,.sc-head,.fig-h,.case-top,.eyebrow,.kicker,.pdf-tab-title";
   const CAPTIONS = ".fig-s,figcaption,.fig-note,.src-line,.site-foot";
   const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY, h: r.height }; };
   const shown = (el) => {
@@ -495,6 +500,9 @@ async function prepare(page, file) {
       list.classList.add("pdf-hide");
     }
     document.querySelectorAll("details").forEach((d) => { d.open = true; });
+    /* 화면 틀(assets/ui.js)의 접기·핵심만 보기·합계 행만 보기를 모두 펴고, 홈의 사례 탭은 세 사례를 다 보인다 */
+    if (window.UI && window.UI.openAll) window.UI.openAll();
+    document.querySelectorAll(".cases3.js").forEach((b) => b.classList.remove("js"));
   });
   /* PDF 안의 링크가 내 컴퓨터 경로가 아니라 공개 사이트를 열도록 바꾼다 */
   await page.evaluate((base) => {

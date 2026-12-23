@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>나우라·커마텍 공시 분석 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="중국 최대 반도체 장비사 나우라와 세라믹 부품사 커마텍의 공시 원문으로 매출이 늘어도 본업 이익이 줄어드는 이유를 계산한 리포트">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="나우라·커마텍 공시 분석 · 이기표">
+<meta property="og:description" content="나우라와 커마텍의 2026년 3분기보고서와 전환사채 심사 회신 원문으로 이익의 질과 증설 사업의 수익성을 다시 계산한 리포트">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/naura-kematek.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/naura-kematek.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="나우라와 커마텍, 더 팔아도 덜 남는 이유">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/naura-kematek.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/report.css">
+<style>
+  .numband b span { font-size: inherit; color: inherit; }
+  .numband b small { font-size: 0.45em; font-weight: 700; margin-left: 2px; }
+  table.fs { border-collapse: collapse; width: 100%; min-width: 660px; font-size: var(--s-1); }
+  table.fs th, table.fs td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft); }
+  table.fs thead th { color: var(--muted); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+  table.fs tbody th { text-align: left; font-weight: 500; color: var(--ink-2); }
+  table.fs td { font-family: var(--f-num); }
+  table.fs tr.grp th { font-size: 12px; font-weight: 600; color: var(--accent); padding-top: 14px; }
+  table.fs tr.tot th, table.fs tr.tot td { font-weight: 700; color: var(--ink); }
+  table.fs tr.chk td, table.fs tr.chk th { color: var(--pos); font-size: 12px; font-family: var(--f-body); }
+  table.fs td.neg { color: var(--neg-ink); }
+  table.fs .sub { color: var(--muted); font-size: 11.5px; }
+  table.fs th.hl, table.fs td.hl { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .src, .rpt-body p.src { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .src b { font-weight: 600; color: var(--ink-2); }
+  .ncards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 8px; }
+  @media (max-width: 760px) { .ncards { grid-template-columns: minmax(0, 1fr); } }
+  .nc { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+  .nc .h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .nc .h b { font-size: var(--s-2); }
+  .nc .h span { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .nc .big { font-family: var(--f-display); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .nc .big small { font-family: var(--f-body); font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .rpt-body .nc p { margin: 0; max-width: none; font-size: var(--s-1); line-height: 1.7; }
+  .nc .so { color: var(--ink); border-top: 1px solid var(--rule-soft); padding-top: 8px; }
+  .nc .so::before { content: "읽기  "; font-weight: 700; color: var(--accent); white-space: pre; }
+  .pbr-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0; }
+  @media (max-width: 640px) { .pbr-ctl { grid-template-columns: minmax(0, 1fr); } }
+  .pbr-ctl label { display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .pbr-ctl label span { display: flex; justify-content: space-between; }
+  .pbr-ctl label b { color: var(--input); font-weight: 600; }
+  svg.plot .cline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  svg.plot .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  svg.plot text.lab { fill: var(--ink-2); font-size: 11px; }
+  svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
+  svg.plot .conn { stroke: var(--mark-muted); stroke-width: 1; stroke-dasharray: 2 2; }
+  .watch { list-style: none; margin: 10px 0; padding: 0; border-top: 1px solid var(--rule); max-width: 86ch; }
+  .watch li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); font-size: var(--s-2); line-height: 1.65; color: var(--ink-2); counter-increment: w; }
+  .watch { counter-reset: w; }
+  .watch li::before { content: counter(w, decimal-leading-zero); font-family: var(--f-num); font-size: 12px; color: var(--accent); padding-top: 3px; }
+  .watch b { color: var(--ink); }
+  .checks-list { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .checks-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
+  .checks-list li::before { content: "✓"; color: var(--pos); font-weight: 700; }
+  .checks-list li.bad::before { content: "✕"; color: var(--neg); }
+  .pbr-ctl.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .pbr-ctl.three { grid-template-columns: minmax(0, 1fr); } }
+  table.fs.kr td { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+  table.fs td.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); }
+  table.fs td.txt, table.fs th.txt { text-align: left; white-space: normal; font-family: var(--f-body); line-height: 1.6; }
+  .tscroll { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0 6px; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g cur r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html" aria-current="page">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-strategy" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-strategy"><i></i>전략</a><span class="ln-g">기업·산업 분석</span><div class="ln-p"><a class="ln-pn" href="index.html#path-read">공시로 기업 읽기 <b>10/12</b></a><ol><li class="done"><a href="fsa.html" title="재무제표 읽는 틀"><span class="sr">재무제표 읽는 틀</span></a></li><li class="done"><a href="samsung.html" title="삼성전자 재무"><span class="sr">삼성전자 재무</span></a></li><li class="done"><a href="cxmt.html" title="CXMT 공시"><span class="sr">CXMT 공시</span></a></li><li class="done"><a href="coway.html" title="코웨이 전략"><span class="sr">코웨이 전략</span></a></li><li class="done"><a href="sectors.html" title="업종별 재무제표"><span class="sr">업종별 재무제표</span></a></li><li class="done"><a href="semi-cycle.html" title="반도체 사이클"><span class="sr">반도체 사이클</span></a></li><li class="done"><a href="semi-cos.html" title="반도체 기업 지도"><span class="sr">반도체 기업 지도</span></a></li><li class="done"><a href="equip-map.html" title="장비·부품 지도"><span class="sr">장비·부품 지도</span></a></li><li class="done"><a href="equip-cos.html" title="장비사 비교"><span class="sr">장비사 비교</span></a></li><li class="cur"><a href="naura-kematek.html" title="나우라·커마텍" aria-current="step"><span class="sr">나우라·커마텍</span></a></li><li class=""><a href="trade-lead.html" title="장비 수출입"><span class="sr">장비 수출입</span></a></li><li class=""><a href="mem-scenario.html" title="메모리 시나리오"><span class="sr">메모리 시나리오</span></a></li></ol><a class="ln-n" href="trade-lead.html"><span>다음</span> 장비 수출입 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <section class="rpt-hero" aria-label="표지">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 나우라·커마텍 공시 분석</div>
+      <div class="rpt-tag">Company report · 중국 장비와 부품</div>
+      <h1>나우라와 커마텍,<br>더 팔아도<br>덜 남는 이유</h1>
+      <p class="dek">나우라(北方华创)는 중국에서 가장 큰 반도체 장비 회사이고, 커마텍(珂玛科技)은 그 장비 안에 들어가는 세라믹 부품을 만듭니다. 2026년 1~9월 두 회사의 매출은 15%, 18% 늘었지만 본업에서 남긴 이익은 둘 다 줄었습니다. 분기보고서와 전환사채 심사 회신까지 원문으로 읽고, 이익이 어디서 새는지와 다음에 무엇을 봐야 하는지를 계산했습니다.</p>
+      <div class="rpt-meta"><span>자료<b>두 회사 3분기보고서(2026.10) · 전환사채 투자설명서와 심사 회신</b></span><span>단위<b>억 위안, 연결, 중국 회계기준</b></span><span>분석 기준일<b>2026.12.22</b></span><span>작성<b>이기표</b></span></div>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    <div class="takeaways">
+      <div><b>본업 이익은 둘 다 줄었습니다</b><p>한국식 영업이익으로 다시 계산하면 나우라는 2.7%, 커마텍은 37% 줄었습니다. 나우라의 순이익이 5.1% 늘어 보이는 것은 정부보조금 등 기타수익이 5.1억 위안 늘어난 덕입니다.</p></div>
+      <div><b>나우라는 비용을 뒤로 미뤄 두었습니다</b><p>연구비를 자산으로 올려 쌓은 잔액이 88억 위안입니다. 2025년 연구비를 모두 그해 비용으로 처리했다면 순이익은 55억이 아니라 42억 위안입니다.</p></div>
+      <div><b>커마텍의 증설은 정전척에 걸려 있습니다</b><p>새 공장 매출 계획의 77%가 정전척입니다. 해마다 2,500개를 팔겠다는 계획인데, 2025년 1~9월에 판 정전척은 17개였습니다.</p></div>
+    </div>
+
+    <div class="rpt-grid">
+      <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
+      <div class="rpt-body">
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>NAURA and KemaTek: selling more, keeping less.</b> Read from the 2026 third-quarter reports, annual reports and KemaTek's convertible-bond inquiry replies. In January–September 2026 revenue grew 15% at NAURA (002371.SZ), China's largest chip-equipment maker, and 18% at KemaTek (301611.SZ), its ceramic-parts supplier. Core operating profit, before subsidies and other gains, fell 2.7% and 37%. NAURA carries CNY 8.8bn of capitalised development cost; had all 2025 R&amp;D been expensed, net profit would have been about CNY 4.2bn instead of 5.5bn. KemaTek's heater price fell 21%, and 77% of planned revenue from its new plant depends on electrostatic chucks, of which it sold 17 in the first nine months of 2025. Rebuilding the company's own model, I estimate it must sell about 1,610 a year to earn 12.6%.</aside>
+
+        <section id="s-glance">
+          <h2>한눈에 보는 두 회사</h2>
+          <div class="numband" data-rv>
+            <div><b><span data-count="1.3" data-dec="1">1.3</span><small>%</small></b><span>나우라 3분기 매출 증가율 · 상반기는 24.9%</span></div>
+            <div><b><span data-count="38.3" data-dec="1">38.3</span><small>%</small></b><span>나우라 3분기 매출총이익률 · 1년 전 40.3%</span></div>
+            <div><b><span data-count="26.8" data-dec="1">26.8</span><small>%</small></b><span>커마텍 3분기 매출 증가율 · 순이익은 26.8% 감소</span></div>
+            <div><b><span data-count="38.4" data-dec="1">38.4</span><small>%</small></b><span>커마텍 3분기 매출총이익률 · 1년 전 51.1%</span></div>
+          </div>
+          <p>한 회사는 장비를 팔고 한 회사는 그 장비의 부품을 팝니다. 그런데 이익률이 같은 방향으로 내려갑니다. 2025년 초에 14%p 벌어져 있던 두 회사의 매출총이익률이 2026년 3분기에는 38%대에서 만났습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>분기 매출총이익률</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>커마텍</span><span><i class="key-line" style="background: var(--input)"></i>나우라</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-gm"><div class="plot-host"></div></div></div>
+            <div class="fig-s">단일 분기 숫자는 누적 공시에서 앞 기간을 빼서 계산했습니다. 출처: 나우라 2026년 1분기 6쪽, 반기 52쪽, 3분기 7쪽, 2025년 사업보고서 / 커마텍 2026년 1분기 8쪽, 반기 50쪽, 3분기 8쪽, 2025년 사업보고서.</div>
+          </div>
+          <div class="ncards" id="ncards"></div>
+        </section>
+
+        <section id="s-core">
+          <h2>매출은 늘었는데 본업 이익은 줄었습니다</h2>
+          <p>중국 회사의 순이익에는 정부보조금, 부가세 가산공제, 보유 주식 평가이익이 섞입니다. 그래서 매출에서 매출원가, 판매비, 관리비, 연구비, 세금및부가만 뺀 <b>한국식 영업이익</b>으로 다시 계산했습니다.</p>
+          <div class="scroll tscroll"><table class="fs" id="t-pl"></table></div>
+          <p class="src">한국식 영업이익 = 매출 − 매출원가 − 세금및부가 − 판매비 − 관리비 − 연구비(계산). 출처: 나우라 3분기보고서 7~8쪽, 커마텍 3분기보고서 8쪽. 3분기보고서는 감사를 받지 않은 숫자입니다.</p>
+          <h3>나우라: 보조금이 이익의 방향을 바꿨습니다</h3>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>나우라 순이익은 무엇으로 바뀌었나 (억 위안)</h4><div class="legend"><span><i class="key-bar" style="background: var(--pos)"></i>늘린 것</span><span><i class="key-bar" style="background: var(--neg)"></i>줄인 것</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-br-n"><div class="plot-host"></div></div></div>
+            <div class="fig-s">판매·관리비에는 세금및부가가 들어 있습니다. 정부보조금 등은 손익계산서의 其他收益(정부보조금과 부가세 가산공제)입니다.</div>
+          </div>
+          <p>매출총이익이 11.1억 위안 늘었지만 판매·관리비와 연구비가 12.4억 위안 늘어 다 가져갔습니다. 순이익을 끌어올린 것은 5.1억 위안 늘어난 기타수익입니다. 순이익 증가액 2.6억 위안의 두 배에 가깝습니다. 이 돈은 대부분 비경상손익으로 분류되지 않아 비경상을 뺀 순이익(扣非)도 4.3% 늘어난 것으로 나옵니다. 扣非만 보고 본업이라고 판단하면 놓치는 부분입니다.</p>
+          <p>회사는 매출총이익률이 내려간 이유로 두 가지를 들었습니다(3분기보고서 3쪽).</p>
+          <ul class="plain">
+            <li><b>신제품 검증 비용:</b> 새 장비가 고객사에서 검증을 받는 동안 부품을 바꿔 가며 개선하는 비용이 늘었습니다.</li>
+            <li><b>가격 할인:</b> 대량으로 사는 일부 고객에게 상업적 혜택을 줬습니다.</li>
+          </ul>
+          <p>3분기 매출이 1.3%밖에 늘지 않은 데에는 공급 문제가 있습니다. 회사는 일부 자재의 공급이 부족해 주문 인도에 압박이 있다고 썼습니다(2쪽). 실제로 재고는 연초 286억에서 339억 위안으로, 고객 선수금은 43억에서 53억 위안으로 늘었습니다. 주문이 줄어서 멈춘 모습은 아닙니다.</p>
+          <h3>커마텍: 매출총이익부터 줄었습니다</h3>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>커마텍 순이익은 무엇으로 바뀌었나 (억 위안)</h4><div class="legend"><span><i class="key-bar" style="background: var(--pos)"></i>늘린 것</span><span><i class="key-bar" style="background: var(--neg)"></i>줄인 것</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-br-k"><div class="plot-host"></div></div></div>
+            <div class="fig-s">법인세가 줄고 자회사 적자의 일부를 다른 주주가 나눠 진 몫(비지배 몫)이 감소 폭을 줄였습니다.</div>
+          </div>
+          <p>커마텍은 매출이 1.45억 위안 늘었는데 매출총이익은 0.25억 위안 줄었습니다. 여기에 판매·관리비와 연구비가 0.79억 위안 더 들었습니다. 2025년 7월에 지분 73%를 사들인 탄화규소 코팅 회사 카이신(苏州铠欣)의 적자가 큰 몫을 차지합니다. 비지배 몫으로 되돌려 계산하면 <b>순이익 감소분의 약 37%가 카이신에서 나왔습니다</b>(계산).</p>
+          <div class="callout"><b>읽기.</b> 그렇다고 인수 탓으로만 돌릴 수는 없습니다. 카이신이 들어 있지 않은 모회사 단독 숫자로 봐도 상반기 매출총이익률이 58.8%에서 49.7%로 9%p 내려갔습니다. 원래 하던 사업의 이익률이 내려간 것입니다.</div>
+        </section>
+
+        <section id="s-rd">
+          <h2>나우라: 나중에 낼 비용이 쌓여 있습니다</h2>
+          <p>연구비를 쓰면 보통 그해 비용이 됩니다. 다만 제품이 될 것이 확실한 단계의 개발비는 자산으로 올렸다가 여러 해에 나눠 비용으로 처리할 수 있습니다. 나우라는 이 방식을 많이 씁니다. 2021년에는 연구개발에 쓴 돈의 62%를 자산으로 올렸고, 2025년에는 그 비율을 35%까지 낮췄습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>연구개발 투입과 자산으로 올린 비율 (억 위안)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>비용으로 처리</span><span><i class="key-bar" style="background: var(--accent)"></i>자산으로 올림</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-rd"><div class="plot-host"></div></div></div>
+            <div class="fig-s">막대 위 %가 자산으로 올린 비율입니다. 출처: 각 연도 사업보고서의 연구개발 투입표(2025년 36쪽, 2024년 31쪽, 2023년 22쪽, 2022년 19쪽, 2021년 16쪽).</div>
+          </div>
+          <p>비율을 낮춘 것은 이익을 더 보수적으로 잡는 방향이라 좋은 변화입니다. 비율이 그대로였다면 2025년 순이익은 더 크게 보였을 것입니다. 그래도 과거에 미뤄 둔 비용은 남아 있습니다. 자산으로 올린 금액을 모두 그해 비용으로 돌리고, 이미 비용으로 나간 무형자산상각을 되돌려 순이익을 다시 계산했습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>연구비를 모두 비용으로 처리했다면 (순이익, 억 위안)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>공시 순이익</span><span><i class="key-bar" style="background: var(--input)"></i>다시 계산한 순이익</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-adj"><div class="plot-host"></div></div></div>
+            <div class="fig-s">다시 계산한 순이익 = 공시 순이익 − (자산으로 올린 연구비 − 무형자산상각) × (1 − 15%). 상각에는 소프트웨어 등 개발비가 아닌 것도 들어 있어 차이를 작게 잡은 계산입니다. 비지배 몫은 나누지 않았습니다. 상각 출처: 각 사업보고서 현금흐름표 보충자료.</div>
+          </div>
+          <div class="callout"><b>읽기.</b> 두 가지가 보입니다. 첫째, 2025년 순이익 55.2억 위안에는 아직 비용이 되지 않은 연구비가 13억 위안쯤 들어 있습니다. 둘째, 다시 계산해도 2024년과 2025년 순이익은 42억 위안으로 같습니다. 회계 방식을 걷어 내도 2025년에 이익이 멈췄다는 결론은 바뀌지 않습니다.</div>
+          <h3>2026년에는 다시 늘고 있습니다</h3>
+          <p>9월 말 개발지출 잔액은 88.3억 위안으로 연초보다 21.1억 위안 늘었습니다. 같은 기간 연구개발에 쓴 54.3억 위안의 39%입니다. 1년 전 같은 방법으로 계산하면 33%입니다. 이 잔액이 완성된 기술로 넘어가면 약 10년에 걸쳐 비용이 됩니다. 지금 잔액만으로도 <b>한 해 8.6억 위안</b>, 세금을 뺀 뒤 2025년 순이익의 13%만큼 비용이 늘어납니다. 계산은 맨 아래 Expert E1에 있습니다.</p>
+          <h3>재고 339억 위안에 대비한 돈은 0.5%입니다</h3>
+          <div class="scroll tscroll"><table class="fs kr" id="t-inv"></table></div>
+          <p class="src">재고 회전은 9월 말 재고 ÷ 1~9월 매출원가 × 273일(계산). 출처: 나우라 반기보고서 98쪽, 커마텍 2025년 사업보고서 155쪽, 두 회사 3분기보고서.</p>
+          <p>나우라의 재고는 매출원가 기준 1년 4개월 치입니다. 고객사에서 검증을 받는 장비도 재고로 잡히므로 장비 회사의 재고가 큰 것은 자연스럽습니다. 그런데 평가충당금은 재고의 0.55%뿐입니다. 고객에게 할인을 해 주고 신제품 부품을 바꿔 가는 회사의 재고가 거의 다 제값을 받는다는 가정입니다. 부품을 맞춤으로 만드는 커마텍은 12.2%를 쌓았습니다. 사업이 달라 같은 비율을 요구할 수는 없지만, 충당 비율이 1%p만 올라가도 나우라는 3억 위안의 손실을 잡아야 합니다.</p>
+        </section>
+
+        <section id="s-heater">
+          <h2>커마텍: 히터로 뛰고 히터로 흔들립니다</h2>
+          <p>세라믹 히터는 증착 장비 안에서 웨이퍼를 올려놓고 고르게 데우는 부품입니다. 일본 NGK가 세계 시장의 절반 넘게 갖고 있습니다(반기보고서 13쪽). 커마텍은 2023년 말부터 국산품을 양산했고, 2024년 매출이 78% 늘고 순이익이 3.8배가 된 이유가 이 제품입니다. 전환사채 심사에서 거래소가 이익 변동의 이유를 물었고, 회사는 제품별 단가와 수량을 답했습니다.</p>
+          <div class="scroll tscroll"><table class="fs" id="t-heat"></table></div>
+          <p class="src">단가 = 매출 ÷ 수량(계산, 원문 표와 일치). 출처: 심사 회신 8~10쪽.</p>
+          <p>2025년 1~9월에 히터 한 개의 평균 단가는 45.2만에서 35.8만 위안으로 <b>21% 내려갔습니다.</b> 회사가 밝힌 이유는 두 가지입니다. 일부 고객의 요구로 가격을 낮췄고, 주요 고객이던 웨이퍼 공장(원문의 Q 공사) 말고 다른 고객에게 더 싼 규격을 많이 팔았습니다(10쪽). 판매 수량은 1년으로 늘려 보면 39% 늘어난 속도라 매출은 유지됐습니다.</p>
+          <h3>공개하지 않은 히터 이익률을 풀어 보면</h3>
+          <p>회사는 히터의 이익률을 따로 밝히지 않았습니다. 대신 심사 회신의 서로 다른 쪽에 두 숫자가 있습니다. 반도체용 부품 전체의 매출총이익률 60.24%(75쪽)와 거기서 히터·정전척을 뺀 52.98%(78쪽)입니다. 히터와 정전척의 매출을 알고 있으므로 남는 미지수는 하나이고, 풀면 <b>약 74%</b>가 나옵니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>커마텍의 제품별 매출총이익률 (2025년 1~9월)</h4></div>
+            <div class="fig-b"><div class="chart" id="c-margin"><div class="plot-host"></div></div></div>
+            <div class="fig-s">히터·정전척은 공시 숫자 네 개로 거꾸로 계산한 값이며 회사가 밝힌 숫자가 아닙니다. 증설 사업은 심사 회신 73~75쪽의 완공 뒤 평균입니다. 표면처리 서비스는 10쪽.</div>
+          </div>
+          <div class="callout"><b>읽기.</b> 이익률 74%짜리 제품이 반도체용 매출의 35%를 차지합니다. 그래서 히터의 단가와 비중이 조금만 움직여도 회사 전체 이익률이 크게 흔들립니다. 2026년 3분기 이익률 38.4%의 정확한 원인은 제품별 숫자가 나오지 않아 확인할 수 없습니다. 회사는 원가 증가를 매출 증가와 제품 구성 변화로 설명했습니다.</div>
+        </section>
+
+        <section id="s-proj">
+          <h2>증설의 4분의 3은 아직 거의 팔아 보지 못한 제품입니다</h2>
+          <p>커마텍은 2026년 4월 전환사채로 7.5억 위안을 마련했습니다. 가장 큰 사업은 6.03억 위안을 들여 해마다 히터 600개와 정전척 2,500개를 더 만드는 공장입니다. 정전척은 식각 장비 안에서 웨이퍼를 정전기로 붙잡는 부품입니다. 회사가 거래소에 낸 계산은 이렇습니다.</p>
+          <ul class="plain">
+            <li><b>히터:</b> 다 지은 뒤 600개, 한 개 22.25만 위안(약 4,700만원), 연 매출 1.33억 위안. 2025년 1~9월 단가 35.8만 위안보다 38% 낮습니다. <b>회사도 히터 값이 더 내려간다고 보고 있습니다.</b></li>
+            <li><b>정전척:</b> 2,500개, 한 개 17.8만 위안, 연 매출 4.45억 위안. 사업 매출의 77%입니다. 2025년 1~9월에 판 수량은 17개이고, 받아 둔 주문은 생산 첫해 물량 500개의 약 12.8%입니다(투자설명서 3쪽).</li>
+          </ul>
+          <p>회사의 비용 가정을 그대로 옮겨 모형을 다시 만들었습니다. 생산을 시작하는 해부터 다 지은 뒤까지의 순이익은 회사 표와 만 위안 단위까지 같고, 내부수익률은 17.1%로 회사가 밝힌 17.8%와 가깝습니다. 이제 정전척이 계획만큼 팔리지 않으면 어떻게 되는지 볼 수 있습니다.</p>
+          <div class="pbr-ctl three">
+            <label><span>해마다 파는 정전척 <b id="v-e"></b></span><input type="range" id="i-e" min="0" max="100" step="2" value="50" aria-label="정전척 판매량"></label>
+            <label><span>해마다 파는 히터 <b id="v-h"></b></span><input type="range" id="i-h" min="0" max="100" step="5" value="100" aria-label="히터 판매량"></label>
+            <label><span>두 제품의 가격(계획 대비) <b id="v-p"></b></span><input type="range" id="i-p" min="-30" max="30" step="5" value="0" aria-label="가격"></label>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>정전척을 몇 개 팔아야 하나 (사업의 내부수익률)</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>지금 조건</span><span><i class="key-line" style="background: var(--mark-muted)"></i>회사 가격·히터 계획</span><span><i class="key-dash"></i>비교 기준 12.6%</span></div></div>
+            <div class="fig-b"><div class="chart" id="c-proj"><div class="plot-host"></div></div></div>
+            <div class="fig-s" id="proj-note"></div>
+          </div>
+          <p class="src">비교 기준 12.59%는 카이신을 인수할 때 평가기관이 쓴 할인율입니다(심사 회신 39쪽). 재료비·인건비·제조경비는 판매량에 비례하고 감가상각은 고정, 판매·관리·연구비는 매출의 23%라는 회사 가정을 썼습니다. 투자 시점(첫해 35%, 둘째 해 35%, 셋째 해 30%)과 운전자본(공시된 초기 운전자금이 전체의 30%라는 관행)은 제 가정입니다. 출처: 심사 회신 72~75쪽, 투자설명서 213쪽.</p>
+          <div class="callout"><b>읽기.</b> 회사 가격이 맞더라도 수익률 12.6%를 넘으려면 정전척을 해마다 약 1,610개 팔아야 합니다. 절반인 1,250개면 10.4%, 정전척이 아예 안 팔리면 원금만 겨우 건집니다. 가격은 더 예민합니다. 두 제품 값이 계획보다 20% 낮으면 2,500개를 다 팔아도 9.1%입니다.</div>
+          <p>돈은 다른 곳으로도 나갑니다. 커마텍은 <a href="https://static.cninfo.com.cn/finalpage/2026-11-30/1225697593.PDF">11월 30일</a> 전력반도체용 세라믹 기판 회사 아이청(艾成科技)의 지분 23.5%를 1.59억 위안에 사기로 했습니다. 이 회사는 2026년 1~9월에 매출 0.76억 위안, 순손실 0.42억 위안을 냈습니다. 9월 말 현금과 거래성 금융자산은 8.7억 위안인데 전환사채가 7.1억 위안입니다. 빌린 돈으로 적자 회사 두 곳과 검증이 끝나지 않은 공장을 함께 키우는 셈입니다.</p>
+        </section>
+
+        <section id="s-link">
+          <h2>두 회사를 잇는 선: 할인은 아래로 내려갑니다</h2>
+          <p>나우라는 2016년부터 커마텍의 고객입니다. 심사 회신이 고객별 매출을 공개해서 이 거래가 각자에게 얼마나 중요한지 양쪽에서 볼 수 있습니다.</p>
+          <div class="scroll tscroll"><table class="fs" id="t-link"></table></div>
+          <p class="src">커마텍 비중은 주영업 매출 대비(원문), 나우라 비중은 나우라의 그 기간 매출원가 대비(계산)입니다. 나우라가 산 부품이 그해 원가로 다 나갔다고 볼 수는 없어 크기만 봅니다. 출처: 심사 회신 20~21쪽, 나우라 각 연도 사업보고서.</p>
+          <p>커마텍은 매출의 5분의 1을 나우라에 기대는데, 나우라에게 커마텍은 원가의 1%입니다. 값을 정하는 힘이 어느 쪽에 있는지는 이 두 줄로 충분합니다. 공시에 나온 가격 인하를 순서대로 놓으면 흐름이 보입니다.</p>
+          <div class="scroll tscroll"><table class="fs" style="min-width: 560px"><thead><tr><th class="txt" style="width: 150px">단계</th><th class="txt">공시에 적힌 사실</th><th class="txt">숫자</th></tr></thead><tbody>
+            <tr><th scope="row">웨이퍼 공장 → 장비사</th><td class="txt">나우라가 대량 구매 고객에게 상업적 혜택을 줌</td><td class="txt">나우라 매출총이익률 41.4% → 39.4%</td></tr>
+            <tr><th scope="row">웨이퍼 공장·장비사 → 부품사</th><td class="txt">커마텍이 일부 고객의 요구로 히터 값을 낮춤</td><td class="txt">히터 평균 단가 −21%</td></tr>
+            <tr><th scope="row">부품사의 계획</th><td class="txt">새 공장은 생산 둘째 해부터 3년마다 5%씩 값이 내려간다고 가정</td><td class="txt">히터 25만 → 평균 22.25만 위안</td></tr>
+          </tbody></table></div>
+          <p class="src">나우라의 할인과 커마텍의 단가 인하가 직접 이어졌다는 공시는 없습니다. 같은 시기에 같은 방향으로 일어난 일을 나란히 놓은 것이고, 이어진 흐름이라는 것은 제 해석입니다.</p>
+          <p>반대로 힘이 부품 쪽에 있는 곳도 있습니다. 나우라는 주문이 있는데도 일부 자재가 모자라 인도를 늦췄고, 대응책으로 핵심 부품의 국산화와 자체 생산 비율을 올리겠다고 했습니다(반기보고서 29쪽). 커마텍의 질화알루미늄 소성로 가동률은 96.8%입니다. 중국 장비 회사가 부품을 찾는 힘은 약해지지 않았습니다. 다만 그 힘이 부품 값을 올려 주지는 않았습니다.</p>
+        </section>
+
+        <section id="s-korea">
+          <h2>한국 부품·장비 회사에 주는 뜻</h2>
+          <p>여기부터는 위 숫자로 끌어낸 제 해석입니다.</p>
+          <ul class="plain">
+            <li><b>히터는 이미 값 경쟁이 시작된 제품으로 봐야 합니다.</b> 중국산 히터가 2,000개 넘게 나갔고, 만드는 회사가 스스로 한 개 약 4,700만원을 계획 값으로 잡았습니다. 중국 고객과 값을 정할 때 이 숫자가 기준선이 될 수 있습니다. 회사가 꼽은 세계 주요 히터 업체에는 일본 NGK와 함께 한국 미코가 있습니다(심사 회신 58쪽).</li>
+            <li><b>정전척은 시간이 조금 더 있습니다.</b> 2025년 1~9월 17개, 2026년 상반기에도 소량 출하입니다. 여러 구역 온도를 따로 조절하는 12인치 정전척은 첫 검증을 막 통과했습니다. 공장이 다 지어지는 때가 2028년 말이니 2027~2028년의 검증 결과가 갈림길입니다.</li>
+            <li><b>중국 장비사가 큰다고 부품사가 같이 크지는 않습니다.</b> 나우라에 파는 금액이 두 배로 늘던 2024년과 달리 2025년 1~9월 비중은 22.6%에서 20.9%로 내려갔습니다. 물량 계획에는 반드시 단가 인하를 함께 넣어야 합니다.</li>
+            <li><b>장비 회사는 할인 경쟁을 준비해야 합니다.</b> 나우라는 이익률을 2%p 내주면서 점유율을 넓히겠다고 밝혔습니다. 연구비 일부를 자산으로 올리는 회사라 손익계산서에 보이는 것보다 실제 부담은 더 큽니다.</li>
+          </ul>
+          <p>해외 5곳과 국내 9곳 장비사를 같은 잣대로 비교한 결과는 <a href="equip-cos.html">장비사 심층 분석</a>에, 어떤 회사가 어떤 공정에 있는지는 <a href="equip-map.html">반도체 장비·부품 지도</a>에 있습니다.</p>
+        </section>
+
+        <section id="s-watch">
+          <h2>다음 공시에서 볼 것</h2>
+          <ul class="watch">
+            <li><span><b>나우라 4분기 순이익.</b> 2025년 4분기에는 매출이 120.5억 위안으로 가장 컸는데 순이익은 3.9억 위안뿐이었습니다. 연말에 비용이 몰리는지 다시 확인합니다.</span></li>
+            <li><span><b>나우라의 재고와 선수금.</b> 자재 부족이 풀리면 재고가 줄고 매출이 뛰어야 합니다. 재고만 계속 늘면 검증에서 막힌 장비가 많다는 뜻입니다.</span></li>
+            <li><span><b>개발지출에서 무형자산으로 넘어가는 금액.</b> 상반기에는 0.56억 위안만 넘어갔습니다. 2025년에는 한 해 17.6억 위안이었습니다. 한꺼번에 넘어가면 다음 해 상각이 늘어납니다.</span></li>
+            <li><span><b>커마텍 사업보고서의 세라믹 부품 이익률.</b> 상반기 48.5%에서 더 내려갔는지, 히터 단가가 계획 값 25만 위안에 얼마나 가까워졌는지 봅니다.</span></li>
+            <li><span><b>정전척 출하 수량.</b> 공시의 표현이 "소량 출하"에서 "양산"으로 바뀌는지가 증설 사업의 성패를 먼저 알려 줍니다.</span></li>
+            <li><span><b>카이신의 영업권 0.72억 위안.</b> 적자가 이어지면 손상으로 잡힐 수 있습니다.</span></li>
+          </ul>
+        </section>
+
+        <section id="s-check">
+          <h2>출처와 검산</h2>
+          <p>회사 숫자는 아래 공시의 PDF 원문에서 옮겼고, 아래 항등식으로 확인했습니다. 같은 검산이 <a href="checks.html">검산 페이지</a>에서 이 브라우저로 다시 돌아갑니다. 쪽수는 PDF 파일의 쪽 순서입니다.</p>
+          <ul class="checks-list" id="checks-list"></ul>
+          <h3>이 분석이 틀릴 수 있는 곳</h3>
+          <ul class="plain">
+            <li><b>제품별 숫자는 2025년 9월까지입니다.</b> 히터 단가와 고객별 매출은 전환사채 심사 때 한 번 공개된 것이고, 2026년 값은 나오지 않았습니다.</li>
+            <li><b>카이신 몫 37%는 비지배 몫이 모두 카이신에서 나왔다는 가정입니다.</b> 인수하며 새로 생긴 상각도 여기에 들어 있습니다.</li>
+            <li><b>증설 사업의 내부수익률은 회사 값보다 0.7%p 낮게 나옵니다.</b> 투자 시점과 운전자본이 공개되지 않아서입니다. 수준보다 판매량과 가격에 따른 변화를 보는 용도입니다.</li>
+            <li><b>연구비를 자산으로 올리는 것은 중국 회계기준이 허용한 방식입니다.</b> 잘못이 아니라 다른 회사와 비교할 때 맞춰야 할 차이로 다뤘습니다.</li>
+            <li><b>나우라의 2024년 숫자는 킹세미를 들이며 일부 고쳐 적혔습니다.</b> 연구개발 표는 각 연도 보고서에 처음 실린 값을 썼습니다.</li>
+          </ul>
+          <p class="rpt-end" id="src-list"></p>
+        </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>본문의 "한 해 8.6억 위안", "히터 이익률 74%", "정전척 1,610개"가 어떤 식에서 나왔고 얼마나 믿을 수 있는지를 적었습니다. 그림의 숫자는 이 페이지가 공시 숫자(<code>assets/data/cnequip.js</code>)로 브라우저에서 직접 계산한 값입니다.</p>
+
+          <h3><span class="xn">E1</span>미뤄 둔 연구비는 언제 돌아오나</h3>
+          <p class="xq">연구비를 자산으로 올리면 이익이 커지는 것은 잠깐일까, 계속일까?</p>
+          <div class="xeq">Cₜ = C₀(1 + g)ᵗ                    해마다 자산으로 올리는 연구비
+Aₜ = Σₖ₌₁..N C₍ₜ₋L₋ₖ₊₁₎ ÷ N          L년 뒤 완성돼 N년 동안 나눠 상각
+A ÷ C = [1 − (1 + g)⁻ᴺ] ÷ (gN) · (1 + g)⁻ᴸ
+이익을 부풀리는 몫 = (C − A)(1 − t)
+g = 0  →  A = C                      늘리지 않으면 효과는 사라진다</div>
+          <div class="xstat" id="x-nk-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>자산화가 빨리 늘수록 상각은 뒤처진다 (상각 ÷ 자산으로 올린 금액)</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>완성까지 기다린 뒤 상각</span><span><i class="key-line" style="background: var(--mark-muted)"></i>바로 상각</span></div></div><div class="fig-b"><div class="chart" id="x-nk-amort"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>이익이 커지는 효과는 자산화 금액이 계속 늘 때만 유지됩니다.</b> 늘지 않으면(g = 0) 상각이 따라잡아 효과가 0이 됩니다. 2025년에 비율을 35%로 낮춘 나우라가 2026년에 다시 39%로 올린 것도 이 효과를 늘리는 쪽입니다.</li>
+            <li><b>나우라의 상각은 아직 덜 따라왔습니다.</b> 2025년 비특허 기술의 상각은 그해 자산으로 올린 금액의 30%인데, 지금 증가율 8.6%가 이어지면 48%까지 올라가는 것이 식의 답입니다.</li>
+            <li><b>한계:</b> 상각 연수 10.3년은 비특허 기술의 원가 평균을 2025년 상각으로 나눈 값이고, 대기 기간 3.5년은 쌓인 잔액을 한 해 자산화 금액으로 나눈 어림값입니다. 완성되지 못한 과제는 상각이 아니라 한 번에 손실로 잡힙니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 억 위안. 나우라 2021~2025: 자산으로 올린 연구비, 무형자산상각, 순이익
+cap = np.array([18.02, 19.78, 22.66, 22.82, 25.109727])
+am  = np.array([2.418644, 2.907884, 3.683227, 6.309150, 9.810706])
+ni  = np.array([10.77, 23.53, 38.99, 56.21, 55.219929])
+print("모두 비용 처리:", np.round(ni - (cap - am) * 0.85, 1))
+gross = (60.274735 + 96.255978) / 2          # 비특허 기술 원가 평균
+N = gross / 7.617516                         # 2025년 상각
+g = (cap[-1] / cap[0]) ** 0.25 - 1
+L = 88.294783 / cap[-1]                      # 9월 말 개발지출 잔액 ÷ 한 해 자산화
+ratio = lambda g, L: (1 - (1 + g) ** -N) / (g * N) * (1 + g) ** -L
+print(f"N={N:.1f}년 g={g:.1%} L={L:.1f}년 | 실제 {7.617516 / cap[-1]:.1%} 안정 상태 {ratio(g, L):.1%}")
+wave = 88.294783 / N
+print(f"늘어날 상각 {wave:.1f}억/년, 세후 순이익의 {wave * 0.85 / ni[-1]:.1%}")
+# 9개월 자산화 비율의 하한: 잔액 증가 ÷ 총투입
+print(f"2025.1~9 {(74.725184 - 59.684342) / (54.27 / 1.1742):.1%}, 2026.1~9 {(88.294783 - 67.157356) / 54.27:.1%}")</pre></details>
+
+          <h3><span class="xn">E2</span>공시 숫자 두 개로 숨은 이익률 풀기</h3>
+          <p class="xq">회사가 밝히지 않은 히터 이익률을 얼마나 정확하게 알 수 있을까? 단가가 계획 값까지 내려가면 어떻게 될까?</p>
+          <div class="xeq">G = w·g_H + (1 − w)·g_O             전체 이익률은 매출 비중으로 가중한 평균
+g_H = [G − (1 − w)·g_O] ÷ w         G = 60.24%, g_O = 52.98%, w = 34.9%
+개당 원가 c = p(1 − g_H)             p = 35.83만 위안
+단가가 p′가 되면  g_H(p′) = 1 − c ÷ p′</div>
+          <div class="xstat" id="x-nk-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>히터 단가와 매출총이익률</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>히터·정전척</span><span><i class="key-line" style="background: var(--input)"></i>반도체용 부품 전체</span></div></div><div class="fig-b"><div class="chart" id="x-nk-price"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>반올림 오차는 거의 없습니다.</b> 두 이익률이 소수 둘째 자리까지 공개돼 히터 이익률의 오차는 0.02%p입니다. 오차보다 정의가 중요합니다. 히터 매출을 어느 표에서 가져오느냐(2.30억 또는 2.33억 위안)에 따라 0.3%p쯤 달라집니다.</li>
+            <li><b>단가가 회사 계획인 22.25만 위안까지 내려가면</b> 히터 이익률은 74%에서 58%로, 반도체용 부품 전체는 60%에서 54%로 내려갑니다. 히터 값만으로 설명되는 폭은 6%p입니다. 2026년에 나타난 하락 폭은 이보다 커서 다른 원인이 함께 있습니다.</li>
+            <li><b>한계:</b> 개당 원가를 9.4만 위안으로 고정했습니다. 싼 규격을 많이 팔아 평균 단가가 내려간 것이라면 원가도 함께 낮아져 이익률은 이보다 덜 내려갑니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산</summary><pre># 만 위안. 커마텍 2025년 1~9월 반도체용 부품
+R, G, gO = 66505.08, 0.6024, 0.5298
+heat, esc, n = 23001.34, 209.96, 642
+H = heat + esc
+w = H / R
+gH = (G * R - gO * (R - H)) / H
+p = heat / n; c = p * (1 - gH)
+print(f"w={w:.1%} g_H={gH:.1%} 단가 {p:.2f} 개당 원가 {c:.2f}만 위안")
+hi = ((G + 5e-5) * R - (gO - 5e-5) * (R - H)) / H
+print(f"반올림 오차 ±{(hi - gH) * 100:.2f}%p")
+H2 = 23296.48 + 209.96                       # 영업매출 기준 히터 매출
+print(f"다른 표의 히터 매출을 쓰면 {(G * R - gO * (R - H2)) / H2:.1%}")
+for q in (45.23, p, 22.25):
+    h = H * q / p
+    print(f"단가 {q:.2f}: 히터 {1 - c / q:.1%}, 전체 {(h - H * (1 - gH) + (R - H) * gO) / (h + R - H):.1%}")</pre></details>
+
+          <h3><span class="xn">E3</span>증설 사업의 수익률 지형</h3>
+          <p class="xq">판매량과 가격 가운데 어느 쪽이 이 사업을 먼저 무너뜨릴까?</p>
+          <div class="xeq">매출ₜ = q_H·p_H + q_E·p_E
+비용ₜ = 변동비(판매량에 비례) + 감가상각(고정) + 0.23·매출 + 세금및부가
+CFₜ = 순이익ₜ + 감가상각ₜ − Δ운전자본ₜ − 투자ₜ
+0 = Σₜ CFₜ ÷ (1 + r)ᵗ ,  t = 1..12     r: 내부수익률</div>
+          <div class="xstat" id="x-nk-e3-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>정전척 판매량과 가격에 따른 내부수익률 (%)</h4></div><div class="fig-b"><div class="chart" id="x-nk-irr"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>가격이 판매량보다 세 배 넘게 예민합니다.</b> 계획 근처에서 가격이 10% 내려가면 수익률이 3.6%p, 정전척 판매량이 10% 줄면 1.1%p 내려갑니다. 판매량이 줄면 재료비와 가공비도 줄지만 가격이 내려가면 줄어드는 비용이 거의 없기 때문입니다.</li>
+            <li><b>12.6%를 넘는 칸은 왼쪽 위에서 오른쪽 아래로 갈수록 빠르게 사라집니다.</b> 가격이 계획대로면 정전척 1,875개, 가격이 10% 낮으면 2,500개를 다 팔아야 넘습니다. 20% 낮으면 넘는 칸이 없습니다.</li>
+            <li><b>한계:</b> 변동비가 판매량에 정확히 비례한다고 봤습니다. 실제로는 사람과 설비를 미리 갖춰야 해서 덜 팔릴 때 수익률은 이보다 더 낮을 것입니다. 반대로 정전척 자리에 이미 잘 팔리는 히터를 만들면 손실을 줄일 수 있는데, 그 선택권은 계산에 넣지 않았습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+# 만 위안. 회사 가정(심사 회신 72~75쪽), t = 1..12
+f6 = lambda a: np.array(a + [a[-1]] * 6, float)
+H = f6([0, 0, 3000, 5700, 9975, 13349.20]); E = f6([0, 0, 10000, 19000, 33250, 44497.32])
+fill = f6([0, 0, .2, .4, .7, 1]); labor = f6([0, 0, 1032, 2105.32, 3617.36, 5512.53])
+da = f6([0, 0, 3103.34, 3386.55, 3386.55, 3329.66]); sur = f6([0, 0, 0, 0, 465.49, 750.31])
+adm = f6([0, 0, 40, 41.2, 41.2, 44.1]); base = H + E; on = base > 0
+wc_rate = 9391 / 0.3 / 57846.52              # 초기 운전자금 = 전체의 30%라는 가정
+def irr(cf):
+    a, b = -.6, 1.5
+    f = lambda r: sum(c / (1 + r) ** (i + 1) for i, c in enumerate(cf))
+    for _ in range(100):
+        m = (a + b) / 2
+        a, b = (a, m) if f(a) * f(m) &lt;= 0 else (m, b)
+    return (a + b) / 2
+def run(esc=1, heat=1, p=1):
+    rev = (H * heat + E * esc) * p
+    b1 = np.where(on, base, 1); w = np.where(on, (H * heat + E * esc) / b1, 0)
+    pt = rev - w * (fill * 17550 + labor) - da - .23 * rev - np.where(on, adm, 0) - sur * rev / b1
+    ni = pt - np.maximum(pt, 0) * .15
+    wc = wc_rate * rev; cf = ni + da - np.diff(np.r_[0, wc])
+    cf[:3] -= 50882 * np.array([.35, .35, .30]); cf[-1] += wc[-1] + 11483
+    return irr(cf), ni
+r, ni = run(); print(f"IRR {r:.1%} (회사 17.82%) 순이익", np.round(ni[2:6], 1))
+for p in (1.1, 1, .9, .8, .7):
+    print(f"가격 {p:.1f}", [f"{run(esc=e, p=p)[0]:.1%}" for e in (.1, .25, .5, .75, 1)])
+a, b = 0, 1.5
+for _ in range(60):
+    m = (a + b) / 2; a, b = (m, b) if run(esc=m)[0] &lt; .1259 else (a, m)
+print(f"12.59%가 되는 정전척 {a * 2500:,.0f}개")</pre></details>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-read">공시로 기업 읽기</a> <b>10</b> / 12</span>
+        <ol class="fsteps"><li><a href="fsa.html">읽는 틀</a></li><li><a href="samsung.html">한 회사 깊게</a></li><li><a href="cxmt.html">중국 경쟁사</a></li><li><a href="coway.html">다른 업종 깊게</a></li><li><a href="sectors.html">업종 넓게</a></li><li><a href="semi-cycle.html">산업 사이클</a></li><li><a href="semi-cos.html">기업 지도</a></li><li><a href="equip-map.html">장비·부품 지도</a></li><li><a href="equip-cos.html">장비사 비교</a></li><li class="cur" aria-current="step"><span>중국 장비·부품</span></li><li><a href="trade-lead.html">산업 데이터</a></li><li><a href="mem-scenario.html">시나리오 가치</a></li></ol>
+        <div class="fnav"><a class="fprev" href="equip-cos.html"><small>← 이전 단계</small>장비사 심층 분석: 해외 5곳·국내 9곳</a><a class="fnext" href="trade-lead.html"><small>다음 단계 →</small>장비 수출입으로 읽는 반도체 투자 사이클</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>중국 상장 경쟁사의 투자설명서 원문을 사업구조·원가구조·설비투자·고객·재무지표로 분석해 분기마다 보고</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a></li><li><a href="equip-map.html">반도체 장비·부품 지도</a></li><li><a href="capex-kit.html">설비투자 분석 키트</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.22</span><span>계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+<script src="../assets/fin.js"></script>
+<script src="../assets/data/cnequip.js"></script>
+<script src="../assets/engines/cnequip.js"></script>
+<script src="../assets/checks.js"></script>
+<script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/naura-kematek.js"></script>
+<script src="../assets/expert-naura-kematek.js"></script>
+</body>
+</html>

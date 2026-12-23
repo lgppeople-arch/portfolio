@@ -95,7 +95,10 @@
     q4: { skh: { op: 102.6, rev: [126.2, 136.3], src: "컨센서스 102.6조(CEO스코어 2026.12.7), 매출 교보 126.2·한국투자 136.3조" },
           sec: { op: 132.9, rev: null, src: "DS 컨센서스 132.9조(CEO스코어 2026.12.7), 키움은 전사 124조로 하향" } },
     y27: { skh: [["컨센서스", 461], ["하나", 465], ["메리츠", 481], ["한국투자", 508]],
-           sec: [["DS 컨센서스", 629], ["하나(전사)", 624], ["메리츠(전사)", 654]] }
+           sec: [["DS 컨센서스", 629], ["하나(전사)", 624], ["메리츠(전사)", 654]] },
+    /* 업계 전체 메모리 매출(십억 달러). q3 = 3Q26 실적(TrendForce 2026.12.1·12.2, 낸드 합계는 삼성 280 ÷ 27.9%),
+       y27 = 2027 전망: WSTS 가을 전망(2026.12.1), TrendForce D램 1,150 + 낸드 419.3(2026.11.25) */
+    mkt: { q3: { dram: 192.6, nand: 28 / 0.279, skh: 55.34 + 17.7, sec: 72.8 + 28 }, y27: [["WSTS 가을 전망", 1534.8], ["TrendForce", 1569.3]] }
   };
   /* 4Q26 출발점: 연환산 제품 매출 ÷ 4, 성과급 뒤 영업이익 ÷ 4(삼성은 메모리만) */
   function q4(coKey) {
@@ -461,6 +464,17 @@
     return out;
   }
   /* 범용 D램·낸드가 d배일 때 적정가를 중심과 같게 만드는 HBM 배수(이분법, 없으면 null) */
+  /* 2027 시장 규모 대조: 중심의 두 회사 매출 합 ÷ 업계 전망 = 전제한 점유율. 3Q26 점유율을 유지하려면 가격을 몇 배로 낮춰야 하나(m, 2027~29 모든 제품 같은 배수) */
+  function marketCheck(lv, tamUsd) {
+    const Q = CONS.mkt.q3, share0 = (Q.skh + Q.sec) / (Q.dram + Q.nand);
+    const run = (m) => ({ skh: evaluate("skh", lv, { priceMult: m }), sec: evaluate("sec", lv, { priceMult: m }) });
+    const usd = (r) => (r.skh.years[0].rev + r.sec.years[0].rev) / VARS[IDX.fx].rate[lv[IDX.fx]] * 1000;   /* 조원 → 십억 달러 */
+    const base = run(1); let a = 0.1, b = 1.5;
+    for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (usd(run(m)) > share0 * tamUsd) b = m; else a = m; }
+    const mult = (a + b) / 2;
+    return { share0: share0, usd: usd(base), share: usd(base) / tamUsd, mult: mult, base: base, fit: run(mult) };
+  }
+
   function hbmBreakEven(coKey, lv, d) {
     const f = (h) => productPx(coKey, lv, { hbm: h, conv: d, nand: d }).dv;
     let lo = 0.3, hi = 4;
@@ -474,5 +488,5 @@
   const code = (lv) => lv.map((k) => k + 1).join("");
 
   return { CONS, q4, YEARS, ASOF, PRODUCTS, PNAME, K, BOUND, bounded, ANCHOR, gaps, START, CO, PARAMS, VARS, NV, NL, TOTAL, IDX, CENTRAL, PRESETS, PROB, CORR,
-    priceOfGap, gapOfPrice, industry, custMix, evaluate, tornado, implied, chol, ncdf, draws, simulate, decode, encode, code, pxPathOf, productPx, productMix, hbmBreakEven };
+    priceOfGap, gapOfPrice, industry, custMix, evaluate, tornado, implied, chol, ncdf, draws, simulate, decode, encode, code, pxPathOf, productPx, productMix, hbmBreakEven, marketCheck };
 });

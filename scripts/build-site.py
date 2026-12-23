@@ -57,10 +57,18 @@ def description(f):
     return html.unescape(m.group(1)) if m else ""
 
 
+def short(f):
+    return PAGES[f].get("short", nav_title(f))
+
+
+ROLE_OF = {f: (r, h) for r in MAP["roles"] for h, g in r["groups"] for f in g}
+PATH_OF = {f: x for x in MAP["paths"] for f, _ in x["steps"]}
+
+
 # ---------- 1. 상단 메뉴 ----------
-def menu(label, groups, cur):
+def menu(label, groups, cur, rid=""):
     files = [f for _, g in groups for f in g]
-    cls = "nav-g cur" if cur in files else "nav-g"
+    cls = ("nav-g cur" if cur in files else "nav-g") + (" r-" + rid if rid else "")
     wide = {1: "", 2: " two"}.get(len(groups), " three")
     cols = "".join(
         '<div><span class="nav-h">%s</span>%s</div>' % (
@@ -74,26 +82,78 @@ def menu(label, groups, cur):
 def nav(cur):
     a = lambda f, t: '      <a href="%s"%s>%s</a>\n' % (f, ' aria-current="page"' if f == cur else "", t)
     return ('    <nav class="site-nav grouped" aria-label="사이트">\n' + a("../index.html", "홈")
-            + "".join(menu(esc(r["name"]), r["groups"], cur) for r in MAP["roles"])
+            + "".join(menu(esc(r["name"]), r["groups"], cur, r["id"]) for r in MAP["roles"])
             + a("roles.html", '직무<span class="wide-only"> 지도</span>') + a("checks.html", "검산")
-            + '      <a href="../en.html" lang="en">EN</a>\n    </nav>\n')
+            + '      <a href="../en.html" lang="en">EN</a>\n      ' + FIND.format("index.html") + '\n    </nav>\n')
+
+
+# 찾기 단추: 넓은 화면에서는 '찾기', 휴대폰에서는 '메뉴'가 된다. assets/ui.js가 창을 열고, 스크립트가 없으면 모음으로 간다.
+FIND = ('<a class="nav-find" href="{}" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>'
+        '<path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>')
+
+
+# ---------- 1-1. 노선 띠: 이 페이지가 어느 직무이고, 읽는 경로의 몇 번째인지 ----------
+def line(cur):
+    if cur not in PAGES:
+        return ""
+    r, h = ROLE_OF.get(cur, (None, ""))
+    left = ('<a class="ln-r" href="index.html#line-%s"><i></i>%s</a><span class="ln-g">%s</span>' % (r["id"], esc(r["name"]), esc(h))) if r else '<a class="ln-r" href="index.html"><i></i>전체 모음</a>'
+    x, right = PATH_OF.get(cur), ""
+    if x:
+        fs = [f for f, _ in x["steps"]]
+        k = fs.index(cur)
+        dots = "".join('<li class="%s"><a href="%s" title="%s"%s><span class="sr">%s</span></a></li>' % (
+            "cur" if f == cur else "done" if i < k else "", f, html.escape(short(f), quote=True), ' aria-current="step"' if f == cur else "", esc(short(f))) for i, f in enumerate(fs))
+        nxt = '<a class="ln-n" href="%s"><span>다음</span> %s →</a>' % (fs[k + 1], esc(short(fs[k + 1]))) if k + 1 < len(fs) else '<a class="ln-n" href="index.html#map">다른 경로 →</a>'
+        right = '<div class="ln-p"><a class="ln-pn" href="index.html#path-%s">%s <b>%d/%d</b></a><ol>%s</ol>%s</div>' % (x["id"], esc(x["name"]), k + 1, len(fs), dots, nxt)
+    return '<nav class="rline%s" aria-label="직무와 읽는 경로"><div class="wrap wide">%s%s</div></nav>' % (" r-" + r["id"] if r else "", left, right)
 
 
 # ---------- 2. 모음 ----------
-def hub_cards():
+def role_id(name):
+    return next((r["id"] for r in MAP["roles"] if r["name"] == name), "")
+
+
+def hub_map():
+    """노선도: 직무가 노선, 페이지가 역. 읽는 경로는 assets/hub.js가 이 역들을 이어 그린다."""
     out = []
-    for p in MAP["pages"]:
+    ln = max(12, max(sum(len(g) for h, g in r["groups"]) for r in MAP["roles"]))   # 한 줄의 역 수: 가장 긴 노선에 맞춘다
+    for r in MAP["roles"]:
+        st = []
+        for h, g in r["groups"]:
+            for i, f in enumerate(g):
+                st.append('<li data-p="%s">%s<a href="%s"><i></i><span>%s</span></a></li>' % (
+                    f, "<em>%s</em>" % esc(h) if i == 0 else "", f, esc(short(f))))
+        out.append('        <section class="mline r-%s" id="line-%s"><h3><a href="roles.html#role-%s">%s</a> <small>%d곳</small></h3><ol style="--ln: %d">%s</ol></section>' % (
+            r["id"], r["id"], r["id"], esc(r["name"]), len(st), ln, "".join(st)))
+    return "\n" + "\n".join(out) + "\n      "
+
+
+def hub_trips():
+    return "\n" + "".join('        <a href="#path-%s" data-trip="%s">%s <small>%d</small></a>\n' % (x["id"], x["id"], esc(x["name"]), len(x["steps"])) for x in MAP["paths"]) + "      "
+
+
+def hub_cards(pages=None, up="../", at=""):
+    out = []
+    # 큰 카드(먼저 볼 것) 사이에 작은 카드가 끼면 줄이 어긋나므로 앞에 모은다
+    for p in sorted(pages or MAP["pages"], key=lambda x: not x.get("star")):
         tags = "".join('<span class="ht">%s</span>' % esc(x) for x in p.get("kw", []))
         star = ' <b class="star">먼저 볼 것</b>' if p.get("star") else ""
         star += ' <b class="wip">연구과제</b>' if p.get("research") else ""
         role = (esc(p["role"]) + " · ") if p.get("role") else ""
-        out.append('        <a class="hcard" href="%s" data-f="%s" data-k="%s">\n          <span class="hk">%s%s%s</span>\n          <h3>%s</h3>\n          <p>%s</p>\n          <span class="hts">%s</span>\n        </a>' % (
-            p["file"], html.escape(p.get("role", ""), quote=True), p["kind"], role, p["kind"], star, esc(p["title"]), html.escape(description(p["file"]), quote=True), tags))
+        name = p["file"][:-5]
+        img = ""
+        if os.path.exists(os.path.join(ROOT, "assets", "thumb", name + ".webp")):
+            img = '<span class="hi"><img src="%sassets/thumb/%s.webp" alt="" width="420" height="264" loading="lazy" decoding="async"></span>' % (up, name)
+        cls = "hcard" + (" r-" + role_id(p["role"]) if p.get("role") else "") + (" top" if p.get("star") else "")
+        out.append('        <a class="%s" href="%s" data-f="%s" data-k="%s">%s\n          <span class="hk"><i></i>%s%s%s</span>\n          <h3>%s</h3>\n          <p>%s</p>\n          <span class="hts">%s</span>\n        </a>' % (
+            cls, at + p["file"], html.escape(p.get("role", ""), quote=True), p["kind"], img, role, p["kind"], star, esc(p["title"]), html.escape(description(p["file"]), quote=True), tags))
     return "\n" + "\n".join(out) + "\n    "
 
 
 def hub_chips():
-    b = lambda f, t, on: '        <button type="button" data-f="%s" aria-pressed="%s">%s</button>\n' % (html.escape(f, quote=True), on, esc(t))
+    n = lambda f: sum(1 for p in MAP["pages"] if not f or p.get("role") == f)
+    b = lambda f, t, on: '        <button type="button"%s data-f="%s" aria-pressed="%s">%s <small>%d</small></button>\n' % (' class="r-%s"' % role_id(f) if f else "", html.escape(f, quote=True), on, esc(t), n(f))
     return "\n" + b("", "전체", "true") + "".join(b(r["name"], r["name"], "false") for r in MAP["roles"]) + "      "
 
 
@@ -131,9 +191,10 @@ def roles_matrix():
 def hub_paths():
     out = []
     for i, path in enumerate(MAP["paths"]):
-        steps = "".join('<li><a href="%s"><span>%s</span>%s</a></li>' % (f, esc(lab), esc(nav_title(f))) for f, lab in path["steps"])
-        out.append('        <article class="pcard" id="path-%s"><span class="pk">경로 %d · %d단계</span><h3>%s</h3><p>%s</p><ol>%s</ol></article>' % (
-            path["id"], i + 1, len(path["steps"]), esc(path["name"]), esc(path["why"]), steps))
+        steps = "".join('<li class="%s"><a href="%s"><small>%s</small>%s</a></li>' % (
+            "r-" + ROLE_OF[f][0]["id"] if f in ROLE_OF else "", f, esc(lab), esc(short(f))) for f, lab in path["steps"])
+        out.append('        <article class="pcard" id="path-%s"><div class="ph"><h3>%s</h3><p>%s</p><a class="btn" href="%s">1단계부터 보기 →</a></div><ol>%s</ol></article>' % (
+            path["id"], esc(path["name"]), esc(path["why"]), path["steps"][0][0], steps))
     return "\n" + "\n".join(out) + "\n      "
 
 
@@ -193,7 +254,15 @@ for f in on_disk:
     if not m:
         sys.exit(f + ": 상단 메뉴를 찾지 못했습니다")
     s = s[:m.start()] + nav(f) + s[m.end():]
+    if f != "index.html":
+        a, b = "<!-- build:line -->", "<!-- /build:line -->"
+        if a in s:
+            s = between(s, "line", line(f), f)
+        else:
+            s = s.replace("</header>\n", "</header>\n" + a + line(f) + b + "\n", 1)
     if f == "index.html":
+        s = between(s, "map", hub_map(), f)
+        s = between(s, "trips", hub_trips(), f)
         s = between(s, "cards", hub_cards(), f)
         s = between(s, "chips", hub_chips(), f)
         s = between(s, "paths", hub_paths(), f)
@@ -211,11 +280,24 @@ for f in on_disk:
             s = s.replace('<footer class="site-foot">', a + flow(f) + b + "\n\n" + '<footer class="site-foot">')
     write(path, s0, s)
 
+# 홈: '먼저 볼 것' 가운데 큰 카드로 따로 소개한 두 편을 뺀 나머지, 찾기 단추
+path = os.path.join(ROOT, "index.html"); s0 = read(path)
+home_stars = [p for p in MAP["pages"] if p.get("star") and 'class="rcard feature" href="tools/%s"' % p["file"] not in s0]
+s = between(s0, "stars", hub_cards(home_stars, "", "tools/"), "index.html")
+write(path, s0, between(s, "find", FIND.format("tools/index.html"), "index.html"))
+
 # '읽는 경로 N가지' 문구를 경로 수에 맞춘다(모음·홈·안내 PDF 원본)
 WORD = ["영", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"]
 for rel in ["tools/index.html", "index.html", "scripts/intro.html"]:
     path = os.path.join(ROOT, rel); s0 = read(path)
     write(path, s0, re.sub(r"읽는 경로 \S+ 가지", "읽는 경로 " + WORD[len(MAP["paths"])] + " 가지", s0))
+
+# 찾기 창(assets/ui.js)이 읽는 목록
+idx = {"roles": [{"id": r["id"], "name": r["name"], "groups": [[h, g] for h, g in r["groups"]]} for r in MAP["roles"]],
+       "pages": {p["file"]: {"t": p["title"], "s": p.get("short", p["title"]), "k": p["kind"], "w": " ".join(p.get("kw", []) + ([p["find"]] if p.get("find") else [])), "d": description(p["file"])} for p in MAP["pages"]}}
+path = os.path.join(ROOT, "assets", "site-index.js")
+s0 = read(path) if os.path.exists(path) else ""
+write(path, s0, "/* scripts/build-site.py가 만든다. 직접 고치지 않는다 */\nwindow.SITE_INDEX = " + json.dumps(idx, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 path = os.path.join(ROOT, "404.html")
 s0 = s = read(path)

@@ -205,5 +205,61 @@
     });
   }
 
-  root.Report = { flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
+  /* 리포트 표지의 그래프. 결론이 되는 값을 그대로 그린다.
+     heroFig(표지, 블록, 블록…)  블록 = { type: "bars" | "rows" | "lines", title, unit, dec, suffix }
+     bars  data [{ l 이름, v 값, from 시작 높이(다리 그래프), hi 강조 }], sign 증감에 + 붙이기
+     rows  data [{ l 이름, s 보조, v, hi }], max 가로축 끝
+     lines series [{ n 이름, v [값…], hi }], ticks [[위치, 이름]…], min·max 축 범위, zero 0선, ends 끝값 표시 */
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function heroFig(hero, ...blocks) {
+    const f = mk("figure", "hero-fig n" + blocks.length);
+    blocks.forEach((s) => {
+      const nf = new Intl.NumberFormat("ko-KR", { minimumFractionDigits: s.dec || 0, maximumFractionDigits: s.dec || 0 });
+      const txt = (v, plus) => (v < 0 ? "−" : plus && v > 0 ? "+" : "") + nf.format(Math.abs(v)) + (s.suffix || "");
+      const cap = mk("figcaption"); cap.append(mk("b", "", s.title), mk("span", "", s.unit)); f.append(cap);
+      const box = { bars: bars, rows: rows, lines: lines }[s.type](s, txt); f.append(...box);
+      box[0].setAttribute("role", "img");
+      box[0].setAttribute("aria-label", s.title + ": " + (s.data ? s.data.map((d) => [d.l, d.s, txt(d.v)].filter(Boolean).join(" ")).join(", ") : s.series.map((q) => q.n).join(", ")) + " (" + s.unit + ")");
+    });
+    hero.querySelectorAll("canvas, .shade").forEach((n) => n.remove());
+    const w = hero.querySelector(".wrap"); w.insertBefore(f, w.querySelector(".rpt-meta")); hero.classList.add("has-fig");
+  }
+  function bars(s, txt) {
+    const lo = Math.min(0, ...s.data.map((d) => d.v < 0 && d.from === undefined ? d.v : 0)), hi = Math.max(...s.data.map((d) => Math.max((d.from || 0) + Math.max(d.v, 0), d.from || 0))), at = (v) => (v - lo) / (hi - lo) * 100;
+    const box = mk("div", "hf-bars" + (lo < 0 ? " neg" : "")), x = mk("div", "hf-x");
+    box.style.setProperty("--z", at(0));
+    s.data.forEach((d, i) => {
+      const c = mk("div", (d.hi ? "hi " : "") + (d.v < 0 ? "minus" : "")), b = mk("i"), t = mk("b", "", txt(d.v, s.sign && (d.from !== undefined || lo < 0))), p = d.from || 0, y0 = at(Math.min(p, p + d.v)), y1 = at(Math.max(p, p + d.v));
+      b.style.cssText = "bottom:" + y0 + "%;height:" + (y1 - y0) + "%;animation-delay:" + i * 0.07 + "s"; t.style.bottom = (d.v < 0 && d.from === undefined ? y0 : y1) + "%"; c.append(b, t); box.append(c); x.append(mk("span", "", d.l));
+    });
+    return s.data.some((d) => d.l) ? [box, x] : [box];
+  }
+  function rows(s, txt) {
+    const box = mk("div", "hf-rows"), hi = s.max || Math.max(...s.data.map((d) => d.v)), lo = Math.min(0, ...s.data.map((d) => d.v)), at = (v) => (v - lo) / (hi - lo) * 100;
+    s.data.forEach((d, i) => {
+      const r = mk("div", (d.hi ? "hi " : "") + (d.v < 0 ? "minus" : "")), n = mk("span", "", d.l), t = mk("u"), b = mk("i");
+      if (d.s) n.append(mk("small", "", d.s));
+      b.style.cssText = "left:" + at(Math.min(0, d.v)) + "%;width:" + (at(Math.max(0, d.v)) - at(Math.min(0, d.v))) + "%;animation-delay:" + i * 0.06 + "s"; t.append(b); r.append(n, t, mk("b", "", txt(d.v))); box.append(r);
+    });
+    return [box];
+  }
+  function lines(s, txt) {
+    const all = s.series.flatMap((q) => q.v).filter((v) => v !== null), lo = s.min !== undefined ? s.min : Math.min(...all), hi = s.max !== undefined ? s.max : Math.max(...all), n = s.series[0].v.length;
+    const X = (i) => i / (n - 1) * 100, Y = (v) => 100 - (clamp(v, lo, hi) - lo) / (hi - lo) * 100, box = mk("div", "hf-lines"), plot = mk("div", "hf-plot"), NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), x = mk("div", "hf-t");
+    svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("preserveAspectRatio", "none");
+    const path = (d, c) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", c); svg.append(p); };
+    if (s.zero) path("M0 " + Y(0) + "H100", "z");
+    const ends = [];
+    s.series.forEach((q, k) => { let d = "", pen = false, last = 0; q.v.forEach((v, i) => { if (v === null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(2) + " " + Y(v).toFixed(2); pen = true; last = v; }); path(d, q.hi ? "hi" : "s" + k); ends.push({ q: q, k: k, y: Y(last), v: last }); });
+    /* 끝 이름표가 겹치지 않게 위에서부터 최소 간격을 둔다 */
+    ends.sort((a, b) => a.y - b.y); ends.forEach((e, i) => { e.t = i ? Math.max(e.y, ends[i - 1].t + 15) : e.y; }); const over = ends[ends.length - 1].t - 100; if (over > 0) ends.forEach((e) => { e.t -= over; });
+    plot.append(svg);
+    ends.forEach((e) => { const l = mk("span", "hf-e " + (e.q.hi ? "hi" : "s" + e.k), e.q.n); if (s.ends) l.append(mk("b", "", txt(e.v))); l.style.top = e.t + "%"; box.append(l); });
+    s.ticks.forEach((t) => { const l = mk("span", "", t[1]); l.style.left = X(t[0]) + "%"; x.append(l); });
+    plot.append(x); box.prepend(plot);
+    return [box];
+  }
+
+  root.Report = { heroFig: heroFig, flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
 })(typeof self !== "undefined" ? self : this);

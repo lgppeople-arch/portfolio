@@ -50,6 +50,13 @@
         debt: last.equity ? last.liab / last.equity * 100 : null, fsChange: ys.some((y) => y.fs !== last.fs) };
     });
   }
+  /* 최근 분기(자료 D.recent): 전년 동기 대비 증가율, 영업이익률과 그 변화(%p), 증분 이익률 = 영업이익 증가액 ÷ 매출 증가액 */
+  function recent(D) {
+    return ((D.recent || {}).rows || []).map((r) => {
+      const opm = pct(r.op, r.rev), opmPy = pct(r.opPy, r.revPy);
+      return Object.assign({}, r, { growth: (r.rev / r.revPy - 1) * 100, opm, opmPy, dOpm: opm - opmPy, incr: pct(r.op - r.opPy, r.rev - r.revPy) });
+    });
+  }
   function median(a) { const s = a.filter((v) => v !== null && isFinite(v)).sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; }
-  return { ratios, cagr, usdRate, share, analyze, krAnalyze, median };
+  return { ratios, cagr, usdRate, share, analyze, krAnalyze, recent, median };
 });

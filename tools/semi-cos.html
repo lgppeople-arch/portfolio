@@ -89,6 +89,33 @@
   svg.plot text.lab.on { fill: var(--ink); font-weight: 700; }
   svg.plot text.lab { fill: var(--ink-2); font-size: 11.5px; }
   svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
+  /* 8대 공정 */
+  .s8-tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 12px; margin: 22px 0 0; }
+  .s8-tab { font: inherit; position: relative; display: grid; gap: 3px; align-content: start; text-align: left; padding: 10px 0 14px; border: 0; border-top: 4px solid var(--rule); background: none; color: var(--ink); cursor: pointer; min-width: 0; }
+  .s8-tab b { font-size: 15px; font-weight: 600; line-height: 1.35; word-break: keep-all; } .s8-tab small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .s8-tab .s8-svg { background: var(--band); border-radius: 8px; padding: 4px; margin-bottom: 4px; }
+  .s8-tab .s8-n { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .s8-tab:hover b { text-decoration: underline; }
+  .s8-tab[aria-selected="true"] { border-top-color: var(--c-plus); } .s8-tab[aria-selected="true"] .s8-n { color: var(--c-plus); } .s8-tab[aria-selected="true"] b { font-weight: 700; }
+  .s8-tab.mid { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 0 14px; }
+  .s8-svg { display: block; width: 100%; height: auto; }
+  .s8-panel { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 32px; margin: 4px 0 12px; padding: 24px; background: var(--band); border-radius: 12px; }
+  .s8-panel.on { display: grid; }
+  .s8-fig > .s8-svg { background: var(--paper); border-radius: 8px; }
+  .s8-w2 { margin: 14px 0 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.55; } .s8-w2 div { display: flex; gap: 8px; } .s8-w2 dt { font-weight: 600; color: var(--ink); flex: 0 0 104px; } .s8-w2 dd { margin: 0; color: var(--ink-2); }
+  .s8-txt h3 { font-size: var(--s-4); margin: 0; } .s8-txt p, .s8-txt ol { margin: 10px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); } .s8-txt ol { padding-left: 20px; display: grid; gap: 3px; } .s8-txt .s8-one { font-size: 17px; color: var(--ink); } .s8-txt p b { color: var(--ink); }
+  .s8-who { grid-column: 1 / -1; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .s8-who .s8-k { font-size: 14px; font-weight: 600; color: var(--ink); } .rpt-body .s8-who p { margin: 0; max-width: none; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+  .s8-who .tchip { font-size: 14px; padding: 6px 10px 6px 8px; } .s8-who .tchip small { font-size: 13px; }
+  @media (max-width: 860px) { .s8-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .s8-tabs { gap: 10px 8px; } .s8-panel { grid-template-columns: minmax(0, 1fr); padding: 16px; } .s8-who { grid-template-columns: minmax(0, 1fr); gap: 6px; } .s8-who .s8-k { margin-top: 8px; } .s8-tab { padding: 8px 0 10px; } .s8-tab b { font-size: 14px; } }
+  @media print { .s8-tabs { display: none; } .s8-panel { display: grid; break-inside: avoid; } }
+  .s8-si { fill: color-mix(in srgb, var(--mark-muted) 45%, var(--surface)); } .s8-si2 { fill: color-mix(in srgb, var(--mark-muted) 75%, var(--surface)); } .s8-die { fill: color-mix(in srgb, var(--input) 22%, var(--surface)); } .s8-bg { fill: var(--paper); }
+  .s8-ox { fill: color-mix(in srgb, var(--input) 26%, var(--surface)); } .s8-pr { fill: color-mix(in srgb, var(--violet) 38%, var(--surface)); } .s8-prx { fill: color-mix(in srgb, var(--violet) 14%, var(--surface)); } .s8-mask { fill: var(--total); }
+  .s8-film { fill: color-mix(in srgb, var(--pos) 55%, var(--surface)); } .s8-dop { fill: color-mix(in srgb, var(--accent) 45%, var(--surface)); } .s8-cu { fill: color-mix(in srgb, var(--accent) 70%, var(--surface)); } .s8-w { fill: var(--mark-muted); }
+  .s8-bad { fill: color-mix(in srgb, var(--neg) 60%, var(--surface)); } .s8-pcb { fill: color-mix(in srgb, var(--pos) 45%, var(--surface)); } .s8-mold { fill: color-mix(in srgb, var(--ink) 14%, var(--surface)); } .s8-drop { fill: color-mix(in srgb, var(--input) 40%, var(--surface)); } .s8-lens { fill: none; stroke: var(--input); stroke-width: 3; }
+  .s8-l { fill: none; stroke: var(--ink-2); stroke-width: 2; } .s8-l.thin { stroke-width: 1; } .s8-l.in { stroke: var(--input); } .s8-l.ac { stroke: var(--accent); } .s8-l.cu { stroke: var(--accent); stroke-width: 3; } .s8-l.ray { stroke: var(--violet); stroke-width: 1.5; stroke-dasharray: 4 3; } .s8-l.dash { stroke-dasharray: 3 3; }
+  .s8-t { font-family: var(--f-body); font-size: 12px; font-weight: 600; fill: var(--ink); }
 </style>
 </head>
 <body>
@@ -97,23 +124,23 @@
     <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
     <nav class="site-nav grouped" aria-label="사이트">
       <a href="../index.html">홈</a>
-      <details class="nav-g"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
-      <details class="nav-g"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
-      <details class="nav-g"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
-      <details class="nav-g"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
-      <details class="nav-g cur"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html" aria-current="page">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g cur r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html" aria-current="page">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
       <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
       <a href="checks.html">검산</a>
       <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
     </nav>
     <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
   </div>
 </header>
+<!-- build:line --><nav class="rline r-plus" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-plus"><i></i>플러스알파</a><span class="ln-g">반도체 연구과제</span><div class="ln-p"><a class="ln-pn" href="index.html#path-read">공시로 기업 읽기 <b>7/12</b></a><ol><li class="done"><a href="fsa.html" title="재무제표 읽는 틀"><span class="sr">재무제표 읽는 틀</span></a></li><li class="done"><a href="samsung.html" title="삼성전자 재무"><span class="sr">삼성전자 재무</span></a></li><li class="done"><a href="cxmt.html" title="CXMT 공시"><span class="sr">CXMT 공시</span></a></li><li class="done"><a href="coway.html" title="코웨이 전략"><span class="sr">코웨이 전략</span></a></li><li class="done"><a href="sectors.html" title="업종별 재무제표"><span class="sr">업종별 재무제표</span></a></li><li class="done"><a href="semi-cycle.html" title="반도체 사이클"><span class="sr">반도체 사이클</span></a></li><li class="cur"><a href="semi-cos.html" title="반도체 기업 지도" aria-current="step"><span class="sr">반도체 기업 지도</span></a></li><li class=""><a href="equip-map.html" title="장비·부품 지도"><span class="sr">장비·부품 지도</span></a></li><li class=""><a href="equip-cos.html" title="장비사 비교"><span class="sr">장비사 비교</span></a></li><li class=""><a href="naura-kematek.html" title="나우라·커마텍"><span class="sr">나우라·커마텍</span></a></li><li class=""><a href="trade-lead.html" title="장비 수출입"><span class="sr">장비 수출입</span></a></li><li class=""><a href="mem-scenario.html" title="메모리 시나리오"><span class="sr">메모리 시나리오</span></a></li></ol><a class="ln-n" href="equip-map.html"><span>다음</span> 장비·부품 지도 →</a></div></div></nav><!-- /build:line -->
 
 <main>
   <section class="rpt-hero" aria-label="표지">
-    <canvas id="hero-art" aria-hidden="true"></canvas>
-    <div class="shade" aria-hidden="true"></div>
     <div class="wrap wide">
       <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 반도체 기업 지도</div>
       <div class="rpt-tag">Industry map · 반도체 기업</div>
@@ -152,12 +179,33 @@
               <tr><th scope="row">설계 서비스(ASIC)</th><td>브로드컴·마벨(빅테크 맞춤형 칩)</td><td>알칩, GUC</td><td>삼성 파운드리 협력 디자인하우스</td><td>–</td><td>빅테크 자체 칩의 설계·양산 대행. 프로젝트 수주가 매출로</td></tr>
               <tr><th scope="row">위탁 생산(파운드리)</th><td>인텔 파운드리, 글로벌파운드리스</td><td>TSMC, UMC, VIS, PSMC</td><td>삼성전자 파운드리, DB하이텍</td><td>라피더스(일본, 2027 양산 목표)</td><td>가동률과 공정 세대가 이익을 결정. 설비투자가 큼</td></tr>
               <tr><th scope="row">종합 반도체(IDM, 비메모리)</th><td>인텔, TI, ADI, 마이크로칩, 온세미</td><td>–</td><td>–</td><td>인피니언, ST, NXP, 르네사스, 소니(이미지센서)</td><td>설계와 생산을 함께. 아날로그·전력은 제품 수명이 길고 고객이 분산</td></tr>
-              <tr><th scope="row">메모리</th><td>마이크론, 샌디스크</td><td>난야, 윈본드, 매크로닉스</td><td>삼성전자, SK하이닉스</td><td>키옥시아(중국 CXMT·YMTC는 비상장)</td><td>표준품이라 가격(수급)이 이익을 좌우. 가장 경기에 민감</td></tr>
+              <tr><th scope="row">메모리</th><td>마이크론, 샌디스크</td><td>난야, 윈본드, 매크로닉스</td><td>삼성전자, SK하이닉스</td><td>키옥시아, 중국 CXMT(2026.7 상장). YMTC는 상장 심사 중</td><td>표준품이라 가격(수급)이 이익을 좌우. 가장 경기에 민감</td></tr>
               <tr><th scope="row">장비</th><td>어플라이드, 램리서치, KLA, 테라다인</td><td>–</td><td>한미반도체, 원익IPS, 주성, 테스, 유진테크, HPSP, 이오테크닉스, 파크시스템스, 테크윙, 넥스틴</td><td>ASML, ASMI, BESI / 도쿄일렉트론, 어드밴테스트, 레이저텍, 디스코, 스크린, 고쿠사이</td><td>고객 설비투자를 따라감. 수주잔고와 설치 기반 서비스 매출</td></tr>
               <tr><th scope="row">소재·부품</th><td>엔테그리스</td><td>글로벌웨이퍼스, 유니마이크론(기판)</td><td>솔브레인, 동진쎄미켐, 한솔케미칼, 에스앤에스텍, 티씨케이, 하나머티리얼즈, 리노공업, ISC</td><td>신에츠화학, 섬코, 도쿄오카, 이비덴(기판)</td><td>웨이퍼 투입량(가동률)을 따라가는 소모품. 장비보다 덜 흔들림</td></tr>
               <tr><th scope="row">후공정(조립·테스트)</th><td>앰코</td><td>ASE, PTI, KYEC</td><td>하나마이크론</td><td>–</td><td>물량 장사라 이익률이 낮지만, HBM·CoWoS 같은 첨단 패키징이 부가가치를 올림</td></tr>
               <tr><th scope="row">수요처(참고)</th><td>마이크로소프트·구글·아마존·메타(하이퍼스케일러), 애플</td><td>콴타, 위윈, 폭스콘(서버 조립)</td><td>삼성 DX(스마트폰·가전)</td><td>–</td><td>반도체 회사는 아니지만 설비투자 계획과 서버 출하가 수요의 출발점</td></tr>
             </tbody></table></div>
+        </section>
+
+        <section id="s-steps" data-toc="8대 공정">
+          <h2>8대 공정: 칩이 만들어지는 순서와 파는 회사</h2>
+          <p>웨이퍼가 칩이 되기까지의 일을 여덟 단계로 나눈 것이 8대 공정입니다. 3~6단계는 층을 올릴 때마다 되풀이됩니다. 단계를 누르면 하는 일, 돈이 들어오는 때, 그 공정에 파는 회사가 나옵니다. 회사를 누르면 아래 설명으로 이동합니다.</p>
+          <div class="s8-tabs" id="s8-tabs" role="tablist" aria-label="8대 공정 단계"></div>
+          <div id="s8-panels"></div>
+          <p class="muted" style="font-size:14px">그림은 원리를 보여 주는 개념도라 비율이 실제와 다릅니다. 이익률은 2025년 회사 전체 영업이익률이며 그 공정만의 숫자가 아닙니다.</p>
+          <h3 style="margin-top:26px">같은 공정에서도 이익률은 크게 갈린다</h3>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>공정별 국내 상장사의 2025년 영업이익률</h4><span class="muted" style="font-size: 12px">점 하나가 회사 하나. 양 끝 회사만 이름 표시</span></div>
+            <div class="fig-b"><div class="chart" id="c-steps"><div class="plot-host"></div></div></div>
+            <div class="fig-s" id="s8-list"></div>
+          </div>
+          <ul class="refs">
+            <li><b>증착에 파는 5곳은 이익률이 8~18%에 모여 있습니다.</b> 국내외 장비사가 같은 고객을 두고 겨루는 공정입니다.</li>
+            <li><b>패키징은 8%에서 48%까지 벌어집니다.</b> 위탁 조립(하나마이크론)은 낮고, 테스트 소켓(리노공업)과 HBM용 본더(한미반도체)는 높습니다. 어느 공정이냐보다 바꾸기 어려운 물건을 파느냐가 이익률을 더 크게 가르는 것으로 보입니다.</li>
+            <li><b>이익률이 가장 높은 HPSP(52%)는 8대 공정 이름에 없는 열처리에 있습니다.</b> 공정 이름만 따라가면 놓치는 회사입니다.</li>
+            <li>숫자 있는 국내 23곳 가운데 칩을 직접 만들거나 설계하는 4곳(삼성전자·SK하이닉스·DB하이텍·LX세미콘)을 뺀 19곳입니다. 여러 공정에 걸친 회사는 주력 공정 하나에만 넣었습니다. 웨이퍼·산화·금속 배선·EDS를 주력으로 하는 회사는 이 19곳 안에 없습니다.</li>
+          </ul>
+          <p>공정마다 쓰는 장비와 부품을 더 자세히 보려면 <a href="equip-map.html">반도체 장비·부품 지도</a>로 이어집니다.</p>
         </section>
 
         <section id="s-tech" data-toc="기술·분야 지도">
@@ -267,7 +315,7 @@
             <div class="notecard"><span class="n">지수</span><b>SOX의 무게가 AI 공급망으로 옮겨 갔다</b><p>2026.6.30 나스닥 비중 자료 기준 상위 5곳은 엔비디아(10.34%)·마이크론(8.65%)·브로드컴(7.69%)·어플라이드(5.84%)·KLA(5.71%)입니다. 상위 3곳은 12%·10%·8%, 나머지는 4%로 비중 상한이 있어(2024.4 방법론) 시가총액 순위와 다를 수 있습니다. 메모리 회사(마이크론)가 2위에 올라 있다는 점이 이번 사이클을 보여 줍니다.</p><p class="q">SOX가 오르내린 다음 날 국내 반도체주가 따라 움직이는 일이 많지만, 어느 칸이 지수를 움직였는지(연산·메모리·장비)를 나눠 봐야 국내 영향이 보입니다.</p></div>
             <div class="notecard"><span class="n">선행 신호</span><b>대만 월매출과 한국 수출이 분기 실적보다 먼저 나온다</b><p>대만 상장사는 매달 10일까지 전달 매출을 공시합니다. TSMC(첨단 공정·패키징), ASE·KYEC(후공정·테스트), 에이스피드(서버 관리칩), 콴타·위윈(AI 서버 조립)의 월매출은 엔비디아·빅테크 실적 전에 AI 수요를 보여 줍니다. 난야의 월매출과 범용 D램 현물가는 메모리 값의 온도계입니다. 한국은 월간·열흘 단위 반도체 수출이 같은 역할을 합니다.</p><p class="q">분기 실적 발표를 기다리지 말고, 매달 나오는 숫자로 가정을 먼저 고칩니다.</p></div>
             <div class="notecard"><span class="n">구조 변화</span><b>설계와 생산의 경계가 다시 바뀌고 있다</b><p>빅테크가 칩을 직접 설계하면서(구글 TPU, 아마존 Trainium, MS Maia) 브로드컴·마벨·미디어텍·알칩·GUC 같은 설계 대행이 커졌습니다. UBS는 HBM 수요에서 엔비디아 비중이 2026년 60%에서 2027년 41%로, 구글은 18%에서 30%로 바뀐다고 봤습니다. 메모리 고객이 늘어나면 특정 고객 의존도가 줄고 공급사 간 점유율도 바뀝니다.</p><p class="q">엔비디아 밖 수요(구글·아마존·AMD)를 누가 더 가져가는지가 HBM 공급사의 다음 변수입니다.</p></div>
-            <div class="notecard"><span class="n">지정학</span><b>같은 칸이라도 중국과 관세 노출이 다르다</b><p>해외 장비사는 중국 매출 비중이 커서 수출통제에 민감하고, 미국은 해외 데이터센터를 통한 중국의 첨단 칩 원격 이용까지 막았습니다(2026.11). 중국 CXMT·YMTC는 비상장이라 지수에 없지만, 범용 D램·낸드 공급을 늘려 가격에 영향을 줍니다.</p><p class="q">국내 소재·부품은 중국 공장(삼성 시안, 하이닉스 우시·다롄)의 장비 반입 허가 여부도 함께 봅니다.</p></div>
+            <div class="notecard"><span class="n">지정학</span><b>같은 칸이라도 중국과 관세 노출이 다르다</b><p>해외 장비사는 중국 매출 비중이 커서 수출통제에 민감하고, 미국은 해외 데이터센터를 통한 중국의 첨단 칩 원격 이용까지 막았습니다(2026.11). 중국 D램 1위 CXMT(창신메모리)는 2026.7.27 상하이 커촹반에 상장했고, 낸드 1위 YMTC(창장메모리)는 8월에 상장을 신청해 2027년 1분기를 목표로 심사를 받고 있습니다. SOX에는 없지만 상장으로 모은 돈이 범용 D램·낸드 증설로 이어지면 가격에 영향을 줍니다.</p><p class="q">국내 소재·부품은 중국 공장(삼성 시안, 하이닉스 우시·다롄)의 장비 반입 허가 여부도 함께 봅니다.</p></div>
           </div>
         </section>
 
@@ -278,7 +326,7 @@
             <li><b>수준보다 변화의 방향을 본다.</b> 컨센서스 PER보다 최근 1~3개월 이익 추정치가 오르는지 내리는지(EPS 수정률)가 주가와 더 자주 같이 움직입니다.</li>
             <li><b>칸마다 다른 지표를 쓴다.</b> 메모리는 가격·재고, 장비는 수주, 파운드리는 가동률, 팹리스는 매출총이익률과 재고, 부품·소재는 고객 가동률입니다(위 표).</li>
             <li><b>미국 지수와 한국 종목을 칸으로 연결한다.</b> 엔비디아·브로드컴 실적 → HBM(하이닉스·삼성·마이크론) → 후공정 장비·소켓(한미반도체·리노공업·ISC), ASML·AMAT·램리서치 수주 → 국내 전공정 장비·부품처럼 경로를 정해 둡니다.</li>
-            <li><b>지수 밖의 회사를 빠뜨리지 않는다.</b> CXMT·YMTC(중국 비상장), SK실트론(비상장), 빅테크(설계하지만 반도체 회사로 분류되지 않음)는 지수에 없지만 수급과 가격에 큰 영향을 줍니다.</li>
+            <li><b>지수 밖의 회사를 빠뜨리지 않는다.</b> CXMT(상하이 상장), YMTC(상장 심사 중), SK실트론(비상장), 빅테크(설계하지만 반도체 회사로 분류되지 않음)는 지수에 없지만 수급과 가격에 큰 영향을 줍니다.</li>
           </ol>
         </section>
 
@@ -289,7 +337,9 @@
             <li>SOX 비중·방법론: <a href="https://www.disruptionbanking.com/2026/08/31/what-is-the-philadelphia-semiconductor-index-and-who-still-moves-it/" rel="noopener">Disruption Banking(2026.8.31, 나스닥 6.30 비중 자료 인용)</a>, <a href="https://indexes.nasdaqomx.com/Index/Overview/SOX" rel="noopener">나스닥 SOX 개요</a></li>
             <li>해외 기업 숫자: 마이크론 2026 회계연도 3분기 실적, 브로드컴 2026 회계연도 2분기 실적 발표, 마벨 2027 회계연도 2분기 자료, 인텔 2026년 2분기 실적(위 기사 인용), Mercury Research 2Q26 서버 CPU 점유율</li>
             <li>HBM 고객 구성: <a href="https://kr.investing.com/news/stock-market-news/article-1943201" rel="noopener">UBS 2027 HBM 전망(Investing.com)</a>, <a href="https://zdnet.co.kr/view/?no=20260327105032" rel="noopener">ZDNet(하이닉스·삼성 HBM 출하)</a></li>
+            <li>8대 공정(2026.12.23 확인): 단계 구분은 <a href="https://semiconductor.samsung.com/kr/support/tools-resources/fabrication-process/semiconductor-encyclopedia-the-eight-essential-semiconductor-fabrication-processes-at-a-glance/" rel="noopener">삼성전자 반도체 '8대 공정 한눈에 보기'</a>와 이어지는 글을 따랐고, 설명과 그림은 새로 만들었습니다. 구리 배선은 <a href="https://news.skhynix.co.kr/damascene-process/" rel="noopener">SK하이닉스 뉴스룸(다마신 공정)</a>과 <a href="https://magazine.hankyung.com/business/article/202605283958b" rel="noopener">한경비즈니스(2026.6.2)</a>를 참고했습니다. 중국 회사는 각 사 2025년 연차보고서와 2026년 3분기보고서(<a href="https://www.cninfo.com.cn/" rel="noopener">cninfo</a>, 미감사)입니다.</li>
             <li>수출통제: <a href="https://www.newspim.com/news/view/20261127000037" rel="noopener">뉴스핌(2026.11.27, CNBC 인용)</a></li>
+            <li>중국 메모리 상장: <a href="https://finance.ifeng.com/c/8xCPQ1pxIJj" rel="noopener">봉황망(YMTC 신청 8.21, 330억 위안)</a>, <a href="https://www.ajunews.com/view/20261111212023559" rel="noopener">아주경제(2026.11.11, 2027년 1분기 추진)</a>. 2026.12.22 확인</li>
             <li>삼성전자 소부장 지분: <a href="https://www.newsspace.kr/news/article.html?no=14304" rel="noopener">뉴스스페이스(2026.6.12)</a>, <a href="https://ibtomato.com/View.aspx?no=14712&amp;type=1" rel="noopener">IB토마토(2025.4.9, 2024 사업보고서 타법인출자 현황)</a>, <a href="https://www.fnnews.com/news/202011021344290118" rel="noopener">파이낸셜뉴스(2020.11.2)</a>, <a href="https://m.ceoscoredaily.com/page/view/2017032415532777187" rel="noopener">CEO스코어데일리(2017, 원익 지분)</a>, 동진쎄미켐·뉴파워프라즈마 증자 공시 요약(MarketScreener)</li>
           </ul>
           <ul class="refs">
@@ -323,8 +373,12 @@ C  = V Λ Vᵀ                   고유분해: V의 열 = 주성분 방향, Λ =
             <li><b>PC2는 '설비투자 연동·전공정' 대 '반복 매출·소모성 부품·테스트'</b>로, 지도의 세로축(상관 약 −0.93)입니다. 부호가 반대인 것은 고유벡터의 방향(±)이 임의라서이고 뜻은 같습니다.</li>
             <li><b>두 축이 합쳐 약 37%</b>만 설명합니다. 세 번째 이후 주성분(메모리 대 로직 고객, 디스플레이 연관 등)도 무시하기 어려워, 2차원 지도에서 가까워 보이는 두 회사가 실제로는 다를 수 있습니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
-# tags_by_company: {"원익IPS": ["dep", "heat", "front", ...], ...}  (assets/data/semi-tags.js)
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import json, subprocess
+import numpy as np
+# 저장소 맨 위 폴더에서 실행합니다(자료가 자바스크립트라 node로 읽음).
+CO = json.loads(subprocess.run(["node", "-p", "JSON.stringify(require('./assets/data/semi-tags.js').CO)"],
+                               capture_output=True, text=True, check=True).stdout)
+tags_by_company = {c[0]: c[3] for c in CO if c[1] == "kr"}     # {"원익IPS": ["dep", "heat", "front", ...], ...}
 names = list(tags_by_company)
 vocab = sorted({t for ts in tags_by_company.values() for t in ts})
 X = np.array([[1.0 if t in tags_by_company[n] else 0.0 for t in vocab] for n in names])
@@ -358,7 +412,13 @@ VIFⱼ = 1 ÷ (1 − Rⱼ²)            설명변수끼리 겹침(Rⱼ²: xⱼ�
             <li><b>반대쪽(넥스틴 −20%p, 테크윙 −18%p, 하나마이크론 −12%p)</b>은 고객 투자 공백이나 물량 중심 구조가 같은 범주 평균보다 이익률을 끌어내린 경우입니다.</li>
             <li>표본이 21곳이라 계수 하나하나보다 '설명되지 않는다'는 결론과 잔차의 순서를 읽는 것이 맞습니다. 점유율·고객 수·제품 단가 같은 변수를 더하면 설명력이 오를 수 있습니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre># 위 E1 코드에 이어서 실행합니다(tags_by_company를 그대로 씀).
+import re
+import numpy as np
+D = json.loads(re.search(r"const D = (\{.*?\});\n", open("assets/data/semi-kr.js", encoding="utf-8").read(), re.S).group(1))
+has = lambda n, t: 1.0 if t in tags_by_company.get(n, []) else 0.0
+rows = [(c["name"], c["rev25"], c["op25"], has(c["name"], "recur"), has(c["name"], "hbm"), has(c["name"], "back"))
+        for c in D["cos"] if c["code"] not in ("005930", "000660")]      # 삼성전자·SK하이닉스 제외
 # rows: [(이름, 2025 매출(억), 2025 영업이익, 반복매출 0/1, HBM 0/1, 후공정 0/1), ...]
 y = np.array([op / rev for _, rev, op, *_ in rows])
 X = np.column_stack([np.ones(len(rows)),
@@ -464,11 +524,11 @@ Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensu
   <div class="wrap wide">
     <div class="trail-top">
       <div class="trail-path">
-        <span class="fk">읽는 경로 · <a href="index.html#path-read">공시로 기업 읽기</a> <b>5</b> / 9</span>
-        <ol class="fsteps"><li><a href="fsa.html">읽는 틀</a></li><li><a href="samsung.html">한 회사 깊게</a></li><li><a href="sectors.html">업종 넓게</a></li><li><a href="semi-cycle.html">산업 사이클</a></li><li class="cur" aria-current="step"><span>기업 지도</span></li><li><a href="equip-map.html">장비·부품 지도</a></li><li><a href="equip-cos.html">장비사 비교</a></li><li><a href="trade-lead.html">산업 데이터</a></li><li><a href="mem-scenario.html">시나리오 가치</a></li></ol>
+        <span class="fk">읽는 경로 · <a href="index.html#path-read">공시로 기업 읽기</a> <b>7</b> / 12</span>
+        <ol class="fsteps"><li><a href="fsa.html">읽는 틀</a></li><li><a href="samsung.html">한 회사 깊게</a></li><li><a href="cxmt.html">중국 경쟁사</a></li><li><a href="coway.html">다른 업종 깊게</a></li><li><a href="sectors.html">업종 넓게</a></li><li><a href="semi-cycle.html">산업 사이클</a></li><li class="cur" aria-current="step"><span>기업 지도</span></li><li><a href="equip-map.html">장비·부품 지도</a></li><li><a href="equip-cos.html">장비사 비교</a></li><li><a href="naura-kematek.html">중국 장비·부품</a></li><li><a href="trade-lead.html">산업 데이터</a></li><li><a href="mem-scenario.html">시나리오 가치</a></li></ol>
         <div class="fnav"><a class="fprev" href="semi-cycle.html"><small>← 이전 단계</small>반도체 사이클과 재무</a><a class="fnext" href="equip-map.html"><small>다음 단계 →</small>반도체 장비·부품 지도</a></div>
       </div>
-      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a></li><li><a href="semi-cycle.html">반도체 사이클과 재무</a></li><li><a href="mem-scenario.html">메모리 사이클 시나리오 가치평가</a></li></ul></div></div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a></li><li><a href="semi-cycle.html">반도체 사이클과 재무</a></li><li><a href="mem-scenario.html">메모리 사이클 시나리오 가치평가</a></li><li><a href="naura-kematek.html">나우라·커마텍 공시 분석</a></li></ul></div></div>
     </div>
     <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
   </div>
@@ -476,7 +536,7 @@ Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensu
 <!-- /build:flow -->
 
 <footer class="site-foot">
-  <div class="wrap wide"><span class="upd">페이지 수정 2026.11.30</span><span>다른 리포트: <a href="equip-cos.html">장비사 심층 분석</a> · <a href="semi-cycle.html">반도체 사이클</a></span><a href="../index.html">← 홈으로</a></div>
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.23</span><span>다른 리포트: <a href="equip-cos.html">장비사 심층 분석</a> · <a href="semi-cycle.html">반도체 사이클</a></span><a href="../index.html">← 홈으로</a></div>
 </footer>
 
 <script src="../assets/fin.js"></script>
@@ -487,19 +547,17 @@ Bn = np.column_stack([rng.permutation(c) for c in B.T]); print((np.triu(consensu
 <script src="../assets/stats.js"></script>
 <script src="../assets/engines/expert.js"></script>
 <script src="../assets/expert.js"></script>
+<script src="../assets/data/semi-steps.js"></script>
 <script src="../assets/semi-cos.js"></script>
+<script src="../assets/semi-steps.js"></script>
 <script src="../assets/expert-semi.js"></script>
 <script>
 (function () {
   "use strict";
-  Report.flows(document.getElementById("hero-art"), {
-    area: { span: 0.44, max: 600, min: 1000, within: ".rpt-hero .wrap" },
-    nodes: [{ x: 0.10, y: 0.30, label: "설계", ly: -30 }, { x: 0.50, y: 0.14, label: "제조", ly: -26 }, { x: 0.92, y: 0.38, label: "장비·소재", ly: -30 }, { x: 0.72, y: 0.84, label: "후공정" }, { x: 0.22, y: 0.80, label: "수요" }],
-    links: [
-      { from: 0, to: 1, bend: -0.14, c: 0, n: 22 }, { from: 2, to: 1, bend: 0.14, c: 1, n: 22 }, { from: 1, to: 3, bend: -0.14, c: 2, n: 22 },
-      { from: 3, to: 4, bend: -0.14, c: 0, n: 22 }, { from: 4, to: 0, bend: -0.14, c: 1, n: 22 }
-    ]
-  });
+  /* 표지: 국내 상장사의 2025년 영업이익률 양 끝과 가운데 */
+  const K = window.SEMI_KR.cos.map((c) => ({ n: c.name, s: c.seg, v: c.op25 / c.rev25 * 100 })).sort((a, b) => b.v - a.v), kn = K.length, km = K[(kn - 1) / 2 | 0];
+  Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "국내 " + kn + "곳의 2025년 영업이익률", unit: "%, 위 네 곳 · 가운데 · 아래 세 곳", dec: 1, suffix: "%",
+    data: K.slice(0, 4).concat([km]).concat(K.slice(kn - 3)).map((k, i) => ({ l: k.n, s: i === 4 ? "가운데 순위" : k.s, v: k.v, hi: i === 0 })) });
   Report.toc("#toc", ".rpt-body > section");
   Report.reveal("[data-rv]");
 })();

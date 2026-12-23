@@ -57,6 +57,10 @@
     /* 3. 정확도 */
     $("t3").innerHTML = "<thead><tr><th>시차</th><th>건수</th><th>MAPE</th><th>평균 오차(편향)</th><th>순진한 추정 MAPE</th><th>판정</th></tr></thead><tbody>" +
       A.byLag.map((l) => "<tr>" + td(l.lag + "개월 앞") + td(l.n) + td(F.num(l.mape * 100, 1) + "%") + td("+" + F.num(l.bias * 100, 1) + "%") + td(F.num(l.mapeNaive * 100, 1) + "%") + td(l.mape < l.mapeNaive ? "추정이 낫다" : "순진한 추정이 낫다", l.mape < l.mapeNaive ? "" : "neg") + "</tr>").join("") + "</tbody>";
+    const dl = A.byLag, q4 = O.months.slice(9), cut = sum(q4.map((m, i) => m.best.cm * (1 - 1 / (1 + dl[i].bias))));
+    $("t3b").innerHTML = "<thead><tr><th>시차</th><th>부서가 올린 추정: 편향</th><th>드라이버 방식: 편향</th><th>드라이버 방식: MAPE</th></tr></thead><tbody>" +
+      dl.map((l) => "<tr>" + td(l.lag + "개월 앞") + td("+" + F.num(l.bias * 100, 1) + "%") + td(F.num(l.biasDriver * 100, 1) + "%") + td(F.num(l.mapeDriver * 100, 1) + "%") + "</tr>").join("") + "</tbody>";
+    $("c3").innerHTML = "1절의 연간 전망은 부서가 올린 숫자가 아니라 드라이버 방식(최근 3개월 평균 × 계절성)입니다. 같은 방식을 3~8월 말로 되돌려 보면 편향이 " + F.num(Math.min.apply(null, dl.map((l) => l.biasDriver)) * 100, 1) + " ~ " + F.num(Math.max.apply(null, dl.map((l) => l.biasDriver)) * 100, 1) + "%로 작고, 세 달 앞까지도 순진한 추정보다 낫습니다. 반대로 부서 추정으로 4분기를 채웠다면 영업이익이 약 <b>" + n0(cut) + "</b>백만원 부풀었을 것입니다(4분기 추정 영업이익의 " + F.num(cut / sum(q4.map((m) => m.best.op)) * 100, 0) + "%). 그래서 연간 전망은 드라이버로 세우고, 부서 추정은 새로 받은 주문처럼 드라이버가 모르는 정보만 더하는 데 씁니다.";
     const s3 = frame(240, "빈티지별 추정 오차"), H3 = 240, pt3 = 26, pb3 = 30, pl3 = 44;
     const Y3 = axis(s3, 0, Math.max.apply(null, A.rows.map((r) => r.err * 100)) * 1.1, pl3, 10, pt3, H3, pb3), tw = (W - pl3 - 10) / 6, col = [F.css("--ink-2"), F.css("--input"), F.css("--accent")];
     A.rows.forEach((r) => { const x = pl3 + tw * (r.made - 3) + tw * (0.2 + 0.25 * (r.lag - 1)); F.svgEl("rect", { x: x, y: Y3(r.err * 100), width: tw * 0.22, height: Y3(0) - Y3(r.err * 100), fill: col[r.lag - 1], rx: 2 }, s3); });

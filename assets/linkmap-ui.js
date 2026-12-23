@@ -33,7 +33,7 @@
     const chips = el("div", { class: "lm-chips", "aria-live": "polite" }); host.appendChild(chips);
     const out = el("div", { class: "readout lm-out", "aria-live": "polite" }); host.appendChild(out);
     const lgd = el("div", { class: "lgd" }); host.appendChild(lgd);
-    const wrap = el("div", { class: "flowwrap", role: "region", "aria-label": "연결 지도, 가로로 밀어 보기", tabindex: "0" }); const plot = el("div", { class: "plotbox" }); wrap.appendChild(plot); host.appendChild(wrap);
+    const wrap = el("div", { class: "flowwrap", role: "region", "aria-label": (opts.name || "") + "연결 지도, 가로로 밀어 보기", tabindex: "0" }); const plot = el("div", { class: "plotbox" }); wrap.appendChild(plot); host.appendChild(wrap);
     host.appendChild(el("div", { class: "fig-s", text: "칸을 한 번 누르면 포함(진하게), 두 번 누르면 제외(빨간 테두리), 세 번 누르면 해제입니다. 같은 기둥 안의 포함은 '하나라도 해당', 다른 기둥끼리는 '모두 만족'으로 겹칩니다. 기둥을 끄면 남은 기둥끼리 바로 잇습니다." }));
     function scoreCol(v) { const t = Math.max(0, Math.min(1, (v - 1.5) / 3)); return "color-mix(in srgb, " + c("--accent") + " " + Math.round(15 + t * 85) + "%, " + c("--mark-muted") + ")"; }
     function draw() {

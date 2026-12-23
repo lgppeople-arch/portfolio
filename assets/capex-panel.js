@@ -147,9 +147,10 @@
   sel.addEventListener("change", drawQ);
   all(); F.onRedraw(all);
   if (window.Report) {
-    Report.flows($("hero-art"), { area: { span: 0.42, max: 580, min: 1000, within: ".rpt-hero .wrap" },
-      nodes: [{ x: 0.10, y: 0.50, label: "투자" }, { x: 0.90, y: 0.22, label: "매출" }, { x: 0.90, y: 0.50, label: "자산" }, { x: 0.90, y: 0.78, label: "ROA" }],
-      links: [{ from: 0, to: 1, bend: -0.06, c: 0, n: 14, label: "성장" }, { from: 0, to: 2, bend: 0, c: 1, n: 12, label: "증가" }, { from: 0, to: 3, bend: 0.06, c: 2, n: 12, label: "3년 뒤" }] });
+    const hl = ["하위 20%", "", "", "", "상위 20%"];
+    Report.heroFig(document.querySelector(".rpt-hero"),
+      { type: "bars", title: "많이 투자한 회사일수록 매출은 더 컸고", unit: "이후 3년 연평균 매출 증가율, %", dec: 1, data: Q.mean.sg3.map((v, i) => ({ l: "", v: v * 100, hi: i === 4 })) },
+      { type: "bars", title: "총자산이익률은 더 내려갔다", unit: "3년 뒤 변화, %p", dec: 1, sign: 1, data: Q.mean.droa.map((v, i) => ({ l: hl[i] ? "투자율 " + hl[i] : "", v: v * 100, hi: i === 4 })) });
     Report.toc("#toc", ".rpt-body > section"); Report.reveal("[data-rv]");
   }
 })();
