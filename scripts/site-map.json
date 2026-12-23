@@ -777,7 +777,7 @@
         ]
       ],
       "short": "SAP CO 월마감",
-      "find": "ABC 배부 원가 SAP"
+      "find": "ABC 배부 원가 SAP 재고 재고자산 재공품 자재원장 저가법 실사 CKMLCP"
     },
     {
       "file": "forecast.html",
