@@ -78,6 +78,15 @@
       CP.pools.map((q) => "<tr>" + td(q.act) + td(n1(q.cost)) + td({ orders: "주문 ", shipments: "출하 ", support_h: "지원시간 " }[q.driver] + F.num(q.tot, 0)) + td(F.num(q.cost / q.tot, 2)) + "</tr>").join("") + "</tbody>";
     const k3 = CP.rows[4];
     $("c5").innerHTML = "K3 범용 유통은 매출의 " + F.num(k3.revenue / CP.total.revenue * 100, 0) + "%지만 주문 건수의 " + F.num(D.sales[4].orders / sum(D.sales.map((s) => s.orders)) * 100, 0) + "%, 출하의 " + F.num(D.sales[4].shipments / sum(D.sales.map((s) => s.shipments)) * 100, 0) + "%를 만듭니다. 매출 비율로는 판관비를 " + F.num(k3.sgaRev, 1) + "백만원만 지지만 ABC로는 " + F.num(k3.sgaAbc, 1) + "백만원을 집니다. 다만 공헌이익 I(" + F.num(k3.cm1, 1) + ")이 양수라, 고정비를 줄이지 못한 채 이 세그먼트를 접으면 회사 이익은 오히려 줄어듭니다. ABC는 '접을지'가 아니라 '최소 주문량·출하 묶음·가격'을 바꿀 곳을 알려 줍니다.";
+    /* 5-1. K3를 어떻게 할까: 회사 이익에 주는 영향 */
+    const X = C.exitOptions(R), kr = X.row, ph = (p) => X.perHour.find((q) => q.product === p).v;
+    $("t5c").innerHTML = "<thead><tr><th>선택</th><th>회사 이익 변화(백만원)</th><th style=\"text-align: left\">무엇이 참이어야 하나</th></tr></thead><tbody>" +
+      [["접는다. 고정비·판관비는 그대로 남는다", X.closeKeep, "가장 나쁜 경우. 공헌이익 I만 사라진다"],
+        ["접고 K3에 실린 고정비·판관비 " + F.num(X.loaded, 1) + "의 절반을 실제로 없앤다", X.closeHalf, "손익분기는 " + F.num(X.breakEven * 100, 0) + "%를 없앨 때"],
+        ["주문·출하를 묶어 건수를 절반으로 줄인다", X.halfOrders, "줄어든 일만큼 인력·물류비가 실제로 줄 때의 최대치"],
+        ["가격을 10% 올린다", X.price10, "물량이 " + F.num(X.volLoss * 100, 0) + "% 넘게 빠지면 손해"]]
+        .map((r) => "<tr>" + td(r[0]) + td("<b>" + (r[1] > 0 ? "+" : "") + n1(r[1]) + "</b>", neg(r[1])) + '<td style="text-align: left">' + r[2] + "</td></tr>").join("") + "</tbody>";
+    $("c5c").innerHTML = "세그먼트 손익 " + n1(kr.cm2 - kr.sgaAbc) + "백만원만 보면 접고 싶지만, 접어서 이익이 되려면 K3에 실린 고정비·판관비의 " + F.num(X.breakEven * 100, 0) + "%를 실제로 없애야 합니다. 설비를 다른 제품과 함께 쓰는 한 채우기 어려운 비율입니다. 세 공정의 조업도가 80~83%라, 지금 접으면 빈 시간만 늘어납니다. 그래서 가격과 주문 묶음을 먼저 권합니다. 접는 판단은 히터·정전척 주문이 빈 시간을 다 채운 뒤에 다시 합니다. 그때는 로 가동시간 1시간이 버는 공헌이익 I이 정전척 " + F.num(ph("E"), 2) + ", 히터 " + F.num(ph("H"), 2) + ", 범용 " + F.num(ph("C"), 2) + "백만원이라 답이 바뀝니다. 가상 회사 숫자이고, 없앨 수 있는 고정비의 비율은 회사가 따로 조사해야 하는 값입니다.";
     /* 6 */
     const tp = R.tp, rows = [["사내 이전가격", tp.cost_plus.tp, tp.resale.tp], ["공장 이익", tp.cost_plus.factory, tp.resale.factory], ["해외판매법인 이익", tp.cost_plus.sub, tp.resale.sub], ["합계(K2 세그먼트 이익)", tp.cost_plus.total, tp.resale.total]];
     $("t6").innerHTML = "<thead><tr><th>K2 경유 매출 " + F.num(tp.revenue, 0) + " · 공장 원가 " + F.num(tp.cost, 1) + "</th><th" + (opt.tpMethod === "cost" ? ' style="color: var(--accent)"' : "") + ">원가가산법</th><th" + (opt.tpMethod === "resale" ? ' style="color: var(--accent)"' : "") + ">재판매가격법</th></tr></thead><tbody>" +

@@ -245,6 +245,17 @@ JOIN abc a ON a.customer = s.customer AND a.product = s.product
 ORDER BY s.customer, s.product` }
   ];
   /* SQL이 앞 단계 결과를 표 이름으로 쓴다: 실행기는 q2 → cc_after_cycle, q3 → activity_rate, q4 → product_cost로 저장한다 */
+  /* 손실 세그먼트의 선택지가 회사 이익을 얼마나 바꾸나(백만원). 접으면 공헌이익 I을 잃고, 실제로 없앤 고정비·판관비만 아낀다 */
+  function exitOptions(R, key) {
+    key = key || "K3";
+    const row = R.copa.rows.find((r) => r.customer.indexOf(key) === 0);
+    const loaded = row.fixCost + row.sgaAbc, s = DATA.sales.find((x) => x.customer.indexOf(key) === 0), dPrice = 0.1 * row.revenue;
+    const events = sum(R.copa.pools.filter((q) => q.driver !== "support_h").map((q) => q.cost / q.tot * s[q.driver]));
+    /* 로 가동시간(2200) 1시간이 버는 공헌이익 I: 설비가 꽉 찼을 때 무엇을 먼저 만들지의 기준 */
+    const perHour = R.products.map((p) => ({ product: p.product, v: sum(R.copa.rows.filter((r) => r.product === p.product).map((r) => r.cm1)) / DATA.order_activity.find((o) => o.product === p.product && o.cc === "2200").qty }));
+    return { row: row, loaded: loaded, perHour: perHour, breakEven: row.cm1 / loaded, closeKeep: -row.cm1, closeHalf: loaded / 2 - row.cm1, halfOrders: events / 2, price10: dPrice, volLoss: dPrice / (row.cm1 + dPrice) };
+  }
+
   const SAVE_AS = { q2: "cc_after_cycle", q3: "activity_rate", q4: "product_cost" };
 
   /* 엔진으로 계산한 SQL 기대 결과(같은 열 이름) */
@@ -263,5 +274,5 @@ ORDER BY s.customer, s.product` }
     };
   }
 
-  return { DATA: DATA, DEFAULTS: DEFAULTS, cycle: cycle, rates: rates, productCost: productCost, copa: copa, transfer: transfer, close: close, SQL: SQL, SAVE_AS: SAVE_AS, expected: expected };
+  return { DATA: DATA, DEFAULTS: DEFAULTS, cycle: cycle, rates: rates, productCost: productCost, copa: copa, transfer: transfer, close: close, exitOptions: exitOptions, SQL: SQL, SAVE_AS: SAVE_AS, expected: expected };
 });

@@ -161,6 +161,13 @@
           <div class="tw" role="region" aria-label="장비사 5곳 비교표" tabindex="0"><table class="pick" id="cmp-tb"></table></div>
         </section>
 
+        <section id="s-recent" data-toc="최근 분기">
+          <h2>최근 분기: 다섯 곳 모두 이익률이 더 올랐다</h2>
+          <p>위 표는 회계연도 숫자라 Tokyo Electron은 3월, ASML은 지난해 12월에서 멈춥니다. 그래서 다섯 곳의 가장 최근 실적을 전년 같은 기간과 따로 비교했습니다. 증분 이익률은 늘어난 매출 가운데 영업이익으로 남은 몫입니다(영업이익 증가액 ÷ 매출 증가액).</p>
+          <div class="tw" role="region" aria-label="장비사 5곳 최근 분기 실적" tabindex="0"><table class="pick" id="rec-tb"></table></div>
+          <p id="rec-note"></p>
+        </section>
+
         <section id="s-trend" data-toc="6년 추이">
           <h2>6년 추이</h2>
           <div class="fig" data-rv>
@@ -237,7 +244,7 @@
         <section id="s-lim" data-toc="데이터와 한계">
           <h2>데이터와 한계</h2>
           <ol class="traps" id="lim-list"></ol>
-          <p class="rpt-end">각사 공시 숫자를 옮겨 비교한 것이며, 특정 회사와의 거래 관계나 내부 자료를 담지 않습니다. 전망·목표주가를 담지 않으며 투자 권유가 아닙니다. 기준일 2026.11.23.</p>
+          <p class="rpt-end">각사 공시 숫자를 옮겨 비교한 것이며, 특정 회사와의 거래 관계나 내부 자료를 담지 않습니다. 전망·목표주가를 담지 않으며 투자 권유가 아닙니다. 기준일 연간 자료 2026.11.23, Applied Materials 10-K와 최근 분기 2026.12.22.</p>
         </section>
 
         <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
@@ -259,8 +266,17 @@ R = V Λ Vᵀ                  고유분해
             <li><b>PC1(약 44%)은 '수익성' 축</b>(영업이익률·매출총이익률·현금창출이 같은 방향), <b>PC2(약 28%)는 '투자 강도' 축</b>(R&D·설비투자 비중이 위, 성장률이 아래)입니다. 두 축으로 여섯 지표 정보의 약 72%가 담깁니다.</li>
             <li><b>궤적을 보면 회사마다 자리가 따로 있습니다.</b> 같은 회사의 연도들은 서로 가깝게 모이고, 업황(2023 하락, 2024~25 회복)은 그 자리 안에서의 이동으로 나타납니다. 회사 간 차이가 연도 간 차이보다 크다는 뜻이라, 회사를 섞어 한 번에 회귀하면 회사 고유의 차이를 놓칠 수 있습니다(E2에서 고정효과로 확인).</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
-# rows: 회사·연도마다 [매출 증가율, 영업이익률, 매출총이익률, R&D/매출, OCF/매출, 설비투자/매출]
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import json, re
+import numpy as np
+# 저장소 맨 위 폴더에서 실행합니다.
+D = json.loads(re.search(r"const D = (\{.*?\});\n", open("assets/data/equip-cos.js", encoding="utf-8").read(), re.S).group(1))
+rows, obs = [], []                         # obs는 E2에서 씀
+for c in D["cos"]:
+    for p, y in zip(c["years"], c["years"][1:]):
+        g, m = y["rev"] / p["rev"] - 1, y["op"] / y["rev"]
+        rows.append([g, m] + [y[k] / y["rev"] for k in ("gp", "rd", "ocf", "capex")])
+        obs.append((c["name"], g, m - p["op"] / p["rev"]))
+# rows: 회사·연도마다 [매출 증가율, 영업이익률, 매출총이익률, R&amp;D/매출, OCF/매출, 설비투자/매출]
 X = np.array(rows)
 Z = (X - X.mean(0)) / X.std(0, ddof=1)
 R = Z.T @ Z / (len(Z) - 1)                 # = np.corrcoef(X, rowvar=False)
@@ -284,8 +300,11 @@ b̂ = (XᵀX)⁻¹ Xᵀ y,  95% 구간 = b̂ ± t₀.₉₇₅ · se(b̂)
             <li><b>매출이 10% 늘면 영업이익률이 약 1.7%p 오릅니다</b>(공통 기울기 0.17, 95% 구간 0.12~0.23, R² 0.63). 반대로 매출이 20% 줄면 이익률이 3%p 넘게 빠지는 대칭 관계입니다.</li>
             <li><b>회사 고정효과를 넣어도 기울기가 거의 같습니다</b>(약 0.18). 회사마다 평균 수준은 달라도, 매출 변화가 이익률로 번지는 정도는 비슷하다는 뜻입니다.</li>
             <li>회사별 기울기는 관측치가 5개씩이라 흔들림이 큽니다. 순위를 매기기보다 공통 기울기 근처에 모이는지 정도로 봅니다. 국내 장비사에 같은 식을 적용하면 고객 투자 공백기의 이익률 하락 폭을 미리 가늠할 수 있습니다.</li>
+            <li><b>이익률을 지키는 데만 매출이 해마다 약 9% 늘어야 합니다.</b> 절편이 −1.5%p라, 매출이 그대로면 이익률은 1.5%p 내려갑니다. 연구개발비와 인건비가 매출과 상관없이 늘기 때문으로 읽습니다. 0.015 ÷ 0.172 = 8.7%가 이익률이 제자리인 성장률입니다.</li>
+            <li><b>회귀에 쓰지 않은 최근 분기로 맞춰 보면 다섯 곳 모두 방향이 맞고, 오차는 잔차 표준오차(2.1%p)의 두 배 안입니다.</b> 전년 동기 대비 성장률을 넣어 계산한 이익률 변화와 실제 변화는 KLA +3.5%p 대 +3.4%p, Tokyo +5.6%p 대 +4.7%p, Lam +7.9%p 대 +5.6%p, Applied +7.6%p 대 +10.0%p, ASML +8.0%p 대 +11.5%p입니다. Applied는 비교하는 2025년 4분기에 구조조정 비용이 있어 상승 폭이 커 보입니다. 성장률이 50%를 넘는 세 곳은 회귀 자료의 범위(최대 43%)를 벗어나므로 참고로만 봅니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre># 위 E1 코드에 이어서 실행합니다.
+import numpy as np
 # obs: [(회사, 매출 증가율, 영업이익률 변화), ...]
 g = np.array([o[1] for o in obs]); y = np.array([o[2] for o in obs])
 X = np.column_stack([np.ones_like(g), g])

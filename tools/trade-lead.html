@@ -6,16 +6,16 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>장비 수출입으로 읽는 반도체 투자 사이클 · 이기표</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="한국 메모리 수출과 반도체 장비 수입 11년치 월별 무역 통계(UN Comtrade)로 어느 쪽이 먼저 움직이는지 검증한 데이터 분석 프로젝트. 가설 기각과 반대 방향(장비가 약 6개월 앞섬), 표본 밖 예측 검증, 지역별 장비 수요 변화, Python·브라우저 이중 계산">
+<meta name="description" content="한국 메모리 수출과 반도체 장비 수입 11년치 월별 무역 통계(UN Comtrade)로 어느 쪽이 먼저 움직이는지 검증한 데이터 분석 프로젝트. 가설 기각, 2020년까지만 맞던 장비 선행, 평균 회귀와 비교한 표본 밖 예측, 지역별 장비 수요 변화, Python·브라우저 이중 계산">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="이기표 재무기획 포트폴리오">
 <meta property="og:title" content="장비 수출입으로 읽는 반도체 투자 사이클 · 이기표">
-<meta property="og:description" content="한국 메모리 수출과 반도체 장비 수입 11년치 월별 무역 통계(UN Comtrade)로 어느 쪽이 먼저 움직이는지 검증한 데이터 분석 프로젝트. 가설 기각과 반대 방향(장비가 약 6개월 앞섬), 표본 밖 예측 검증, 지역별 장비 수요 변화, Python·브라우저 이중 계산">
+<meta property="og:description" content="한국 메모리 수출과 반도체 장비 수입 11년치 월별 무역 통계(UN Comtrade)로 어느 쪽이 먼저 움직이는지 검증한 데이터 분석 프로젝트. 가설 기각, 2020년까지만 맞던 장비 선행, 평균 회귀와 비교한 표본 밖 예측, 지역별 장비 수요 변화, Python·브라우저 이중 계산">
 <meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/trade-lead.html">
 <meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/trade-lead.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="장비가 먼저 들어오고 메모리는 6개월 뒤 팔린다">
+<meta property="og:image:alt" content="장비가 메모리를 앞선 것은 2020년까지였다">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/trade-lead.png">
@@ -116,8 +116,8 @@
     <div class="wrap wide">
       <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 장비 수출입으로 읽는 반도체 투자 사이클</div>
       <div class="rpt-tag">Data project · 01</div>
-      <h1>장비가 먼저 들어오고<br>메모리는 6개월 뒤 팔린다</h1>
-      <p class="dek">"메모리가 잘 팔리면 반도체 회사가 장비를 사들인다"는 가설을 세우고, 한국의 메모리 수출과 장비 수입 11년치 월별 무역 통계로 확인했습니다. 결과는 반대였습니다. 장비가 약 6개월 먼저 들어오고, 메모리 수출이 뒤따랐습니다. 가설이 틀린 과정까지 그대로 적었고, 데이터 수집부터 분석까지 코드로 남겨 누구나 다시 돌려 볼 수 있습니다.</p>
+      <h1>장비가 메모리를 앞선 것은<br>2020년까지였다</h1>
+      <p class="dek">"메모리가 잘 팔리면 반도체 회사가 장비를 사들인다"는 가설을 세우고, 한국의 메모리 수출과 장비 수입 11년치 월별 무역 통계로 확인했습니다. 가설은 틀렸고, 처음에는 반대로 장비가 약 6개월 앞서는 것으로 보였습니다. 기간을 나누고 단순한 기준과 다시 비교하니 그 관계도 2020년까지의 것이었습니다. 두 번 틀린 과정을 그대로 적었고, 데이터 수집부터 분석까지 코드로 남겨 누구나 다시 돌려 볼 수 있습니다.</p>
       <div class="rpt-meta"><span>자료<b>UN Comtrade 월별 교역액</b></span><span>기간<b id="hm-range"></b></span><span>방법<b>시차 상관 · 표본 밖 예측 검증</b></span><span>작성<b>이기표</b></span></div>
     </div>
   </section>
@@ -129,7 +129,7 @@
 
         <section id="s-q" data-toc="질문과 답" data-group="요약">
           <h2>질문과 답</h2>
-          <p>전략기획에서 사업계획의 전제(내년 고객사 설비투자가 늘까 줄까)를 정할 때, 증권사 전망만이 아니라 직접 확인할 수 있는 선행 지표가 있으면 판단이 단단해집니다. 처음에는 메모리 수출을 장비 수요의 선행 지표로 쓸 수 있다고 보고 검증을 시작했습니다. 이 페이지는 그 가설이 기각되고 반대 방향이 확인되기까지의 기록입니다.</p>
+          <p>전략기획에서 사업계획의 전제(내년 고객사 설비투자가 늘까 줄까)를 정할 때, 증권사 전망만이 아니라 직접 확인할 수 있는 선행 지표가 있으면 판단이 단단해집니다. 처음에는 메모리 수출을 장비 수요의 선행 지표로 쓸 수 있다고 보고 검증을 시작했습니다. 이 페이지는 그 가설이 기각되고, 반대 방향의 관계마저 2020년까지의 것으로 좁혀지기까지의 기록입니다.</p>
           <div class="takeaways" id="tk"></div>
           <div class="tw" role="region" aria-label="질문별 결과" tabindex="0">
             <table class="pick">
@@ -174,11 +174,16 @@
             <div class="fig-b plotbox" id="f-xc"></div>
             <div class="fig-s" id="xc-note"></div>
           </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>기간을 나누면: 2020년까지와 2021년부터</h4><span class="muted" style="font-size: 12px">시차별 상관계수 · 증가율끼리</span></div>
+            <div class="fig-b plotbox" id="f-sp"></div>
+            <div class="fig-s" id="sp-note"></div>
+          </div>
         </section>
 
         <section id="s-fc" data-toc="Q2 예측에 쓸 수 있나">
           <h2>Q2. 앞서는 쪽으로 6개월 뒤를 맞힐 수 있나</h2>
-          <p>상관이 높다고 예측에 쓸 수 있는 것은 아닙니다. 그래서 2020년부터 매달, <b>그 시점까지 알 수 있었던 자료만으로</b> 6개월 뒤를 예측해 보고 실제와 비교했습니다(표본 밖 검증). 처음 가설(메모리로 장비를 예측)과 데이터가 보여 준 방향(장비로 메모리를 예측)을 같은 방식으로 시험했고, 비교 대상은 "지금 증가율이 6개월 뒤에도 그대로"라는 가장 단순한 예측입니다.</p>
+          <p>상관이 높다고 예측에 쓸 수 있는 것은 아닙니다. 그래서 2020년부터 매달, <b>그 시점까지 알 수 있었던 자료만으로</b> 6개월 뒤를 예측해 보고 실제와 비교했습니다(표본 밖 검증). 처음 가설(메모리로 장비를 예측)과 데이터가 보여 준 방향(장비로 메모리를 예측)을 같은 방식으로 시험했고, 비교 대상은 "지금 증가율이 6개월 뒤에도 그대로"와 "그동안의 평균으로 돌아간다"라는 두 가지 단순한 예측입니다.</p>
           <div class="tw" role="region" aria-label="두 방향의 예측 성적" tabindex="0"><table class="pick" id="bt-tb"></table></div>
           <div class="fig" data-rv>
             <div class="fig-h"><h4>6개월 뒤 메모리 수출 증가율: 실제와 두 예측</h4><span class="muted" style="font-size: 12px">%</span></div>
@@ -235,8 +240,10 @@ PC1 몫 = λ₁ ÷ 6          여섯 계열에 공통인 변동의 크기</div>
             <li><b>한국 메모리 수출은 한국 장비 수입(0.44)보다 중국 장비 수입(0.62)과 더 같이 움직였습니다.</b> 함께 움직였다는 뜻일 뿐, 이유(중국 쪽 메모리 수요, 같은 시기의 투자 붐 등)는 이 자료로 가를 수 없습니다.</li>
             <li><b>한계:</b> 3개월 합계 전년비는 이웃한 달끼리 겹쳐 자기상관이 강하므로, 94개월을 독립 표본처럼 보고 상관을 검정하면 안 됩니다. 2025년은 일부 계열이 비어 있어 빠졌습니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
-# series: {"KOR_X_854232": [...], "KOR_M_8486": [...], ...}  월별 백만 달러 (assets/data/trade-semi.js)
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import json, re
+import numpy as np
+# 저장소 맨 위 폴더에서 실행합니다. series: {"KOR_X_854232": [...], "KOR_M_8486": [...], ...}  월별 백만 달러
+series = json.loads(re.search(r"const D = (\{.*?\});\n", open("assets/data/trade-semi.js", encoding="utf-8").read(), re.S).group(1))["series"]
 keys = ["KOR_X_854232", "KOR_M_8486", "CHN_M_8486", "JPN_X_8486", "NLD_X_8486", "USA_X_8486"]
 
 def yoy3(v):
@@ -264,12 +271,14 @@ F = [(SSE₀ − SSE₁) ÷ p] ÷ [SSE₁ ÷ (n − 2p − 1)]  ~  F(p, n − 2p
             <div class="fig" data-rv><div class="fig-h"><h4>메모리 수출 증가율 회귀계수 (시차 2분기, 95% 구간)</h4></div><div class="fig-b"><div class="chart" id="x-tl-coef"><div class="plot-host"></div></div></div></div>
           </div>
           <ul class="xread">
-            <li><b>장비 → 메모리는 시차 2분기에서 p = 0.007, 3분기에서 0.009</b>로 유의합니다. 반대 방향(메모리 → 장비)은 0.14~0.45로 유의하지 않습니다. 본문 Q1의 '장비가 약 6개월 앞선다'를 다른 방법으로 다시 확인한 결과입니다.</li>
+            <li><b>장비 → 메모리는 시차 2분기에서 p = 0.007, 3분기에서 0.009</b>로 유의합니다. 반대 방향(메모리 → 장비)은 0.14~0.45로 유의하지 않습니다. 본문 Q1에서 11년을 한꺼번에 본 결과와 같습니다.</li>
+            <li><b>이 결과도 2020년까지의 자료에서 나옵니다.</b> 시차 2분기로 기간을 나누면 2020년까지(18개 분기)는 F 10.19, p = 0.002이고, 2021년부터(20개 분기)는 F 1.54, p = 0.25입니다. 게다가 2020년까지는 반대 방향(메모리 → 장비)도 F 5.38, p = 0.020이라, 한쪽이 앞섰다기보다 서로 맞물려 움직였다고 읽는 편이 맞습니다.</li>
             <li><b>장비 수입의 효과는 2분기 전에서 나옵니다.</b> 2분기 전 장비 수입 증가율의 계수는 약 +0.3(95% 구간이 0 위)이고 1분기 전은 0 근처입니다. 장비 수입이 반년 전에 늘면 메모리 수출 증가율이 그만큼 높았다는 뜻입니다. 결정계수는 0.84에서 0.88로 오릅니다.</li>
             <li><b>'유의하게 앞선다'와 '예측에 쓸 만하다'는 다릅니다.</b> 본문 Q2에서 같은 방향의 6개월 예측은 방향은 80% 맞혔지만 평균 오차는 단순 예측보다 작지 않았습니다. 대부분의 설명력(0.84)이 메모리 자신의 과거에서 나오기 때문입니다.</li>
             <li><b>한계:</b> 분기 표본 38개이고, 4분기 전 대비 증가율이라 잔차에 자기상관이 남을 수 있습니다. 그레인저 인과는 '먼저 움직인다'는 뜻일 뿐, 장비 투자가 메모리 수출을 만든다는 인과는 아닙니다(둘 다 메모리 회사의 투자 계획 같은 공통 원인에 반응할 수 있음). 수출 통제 전후의 구조 변화도 반영하지 않았습니다.</li>
           </ul>
-          <details class="xcode"><summary>Python으로 같은 계산(numpy, scipy)</summary><pre>import numpy as np
+          <details class="xcode"><summary>Python으로 같은 계산(numpy, scipy)</summary><pre># 위 E1 코드에 이어서 실행합니다(series를 그대로 씀).
+import numpy as np
 from scipy import stats
 
 def quarterly_yoy(v):
@@ -289,7 +298,7 @@ def granger(y, x, p):
     s0, s1 = sse(ylags), sse(np.column_stack([ylags, xlags]))
     df2 = len(Y) - 2 * p - 1
     F = ((s0 - s1) / p) / (s1 / df2)
-    return F, stats.f.sf(F, p, df2), len(Y)
+    return round(float(F), 2), round(float(stats.f.sf(F, p, df2)), 4), len(Y)
 
 mem, eq = quarterly_yoy(series["KOR_X_854232"]), quarterly_yoy(series["KOR_M_8486"])
 for p in (1, 2, 3):

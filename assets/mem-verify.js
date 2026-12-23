@@ -19,6 +19,10 @@
     return "<tr><th scope='row'>" + NAME[co] + "</th><td class='n'><b>" + jo(e[co].years[0].op) + "</b></td><td>" + L.map((x) => x[0] + " " + x[1]).join(" · ") + "</td><td class='n'>" + pc(e[co].years[0].op / base - 1) + "</td><td class='n'>" + pc(md / base - 1) + "</td></tr>";
   }).join("") + "</tbody>";
 
+  /* 2-2) 2027 업계 매출 대조 */
+  const mk = M.CONS.mkt.y27.map((t) => ({ name: t[0], tam: t[1], r: M.marketCheck(C, t[1]) })), man = (v) => (v / 1e4).toFixed(v < 1e6 ? 1 : 0) + "만원";
+  $("vf-mkt").innerHTML = "<thead><tr><th scope='col'>2027 메모리 시장</th><th scope='col'>업계 전체 전망</th><th scope='col'>모형 중심이 전제한 두 회사 몫</th><th scope='col'>3Q26 몫을 지키는 가격 배수</th><th scope='col'>그때 2027 영업이익<br><small>하이닉스 · 삼성</small></th><th scope='col'>그때 적정가<br><small>하이닉스 · 삼성</small></th></tr></thead><tbody>" + mk.map((k) => "<tr><th scope='row'>" + k.name + "</th><td class='n'>" + "1조 " + Math.round((k.tam - 1000) * 10).toLocaleString() + "억 달러</td><td class='n'>" + Math.round(k.r.share * 100) + "% (3Q26 " + Math.round(k.r.share0 * 100) + "%)</td><td class='n'>×" + k.r.mult.toFixed(2) + "</td><td class='n'>" + Math.round(k.r.fit.skh.years[0].op) + " · " + Math.round(k.r.fit.sec.years[0].op) + "조</td><td class='n'>" + man(k.r.fit.skh.value) + " (" + pc(k.r.fit.skh.value / k.r.base.skh.value - 1) + ") · " + man(k.r.fit.sec.value) + " (" + pc(k.r.fit.sec.value / k.r.base.sec.value - 1) + ")</td></tr>").join("") + "</tbody>";
+
   /* 3) 변수 작동 점검: 중심과 'AI 투자 급랭'에서 변수 하나만 1~5단계로 바꿀 때 적정가 폭(최고 − 최저) ÷ 그 조합 적정가 */
   const bust = M.PRESETS.find((p) => p.id === "bust").lv;
   const T = {}; CO.forEach((co) => { T[co] = { c: {}, b: {} }; M.tornado(co, C).forEach((t) => { T[co].c[t.id] = t.span / t.base; }); M.tornado(co, bust).forEach((t) => { T[co].b[t.id] = t.span / t.base; }); });

@@ -369,6 +369,14 @@
       add("삼성전자 공시", "충당부채 변동표: 기초 + 전입 + 사용 + 기타 = 기말 = 유동 + 비유동 충당부채", pvOk, "기술사용료 " + F_(pv["2025"].close[1] / 1e6) + " → " + F_(pv["2026H1"].close[1] / 1e6) + "조원");
       const pp = N.ppe, ppOk = ["2024", "2025"].every((p) => { const x = pp[p]; return x.open + x.acq + x.bc + x.dep + x.disp + x.imp + x.other === x.close && x.close === B.ppe[p] && x.gross + x.acc === x.close && x.dep_cogs + x.dep_sga === -x.dep; });
       add("삼성전자 공시", "유형자산 변동표와 감가상각비 배분이 재무상태표와 맞는다", ppOk && pp["2025"].dep === -S.seg["2025"].dep.total, "");
+      if (S.q3) {
+        const q = S.q3, i3 = q.is, b3 = q.bs, c9 = q.cf9m, per = ["3Q26", "2026M9", "3Q25", "2025M9"];
+        const isOk = per.every((p) => i3.gp[p] === i3.rev[p] - i3.cogs[p] && i3.op[p] === i3.gp[p] - i3.sga[p] && i3.ebt[p] === i3.op[p] + i3.oi[p] - i3.oexp[p] + i3.eq[p] + i3.fin[p] - i3.fcost[p] && i3.ni[p] === i3.ebt[p] - i3.tax[p] && i3.ni[p] === i3.nip[p] + i3.ninci[p]);
+        const bsOk = b3.ta === b3.ca + b3.nca && b3.tl === b3.cl + b3.ncl && b3.te === b3.pe + b3.nci && b3.ta === b3.tl + b3.te && c9.close === b3.cash && c9.close - c9.open === c9.cfo + c9.cfi + c9.cff + c9.fx;
+        add("삼성전자 공시", "3분기보고서: 손익 소계(4개 기간)·대차·현금 증감·기말현금이 백만원까지 맞는다", isOk && bsOk, "3분기 영업이익 " + F_(i3.op["3Q26"] / 1e6) + "조원");
+        const ties = ["rev", "cogs", "sga", "op", "fin", "fcost", "tax", "nip"].every((k) => i3[k]["2026M9"] - i3[k]["3Q26"] === I[k]["2026H1"]), seg = q.press.seg, segSum = Object.keys(seg).reduce((a, k) => a + seg[k][1], 0);
+        add("삼성전자 공시", "3분기보고서의 9개월 누적 − 3분기 = 반기보고서 누적(8개 항목), 실적 발표의 부문 이익 합 = 연결 영업이익", ties && Math.abs(segSum - i3.op["3Q26"] / 1e6) < 0.11, "부문 합 " + segSum.toFixed(1) + "조원");
+      }
       const eq = N.equity, mv = eq.h1Moves;
       const shOk = eq.outstanding["2025"].common - mv.bought + mv.granted === eq.outstanding["2026H1"].common &&
         eq.treasury["2025"].common + mv.bought - mv.granted - mv.cancelledCommon === eq.treasury["2026H1"].common &&
@@ -394,6 +402,11 @@
       });
     }
 
+    if (Sectors && Sectors.q3) {
+      const Q = Sectors.q3, gap = (k, m) => Math.abs(Sectors.companies[k].is[m]["2026H1"] + Q[k][m] - Q[k][m + "9"]);
+      add("업종별 공시", "2026년 3분기 점검표: 7개사 모두 상반기 + 3분기(3개월) = 9개월 누적(매출·영업이익). 백만원 단위로 적는 HD현대중공업만 단수차이 1백만원 이내", Sectors.order.every((k) => ["rev", "op"].every((m) => gap(k, m) <= (k === "hhi" ? 1e6 : 0))), Sectors.order.length + "곳");
+    }
+
     /* ---------- 공개 M&A 사례 (리포트 06): 공시 숫자끼리 맞는지 ---------- */
     if (Deal) {
       const A = Deal.acquired, sumv = (o) => Object.keys(o).filter((k) => k !== "total").reduce((t, k) => t + o[k], 0);
@@ -407,6 +420,11 @@
         Math.abs(O.before / sh0 - 0.7411) < 5e-5 && Math.abs(O.after / sh1 - 0.6923) < 5e-5, Fin.num(sh0, 0) + " → " + Fin.num(sh1, 0) + "주");
       const P = Deal.proforma;
       add("M&A 사례", "합병 전후 요약 재무상태표: 두 회사 단순합 = 합병 후(원문 단수차이 1백만원 이내)", ["ta", "tl", "te"].every((k) => Math.abs(P.hhi[k] + P.mipo[k] - P.after[k]) <= 1), Fin.num(P.after.ta, 0) + "백만원");
+      const Y = Deal.yearLater;
+      add("M&A 사례", "합병 1년 뒤 비교표: 상반기 + 3분기 = 9개월(두 회사·올해, 단수차이 1백만원 이내), 존속회사 숫자는 업종별 리포트와 같다",
+        ["rev", "op"].every((m) => ["py", "mipo", "now"].every((c) => Math.abs(Y.H1[m][c] + Y.Q3[m][c] - Y.M9[m][c]) <= 1)) &&
+        (!Sectors || ["rev", "op"].every((m) => Math.abs(Sectors.companies.hhi.is[m]["2026H1"] / 1e6 - Y.H1[m].now) <= 1 && Math.abs(Sectors.companies.hhi.is[m]["2025H1"] / 1e6 - Y.H1[m].py) <= 1)),
+        "9개월 매출 " + Fin.pctSigned(Y.M9.rev.now / Y.M9.rev.py - 1) + " → 미포 포함 비교 " + Fin.pctSigned(Y.M9.rev.now / (Y.M9.rev.py + Y.M9.rev.mipo) - 1));
       if (Sectors && Sectors.companies.hhi) add("M&A 사례", "수주잔고 합병분이 업종별 리포트 데이터(같은 공시)와 같다", Sectors.companies.hhi.notes.backlog.merger === Deal.backlogAdded * 1e6, Fin.num(Deal.backlogAdded, 0) + "백만원");
     }
 
@@ -766,10 +784,13 @@
     if (TradeLead && TradeSemi) {
       const T = TradeLead, D = TradeSemi, P = D.py, A = T.analyze(D), G = "데이터 분석";
       const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-      add(G, "Python(examples/trade/analyze.py)과 브라우저 엔진이 같은 답: 시차·상관·검정 기준·예측 오차·적중률 14개", P.level_lag === A.peak.lag && P.diff_lag === A.peakD.lag && P.n_bt === A.bt2.n && [[P.level_r, A.peak.r], [P.diff_r, A.peakD.r], [P.h1_r, A.h1.r], [P.h1_thr, A.h1.thr], [P.h2_thr, A.h2.thr], [P.bt1_mae, A.bt1.maeModel], [P.bt1_naive, A.bt1.maeNaive], [P.bt1_hit, A.bt1.hit], [P.bt2_mae, A.bt2.maeModel], [P.bt2_naive, A.bt2.maeNaive], [P.bt2_hit, A.bt2.hit]].every((q) => same(q[0], q[1])), "시차 " + A.peakD.lag + "개월 · r " + A.peakD.r.toFixed(3));
+      add(G, "Python(examples/trade/analyze.py)과 브라우저 엔진이 같은 답: 시차·상관·검정 기준·예측 오차·적중률, 기간 나누기·시차 고르기 보정·평균 회귀 기준 23개", P.pre_lag === A.split[0].peakL.lag && P.post_lag === A.split[1].peakL.lag && P.level_lag === A.peak.lag && P.diff_lag === A.peakD.lag && P.n_bt === A.bt2.n && [[P.level_r, A.peak.r], [P.diff_r, A.peakD.r], [P.h1_r, A.h1.r], [P.h1_thr, A.h1.thr], [P.h2_thr, A.h2.thr], [P.bt1_mae, A.bt1.maeModel], [P.bt1_naive, A.bt1.maeNaive], [P.bt1_hit, A.bt1.hit], [P.bt2_mae, A.bt2.maeModel], [P.bt2_naive, A.bt2.maeNaive], [P.bt2_hit, A.bt2.hit], [P.pre_r, A.split[0].peakL.r], [P.post_r, A.split[1].peakL.r], [P.post_r6, A.split[1].level.find((q) => q.lag === -6).r], [P.shift_p, A.shiftL.p], [P.shift_pd, A.shiftD.p], [P.bt2_mean_mae, A.bt2.maeMean], [P.bt2_mean_hit, A.bt2.hitMean]].every((q) => same(q[0], q[1])), "시차 " + A.peakD.lag + "개월 · r " + A.peakD.r.toFixed(3));
       const v = [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260], g = T.yoy3(v), s2 = [1, 3, 2, 5, 4, 6], lag = [null, null].concat(s2);
       const xc = T.xcorr(s2.concat([7, 9, 8]), [0, 0].concat(s2, [7]), 3).find((q) => q.lag === 2);
       add(G, "3개월 합계 증가율 손계산과 일치, 2개월 밀어 둔 같은 계열의 상관은 그 시차에서 1, 표본 밖 예측은 미래 자료를 쓰지 않음", near(g[14], ((240 + 230 + 220) / (120 + 110 + 100) - 1) * 100, 1e-12) && g[13] === null && near(xc.r, 1, 1e-12) && A.bt2.rows.every((r) => r.t + 6 < D.months.length), "");
+      /* 시차 고르기 보정: 3개월 밀어 둔 같은 난수 계열은 p가 최솟값, 서로 상관없는 난수 계열은 p가 작지 않다 */
+      let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, z1 = Array.from({ length: 90 }, rnd), z2 = Array.from({ length: 90 }, rnd), z3 = z1.map((_, i) => (i < 3 ? null : z1[i - 3])), st = T.shiftTest(z1, z3, 6), s0 = T.shiftTest(z1, z2, 6);
+      add(G, "시차 고르기 보정: 3개월 밀어 둔 같은 계열은 우연 확률이 가장 작은 값 1 ÷ (이동 수 + 1), 관계없는 두 난수 계열은 5%보다 큼", near(st.obs, 1, 1e-12) && near(st.p, 1 / (st.m + 1), 1e-12) && s0.p > 0.05, "p " + st.p.toFixed(3) + " / " + s0.p.toFixed(2));
     }
 
     /* ---------- 데이터 분석: 공시 패널(투자와 3년 뒤 수익성) ---------- */
@@ -828,6 +849,8 @@
       const k = A2.find((a) => a.id === "KLAC"), ky = D2.cos.find((co) => co.id === "KLAC").years, asml = D2.cos.find((co) => co.id === "ASML"), tel = D2.cos.find((co) => co.id === "TEL");
       const au = D2.cos.filter((co) => co.audit), comp = au.reduce((p, co) => p + co.audit.compared, 0), dif = [].concat.apply([], au.map((co) => co.audit.diffs));
       add(G, "출처 대조: 미국 상장 4곳 손익·현금흐름은 SEC 원문 값, 표준화 데이터와 대조한 값 150개 이상, 0.1% 넘는 차이는 모두 원인이 분류된 항목(자사주 매입 정의·영업현금흐름 오류)뿐, SEC에 없는 연도는 잠정 표시", au.length === 4 && comp >= 150 && dif.every((d) => d.k === "buyback" || d.k === "ocf") && au.every((co) => co.years.every((y) => y.prelim || y.accn)), comp + "개 대조 · 차이 " + dif.length + "개");
+      const rc = E2.recent(D2), rAs = rc.find((r) => r.id === "ASML");
+      add(G, "최근 분기: 5곳 모두 있음, 증분 이익률 = 영업이익 증가액 ÷ 매출 증가액, 그리고 이익률 변화 = (증분 이익률 − 전년 이익률) × 매출 증가액 ÷ 이번 매출", rc.length === 5 && near(rAs.incr, (5172.8 - 2468.4) / (11662 - 7516) * 100, 1e-9) && rc.every((r) => near(r.dOpm, (r.incr - r.opmPy) * (r.rev - r.revPy) / r.rev, 1e-9)), rc.map((r) => r.id + " " + r.incr.toFixed(0) + "%").join(" · "));
       if (EquipKr) { const KA = E2.krAnalyze(EquipKr), wy = EquipKr.cos[0].years;
         add(G, "국내 장비사: 9곳 모두 2025년 매출 3,000억 원 이상·연속 5년, 부품·부대설비로 뺀 회사는 대상에 없음, 영업이익률 = 영업이익 ÷ 매출, 2023 변화 = 2023 ÷ 2022 − 1, 중앙값 손계산", EquipKr.cos.every((co) => co.years.length === 5 && co.years[4].fy === 2025 && co.years[4].revenue >= 3000) && EquipKr.cos.every((co) => !EquipKr.excluded.some((x) => x.name === co.name)) && near(KA[0].opm, wy[4].op / wy[4].revenue * 100, 1e-9) && near(KA[0].down23, (wy[2].revenue / wy[1].revenue - 1) * 100, 1e-9) && E2.median([3, 1, 2]) === 2 && E2.median([4, 1, 3, 2]) === 2.5, EquipKr.cos.length + "곳"); }
       add(G, "비율·환산 손계산 일치: 영업이익률 = 영업이익 ÷ 매출, 연평균 성장률 = (마지막/처음)^(1/5) − 1, 유로는 같은 해·엔(3월 결산)은 앞 해 연준 연평균 환율", near(k.last.opm, ky[5].op / ky[5].rev * 100, 1e-9) && near(k.cagr, (Math.pow(ky[5].rev / ky[0].rev, 1 / 5) - 1) * 100, 1e-9) && E2.usdRate(asml, D2.fx) === D2.fx.EUR[2025] && near(E2.usdRate(tel, D2.fx), 1 / D2.fx.JPY[2025], 1e-15) && E2.usdRate(D2.cos[1], D2.fx) === 1, "KLA 영업이익률 " + k.last.opm.toFixed(1) + "%");
@@ -976,6 +999,10 @@
       add(G, "출발점 보정(v2.5): 성과급 뒤 4Q26 영업이익이 컨센서스와 1조 안(하이닉스 102.6·삼성 DS 132.9조), 매출은 추정 범위 안. 중심 2027 영업이익은 컨센서스 중앙값의 0.8~1.3배(맞추지 않고 차이를 화면에 표시)",
         Math.abs(qa.op - M.CONS.q4.skh.op) < 1 && Math.abs(qb.op - M.CONS.q4.sec.op) < 1 && qa.rev >= M.CONS.q4.skh.rev[0] && qa.rev <= M.CONS.q4.skh.rev[1] && cra > 0.8 && cra < 1.3 && crb > 0.8 && crb < 1.3,
         "4Q " + qa.op.toFixed(1) + " · " + qb.op.toFixed(1) + "조, 2027 " + a.toFixed(0) + " · " + b.toFixed(0) + "조(" + cra.toFixed(2) + "·" + crb.toFixed(2) + "배)");
+      const mk = M.CONS.mkt.y27.map((t) => ({ tam: t[1], r: M.marketCheck(C, t[1]) }));
+      add(G, "2027 시장 규모 대조: 가격 배수를 넣어 다시 계산한 두 회사 매출 합 = 3Q26 점유율 × 업계 전망(1e-6), 중심이 전제한 점유율은 3Q26보다 높고 두 기관 전망의 배수 차이는 0.05 안",
+        mk.every((k) => near((k.r.fit.skh.years[0].rev + k.r.fit.sec.years[0].rev) / 1.335 / k.tam, k.r.share0, 1e-6) && k.r.share > k.r.share0 && k.r.mult < 1) && Math.abs(mk[0].r.mult - mk[1].r.mult) < 0.05,
+        "점유율 " + (mk[0].r.share0 * 100).toFixed(0) + "% → " + (mk[0].r.share * 100).toFixed(0) + "%, 가격 ×" + mk[0].r.mult.toFixed(2));
       const fa = off.slice(), fb = off.slice(); fa[M.IDX.fx] = 0; fb[M.IDX.fx] = 2;
       const ra = M.evaluate("skh", fa).years, rb = M.evaluate("skh", fb).years;
       add(G, "환율 단계를 바꾸면 메모리 매출이 환율 비율만큼 바뀐다(1,450 ÷ 1,335)", ra.every((y, t) => near(y.rev / rb[t].rev, 1450 / 1335, 1e-12)), (1450 / 1335).toFixed(4));
@@ -1258,6 +1285,8 @@
       add(G, "CO-PA 세그먼트 이익 합계 = 매출 − 1차 원가 − 재료 = 영업이익(ABC·매출 비율 모두), 공헌이익 I ≥ II ≥ 세그먼트 이익", near(sAbc, op, 1e-9) && near(sRev, op, 1e-9) && near(op, 610, 1e-9) && abc.copa.rows.every((x) => x.cm1 >= x.cm2 && x.cm2 >= x.profit), op.toFixed(1));
       const t1 = C.close(null, { tpMethod: "cost", markup: 0.2 }).tp, k2 = abc.copa.rows.filter((x) => x.via === 1).reduce((s, x) => s + x.profit, 0);
       add(G, "이전가격: 원가가산법·재판매가격법 모두 공장 이익 + 법인 이익 = K2 세그먼트 이익, 가산율을 올리면 공장 이익만 는다", near(t1.cost_plus.total, k2, 1e-9) && near(t1.resale.total, k2, 1e-9) && t1.cost_plus.factory > abc.tp.cost_plus.factory, k2.toFixed(1));
+      const X = C.exitOptions(r), noK3 = r.copa.rows.filter((x) => x.customer.indexOf("K3") < 0).reduce((s, x) => s + x.cm1, 0) - r.copa.rows.reduce((s, x) => s + x.fixCost + x.sga, 0);
+      add(G, "K3 선택지: 고정비를 그대로 두고 접은 이익 변화 = K3를 뺀 손익 − 지금 영업이익, 손익분기 비율에서 변화 0", near(noK3 - r.opProfit, X.closeKeep, 1e-9) && near(X.breakEven * X.loaded - X.row.cm1, 0, 1e-9), X.closeKeep.toFixed(1));
       const E = C.expected(), same = Object.keys(E).every((k) => C.SQL.some((q) => q.id === k)) && C.SQL.length === 5;
       add(G, "화면의 SQL 다섯 개마다 엔진 기대 결과가 있다(실제 실행 대조는 scripts/check-sql.py)", same, C.SQL.length + "개");
       if (ExpertMath) {
@@ -1276,6 +1305,9 @@
       const exp = O.rolling.slice(0, 3).reduce((s, m) => s + m.rows.reduce((t, r) => t + r.qty * (r.price_usd - r.mat_usd), 0), 0) * 100 / 1e6;
       add(G, "연간 전망 = 1~9월 실적 + 10~12월 추정, 10월 이후 환율 +100원의 전망 변화 = 10~12월 달러 순노출 × 100", near(O.outlook.op, O.ytd.op + O.rolling.slice(0, 3).reduce((s, m) => s + m.op, 0), 1e-9) && near(d, exp, 1e-6), d.toFixed(1));
       const A = FE.accuracy(), okLag = A.byLag.every((l) => l.n === A.rows.filter((r) => r.lag === l.lag).length) && A.byLag[0].n === 6 && A.byLag[2].n === 4;
+      const nowFc = FE.PRODUCTS.map((p) => { const h = FE.DATA.actual.filter((x) => x.product === p.product && x.month >= 6 && x.month <= 8), l = h[h.length - 1]; return h.reduce((s, x) => s + x.qty, 0) / (FE.SEASON[5] + FE.SEASON[6] + FE.SEASON[7]) * FE.SEASON[8] * l.price_usd * 1415 / 1e6; }).reduce((s, v) => s + v, 0);
+      const r89 = A.rows.find((r) => r.made === 8 && r.target === 9);
+      add(G, "드라이버 방식을 8월 말로 되돌린 9월 추정 = 손계산, 시차 셋 모두 편향이 부서 추정과 순진한 추정 MAPE보다 작다", near(r89.driver, nowFc, 1e-9) && A.byLag.every((l) => Math.abs(l.biasDriver) < l.bias && l.mapeDriver < l.mapeNaive), r89.driver.toFixed(1));
       add(G, "추정 정확도: 빈티지 15건(시차 1·2·3개월 6·5·4건), MAPE ≥ |편향|", okLag && A.byLag.every((l) => l.mape >= Math.abs(l.bias) - 1e-12), A.rows.length + "건");
       if (ExpertMath) {
         const t = ExpertMath.twoFactorSplit(400, 410, 1350, 1430), fs = ExpertMath.forecastStats([0.01, 0.03, 0.02], [0.02, 0.02, 0.02]);
@@ -1299,6 +1331,8 @@
         const g0 = ExpertMath.selfFundGrowth(lr.ebitda - tax, -lr.capex, nwc), g20 = ExpertMath.selfFundGrowth(lr.ebitda - tax, -lr.capex * 0.8, nwc), gr = Math.pow(D.pl[7].revenue / D.pl[4].revenue, 1 / 3) - 1;
         const a = CoClose.DATA.activity.find((x) => x.cc === "2200"), t90 = ExpertMath.periodsTo(a.actual_qty / a.plan_qty, 0.9, gr);
         add("컨설팅 사례", "자체 조달 성장률: 지금 0.28%, 설비투자 20% 감속 3.89% ≈ 최근 성장률 3.90%, 병목 가동률 90%까지 2.0분기(사례 문장과 같음)", Math.abs(g0 - 0.00284) < 5e-5 && Math.abs(g20 - 0.0389) < 5e-4 && Math.abs(gr - 0.039) < 5e-4 && Math.abs(t90 - 2.01) < 0.01 && near(ExpertMath.periodsTo(0.5, 1, 1), 1, 1e-12), (g20 * 100).toFixed(2) + "%");
+        const c0 = lr.ebitda - tax, p4 = Math.pow(1 + gr, 4), closed = (x) => c0 * (1 + gr) * (p4 - 1) / gr - 4 * x - nwc * (p4 - 1), sim = (x) => ExpertMath.fcfPath(c0, x, nwc, gr, 4).sum;
+        add("컨설팅 사례", "선택지 비교: 분기별로 더한 4분기 누계 FCF = 등비수열 닫힌 식, 지금대로는 마이너스·20% 감속은 플러스", [-lr.capex, -lr.capex * 0.8, 1500, 0].every((x) => near(sim(x), closed(x), 1e-9)) && sim(-lr.capex) < 0 && sim(-lr.capex * 0.8) > 0, sim(-lr.capex).toFixed(0) + " → " + sim(-lr.capex * 0.8).toFixed(0));
       }
       if (ExpertMath) {
         const r = S.rows[0], t = ExpertMath.twoFactorSplit(r.days0, r.days1, r.perDay0, r.perDay1);
@@ -1313,6 +1347,8 @@
       add(G, "공제율 표 = 조특법 제24조 원문(16칸), 추가공제 10%·기본공제 2배 한도, 이월 10년", Object.keys(law).every((k) => R.SIZES.every((sz, i) => R.RATE[k][sz[0]] === law[k][i])) && R.ADD === 10 && R.ADD_CAP === 2 && R.CARRY_YEARS === 10, "16칸");
       const c0 = R.credit(R.EX), big = R.credit({ inv: 1000, avg3: 0, kind: "gen", size: "large" }), low = R.credit({ inv: 100, avg3: 300, kind: "new", size: "mid" });
       add(G, "공제액 = 기본(투자액 × 공제율) + 추가(min(초과분 × 10%, 기본 × 2)), 투자가 평균 이하면 추가 0", near(c0.base, 60, 1e-12) && near(c0.add, 10, 1e-12) && near(big.add, 20, 1e-12) && big.capped && low.add === 0 && near(low.base, 6, 1e-12), c0.total.toFixed(1) + "억원");
+      const r4 = R.credit(Object.assign({}, R.EX, { region: "r4" })), kk = { r1: 1, r2: 1.1, r3: 1.3, r4: 1.5 };
+      add(G, "지방우대계수(2027.1.1 시행)는 기본공제에만 곱한다: 1·1.1·1.3·1.5, 추가공제는 그대로", R.REGIONS.every((g) => g[2] === kk[g[0]]) && near(r4.base, 300 * 0.2 * 1.5, 1e-9) && near(r4.add, c0.add, 1e-12) && near(R.credit(Object.assign({}, R.EX, { region: undefined })).total, c0.total, 1e-12), c0.total.toFixed(0) + " → " + r4.total.toFixed(0) + "억원");
       const u = R.usage(c0.total, R.EX.cap, R.EX.r), all = R.usage(c0.total, 1e9, R.EX.r), tight = R.usage(c0.total, 5, R.EX.r);
       add(G, "이월: 사용액 + 소멸액 = 공제액, 한 해에 다 쓰면 현재가치 = 공제액 ÷ (1 + 할인율), 11년(당해 + 10년) 뒤 남은 몫은 소멸", near(u.used + u.lost, c0.total, 1e-9) && near(all.pv, c0.total / 1.08, 1e-9) && near(tight.lost, c0.total - 5 * 11, 1e-9) && u.pv < c0.total, u.pv.toFixed(1) + " / 소멸 " + tight.lost.toFixed(0));
     }

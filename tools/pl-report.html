@@ -353,6 +353,8 @@ for sc in ["전사", "1사업부", "2사업부"]:
 (function () {
   "use strict";
   const F = window.Fin, E = window.PlEngine, $ = F.$;
+  const pEq = (p, d) => (p < Math.pow(10, -d) ? "p < " + Math.pow(10, -d).toFixed(d) : "p = " + F.num(p, d)); /* 아주 작은 p값을 0으로 적지 않는다 */
+  const hasFinal = (w) => (w.charCodeAt(w.length - 1) - 0xAC00) % 28 > 0; /* 받침이 있으면 은, 없으면 는 */
   let rows = E.sample();
   const won = (x) => F.money(x, 1) + "억원";
   const radio = (name) => document.querySelector("input[name=" + name + "]:checked").value;
@@ -542,13 +544,13 @@ for sc in ["전사", "1사업부", "2사업부"]:
       if (!b.ok) return;
       const dir = b.p < 0.05 ? (b.mean < 1 ? "계획이 체계적으로 높게(낙관적으로) 세워졌습니다" : "계획이 체계적으로 낮게(보수적으로) 세워졌습니다") : "체계적인 편향은 통계적으로 확인되지 않습니다";
       bias.appendChild(F.el("div", null, [F.el("b", { text: q[1] + " 계획 편향 (" + E.YEAR + "년 " + b.n + "개월)" }),
-        F.el("p", { text: "월평균 달성률 " + F.pct(b.mean, 1) + "(표준편차 " + F.num(b.sd * 100, 1) + "%p), t = " + F.num(b.t, 2) + ", p = " + F.num(b.p, 4) + ". 계획을 넘긴 달은 " + b.hits + "개월이고, 월별 계획 오차는 평균 " + F.pct(b.mape, 1) + "(MAPE)입니다." }),
+        F.el("p", { text: "월평균 달성률 " + F.pct(b.mean, 1) + "(표준편차 " + F.num(b.sd * 100, 1) + "%p), t = " + F.num(b.t, 2) + ", " + pEq(b.p, 4) + ". 계획을 넘긴 달은 " + b.hits + "개월이고, 월별 계획 오차는 평균 " + F.pct(b.mape, 1) + "(MAPE)입니다." }),
         F.el("p", { class: "so", text: dir + "." })]));
     });
 
     /* 해석 */
     const memo = $("t-memo"); memo.textContent = "";
-    memo.append(scope + " " + T.label + (T.seasonal ? "(계절조정)" : "") + "는 " + T.pts.length + "개월 동안 월 " + (T.ratio ? F.pp(Math.abs(T.slope), 2).replace("+", "") : F.num(Math.abs(T.slope), 2) + "억원") + "씩 " + (T.slope >= 0 ? "늘어나는" : "줄어드는") + " 추세" + (T.ratio ? "" : "(연환산 " + F.pctSigned(T.growth, 1) + ")") + "이고, 이 기울기는 " + (T.slopeP < 0.05 ? "통계적으로 유의합니다(p = " + F.num(T.slopeP, 3) + "). " : "통계적으로 유의하지 않아 방향을 단정하기 어렵습니다(p = " + F.num(T.slopeP, 3) + "). "));
+    memo.append(scope + " " + T.label + (T.seasonal ? "(계절조정)" : "") + (hasFinal(T.label) ? "은 " : "는 ") + T.pts.length + "개월 동안 월 " + (T.ratio ? F.pp(Math.abs(T.slope), 2).replace("+", "") : F.num(Math.abs(T.slope), 2) + "억원") + "씩 " + (T.slope >= 0 ? "늘어나는" : "줄어드는") + " 추세" + (T.ratio ? "" : "(연환산 " + F.pctSigned(T.growth, 1) + ")") + "이고, 이 기울기는 " + (T.slopeP < 0.05 ? "통계적으로 유의합니다(" + pEq(T.slopeP, 3) + "). " : "통계적으로 유의하지 않아 방향을 단정하기 어렵습니다(" + pEq(T.slopeP, 3) + "). "));
     memo.append("추세 밖 변동의 크기(σ)는 " + (T.ratio ? F.pp(T.sigma, 1) : F.money(T.sigma, 1) + "억원") + "이고, " + "최근월은 추세 대비 ", F.el("b", { text: fg(T.last.gap) }), "(z = " + F.num(T.last.z, 2) + ")" + (Math.abs(T.last.z) >= 2 ? "로 이상치 수준입니다. 일회성 요인인지 먼저 확인합니다. " : Math.abs(T.last.z) >= 1 ? "로 주의 구간입니다. 다음 달에도 같은 방향이면 추세 변화로 봅니다. " : "로 평소 변동 범위 안입니다. "));
     memo.append("최근 3개월 평균은 추세보다 " + F.num(Math.abs(T.momentum), 2) + "σ " + (T.momentum >= 0 ? "위" : "아래") + "에 있습니다.");
     if (A.length && !T.ratio) memo.append(" 추세가 이어지면 다음 달은 " + F.money(A[0].raw, 1) + "억원(±1σ " + F.money(A[0].rawLo, 1) + "~" + F.money(A[0].rawHi, 1) + "억원" + (T.seasonal ? ", 계절 반영" : "") + ") 수준입니다.");

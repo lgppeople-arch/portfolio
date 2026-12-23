@@ -133,12 +133,19 @@
       const t = k + h, V = d.vintage.filter((v) => v.made === k && v.target === t);
       /* 추정 매출 = 추정 수량 × 추정 시점(k월) 단가 × k월 환율. 순진한 추정 = k월 매출 그대로 */
       const fc = sum(V.map((v) => { const a = d.actual.find((x) => x.month === k && x.product === v.product); return v.qty_fc * a.price_usd * FX_ACT[k - 1] / 1e6; }));
+      /* 1절의 드라이버 방식을 k월 말로 되돌린 추정: 최근 3개월 평균 수량 × 계획 계절성 비율, 단가·환율은 k월 */
+      const seasonK = (SEASON[k - 3] + SEASON[k - 2] + SEASON[k - 1]) / 3;
+      const drv = sum(PRODUCTS.map((p) => {
+        const hist = d.actual.filter((x) => x.product === p.product && x.month > k - 3 && x.month <= k), last = hist.find((x) => x.month === k);
+        return sum(hist.map((x) => x.qty)) / 3 * SEASON[t - 1] / seasonK * last.price_usd * FX_ACT[k - 1] / 1e6;
+      }));
       const act = actRev(t), naive = actRev(k);
-      rows.push({ made: k, target: t, lag: h, fc: fc, actual: act, naive: naive, err: fc / act - 1, errNaive: naive / act - 1 });
+      rows.push({ made: k, target: t, lag: h, fc: fc, actual: act, naive: naive, driver: drv, err: fc / act - 1, errNaive: naive / act - 1, errDriver: drv / act - 1 });
     }
     const byLag = [1, 2, 3].map((h) => {
       const R = rows.filter((r) => r.lag === h), n = R.length;
-      return { lag: h, n: n, mape: sum(R.map((r) => Math.abs(r.err))) / n, bias: sum(R.map((r) => r.err)) / n, mapeNaive: sum(R.map((r) => Math.abs(r.errNaive))) / n };
+      return { lag: h, n: n, mape: sum(R.map((r) => Math.abs(r.err))) / n, bias: sum(R.map((r) => r.err)) / n, mapeNaive: sum(R.map((r) => Math.abs(r.errNaive))) / n,
+        mapeDriver: sum(R.map((r) => Math.abs(r.errDriver))) / n, biasDriver: sum(R.map((r) => r.errDriver)) / n };
     });
     return { rows: rows, byLag: byLag };
   }
