@@ -30,6 +30,7 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 
 - 기준: 색이나 글꼴만 바꾸는 개편은 하지 않는다. 그림은 장식이 아니라 그 페이지의 실제 숫자로 그린다.
 - 파일: 공통 틀은 `site.css`(끝의 v3 블록)와 `ui.js`(찾기, 접기, 손잡이, 따라오는 결과 줄, 핵심만 보기), 모음은 `hub.css/js`, 홈·영문 홈은 `home.css/js`, 리포트는 `report.css/js`. `theme.js`가 `ui.js`를 불러온다. 직무 색은 `--c-strategy/finance/mgmt/mgmtacct/plus`와 `r-<갈래 id>` 클래스로만 쓴다.
 - 모음의 노선도·읽는 경로, 페이지 위의 노선 띠(`build:line`), 찾기 목록(`assets/site-index.js`)은 build-site.py가 site-map.json으로 만든다. 노선도에는 짧은 이름 `short`(8자 안팎)를 쓰고, 없으면 `nav`나 `title`을 쓴다. 제목에 없는 말로도 찾게 하려면 `find`에 적는다. 모음 카드는 `star`가 붙은 큰 카드를 앞에 모으고, 노선도의 칸 수(`--ln`)는 역이 가장 많은 노선에 맞춘다.
+- 상단 메뉴의 펼친 상자(`.nav-m`)는 칸 너비를 글에 맞추고 긴 제목은 칸 안에서 줄을 바꾼다. 화면 밖으로 나가면 `theme.js`의 `placeMenus()`가 안쪽으로 옮긴다. 메뉴에 항목을 더하면 `scripts/qa.js`가 겹침·잘림을 잡으므로 너비를 숫자로 고정하지 않는다.
 - 리포트 표지는 `Report.heroFig(hero, {type: "bars"|"rows"|"lines", title, unit, data|series, dec, note})`로 그 리포트의 결론을 보여 주는 숫자 하나를 그린다. 값은 페이지의 자료나 엔진에서 읽고 손으로 옮기지 않는다. `Report.flows`(장식 물결)는 새로 쓰지 않는다.
 - 카드 그림 `assets/thumb/<이름>.webp`: `NODE_PATH=/opt/node-tools/node_modules node scripts/make-thumbs.js <이름>`. 첫 그래프가 알맞지 않으면 스크립트의 `PICK`에 선택자를 적는다. 그림이 없으면 카드와 영문 목록은 글만 나온다.
 - 접힌 구역(영어 요약·계산 기준·Expert)은 `display: none` 대신 높이만 0으로 둔다(안의 그래프가 폭을 재기 때문). 인쇄·PDF·`?open=all`에서는 `UI.openAll()`이 모두 편다.

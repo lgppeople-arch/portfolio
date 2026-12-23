@@ -194,24 +194,13 @@ body::before { background: var(--paper); }
 .nav-g { position: relative; flex: none; }
 .nav-g > summary { list-style: none; cursor: pointer; color: var(--ink-2); font-size: var(--s-1); font-weight: 500; padding: 6px 10px; border-radius: 4px; white-space: nowrap; }
 .nav-g > summary::-webkit-details-marker { display: none; }
-.nav-g > summary::after { content: "▾"; font-size: 10px; margin-left: 5px; color: var(--muted); }
 .nav-g > summary:hover, .nav-g[open] > summary { background: var(--rule-soft); color: var(--ink); }
-.nav-g.cur > summary { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
-.nav-m { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; min-width: 230px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); padding: 6px; display: grid; gap: 4px; }
-.nav-m.two { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 440px; }
-.nav-m.three { grid-template-columns: repeat(3, minmax(0, 1fr)); min-width: 640px; }
-.nav-m > div { display: grid; align-content: start; }
-.nav-h { display: block; font-size: 11px; font-weight: 600; color: var(--muted); padding: 8px 10px 4px; }
-.site-nav .nav-m a { display: block; padding: 7px 10px; font-size: var(--s-1); white-space: nowrap; border-radius: 4px; }
-.site-nav .nav-m a[aria-current="page"] { color: var(--accent); font-weight: 600; box-shadow: none; }
-.site-nav .nav-m a.nav-all + a.nav-all { margin-top: 0; border-top: 0; padding-top: 7px; }
-.site-nav .nav-m a.nav-all { grid-column: 1 / -1; margin-top: 2px; border-top: 1px solid var(--rule-soft); border-radius: 0 0 4px 4px; padding-top: 9px; font-weight: 600; color: var(--accent); }
+.nav-g.cur > summary { color: var(--ink); border-radius: 0; }
 @media (max-width: 1500px) { .nav-g > summary { padding: 6px 8px; font-size: 13px; } }
 @media (max-width: 640px) {
   .site-head .wrap { gap: 10px; }
   .site-nav.grouped a, .nav-g > summary { padding: 6px 6px; font-size: 12.5px; }
   .site-nav.grouped .wide-only { display: none; }
-  .nav-m, .nav-m.two, .nav-m.three { position: fixed; left: 12px; right: 12px; top: 58px; min-width: 0; grid-template-columns: minmax(0, 1fr); max-height: 70vh; overflow-y: auto; }
 }
 @media (max-width: 640px) { .brand span { display: none; } }
 
@@ -869,20 +858,34 @@ body { overflow-x: clip; }
 .nav-g > summary { display: inline-flex; align-items: center; gap: 7px; }
 .nav-g > summary::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rc, var(--muted)); }
 .nav-g.cur > summary, .nav-g.cur > summary:hover { box-shadow: inset 0 -3px 0 var(--rc, var(--accent)); }
-.site-nav .nav-m a[aria-current="page"] { color: var(--rc, var(--accent)); }
-.nav-m { border-radius: 12px; padding: 10px; }
-.nav-h { font-size: 13px; }
+.nav-g > summary::after { content: ""; flex: none; width: 5px; height: 5px; margin: -3px 1px 0 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.nav-g[open] > summary::after { margin-top: 3px; transform: rotate(225deg); }
+/* 펼친 상자: 칸 너비는 글에 맞추고, 긴 제목은 칸 안에서 줄을 바꾼다. 화면 밖으로 나가면 theme.js가 --nx만큼 옮긴다 */
+.nav-m { position: absolute; left: 0; top: calc(100% + 11px); z-index: 30; display: grid; grid-template-columns: max-content; width: max-content; max-width: calc(100vw - 32px); max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; padding: 10px 8px 8px; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--rc, var(--accent)); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); transform: translateX(var(--nx, 0px)); }
+.nav-m.two { grid-template-columns: repeat(2, max-content); }
+.nav-m.three { grid-template-columns: repeat(3, max-content); }
+.nav-m > div { display: grid; align-content: start; min-width: 168px; padding: 0 6px 8px; }
+.nav-m > div + div { border-left: 1px solid var(--rule-soft); }
+.nav-h { display: block; font-size: 13px; font-weight: 600; color: var(--muted); padding: 6px 10px; }
+.site-nav .nav-m a { display: block; max-width: 236px; padding: 7px 10px; font-size: var(--s-1); line-height: 1.45; white-space: normal; text-wrap: pretty; border-radius: 6px; }
+.site-nav .nav-m a[aria-current="page"] { color: var(--rc, var(--accent)); font-weight: 700; background: color-mix(in srgb, var(--rc, var(--accent)) 9%, transparent); box-shadow: none; border-radius: 6px; }
+.site-nav .nav-m a.nav-all { max-width: none; padding: 11px 16px 7px; border-top: 1px solid var(--rule-soft); border-radius: 0; color: var(--ink-2); font-weight: 600; }
+.site-nav .nav-m a.nav-all + a.nav-all { grid-column: 2 / -1; }
+.site-nav .nav-m a.nav-all:hover { color: var(--accent); background: none; text-decoration: underline; text-underline-offset: 3px; }
 .site-nav a.nav-find { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink); font-size: 14px; font-weight: 600; background: var(--paper); }
 .site-nav a.nav-find:hover { border-color: var(--ink); background: var(--paper); }
 .nav-find kbd { font: 500 12px/1 var(--f-num); color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 2px 5px; }
 .nav-find .n { display: none; }
 @media (max-width: 1080px) {
-  .site-nav.grouped > a:not(.nav-find), .site-nav.grouped > .nav-g, .site-nav:not(.grouped) > a:not(.nav-find) { display: none; }
+  .site-nav.grouped > a:not(.nav-find), .site-nav.grouped > .nav-g, .site-nav:has(.nav-find) > a:not(.nav-find) { display: none; }
   .site-nav, .site-nav.grouped { overflow: visible; }
   .site-nav a.nav-find { min-height: 44px; padding: 8px 16px; }
   .nav-find .w, .nav-find kbd { display: none; } .nav-find .n { display: inline; }
   .theme-btn { min-height: 44px; min-width: 44px; justify-content: center; }
+  /* 찾기 단추가 없는 영문 홈은 구역 링크를 그대로 두고, 휴대폰에서는 셋만 남긴다 */
+  .site-nav:not(:has(.nav-find)) > a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 9px; font-size: 14px; }
 }
+@media (max-width: 640px) { .site-nav:not(:has(.nav-find)) > a:is([href="#work"], [href="#experience"], [href="#contact"]) { display: none; } }
 /* 찾기 창 */
 dialog.finder { width: min(1080px, 100vw - 32px); max-height: min(760px, 100dvh - 80px); margin: 40px auto auto; padding: 0; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px rgb(5 15 25 / .35); overflow: hidden; }
 dialog.finder[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -899,6 +902,13 @@ dialog.finder::backdrop { background: rgb(8 18 30 / .55); }
 .fd-list a small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .fd-list.q { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .fd-none { color: var(--muted); padding: 24px 0; }
+/* 넓은 화면: 직무 다섯 갈래를 한 줄에 세워 스크롤 없이 다 보이게 하고, 안내 링크는 맨 아래 한 줄로 둔다 */
+@media (min-width: 1081px) {
+  .fd-list:not(.q) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 26px; padding-bottom: 16px; }
+  .fd-list:not(.q) a { padding-block: 4px; }
+  .fd-list:not(.q) > section:last-child { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
+  .fd-list:not(.q) > section:last-child h2 { padding: 0; border: 0; margin: 0; }
+}
 @media (max-width: 800px) {
   dialog.finder { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
   .fd-list { grid-template-columns: minmax(0, 1fr); } .fd-list a { padding-block: 11px; }
