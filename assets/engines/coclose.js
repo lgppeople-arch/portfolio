@@ -246,6 +246,40 @@
     return { x: x, actual: f("actual", "pre"), fi: N.fi - N0.fi, normalPre: N.pre - N0.pre, allow: N.allow - N0.allow, variable: f("var", "pre"), cash: -(inM(N) - inM(N0)), stock: (N.wipEnd + N.fgEnd - N.allow) - (N0.wipEnd + N0.fgEnd - N0.allow), load: Object.keys(N.load).map((c) => N.load[c].load) };
   }
 
+  /* ---------- 원가 흐름도(생키) ----------
+     열 0 전표(FI)·자재(MM) → 1~3 공통·보조 원가센터 → 4 생산·판관 원가센터 → 5 제품 → 6 세그먼트.
+     열을 건너뛰는 흐름은 지나가는 자리(via)를 두고 잇는다. 그래서 어느 열에서 잘라도 합이 같다(1차 원가 + 직접재료).
+     흐름 종류: own 자기 1차 원가, alloc 배부로 받은 원가, mat 재료, made 제품 원가, sga 판관비 */
+  function flow(d, R) {
+    const send = R.cycle.steps.map((s) => s.sender), kind = {}, name = {}; d.cost_center.forEach((c) => { kind[c.cc] = c.kind; name[c.cc] = c.name; });
+    const ends = d.cost_center.map((c) => c.cc).filter((c) => kind[c] === "생산").concat("6100"), col = {}, last = send.length + 1;
+    send.forEach((c, i) => { col[c] = i + 1; }); ends.forEach((c) => { col[c] = last; });
+    const nodes = [], links = [], tot = (b) => b.V + b.F, add = (id, label, c, via) => { nodes.push({ id: id, label: label, col: c, via: !!via }); return id; };
+    const link = (a, b, v, k) => { if (v > 1e-9) links.push([a, b, v, k]); }, at = (cc, c) => (col[cc] === c ? cc : cc + "@" + c);
+    add("MM", "직접재료", 0); add("FI", "1차 원가", 0);
+    for (let c = 1; c <= last; c++) { add("mat@" + c, "", c, true); send.concat(ends).forEach((cc) => { if (col[cc] >= c) add(at(cc, c), name[cc], c, col[cc] > c); }); }
+    link("MM", "mat@1", R.material, "mat");
+    send.concat(ends).forEach((cc) => link("FI", at(cc, 1), tot(R.cycle.primary[cc]), "own"));
+    const got = {}; send.concat(ends).forEach((cc) => { got[cc] = 0; });
+    for (let c = 1; c < last; c++) {
+      const st = R.cycle.steps[c - 1];
+      link("mat@" + c, "mat@" + (c + 1), R.material, "mat");
+      send.concat(ends).forEach((cc) => { const m = st.moves.find((x) => x.receiver === cc); if (m) link(st.sender, at(cc, c + 1), m.amount, "alloc"); });
+      send.concat(ends).forEach((cc) => { if (col[cc] > c) { link(at(cc, c), at(cc, c + 1), got[cc], "alloc"); link(at(cc, c), at(cc, c + 1), tot(R.cycle.primary[cc]), "own"); } });
+      st.moves.forEach((m) => { got[m.receiver] += m.amount; });
+    }
+    const rate = {}; R.rates.forEach((r) => { rate[r.cc] = r.rate; });
+    d.product.forEach((p) => { add(p.product, p.name, last + 1); link("mat@" + last, p.product, p.material, "mat"); });
+    ends.forEach((cc) => d.order_activity.filter((o) => o.cc === cc).forEach((o) => link(cc, o.product, o.qty * rate[cc], "made")));
+    add("sga", "", last + 1, true); link("6100", "sga", tot(R.cycle.final["6100"]), "sga");
+    const segs = []; d.product.forEach((p) => R.copa.rows.forEach((r, i) => { if (r.product === p.product) segs.push({ id: "S" + i, r: r, p: p }); }));
+    segs.forEach((s) => { add(s.id, s.r.customer.split(" ")[0] + " · " + s.p.name, last + 2); nodes[nodes.length - 1].profit = s.r.profit; });
+    segs.forEach((s) => link(s.p.product, s.id, s.r.varCost + s.r.fixCost, "made"));
+    segs.forEach((s) => link("sga", s.id, s.r.sga, "sga"));
+    const prod = ends.filter((c) => kind[c] === "생산");
+    return { nodes: nodes, links: links, total: R.cycle.total + R.material, conv: sum(prod.map((c) => tot(R.cycle.final[c]))), convAlloc: sum(prod.map((c) => got[c])) };
+  }
+
   /* ---------- SQL: 화면에 보여 주고, 브라우저(DuckDB-WASM)와 scripts/check-sql.py가 실행한다 ---------- */
   const SQL = [
     { id: "q1", step: 1, title: "원가센터별 1차 원가(변동·고정)", key: ["cc"], sql:
@@ -427,5 +461,5 @@ ORDER BY product` }
     };
   }
 
-  return { DATA: DATA, DEFAULTS: DEFAULTS, cycle: cycle, rates: rates, productCost: productCost, copa: copa, transfer: transfer, close: close, exitOptions: exitOptions, rawLedger: rawLedger, inventory: inventory, rollForward: rollForward, inventoryBridge: inventoryBridge, overproduce: overproduce, SQL: SQL, SAVE_AS: SAVE_AS, expected: expected };
+  return { DATA: DATA, DEFAULTS: DEFAULTS, cycle: cycle, rates: rates, productCost: productCost, copa: copa, transfer: transfer, close: close, flow: flow, exitOptions: exitOptions, rawLedger: rawLedger, inventory: inventory, rollForward: rollForward, inventoryBridge: inventoryBridge, overproduce: overproduce, SQL: SQL, SAVE_AS: SAVE_AS, expected: expected };
 });
