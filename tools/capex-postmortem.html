@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>투자 되짚기: 계획대로 안 된 공장 네 곳 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="SK온 서산, 에코프로비엠 CAM9, 켄터키, 포항 흑연 공장이 계획대로 되지 않은 까닭을 날짜와 금액으로 되짚고 다음 투자 심의에서 물을 질문을 뽑은 리포트">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="투자 되짚기: 계획대로 안 된 공장 네 곳 · 이기표">
+<meta property="og:description" content="SK온 서산, 에코프로비엠 CAM9, 켄터키, 포항 흑연 공장이 계획대로 되지 않은 까닭을 날짜와 금액으로 되짚고 다음 투자 심의에서 물을 질문을 뽑은 리포트">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/capex-postmortem.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/capex-postmortem.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계획대로 안 된 공장, 손실은 언제 정해졌나">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/capex-postmortem.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/report.css">
+<style>
+  .numband b span { font-size: inherit; color: inherit; }
+  .numband b small { font-size: 0.45em; font-weight: 700; margin-left: 2px; }
+  table.fs { border-collapse: collapse; width: 100%; min-width: 660px; font-size: var(--s-1); }
+  table.fs th, table.fs td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft); }
+  table.fs thead th { color: var(--muted); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+  table.fs tbody th { text-align: left; font-weight: 500; color: var(--ink-2); }
+  table.fs td { font-family: var(--f-num); }
+  table.fs tr.grp th { font-size: 12px; font-weight: 600; color: var(--accent); padding-top: 14px; }
+  table.fs tr.tot th, table.fs tr.tot td { font-weight: 700; color: var(--ink); }
+  table.fs tr.chk td, table.fs tr.chk th { color: var(--pos); font-size: 12px; font-family: var(--f-body); }
+  table.fs td.neg { color: var(--neg-ink); }
+  table.fs .sub { color: var(--muted); font-size: 11.5px; }
+  table.fs th.hl, table.fs td.hl { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .src, .rpt-body p.src { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .src b { font-weight: 600; color: var(--ink-2); }
+  .ncards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 8px; }
+  @media (max-width: 760px) { .ncards { grid-template-columns: minmax(0, 1fr); } }
+  .nc { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+  .nc .h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .nc .h b { font-size: var(--s-2); }
+  .nc .h span { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .nc .big { font-family: var(--f-display); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .nc .big small { font-family: var(--f-body); font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .rpt-body .nc p { margin: 0; max-width: none; font-size: var(--s-1); line-height: 1.7; }
+  .nc .so { color: var(--ink); border-top: 1px solid var(--rule-soft); padding-top: 8px; }
+  .nc .so::before { content: "읽기  "; font-weight: 700; color: var(--accent); white-space: pre; }
+  .pbr-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0; }
+  @media (max-width: 640px) { .pbr-ctl { grid-template-columns: minmax(0, 1fr); } }
+  .pbr-ctl label { display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .pbr-ctl label span { display: flex; justify-content: space-between; }
+  .pbr-ctl label b { color: var(--input); font-weight: 600; }
+  svg.plot .cline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  svg.plot .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  svg.plot text.lab { fill: var(--ink-2); font-size: 11px; }
+  svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
+  svg.plot .conn { stroke: var(--mark-muted); stroke-width: 1; stroke-dasharray: 2 2; }
+  .watch { list-style: none; margin: 10px 0; padding: 0; border-top: 1px solid var(--rule); max-width: 86ch; }
+  .watch li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); font-size: var(--s-2); line-height: 1.65; color: var(--ink-2); counter-increment: w; }
+  .watch { counter-reset: w; }
+  .watch li::before { content: counter(w, decimal-leading-zero); font-family: var(--f-num); font-size: 12px; color: var(--accent); padding-top: 3px; }
+  .watch b { color: var(--ink); }
+  .checks-list { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .checks-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
+  .checks-list li::before { content: "✓"; color: var(--pos); font-weight: 700; }
+  .checks-list li.bad::before { content: "✕"; color: var(--neg); }
+  .pbr-ctl.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .pbr-ctl.three { grid-template-columns: minmax(0, 1fr); } }
+  table.fs.kr td { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+  table.fs td.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); }
+  table.fs td.txt, table.fs th.txt { text-align: left; white-space: normal; font-family: var(--f-body); line-height: 1.6; }
+  .tscroll { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0 6px; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g cur r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="capex-postmortem.html" aria-current="page">투자 되짚기: 배터리 공장 네 곳</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="sap-co-manual.html">SAP CO 월마감 매뉴얼</a><a href="bu-pl.html">사업부 손익배부</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-strategy" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-strategy"><i></i>전략</a><span class="ln-g">투자타당성·사후관리</span><div class="ln-p"><a class="ln-pn" href="index.html#path-invest">투자 한 건 <b>8/10</b></a><ol><li class="done"><a href="capex-kit.html" title="설비투자 키트"><span class="sr">설비투자 키트</span></a></li><li class="done"><a href="case-capex.html" title="컨설팅형 사례"><span class="sr">컨설팅형 사례</span></a></li><li class="done"><a href="rules-note.html" title="세제·공시 제도"><span class="sr">세제·공시 제도</span></a></li><li class="done"><a href="doa.html" title="위임전결 점검"><span class="sr">위임전결 점검</span></a></li><li class="done"><a href="capital.html" title="적정 부채"><span class="sr">적정 부채</span></a></li><li class="done"><a href="cash-13w.html" title="13주 자금"><span class="sr">13주 자금</span></a></li><li class="done"><a href="fx-hedge.html" title="환헤지"><span class="sr">환헤지</span></a></li><li class="cur"><a href="capex-postmortem.html" title="투자 되짚기" aria-current="step"><span class="sr">투자 되짚기</span></a></li><li class=""><a href="capex-panel.html" title="투자 뒤 3년 검증"><span class="sr">투자 뒤 3년 검증</span></a></li><li class=""><a href="asset-kit.html" title="손상·운전자본"><span class="sr">손상·운전자본</span></a></li></ol><a class="ln-n" href="capex-panel.html"><span>다음</span> 투자 뒤 3년 검증 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <section class="rpt-hero" aria-label="표지">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 투자 되짚기</div>
+      <div class="rpt-tag">투자 사후관리 · 배터리 공장</div>
+      <h1>계획대로 안 된 공장,<br>손실은 언제<br>정해졌나</h1>
+      <p class="dek">2020년에서 2023년 사이에 시작한 배터리 공장 투자 네 건이 미뤄지거나 줄었습니다. 전기차 수요가 기대만큼 늘지 않은 것은 같았지만 잃은 돈의 크기는 크게 다릅니다. 발표와 정정의 날짜를 하루 단위로 맞춰 보고, 무엇이 손실을 갈랐는지와 다음 투자 심의에서 무엇을 물어야 하는지를 정리했습니다.</p>
+      <div class="rpt-meta"><span>대상<b>SK온 서산·켄터키, 에코프로비엠, 포스코퓨처엠</b></span><span>자료<b>회사 발표, 공시를 옮긴 보도, 미국 8-K</b></span><span>분석 기준일<b>2026.12.24</b></span><span>작성<b>이기표</b></span></div>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    <div class="takeaways">
+      <div><b>고객이 먼저 멈췄습니다</b><p>포드가 전기차 투자 120억 달러를 미룬 날은 서산 투자 공시보다 55일 빨랐습니다. 그해 SK온 공장의 가동률은 87.7%여서 자기 공장만 봐서는 알기 어려웠습니다.</p></div>
+      <div><b>손실은 묶인 돈이 갈랐습니다</b><p>부지만 닦고 멈춘 공장, 절반을 쓰고 멈춘 공장, 다 짓고 손상을 잡은 공장이 있습니다. 수요를 맞혔는지보다 멈출 때 얼마를 썼는지가 컸습니다.</p></div>
+      <div><b>정정 공시는 늦은 신호입니다</b><p>투자 기한을 바꾼 정정 네 번 가운데 세 번이 기한을 0~9일 남기고 나왔습니다. 밖에서는 공시보다 고객의 투자 계획과 집행액을 먼저 봐야 합니다.</p></div>
+    </div>
+
+    <div class="rpt-grid">
+      <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
+      <div class="rpt-body" data-long>
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Battery plants that missed the plan: when was the loss decided?</b> A post-investment review of four projects: SK On's Seosan plants 2 and 3, the BlueOval SK plants in Kentucky, EcoPro BM's CAM9 and POSCO Future M's artificial-graphite plant in Pohang. Ford postponed about $12bn of EV spending 55 days before the Seosan investment was filed, while SK On's own utilisation still averaged 87.7% for 2023. Seosan had spent KRW 936bn of a planned 1,753bn (53%) when it was put on hold; CAM9 had only prepared its site; Kentucky had largely been built, and SK On booked about KRW 4.2tn of impairment in one quarter, mostly there. Three of the four filings that moved a deadline came within nine days of that deadline. In a simple model with a 30% chance that demand fails, building in two stages is worth paying up to 25% more, but only about 8% if the warning signal is often wrong. Figures come from company releases and press reports of filings; probabilities and recovery rates are my assumptions.</aside>
+
+        <section id="s-glance">
+          <h2>한눈에 보는 다섯 투자</h2>
+          <p class="ans">네 곳은 기한을 넘겼거나 기한이 사라졌고, <b>한 곳은 계획보다 두 달 빨랐습니다.</b></p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>투자마다 처음 기한과 고친 기한</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>처음 계획한 기간</span><span><i class="key-bar" style="background: var(--accent)"></i>늘어난 기간</span><span><i class="key-dash"></i>포드의 투자 연기</span></div></div>
+            <p class="how"><b>읽는 법</b>막대는 시작부터 투자 기한까지입니다. 주황은 기한을 뒤로 미룬 몫이고, 마름모는 계획을 고친 날입니다. 오른쪽에 "미정"이 있으면 새 기한이 없습니다.</p>
+            <div class="fig-b"><div class="chart" id="c-gantt"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>포드가 투자를 미룬 2023년 10월 뒤에 네 투자의 계획이 모두 바뀌었습니다. 서산 투자는 그 뒤에 발표됐습니다.</p>
+            <div class="fig-s">켄터키 2공장과 포항 인조흑연의 처음 기한은 연도만 알려져 그해 말로 그렸습니다. M15X는 준공 계획(2025년 11월)과 첫 장비 반입(2025년 10월)입니다. 회사 발표와 보도 기준.</div>
+          </div>
+
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-all"></table></div>
+          <p class="src">청주 M15X는 반도체 공장이라 업황이 다릅니다. 잘된 투자가 어떻게 나눠 지었는지를 보려고 견줄 대상으로 넣었습니다.</p>
+        </section>
+
+        <section id="s-signal">
+          <h2>신호는 고객이 먼저 보냈습니다</h2>
+          <p class="ans">자기 공장의 가동률은 <b>투자를 승인한 뒤에야</b> 크게 꺾였습니다. 고객의 투자 계획은 그 전에 바뀌었습니다.</p>
+          <p>서산 투자는 2023년 12월 20일에 공시됐습니다. 이유는 "신규 수주 대응"이었습니다. 그해 SK온 공장은 평균 87.7% 돌아가고 있었으니 증설이 자연스러워 보입니다. 그런데 55일 전인 10월 26일에 합작 상대 포드가 전기차 투자 약 120억 달러를 미뤘고, 함께 짓던 켄터키 2공장도 연기했습니다. GM도 그달 17일에 전기 트럭 공장을 1년 늦췄습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>SK온 공장 가동률</h4><div class="legend"><span><i class="key-line" style="background: var(--mark-muted)"></i>공시한 누적 평균</span><span><i class="key-line" style="background: var(--accent)"></i>석 달씩 되푼 값(계산)</span></div></div>
+            <p class="how"><b>읽는 법</b>회색은 회사가 공시한 값으로, 그해 1월부터의 평균입니다. 주황은 그 평균에서 앞 기간을 빼 석 달치만 되푼 값입니다. 세로 점선은 서산 투자 공시입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-util"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>공시로는 2024년 상반기가 53%였지만 2분기 석 달만 되풀면 37% 안팎입니다. 평균이 나쁜 소식을 늦게 보여 줬습니다.</p>
+            <div class="fig-s">되푼 값은 분기마다 생산능력이 같다고 본 계산입니다. 2022·2023년은 연간 평균만 있습니다. 출처: SK이노베이션 정기보고서를 옮긴 보도.</div>
+          </div>
+
+          <p>자기 공장에도 작은 신호는 있었습니다. 2024년 1분기 가동률 69.5%가 1년 전보다 26.6%p 낮다고 보도됐으니 2023년 1분기는 96.1%였습니다. 연간 87.7%는 이미 내려오던 값이었지만, 연평균만 보면 높아 보입니다.</p>
+          <p>서산의 주된 고객은 포드가 아니라 현대차그룹으로 알려져 있습니다. 그래서 포드의 연기가 곧 서산의 실패를 뜻하지는 않았습니다. 다만 완성차 회사 두 곳이 같은 달에 투자를 늦췄다면, 최소한 새 라인의 확정 물량을 다시 확인할 이유는 됐습니다.</p>
+        </section>
+
+        <section id="s-late">
+          <h2>정정 공시는 기한이 다 돼서 나왔습니다</h2>
+          <p class="ans">기한을 바꾼 정정 네 번 가운데 <b>세 번이 기한을 0~9일 남기고</b> 나왔습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>정정 공시는 투자 기한 며칠 전에 나왔나</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>기한까지 남은 날</span></div></div>
+            <p class="how"><b>읽는 법</b>막대가 짧을수록 기한이 거의 다 됐을 때 계획을 고친 것입니다. 0일은 기한 당일입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-late"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>투자가 멈춘 때와 공시가 고쳐진 때는 다릅니다. 밖에서 보는 사람에게 정정 공시는 확인이지 신호가 아닙니다.</p>
+            <div class="fig-s">회사가 규정을 어겼다는 뜻이 아닙니다. 네 건은 이 리포트가 다룬 투자에서만 모은 것이라 전체 기업의 경향으로 볼 수 없습니다.</div>
+          </div>
+
+          <p>서산의 정정에는 한 번 더 읽어야 할 숫자가 있습니다. 투자금액이 1조 7,534억원에서 9,364억원으로 바뀌었는데, 이는 투자를 8,170억원 아낀 것이 아닙니다. <b>9,364억원은 그날까지 이미 쓴 돈</b>입니다. 회사도 "철회나 축소가 아니라 집행 시점을 조정한 것"이라고 설명했습니다.</p>
+        </section>
+
+        <section id="s-size">
+          <h2>손실의 크기는 멈출 때 묶인 돈이 정했습니다</h2>
+          <p class="ans">비슷한 수요 착오에도 <b>부지만 닦은 곳은 시간을 잃었고, 다 지은 곳은 조 단위 손상을 냈습니다.</b></p>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-size"></table></div>
+          <p class="src">SK온의 손상 약 4조 2,000억원은 2025년 4분기 전체 금액이고, 대부분 켄터키 1·2공장에서 나온 것으로 보도됐습니다. 이자와 현재가치는 제 가정으로 계산했습니다.</p>
+          <h3>포항 인조흑연: 수요가 아니라 원가가 먼저 어긋났습니다</h3>
+          <p>이 공장은 투자액이 두 배 넘게 느는 동안 용량은 줄었습니다. 회사는 설비 개선과 물가 상승을 이유로 들었습니다. 그 뒤 2025년 6월에 완공 시점이 미정으로 바뀌었습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>인조흑연 1톤을 만들 설비에 드는 돈 (만원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>연간 용량 1톤당 투자액</span></div></div>
+            <p class="how"><b>읽는 법</b>막대가 길수록 같은 양을 만드는 공장을 더 비싸게 짓는 것입니다. 투자액을 연간 용량으로 나눴습니다.</p>
+            <div class="fig-b"><div class="chart" id="c-ton"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>톤당 투자비가 1,361만원에서 3,548만원으로 2.6배가 됐습니다. 이때 처음의 타당성 계산은 이미 쓸 수 없게 됐습니다.</p>
+            <div class="fig-s">투자 범위가 단계마다 같은지는 확인하지 못했습니다. 일부는 이미 가동 중인 설비(연 8,000톤)일 수 있습니다. 회사 발표와 보도 기준.</div>
+          </div>
+
+        </section>
+
+        <section id="s-good">
+          <h2>나눠 지은 두 곳은 무엇이 달랐나</h2>
+          <p class="ans">건물을 먼저 짓고 장비는 나중에 넣거나, <b>팔 곳을 정하고 나서</b> 지었습니다.</p>
+          <div class="scroll tscroll" data-keep><table class="fs kr" id="t-good"></table></div>
+          <p>SK하이닉스는 M15X에 장기로 20조원 이상을 쓰겠다고 했지만 이사회가 먼저 승인한 것은 건물 5조 3,000억원이었습니다. 장비는 순서대로 넣겠다고 했습니다. 포스코퓨처엠의 베트남 공장은 1단계 물량의 고객을 확보하고 시작했고, 2단계는 추가 주문을 보고 정합니다. 포항에서 겪은 일을 반대로 한 셈입니다.</p>
+          <p><b>방식만의 공은 아닙니다.</b> M15X는 메모리 수요가 크게 늘어난 때에 지어졌고, 베트남 공장은 2028년에야 양산하므로 아직 성공한 투자가 아닙니다. 수요가 나빴다면 나눠 지은 쪽이 덜 잃었을 것이라는 점까지만 말할 수 있습니다.</p>
+        </section>
+
+        <section id="s-gate">
+          <h2>나눠 짓기에 얼마까지 더 낼 만한가</h2>
+          <p class="ans">수요가 어긋날 확률이 30%라면, 나눠 짓느라 <b>투자액의 25%를 더 써도</b> 본전입니다.</p>
+          <p>나눠 지으면 공사비가 더 들고 양산도 늦습니다. 대신 수요가 꺾이면 첫 단계 돈만 잃습니다. 서산과 같은 1조 7,534억원 투자로 두 방식을 견줬습니다. 첫 단계 비중의 처음 값은 M15X의 건물 비중인 약 27%입니다.</p>
+          <div class="pbr-ctl three" data-keep>
+            <label><span>수요가 어긋날 확률 <b id="v-p"></b></span><input type="range" id="i-p" min="5" max="60" step="5" value="30" aria-label="수요가 어긋날 확률"></label>
+            <label><span>첫 단계에 쓰는 비중 <b id="v-s"></b></span><input type="range" id="i-s" min="5" max="95" step="0.5" value="26.5" aria-label="첫 단계에 쓰는 비중"></label>
+            <label><span>멈췄을 때 되찾는 비율 <b id="v-r"></b></span><input type="range" id="i-r" min="0" max="60" step="5" value="20" aria-label="멈췄을 때 되찾는 비율"></label>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>나눠 짓는 데 더 낼 수 있는 돈의 한도 (투자액 대비)</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>지금 조건</span><span><i class="key-line" style="background: var(--mark-muted)"></i>서산처럼 절반(53%)을 쓰고 멈출 때</span></div></div>
+            <p class="how"><b>읽는 법</b>선은 두 방식의 기대손실이 같아지는 추가 비용입니다. 추가 비용이 선 아래면 나눠 짓는 쪽이 낫습니다. 오른쪽으로 갈수록 수요가 어긋날 확률이 높습니다.</p>
+            <div class="fig-b"><div class="chart" id="c-gate"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>처음 조건에서는 25.2%입니다. 같은 확률이라도 절반을 쓰고서야 멈춘다면 16.0%로 줄어듭니다. 일찍 멈출 수 있어야 나눠 짓는 값이 있습니다.</p>
+            <div class="fig-s">확률, 회수율은 가정입니다. 회사가 이 숫자로 판단했다는 뜻이 아닙니다. 첫 단계가 끝날 때 수요를 정확히 안다고 봤고, 틀릴 때는 Expert E2에서 다룹니다.</div>
+          </div>
+
+          <p id="gate-note" aria-live="polite"></p>
+        </section>
+
+        <section id="s-ask">
+          <h2>나라면 투자 심의에서 이 여섯 가지를 묻겠습니다</h2>
+          <p class="ans">승인할지보다 <b>언제, 무엇을 보고, 얼마를 쓰고 멈출지</b>를 먼저 정합니다.</p>
+          <div class="scroll tscroll" data-keep><table class="fs kr" id="t-ask"></table></div>
+          <h3>2023년 12월의 서산에 대 보면</h3>
+          <p>저라면 투자를 통째로 막지 않고 둘로 쪼갰을 것입니다. <b>2공장 설비 교체는 승인</b>합니다. 이미 있는 건물을 쓰고, 지금 보면 일부가 에너지저장장치용으로 다시 쓰이고 있습니다(587억원 추가 투자). <b>3공장은 부지와 설계까지만 승인</b>하고, 고객의 확정 물량이 새 용량의 일정 비율을 넘을 때 건물과 장비를 차례로 엽니다. 결과를 아는 지금의 판단이지만, 근거로 쓴 신호는 모두 그날 이전에 공개된 것입니다.</p>
+          <p>투자안의 수익률과 민감도는 <a href="capex-kit.html">설비투자 분석 키트</a>에서, 집행 뒤 추적은 같은 키트의 <a href="capex-kit.html#post">사후관리</a>에서 계산할 수 있습니다. 투자를 늘린 회사들의 평균 성적은 <a href="capex-panel.html">공시 패널 분석</a>에 있습니다.</p>
+        </section>
+
+        <section id="s-watch">
+          <h2>다음에 볼 것</h2>
+          <p class="ans">가장 먼저 볼 것은 <b>2026년 12월 31일에 끝나는 서산의 투자 기한</b>입니다.</p>
+          <ul class="watch">
+            <li><span><b>서산의 새 정정 공시.</b> 12월 24일까지 다시 고친 공시는 찾지 못했습니다. 나오면 기한보다 집행액이 9,364억원에서 늘었는지를 먼저 봅니다. 늘지 않았다면 한 해 동안 공사가 없었다는 뜻입니다.</span></li>
+            <li><span><b>국내에서 만든 전기차의 세액공제.</b> 국산 배터리를 조건으로 거는지가 서산 3공장을 다시 시작할 이유가 될 수 있습니다.</span></li>
+            <li><span><b>SK온 테네시 공장.</b> 장부가액이 약 9조 4,000억원으로 보도됐습니다. 가동이 늦어지면 다음 손상 후보입니다.</span></li>
+            <li><span><b>CAM9의 고객 계약.</b> 기한은 2028년 말로 늘었습니다. 부지 다음 단계의 공사가 계약보다 먼저 시작되는지 봅니다.</span></li>
+            <li><span><b>베트남 2단계.</b> 추가 주문 없이 2단계를 결정한다면 포항과 같은 순서로 돌아가는 것입니다.</span></li>
+          </ul>
+        </section>
+
+        <section id="s-check">
+          <h2>출처와 검산</h2>
+          <p class="ans">날짜와 금액은 회사 발표와 <b>공시를 옮긴 보도</b>에서 가져왔습니다. 국내 정정 공시의 본문은 직접 읽지 못했습니다.</p>
+          <ul class="checks-list" id="checks-list"></ul>
+          <h3>이 분석이 틀릴 수 있는 곳</h3>
+          <ul class="plain">
+            <li><b>결과를 알고 되짚었습니다.</b> 2023년 말에는 수요가 곧 돌아온다는 전망도 많았습니다. 신호가 있었다는 말이 누구나 알 수 있었다는 뜻은 아닙니다.</li>
+            <li><b>다섯 건뿐입니다.</b> 이름이 알려진 투자를 골랐으므로 전체 기업의 비율로 읽으면 안 됩니다.</li>
+            <li><b>묶인 돈은 서산만 금액으로 확인했습니다.</b> CAM9는 부지 조성까지라는 진행 상태만, 켄터키는 회사 전체 손상액만 알려져 있습니다.</li>
+            <li><b>투자 심의 자료는 공개되지 않습니다.</b> 승인 때 어떤 물량과 수익률을 가정했는지는 알 수 없어, 공시에 적힌 이유와 그때 공개된 사실만 썼습니다.</li>
+          </ul>
+          <p class="src" id="src-list"></p>
+        </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>본문의 "2분기만 37%"와 "25%를 더 써도 본전"이 어떤 식에서 나왔고, 가정이 틀리면 얼마나 바뀌는지를 적었습니다.</p>
+
+          <h3><span class="xn">E1</span>누적 평균에서 석 달치 되풀기</h3>
+          <p class="xq">공시한 누적 가동률은 실제 가동률이 떨어지는 것을 얼마나 늦게 보여 줄까?</p>
+          <div class="xeq">Cₙ = Σᵢ₌₁..ₙ uᵢkᵢ ÷ Σᵢ₌₁..ₙ kᵢ        공시하는 누적 평균, kᵢ = 분기 생산능력
+uₙ = [CₙKₙ − Cₙ₋₁Kₙ₋₁] ÷ kₙ          Kₙ = Σᵢ₌₁..ₙ kᵢ
+kᵢ = (1 + g)ⁱ⁻¹                      g = 0 이면  uₙ = nCₙ − (n − 1)Cₙ₋₁
+∂uₙ/∂Cₙ = Kₙ ÷ kₙ ≈ n                반올림 오차도 n배로 커진다</div>
+          <div class="xstat" id="x-cp-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>석 달치 가동률: 생산능력이 그대로일 때와 늘 때</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>생산능력이 그대로(g = 0)</span><span><i class="key-bar" style="background: var(--input)"></i>분기마다 4.6% 증가</span></div></div><div class="fig-b"><div class="chart" id="x-cp-q"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>급락은 2024년 2분기에 이미 끝나 있었습니다.</b> 누적으로는 69.5%, 53.0%, 46.2%, 43.8%로 한 해 내내 내려가지만, 되풀면 2분기부터 33~37%에 머뭅니다.</li>
+            <li><b>생산능력 가정은 결론을 바꾸지 않습니다.</b> 분기마다 4.6% 늘었다고 봐도 되푼 값은 1%p 안에서만 달라집니다. 4.6%는 2025년 1분기 81.5GWh가 1년 뒤 97.4GWh로 는 속도입니다.</li>
+            <li><b>한계:</b> 회사가 가동률을 계산하는 방식이 기간마다 같다고 봤습니다. 새 공장이 들어오거나 합작 공장이 빠지면 생산능력은 계단처럼 바뀝니다. 2024년 값은 여러 보도에서 43.6~43.8%로 조금 다릅니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+cum = {2024: [.695, .530, .462, .438], 2025: [.436, .522, .523, .487], 2026: [.365, .364, .364]}
+def unwrap(c, g):
+    c = np.array(c); k = (1 + g) ** np.arange(len(c)); K = np.cumsum(k)
+    return np.diff(np.r_[0, c * K]) / k
+g = (97.4 / 81.5) ** .25 - 1                 # 1년 동안의 생산능력 증가를 분기로
+for y, c in cum.items():
+    print(y, "g=0", np.round(unwrap(c, 0) * 100, 1), f"g={g:.1%}", np.round(unwrap(c, g) * 100, 1))
+print("반올림 0.05%p가 4분기에서 커지는 최대폭:", round(.05 * (4 + 3), 2), "%p")</pre></details>
+
+          <h3><span class="xn">E2</span>신호가 틀릴 때 단계 투자의 값</h3>
+          <p class="xq">나눠 지어도 멈추라는 신호를 놓치거나 잘못 울리면, 얼마나 더 낼 만할까?</p>
+          <div class="xeq">한 번에   L₁ = p(1 − r)
+나눠서    L₂ = p(1 − r)[(1 − β)s + β] + (1 − p)[(1 − α)x + α(s(1 − r) + v)]
+L₁ = L₂  →  x* = [p(1 − r)(1 − β)(1 − s) − (1 − p)α(s(1 − r) + v)] ÷ [(1 − p)(1 − α)]
+p 수요가 어긋날 확률, r 회수율, s 첫 단계 비중, x 나눠 짓는 추가 비용
+β 나쁜 신호를 놓칠 확률, α 좋은데 잘못 멈출 확률, v 잘못 멈춰 잃는 가치</div>
+          <div class="xstat" id="x-cp-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>더 낼 수 있는 돈의 한도 x* (투자액 대비 %)</h4></div><div class="fig-b"><div class="chart" id="x-cp-heat"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>나눠 짓는 값은 신호의 질에서 나옵니다.</b> 신호가 완벽하면 25.2%까지 더 낼 수 있지만, 나쁜 신호를 절반 놓치고 좋은 때 20%를 잘못 멈추면 8.0%로 줄어듭니다. 단계를 나누는 것보다 무엇을 보고 멈출지 정하는 일이 먼저입니다.</li>
+            <li><b>오른쪽 아래에서는 나눠 짓지 않는 편이 낫습니다.</b> 신호를 75% 놓치고 30%를 잘못 멈추면 한도가 −4.4%입니다. 공짜로 나눠 지을 수 있어도 손해라는 뜻입니다.</li>
+            <li><b>한계:</b> 확률과 회수율은 모두 가정이고 잘못 멈춰 잃는 가치 v는 투자액의 10%로 뒀습니다. 위험을 싫어하는 정도와 시간가치는 넣지 않았고, 단계는 둘만 봤습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산</summary><pre>p, r, s, v = .30, .20, 5.3 / 20, .10          # s: M15X 건물 5.3조 ÷ 장기 20조
+def loss(x, a=0, b=0, s=s):
+    one = p * (1 - r)
+    two = p * (1 - r) * ((1 - b) * s + b) + (1 - p) * ((1 - a) * x + a * (s * (1 - r) + v))
+    return one, two
+def limit(a=0, b=0, s=s):
+    lo, hi = -1, 3                            # 닫힌 식 대신 이분법으로 푼다
+    for _ in range(80):
+        m = (lo + hi) / 2; one, two = loss(m, a, b, s)
+        lo, hi = (m, hi) if two &lt; one else (lo, m)
+    return lo
+print(f"신호가 완벽 {limit():.1%}, 절반 쓰고 멈춤 {limit(s=9363.9 / 17534):.1%}")
+for a in (0, .1, .2, .3):
+    print(f"잘못 멈춤 {a:.0%}", [f"{limit(a, b):.1%}" for b in (0, .25, .5, .75)])</pre></details>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-invest">투자 한 건</a> <b>8</b> / 10</span>
+        <ol class="fsteps"><li><a href="capex-kit.html">타당성</a></li><li><a href="case-capex.html">사례 풀기</a></li><li><a href="rules-note.html">세금·제도</a></li><li><a href="doa.html">승인 권한</a></li><li><a href="capital.html">차입 여력</a></li><li><a href="cash-13w.html">자금 일정</a></li><li><a href="fx-hedge.html">외화 대금</a></li><li class="cur" aria-current="step"><span>실제로 어긋난 사례</span></li><li><a href="capex-panel.html">업계 평균 검증</a></li><li><a href="asset-kit.html">손상·운전자본</a></li></ol>
+        <div class="fnav"><a class="fprev" href="fx-hedge.html"><small>← 이전 단계</small>환리스크 헤지</a><a class="fnext" href="capex-panel.html"><small>다음 단계 →</small>투자를 늘린 제조업체는 3년 뒤 더 벌까</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">제 경력과의 연결</span><p>집행 후 계획 대비 실적 추적(PIR) 보고, 지분 투자회사의 신규 투자 동의 검토</p></div><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="capex-kit.html">설비투자 분석 키트(투자타당성·사후관리)</a></li><li><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a></li><li><a href="asset-kit.html">자산 손상·운전자본</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.24</span><span>계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+<script src="../assets/fin.js"></script>
+<script src="../assets/engines/capexpost.js"></script>
+<script src="../assets/checks.js"></script>
+<script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/capex-postmortem.js"></script>
+<script src="../assets/expert-capex-postmortem.js"></script>
+</body>
+</html>

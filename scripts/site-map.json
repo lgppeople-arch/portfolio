@@ -25,7 +25,8 @@
           [
             "case-capex.html",
             "capex-kit.html",
-            "capex-panel.html"
+            "capex-panel.html",
+            "capex-postmortem.html"
           ]
         ],
         [
@@ -302,6 +303,10 @@
         [
           "kpi-tree.html",
           "KPI 트리(같은 섀플리 분해)"
+        ],
+        [
+          "capex-postmortem.html",
+          "투자 되짚기: 계획대로 안 된 공장 네 곳"
         ]
       ],
       "star": true,
@@ -654,9 +659,42 @@
         [
           "stats-notes.html",
           "통계 기법과 활용(회귀·검정)"
+        ],
+        [
+          "capex-postmortem.html",
+          "투자 되짚기: 계획대로 안 된 공장 네 곳"
         ]
       ],
       "short": "투자 뒤 3년 검증"
+    },
+    {
+      "file": "capex-postmortem.html",
+      "title": "계획대로 안 된 공장, 손실은 언제 정해졌나",
+      "nav": "투자 되짚기: 배터리 공장 네 곳",
+      "short": "투자 되짚기",
+      "find": "SK온 서산 켄터키 블루오벌SK 에코프로비엠 CAM9 포스코퓨처엠 M15X 배터리 손상차손 투자 보류 정정 공시 가동률",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "투자 사후관리",
+        "투자타당성 분석",
+        "산업·경쟁사 분석"
+      ],
+      "career": "집행 후 계획 대비 실적 추적(PIR) 보고, 지분 투자회사의 신규 투자 동의 검토",
+      "more": [
+        [
+          "capex-kit.html",
+          "설비투자 분석 키트(투자타당성·사후관리)"
+        ],
+        [
+          "capex-panel.html",
+          "투자를 늘린 제조업체는 3년 뒤 더 벌까"
+        ],
+        [
+          "asset-kit.html",
+          "자산 손상·운전자본"
+        ]
+      ]
     },
     {
       "file": "case-capex.html",
@@ -1097,6 +1135,10 @@
         [
           "kpi-tree.html",
           "KPI 트리(ROIC 동인)"
+        ],
+        [
+          "capex-postmortem.html",
+          "투자 되짚기: 계획대로 안 된 공장 네 곳"
         ]
       ],
       "short": "손상·운전자본",
@@ -1516,6 +1558,10 @@
         [
           "fx-hedge.html",
           "외화 대금"
+        ],
+        [
+          "capex-postmortem.html",
+          "실제로 어긋난 사례"
         ],
         [
           "capex-panel.html",
