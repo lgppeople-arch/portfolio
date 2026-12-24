@@ -152,11 +152,32 @@
       { y0: 0, y1: 30000, fy: n0, ft: n0, fd: (v) => sg(v), bad: (v) => v > 0 });
   }
 
+  /* ---------- 3-1. 얼마에, 언제까지 빌렸나 ---------- */
+  const YM = (d) => { const a = d.split("."); return a[0] + "년 " + a[1] + "월"; }, BE = C.breakEven() * 100;
+  function drawFund() {
+    const L = C.ladder();
+    hbars("f-rate", "3년 만기 회사채의 발행 금리", L.three.map((b) => ({ n: YM(b.d), s: n0(b.v) + "억원", v: b.r, c: b.r > BE ? "var(--neg)" : "var(--mark-muted)", t: b.r.toFixed(2) + "%", tc: b.r > BE ? "neg-ink" : "ink", tip: { title: YM(b.d) + "에 찍은 3년 회사채", rows: [["금리", b.r.toFixed(2) + "%"], ["금액", n0(b.v) + "억원"], ["신용등급", "AA−"]] } })),
+      { x0: 0, x1: 5, line: BE, lineT: "남는 것이 없어지는 선 " + BE.toFixed(1) + "%", l: 130, r: 70, rh: 44 });
+    hbars("f-ladder", "만기 연도별 회사채", L.rows.map((r) => ({ n: r.y + "년", s: "평균 " + r.r.toFixed(1) + "%", v: r.v, c: "var(--mark-muted)", t: n0(r.v) + "억", tip: { title: r.y + "년에 만기", rows: [["금액", n0(r.v) + "억원"], ["처음 빌린 평균 금리", r.r.toFixed(2) + "%"], ["4.51%로 다시 빌리면 늘어나는 이자", "한 해 " + n0(r.more) + "억원"]] } })), { x0: 0, x1: 7000, l: 110, r: 90, rh: 44 });
+  }
+
   /* ---------- 4. 이익의 질 ---------- */
+  /* 아홉 달과 3분기를 한 줄에 겹쳐 그린다(3분기 크기 순) */
   function drawOpm() {
-    const b = C.opmBridge(), nm = { "매출원가": "매출원가(제품 만드는 값)", "손상차손": "못 받는 돈(손상차손)", "급여·상여": "급여·상여", "감가상각": "감가상각비", "광고선전": "광고비", "판매촉진": "판매촉진비" };
-    const rows = b.items.map((x) => ({ n: nm[x[0]] || x[0], v: x[1] * 100 })).sort((p, q) => p.v - q.v).map((r) => Object.assign(r, { c: r.v < 0 ? "var(--neg)" : "var(--pos)", t: sg(r.v, 2) + "%p", tip: { title: r.n, rows: [["매출 100원당 변화", sg(r.v, 2) + "원"]] } }));
-    hbars("f-opm", "영업이익률 변화의 항목별 몫", rows, { x0: -1.75, x1: 1.25, zero: 0, l: 200, r: 60, rh: 36, ln: 44 });
+    const nm = { "매출원가": "제품 만드는 값(매출원가)", "손상차손": "못 받는 돈(손상차손)", "급여·상여": "인건비(급여·상여)", "감가상각": "감가상각비", "광고선전": "광고비", "판매촉진": "판매촉진비", "지급수수료·기타": "지급수수료·기타" };
+    const a = C.opmBridge().items, b = C.opmBridge(1).items, R = b.map((x, i) => ({ n: nm[x[0]] || x[0], q: x[1] * 100, m: a[i][1] * 100 })).sort((p, q) => p.q - q.q);
+    const host = $("f-opm").querySelector(".plot-host"), nar = (host.clientWidth || 700) < 600, rh = nar ? 68 : 48, l = nar ? 0 : 200, lab = nar ? 44 : 52, H = rh * R.length + 8, fr = F.plotFrame($("f-opm"), H, "영업이익률 변화의 항목별 몫, 1~9월과 3분기"), W = fr.W, tip = F.makeTip(fr.plot), X = (v) => l + lab + (v + 1.45) / 2.4 * (W - l - lab * 2);
+    S("line", { x1: X(0), x2: X(0), y1: 0, y2: H, stroke: col("ink-2"), "stroke-width": 1.2 }, fr.svg);
+    R.forEach((r, i) => {
+      const y0 = rh * i + (nar ? 26 : 5);
+      T(fr.svg, nar ? 0 : l - 12, nar ? y0 - 9 : y0 + 23, r.n, { "text-anchor": nar ? "start" : "end", style: HALO + "fill: var(--ink); font-weight: 600; font-size: 14px" });
+      [[r.m, "mark-muted", 0, 400], [r.q, "accent", 18, 700]].forEach((k) => {
+        S("rect", { x: Math.min(X(0), X(k[0])), y: y0 + k[2], width: Math.max(1.5, Math.abs(X(k[0]) - X(0))), height: 16, rx: 2, style: "fill: var(--" + k[1] + ")", class: "rv-bar-x" }, fr.svg);
+        T(fr.svg, X(k[0]) + (k[0] < 0 ? -7 : 7), y0 + k[2] + 13, sg(k[0], 2), { "text-anchor": k[0] < 0 ? "end" : "start", style: HALO + "fill: var(--" + (k[2] ? "ink" : "ink-2") + "); font-weight: " + k[3] + "; font-size: 13px" });
+      });
+      F.wireHit(S("rect", { class: "hit", x: 0, y: rh * i, width: W, height: rh }, fr.svg), fr.plot, tip, () => ({ title: r.n, rows: [["1~9월, 매출 100원당", sg(r.m, 2) + "원", col("mark-muted")], ["3분기, 매출 100원당", sg(r.q, 2) + "원", col("accent")]] }));
+    });
+    $("t-raw").innerHTML = "<thead><tr><th>부품</th><th>2025년</th><th>2026년 3분기</th><th>변화</th></tr></thead><tbody>" + D.raw.map((r) => row([r[0], n0(r[1]), n0(r[2]), "<b" + (r[2] / r[1] > 1.05 ? ' class="neg"' : "") + ">" + sg((r[2] / r[1] - 1) * 100, 1) + "%</b>"])).join("") + "</tbody>";
     $("t-comm").innerHTML = "<thead><tr><th>기간</th><th>판매수수료</th><th>긴 계약 매출</th><th>수수료 ÷ 긴 계약 매출</th><th>수수료 ÷ 전체 매출</th></tr></thead><tbody>" + D.comm.map((r) => {
       const rev = { "2023": D.rev[6], "2024": D.rev[7], "2025": D.rev[8], "9M25": D.m9.prev.rev, "9M26": D.m9.cur.rev }[r.p];
       return row([r.p.replace("9M25", "2025년 1~9월").replace("9M26", "2026년 1~9월"), n0(r.c), n0(r.S), "<b>" + pc(r.c / r.S) + "</b>", pc(r.c / rev)]);
@@ -176,7 +197,7 @@
       T(fr.svg, x + w / 2, y(-r.cancel - r.expiry / 2) + 5, man1(r.expiry), { "text-anchor": "middle", style: "fill: var(--surface); font-weight: 700; font-size: " + fs + "px" });
       T(fr.svg, x + w / 2, y(-r.cancel / 2) + 5, man1(r.cancel), { "text-anchor": "middle", style: "fill: var(--surface); font-weight: 700; font-size: " + fs + "px" });
       T(fr.svg, x + w / 2, H - 10, nar ? "’" + String(r.y).slice(2) : r.y + "년", { "text-anchor": "middle" });
-      hit(fr, pad.l + bw * i, bw, H - pad.b, () => ({ title: r.y + "년(만 계정)", rows: [["새 계약", (r.sales / 10).toFixed(1)]].concat(r.buy ? [["다른 회사에서 사 옴", (r.buy / 10).toFixed(1)]] : []).concat([["중간에 해약", (r.cancel / 10).toFixed(1), col("input")], ["만기", (r.expiry / 10).toFixed(1), col("accent")], ["순증", "+" + (r.net / 10).toFixed(1)]]) }));
+      hit(fr, pad.l + bw * i, bw, H - pad.b, () => ({ title: r.y + "년(만 계정)", rows: [["판매", (r.sales / 10).toFixed(1)]].concat(r.buy ? [["다른 회사에서 사 옴", (r.buy / 10).toFixed(1)]] : []).concat([["중간에 해약", (r.cancel / 10).toFixed(1), col("input")], ["만기", (r.expiry / 10).toFixed(1), col("accent")], ["순증", "+" + (r.net / 10).toFixed(1)]]) }));
     });
   }
   function drawWave() {
@@ -208,7 +229,7 @@
       ["새 계약 매출 가운데 첫날 이익", "34%", "100%에서 제품 원가 35%(33~37%로 추정한 값의 가운데)와 판매수수료 31%를 뺌"],
       ["해마다 저절로 줄어드는 이익", "1,300억", "위 항목으로 설명되지 않는 영업이익 감소. 2024→2025년 1,366억, 2026년 1~9월을 1년으로 늘려 1,216억. 짧은 계약 매출이 해마다 약 1,000억씩 주는 것과 인건비·지급수수료 증가가 담깁니다"],
       ["그 밖의 현금", "800억", "감가상각비 + 기타 운전자본 − 설비투자. 2025년 1,079억, 최근 12개월 815억"],
-      ["빌리는 금리 · 세금 · 주주환원", "4.0% · 30% · 40%", "2026년 9월 회사채 3.74~4.23%, 최근 법인세 납부 실적, 회사가 약속한 환원율(순이익은 세전이익의 76%로 봄)"]
+      ["빌리는 금리 · 세금 · 주주환원", "4.0% · 30% · 40%", "2026년 1~9월에 실제로 낸 평균 이자는 " + pc(C.paidRate()) + "(리스 이자 제외, 계산), 9월에 새로 찍은 회사채는 4.34~4.71%라 그 사이로 둠. 최근 법인세 납부 실적, 회사가 약속한 환원율(순이익은 세전이익의 76%로 봄)"]
     ].map((r) => row(r)).join("") + "</tbody>";
     const b = C.backtest(), er = (m, a) => sg(m - a);
     $("t-back").innerHTML = "<thead><tr><th>되돌려 보기</th><th class=\"l\">항목</th><th>모형</th><th>실제</th><th>차이</th></tr></thead><tbody>" + [["2024년 말 → 2025년 말<br><small>2025년에 맞춘 숫자로 그 해를 다시 계산</small>", b.a], ["2025년 말 → 2026년 9월 말<br><small>2025년 숫자 그대로 다음 해를 계산</small>", b.b]].map((g) => [["받을 돈", "A"], ["이익", "op"], ["잉여현금", "fcf"]].map((k, i) => "<tr>" + (i === 0 ? '<th scope="rowgroup" rowspan="3">' + g[0] + "</th>" : "") + '<td class="l">' + k[0] + "</td><td>" + minus(g[1].model[k[1]]) + "</td><td>" + minus(g[1].actual[k[1]]) + "</td><td>" + er(g[1].model[k[1]], g[1].actual[k[1]]) + "</td></tr>").join("")).join("") + "</tbody>";
@@ -297,6 +318,33 @@
     });
   }
 
+  /* 본사가 해외 법인에서 못 받은 물건값 */
+  function drawHq() {
+    hbars("f-hq", "해외 법인별로 본사가 못 받은 물건값", C.hqMonths().map((h) => ({ n: h.n, s: n0(h.v) + "억원", v: h.m, c: "var(--accent)", t: h.m.toFixed(0) + "개월 치", tip: { title: h.n, rows: [["2025년 말에 못 받은 물건값", n0(h.v0) + "억"], ["2026년 9월 말", n0(h.v) + "억 (" + sg((h.v / h.v0 - 1) * 100) + "%)"], ["1~9월에 보낸 물건값", n0(h.s) + "억"]] } })),
+      { x0: 0, x1: 36, ticks: [0, 12, 24, 36], fx: (v) => (v ? v / 12 + "년" : "0"), l: 130, r: 90, rh: 44, rn: 82 });
+  }
+  /* 한화투자증권의 2027년 전망 세 번 */
+  function drawStreet() {
+    const K = D.street, H = 270, fr = F.plotFrame($("f-street"), H, "한화투자증권의 2027년 영업이익과 순차입금 전망"), W = fr.W, tip = F.makeTip(fr.plot), nar = W < 560, g = nar ? 22 : 56, pw = (W - g) / 2, y0 = H - 34, top = 66;
+    [["2027년 이익", K.op27, "이익을"], ["2027년 말 빚", K.nd27, "빚을"]].forEach((q, k) => {
+      const x0 = k * (pw + g), v = q[1], ch = v[2] / v[0] - 1, bw = pw / 3, Y = (z) => y0 - z / 14500 * (y0 - top);
+      const e = T(fr.svg, x0, 16, q[0], { style: "fill: var(--ink); font-weight: 700; font-size: 15px" });
+      if (nar) T(fr.svg, x0, 34, "석 달 새 " + sg(ch * 100) + "%", { style: "fill: var(--neg-ink); font-weight: 700; font-size: 13px" }); else { const t = S("tspan", { style: "fill: var(--neg-ink); font-weight: 700; font-size: 14px" }, e); t.textContent = "   석 달 새 " + sg(ch * 100) + "%"; }
+      S("line", { class: "base", x1: x0, x2: x0 + pw, y1: y0, y2: y0 }, fr.svg);
+      v.forEach((z, i) => {
+        const w = Math.min(84, bw * 0.68), x = x0 + bw * (i + 0.5) - w / 2;
+        S("path", { d: F.barPath(x, w, y0, Y(z), 4), fill: col(i === 2 ? "accent" : "mark-muted"), class: "rv-bar" }, fr.svg);
+        T(fr.svg, x + w / 2, Y(z) - 8, (z / 1e4).toFixed(2) + (nar ? "" : "조"), { "text-anchor": "middle", style: "fill: var(--ink); font-weight: 700; font-size: 14px" });
+        T(fr.svg, x + w / 2, H - 12, nar ? K.d[i].replace("월 ", ".").replace("일", "") : K.d[i], { "text-anchor": "middle" });
+        F.wireHit(S("rect", { class: "hit", x: x0 + bw * i, y: top - 20, width: bw, height: H - top + 20 }, fr.svg), fr.plot, tip, () => ({ title: "2026년 " + K.d[i] + " 리포트", rows: [["2027년 " + (k ? "말 순차입금(한화 정의)" : "영업이익"), n0(z) + "억"], ["2026년 " + (k ? "말 순차입금" : "영업이익"), n0((k ? K.nd26 : K.op26)[i]) + "억"]] }));
+      });
+    });
+  }
+  function streetTable() {
+    const A = C.project(), P = C.project(C.PKG), B = C.withStreet().r, Q = C.withStreet(C.PKG).r, c = (r, k, lim) => [0, 2].map((i) => (r[i][k] > lim ? '<b class="neg">' : "<b>") + r[i][k].toFixed(2) + "배</b>");
+    $("t-withst").innerHTML = "<thead><tr><th>이익을 어떻게 보나</th><th>빚 배율 1년 뒤</th><th>3년 뒤</th><th>등급 배율 1년 뒤</th><th>3년 뒤</th></tr></thead><tbody>" + [["이 페이지의 가정, 지금대로", A], ["한화투자증권의 이익, 지금대로", B], ["이 페이지의 가정, 권고 세 가지", P], ["한화투자증권의 이익, 권고 세 가지", Q]].map((r) => row([r[0]].concat(c(r[1], "ratio", 2.5), c(r[1], "debtEbitda", 3)))).join("") + "</tbody>";
+  }
+
   /* 선택지: 3년 뒤 등급 배율 */
   const OPN = { base: ["지금대로", ""], g0: ["판매 늘리지 않기", "판매 증가 0%"], pay: ["주주환원 줄이기", "40% → 20%"], loss: ["못 받는 돈 줄이기", "3.2% → 2.5%"], coll: ["빨리 받기", "회수율 +3%p"], comm: ["수수료 나눠 주기", "30%를 1년 뒤에"], abs: ["받을 돈 넘기기", "해마다 5,000억"], pkg: ["셋을 함께(권고)", "빨리 받기 + 나눠 주기 + 넘기기"], pkg2: ["권고 + 자사주 멈춤", "환원 25%"] };
   function drawOpt() {
@@ -350,8 +398,8 @@
     $("t-lev").innerHTML = "<thead><tr><th>선택지</th><th>빚 배율<br>1년 뒤</th><th>2년 뒤</th><th>3년 뒤</th><th>등급 배율<br>2년 뒤</th><th>3년 뒤</th><th>3년 뒤 이익</th><th>3년 동안<br>모이는 현금</th></tr></thead><tbody>" + C.levers().map((l) => '<tr class="' + l.id + '"><th scope="row">' + OPN[l.id][0] + (OPN[l.id][1] ? " <small>" + OPN[l.id][1] + "</small>" : "") + "</th>" + l.r.map((r, k) => "<td>" + (k === 2 ? "<b>" + r.ratio.toFixed(2) + "</b>" : r.ratio.toFixed(2)) + "</td>").join("") + "<td>" + de(l.r[1].debtEbitda) + "</td><td>" + de(l.r[2].debtEbitda) + "</td><td>" + n0(l.r[2].op) + "</td><td>" + minus(F.sum(l.r.map((r) => r.fcf))) + "</td></tr>").join("") + "</tbody>";
   }
 
-  function drawAll() { drawUnit(); drawFin(); drawTwo(); drawLev(); drawNd(); drawOpm(); drawAcc(); drawWave(); drawPeer(); drawLg(); drawMy(); drawMyco(); drawWays(); drawCalc(); drawOpt(); drawEnv(); }
-  tables(); outsideTables(); ckCards(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
+  function drawAll() { drawUnit(); drawFin(); drawTwo(); drawLev(); drawNd(); drawFund(); drawOpm(); drawAcc(); drawWave(); drawPeer(); drawLg(); drawMy(); drawMyco(); drawWays(); drawCalc(); drawOpt(); drawEnv(); drawHq(); drawStreet(); }
+  tables(); outsideTables(); ckCards(); streetTable(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
 
   const R = window.Report;
   if (R) {

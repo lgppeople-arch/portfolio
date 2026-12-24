@@ -1,4 +1,4 @@
-/* 코웨이 Expert 구역. E1: 채권 재고–유량식의 정상상태와 한계 배율, 만기 구조로 본 이론 회수율. E2: 리스 내재이자율과 금융업으로 본 마진. E3: 판매 코호트로 푼 만기(5년 규칙의 맞음과 어긋남). E4: 등급선 3.0배까지 가장 짧은 충격 조합(1차 신뢰도법) */
+/* 코웨이 Expert 구역. E1: 채권 재고–유량식의 정상상태와 한계 배율, 만기 구조로 본 이론 회수율. E2: 리스 내재이자율과 금융업으로 본 마진. E3: 판매 코호트로 푼 만기(5년 규칙의 맞음과 어긋남). E5: 만기마다 새 금리로 바뀌는 평균 조달금리. E4: 등급선 3.0배까지 가장 짧은 충격 조합(1차 신뢰도법) */
 (function () {
   "use strict";
   const F = window.Fin, C = window.CowayEngine, X = window.Expert;
@@ -32,12 +32,17 @@
     const c = C.collection()[2];
     X.bars($("x-cw-spread"), [["받는 이자", c.i * 100], ["손상차손", -c.l * 100], ["조달이자(80% 차입)", -B.r * 80], ["남는 몫", (c.i - c.l - B.r * 0.8) * 100]], { label: "채권 100원이 한 해 남기는 것", f: (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(Math.abs(v) > 5 ? 1 : 2) + "원" });
     X.bars($("x-cw-form"), ord, { label: "3.0배에 닿는 가장 짧은 충격 조합", f: (v) => v.toFixed(2) + "배" });
+    const q = lines("x-cw-roll", 280, "새로 빌리는 금리와 평균 금리", RN.map((x) => ({ n: x[1], c: col(x[2]), dash: x[3], pts: C.rollover(x[0]).map((z) => [z.t, z.avg]) })), { x0: 0, x1: 3, y0: 0.036, y1: 0.050, xt: [0, 1, 2, 3], fx: (v) => (v ? v + "년 뒤" : "지금"), fy: (v, d) => pc(v, d ? 2 : 1), r: 92 }), yb = q.Y(C.breakEven());
+    S("line", { x1: q.X(0), x2: q.X(3), y1: yb, y2: yb, stroke: col("neg"), "stroke-dasharray": "4 3" }, q.svg); T(q.svg, q.X(0) + 4, yb - 6, "본전 금리 " + pc(C.breakEven(), 2), { style: "fill: var(--neg-ink); font-weight: 600" });
     const A = C.accountBridge();
     lines("x-cw-cohort", 300, "만기 계정: 계산과 5년 규칙", [
       { n: "5년 규칙", c: col("input"), dash: "5 4", pts: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028].map((y2) => [y2, C.cohortMaturity(y2, 5)]) },
       { n: "실제(역산)", c: col("accent"), pts: A.map((r2) => [r2.y, r2.expiry]).concat([[2026, m26.year]]) }
     ], { x0: 2019, x1: 2028, y0: 400, y1: 1300, xt: [2019, 2021, 2023, 2025, 2027], fx: (v) => v + "년", fy: (v) => n0(v) });
   }
+  /* E5 */
+  const RN = [[0.052, "5.2%", "input", "5 4"], [0.04508, "4.51%(9월)", "accent"], [0.038, "3.8%", "pos", "5 4"]], ro = C.rollover(0.04508), l0 = C.ladder();
+  $("x-cw-s5").innerHTML = "<span>실제로 낸 평균 이자율 <b>" + pc(C.paidRate(), 2) + "</b></span><span>회사채 평균 표면금리 <b>" + l0.avg.toFixed(2) + "%</b></span>" + ro.slice(1).map((r) => "<span>" + r.t + "년 뒤 평균 <b>" + pc(r.avg, 2) + "</b></span>").join("") + "<span>본전 금리 <b>" + pc(C.breakEven(), 2) + "</b>(일회성 손상을 빼면 " + pc(C.breakEven(D.ltm.L - D.credit.oneoff), 2) + ")</span><span>금리를 " + pc(ro[3].avg, 2) + "로 고친 3년 뒤 빚 배율 <b>" + C.project({ r: ro[3].avg })[2].ratio.toFixed(2) + "배</b></span>";
   /* E4 */
   $("x-cw-s4").innerHTML = "<span>충격이 없을 때 <b>" + C.together(C.PKG, []).debtEbitda.toFixed(2) + "배</b></span><span>3.0배까지 거리 β <b>" + fm.beta.toFixed(2) + "</b></span>" + ord.map((x) => "<span>" + x[0] + " <b>" + pc(x[1] * x[1] / (fm.beta * fm.beta), 0) + "</b></span>").join("") + "<span>환원 25%면 거리 <b>" + fm2.beta.toFixed(2) + "</b></span>";
   $("x-cw-b2").textContent = fm2.beta.toFixed(2);
