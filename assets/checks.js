@@ -63,7 +63,8 @@
     Coway: require("./engines/coway.js"),
     Ledger: require("./engines/ledger.js"),
     CnEquip: require("./engines/cnequip.js"),
-    CnEquipData: require("./data/cnequip.js")
+    CnEquipData: require("./data/cnequip.js"),
+    CapexPost: require("./engines/capexpost.js")
   } : null;
   const api = factory();
   if (node) {
@@ -1525,6 +1526,21 @@
       const e = C.solveEsc(D, D.kaixin.wacc);
       add(G, "역산한 정전척 판매량을 되넣으면 수익률 12.59%, 덜 팔거나 싸게 팔면 수익률이 내려감", near(C.project(D, { esc: e }).irr, D.kaixin.wacc, 1e-6) && C.project(D, { esc: 0.5 }).irr < f.irr && C.project(D, { ph: 0.9, pe: 0.9 }).irr < f.irr, "해마다 " + Math.round(e * 250) * 10 + "개");
       add(G, "카이신 몫: 비지배 27% + 지배 73% = 자회사 손익 전체", (() => { const k = C.kaixin(D); return near(k.b.all * 0.27, I.kema["9M26"].nmi, 1e-12) && near(k.b.parent + I.kema["9M26"].nmi, k.b.all, 1e-12); })(), "순이익 감소분의 " + p(C.kaixin(D).share, 0));
+    }
+
+    /* ---------- 투자 되짚기(계획대로 안 된 공장) ---------- */
+    if (env.CapexPost) {
+      const C = env.CapexPost, D = C.DATA, G = "투자 되짚기", r1 = (x) => Math.round(x * 1000) / 10, S = D.seosan;
+      const L = C.leads(D).map((x) => x.n);
+      add(G, "포드의 투자 연기는 서산 공시 55일 전, 기한을 바꾼 정정은 기한 0·3·9·70일 전", C.days(D.signal, "2023-12-20") === 55 && L.join() === "0,3,9,70");
+      add(G, "서산: 집행액은 계획의 53%, 남은 돈 8,170억원", r1(S.spent / S.plan) === 53.4 && Math.round(S.plan - S.spent) === 8170);
+      const q = C.quarterly(D.util["2024"], 0), g = Math.pow(D.capGrowth, 0.25) - 1;
+      add(G, "되푼 석 달치를 다시 평균하면 공시한 누적 가동률(생산능력이 늘 때도)", Object.keys(D.util).filter((y) => Array.isArray(D.util[y])).every((y) => [0, g].every((h) => { const u = C.quarterly(D.util[y], h); let a = 0, k = 0; return u.every((v, i) => { a += v * Math.pow(1 + h, i); k += Math.pow(1 + h, i); return near(a / k, D.util[y][i], 1e-12); }); })) && r1(q[1]) === 36.5, "2024년 2분기 " + r1(q[1]) + "%");
+      const b = C.breakEven({}), w = C.breakEven({ alpha: 0.2, beta: 0.5 }), e = (o) => { const c = C.compare(Object.assign({}, o, { x: C.breakEven(o) })); return near(c.once, c.staged, 1e-12); };
+      add(G, "추가 비용이 한도와 같으면 두 방식의 기대손실이 같음, 본문의 25.2%·16.0%·8.0%", e({}) && e({ alpha: 0.2, beta: 0.5 }) && e({ p: 0.5, r: 0.4, s: 0.6 }) && r1(b) === 25.2 && r1(C.breakEven({ s: S.spent / S.plan })) === 16 && Math.abs(w - 0.0795) < 1e-9);
+      add(G, "첫 단계가 투자 전체면 나눠 짓는 값은 0, 신호를 많이 놓칠수록 한도가 작아짐", near(C.breakEven({ s: 1 }), 0, 1e-12) && C.breakEven({ beta: 0.25 }) < b && C.breakEven({ beta: 0.5 }) < C.breakEven({ beta: 0.25 }));
+      const t = D.pohang.map((x) => x.i / x.t * 1e4);
+      add(G, "포항 인조흑연 톤당 투자비 1,361만원 → 3,548만원(2.6배), CAM9를 4년 미룬 값 1,254억원", Math.round(t[0]) === 1361 && Math.round(t[2]) === 3548 && Math.round(t[2] / t[0] * 10) === 26 && Math.round(C.delayValue(D.cam9.plan, 4, 0.08)) === 1254);
     }
     return out;
   }

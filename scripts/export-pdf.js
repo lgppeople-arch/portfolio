@@ -29,6 +29,7 @@ const PAGES = [
   ["tools/naura-kematek.html", "07d_나우라_커마텍_공시_분석", "나우라·커마텍 공시 분석"],
   ["tools/mna-screen.html", "07d_경영권_거래_후보_스크리닝", "경영권 거래 후보 스크리닝"],
   ["tools/trade-lead.html", "08_장비_수출입으로_읽는_반도체_투자_사이클", "장비 수출입으로 읽는 반도체 투자 사이클"],
+  ["tools/capex-postmortem.html", "07e_투자_되짚기_계획대로_안_된_공장", "투자 되짚기: 계획대로 안 된 공장 네 곳"],
   ["tools/capex-panel.html", "08a_투자를_늘린_제조업체는_3년_뒤_더_벌까", "투자를 늘린 제조업체는 3년 뒤 더 벌까"],
   ["tools/charts.html", "09_보고_시각화_원칙", "보고·시각화 원칙"],
   ["tools/sources.html", "11_정보_출처와_참고_자료", "정보 출처와 참고 자료"],
