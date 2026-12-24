@@ -1,5 +1,5 @@
 /* 코웨이(021240) 기업분석 엔진: 렌탈·구독 회사의 이익과 현금이 왜 갈라지나. 금액은 억원, 계정·대수는 천.
-   자료: 사업보고서 2019~2025, 분기보고서 2026.09(접수 20261113000636), 3Q26 실적발표 자료·팩트시트, 기업가치 제고 계획 이행 현황(2026.02.06). 경쟁사는 OpenDART 연결 재무제표.
+   자료: 사업보고서 2019~2025, 분기보고서 2026.09(접수 20261113000636), 3Q26 실적발표 자료·팩트시트, 기업가치 제고 계획 이행 현황(2026.02.06), 한화투자증권 리포트 3건(2026.08.10, 10.15, 11.06). 경쟁사는 OpenDART 연결 재무제표.
    1. 한 대의 경제: 같은 현금을 금융리스는 첫날 매출(제품 몫의 현재가치)로, 운용리스는 매달 매출로 적는다 → unit()
    2. 채권 재고–유량: 기말 채권 = 기초 + 금융리스 매출 S − 회수 C + 이자 I − 손상 L (+환율). C = c × 기초 채권, I·L은 평균 채권의 비율 → project(), steady()
       FCF = 영업이익 − I + L − (S − C) + X − 법인세,  순차입금 = 기초 − FCF + 이자 + 주주환원
@@ -8,6 +8,7 @@
    4. 만기 예측: 만기(t) = 판매(t − T) × 남은 비율. 해약률을 반년 단위로 곱한다 → cohortMaturity(), wave()
    5. 리스 내재이자율: 만기 구간별 리스총투자(명목)와 현재가치를 맞추는 연 이자율 → implicitRate()
    6. 밖에서 본 코웨이: 현지 통화 성장 = 원화 매출 ÷ 분기 평균 환율 → local(), twoFirms(). 외부 충격을 project()에 넣은 3년 뒤 배율 → stress(), together(), headroom(), nearest()
+   7. 빌린 돈: 회사채 만기와 금리 → ladder(), 새 금리로 바뀌는 평균 이자율 → rollover(). 증권사 이익 전망을 넣은 배율 → withStreet()
    계산값은 회사 전망이 아니며, 투자 의견을 담지 않는다. */
 (function (root, factory) {
   const node = typeof module === "object" && module.exports;
@@ -18,7 +19,7 @@
   const sum = (a) => a.reduce((s, x) => s + x, 0);
 
   const DATA = {
-    asof: "2026-12-22",
+    asof: "2026-12-24",
     /* 연결 요약(사업보고서). flr = 금융리스채권(순액, 유동 + 비유동) */
     years: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
     rev: [25168, 27073, 30189, 32374, 36643, 38561, 39665, 43101, 49636],
@@ -53,7 +54,24 @@
       m9_25: [15095, 1904, 5269, 11327, 2407, 880], m9_26: [18914, 2515, 4518, 12053, 2603, 1378],
       y24: [15076, 1988, 7872, 14336, 2715, 1114], y25: [20302, 2636, 6893, 15306, 3217, 1281]
     },
-    cost9: { names: ["매출원가", "판매수수료", "손상차손", "급여·상여", "감가상각", "광고선전", "판매촉진", "지급수수료·기타"], prev: [13116, 4666, 969, 3808, 1447, 1013, 552], cur: [15247, 5899, 1286, 3961, 1428, 983, 653] },
+    cost9: { names: ["매출원가", "판매수수료", "손상차손", "급여·상여", "감가상각", "광고선전", "판매촉진", "운반비", "지급수수료·기타"], prev: [13116, 4666, 969, 3808, 1447, 1013, 552, 253], cur: [15247, 5899, 1286, 3961, 1428, 983, 653, 362] },
+    /* 3분기 석 달만(같은 항목 순서, 억원). 분기보고서 손익계산서와 판매비와관리비 주석의 '3개월' */
+    cost3: { rev: [12544.0, 14261.1], op: [2430.6, 2608.4], prev: [4466.9, 1623.5, 270.2, 1269.3, 468.3, 306.4, 203.2, 83.2], cur: [5228.3, 1950.4, 380.6, 1330.9, 466.5, 336.1, 235.9, 157.6] },
+    /* 주요 원재료 단가(원) [2025년, 2026년 3분기], 분기보고서 */
+    raw: [["제어 기판(PBA)", 9691, 11141], ["와이어콘덴서", 11604, 12928], ["노즐", 4546, 5024], ["컴프레서", 29737, 30036], ["멤브레인 필터", 8198, 8154], ["헤파 필터", 7409, 7048]],
+    /* 국내 렌탈 판매 가운데 금융리스 비중(%) 3Q25~3Q26, 3분기 신규 렌탈·전체 판매 증감률(IR) */
+    dom: { flShare: [74, 76, 79, 81, 84], newRent: 0.073, sales: -0.027 },
+    /* 받을 돈의 질: 금융리스채권 손실충당금 ÷ 리스총투자(억원), 실제로 손실 처리한 금액 */
+    credit: { allow: 4369, gross: 67340, rate: { 2024: 0.0670, 2025: 0.0636 }, writeoff: { 2024: 404, 2025: 164, "2026.9": 129 }, oneoff: 114 },
+    /* 회사채 [금액 억원, 표면금리 %, 만기 연도, 발행 연월, 약정 연수]. 총차입금 28,267 = 회사채 19,300 + 기업어음 2,100 + 은행 등 */
+    bonds: [[800, 3.037, 2027, "2022.1", 5], [2300, 4.009, 2027, "2024.2", 3], [400, 4.025, 2029, "2024.2", 5], [2300, 3.021, 2028, "2025.1", 3], [700, 3.132, 2030, "2025.1", 5], [1500, 2.801, 2028, "2025.9", 3], [800, 2.972, 2030, "2025.9", 5],
+      [900, 3.562, 2028, "2026.3", 2], [4400, 3.801, 2029, "2026.3", 3], [1200, 4.090, 2031, "2026.3", 5], [900, 4.343, 2028, "2026.9", 2], [2000, 4.508, 2029, "2026.9", 3], [1100, 4.713, 2031, "2026.9", 5]],
+    /* due1 = 단기차입금 + 유동성장기차입금 + 유동성사채, 이자는 1~9월, issue = [회사채로 조달한 돈, 그중 운영자금] */
+    fund: { due1: 11730, interest9: 744.6, leaseInt9: 51.5, debt0: 20605, issue: { 2025: [5300, 1600], 2026: [10500, 5001] }, covenant: { limit: 400, now: 112.2 }, gwacheon: { total: 3651, last: 2921, year: 2032 } },
+    /* 본사가 해외 법인에서 받을 물건값(별도 주석 특수관계자 매출채권, 억원): [2025년 말, 2026.9 말], 1~9월 본사 매출 */
+    hq: [["말레이시아", 1923.0, 2847.5, 2875.0], ["태국", 1102.8, 1237.4, 729.8], ["미국", 1746.5, 1627.2, 638.9], ["인도네시아", 588.8, 740.3, 197.9]],
+    /* 한화투자증권 전망(연결, 억원). nd는 한화 정의의 순차입금 */
+    street: { d: ["8월 10일", "10월 15일", "11월 6일"], op26: [10295, 10128, 9942], op27: [12115, 11586, 10906], nd26: [7420, 9590, 10590], nd27: [9420, 11860, 13580], nd25: 5560 },
     comm: [{ p: "2023", c: 3930, S: 11712 }, { p: "2024", c: 4880, S: 15076 }, { p: "2025", c: 6340, S: 20302 }, { p: "9M25", c: 4666, S: 15095 }, { p: "9M26", c: 5899, S: 18914 }],
     /* 국내 렌탈 계정(천): 기말 계정, 판매(순주문), 월 해약률(%), 공시된 소유권 도래. buy = 양수로 들어온 계정 */
     acc: {
@@ -228,11 +246,30 @@
   function decay(g) { let lo = 0.3, hi = 1.5; const f = (x) => g[0] * (x + x * x + x * x * x + x * x * x * x) - g[1]; for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; } return (lo + hi) / 2; }
 
   /* 영업이익률 다리(9개월 누적): 비용 항목마다 매출 대비 비율의 변화 */
-  function opmBridge() {
-    const c = DATA.cost9, r0 = DATA.m9.prev.rev, r1 = DATA.m9.cur.rev, o0 = DATA.m9.prev.op, o1 = DATA.m9.cur.op;
-    const items = c.prev.map((v, k) => [c.names[k], v / r0 - c.cur[k] / r1]), rest = (o1 / r1 - o0 / r0) - sum(items.map((x) => x[1]));
-    return { from: o0 / r0, to: o1 / r1, items: items.concat([[c.names[7], rest]]) };
+  function opmBridge(q3) {
+    const c = q3 ? DATA.cost3 : DATA.cost9, nm = DATA.cost9.names, r0 = q3 ? c.rev[0] : DATA.m9.prev.rev, r1 = q3 ? c.rev[1] : DATA.m9.cur.rev, o0 = q3 ? c.op[0] : DATA.m9.prev.op, o1 = q3 ? c.op[1] : DATA.m9.cur.op;
+    const items = c.prev.map((v, k) => [nm[k], v / r0 - c.cur[k] / r1]), rest = (o1 / r1 - o0 / r0) - sum(items.map((x) => x[1]));
+    return { from: o0 / r0, to: o1 / r1, items: items.concat([[nm[nm.length - 1], rest]]) };
   }
+
+  /* ---------- 빌린 돈 ---------- */
+  const wavg = (b) => sum(b.map((x) => x[0] * x[1])) / sum(b.map((x) => x[0])), LAST3 = 4.508;
+  /* 만기 연도별 회사채와 평균 금리, 마지막 3년물 금리로 다시 빌릴 때 한 해에 더 내는 이자 */
+  function ladder() {
+    const B = DATA.bonds, ys = [2027, 2028, 2029, 2030, 2031];
+    return { total: sum(B.map((b) => b[0])), avg: wavg(B), rows: ys.map((y) => { const b = B.filter((x) => x[2] === y), v = sum(b.map((x) => x[0])); return { y: y, v: v, r: wavg(b), more: v * (LAST3 - wavg(b)) / 100 }; }), three: B.filter((b) => b[4] === 3).map((b) => ({ d: b[3], r: b[1], v: b[0] })) };
+  }
+  /* 실제 평균 이자율(리스 이자 제외, 1~9월을 1년으로) */
+  function paidRate() { const f = DATA.fund; return (f.interest9 - f.leaseInt9) / 0.75 / ((f.debt0 + DATA.ltm.debt) / 2); }
+  /* 만기가 온 회사채와 늘어난 빚은 새 금리 rn, 나머지는 지금 금리. 회사채가 아닌 빚의 금리는 전체 평균이 paidRate가 되게 맞춘다 */
+  function rollover(rn, from) {
+    const p = project(from), B = DATA.bonds, tot = DATA.ltm.debt, rest = tot - sum(B.map((b) => b[0])), r0 = paidRate(), rf = (r0 * tot - sum(B.map((b) => b[0] * b[1] / 100))) / rest;
+    return [{ t: 0, debt: tot, avg: r0 }].concat(p.map((q) => { const D = q.nd + BASE.cash, old = B.filter((b) => b[2] > 2026 + q.t), v = sum(old.map((b) => b[0])); return { t: q.t, debt: D, avg: (sum(old.map((b) => b[0] * b[1] / 100)) + rest * rf + (D - v - rest) * rn) / D }; }));
+  }
+  /* 한화투자증권의 이익 전망을 그대로 넣기: 2027년 9월까지 1년 이익 = 2026년 전망 × 1/4 + 2027년 전망 × 3/4가 되게 d를 푼다 */
+  function withStreet(o) { const S = DATA.street, want = 0.25 * S.op26[2] + 0.75 * S.op27[2], d = BASE.d - (want - project()[0].op); return { want: want, d: d, r: project(Object.assign({ d: d }, o || {})) }; }
+  /* 본사가 못 받은 물건값이 몇 달 치인가 */
+  function hqMonths() { return DATA.hq.map((h) => ({ n: h[0], v0: h[1], v: h[2], s: h[3], m: h[2] / (h[3] / 9) })); }
 
   /* 전략 선택지: 같은 가정(판매 +10%)에서 한 가지씩 바꾼다 */
   const LEVERS = [
@@ -300,9 +337,12 @@
   /* 심사를 조여 판매 증가율이 g로 낮아질 때, 배율이 지금대로와 같아지려면 손상률이 얼마까지 내려가야 하나 */
   function screenLoss(g, key) { const T = project()[2][key], f = (l) => project({ g: g, l: l })[2][key] - T; let lo = 0, hi = 0.06; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; } return lo; }
   /* 채권 100원이 한 해 남기는 것: 새로 빌리는 금리로 다시 쟀을 때 */
-  function carry(r) { const f = DATA.fl[2], a = (f.a0 + f.a1) / 2; return (f.I / a - f.L / a - r * 0.8) * 100; }
+  function carry(r, L) { const f = DATA.fl[2], a = (f.a0 + f.a1) / 2; return (f.I / a - (L == null ? f.L : L) / a - r * 0.8) * 100; }
+  /* 남는 것이 0이 되는 조달금리. L = 한 해 손상(일회성을 뺀 값도 넣어 본다) */
+  function breakEven(L) { return carry(0, L) / 80; }
 
-  return { local: local, twoFirms: twoFirms, SHOCKS: SHOCKS, PKG: PKG, stress: stress, together: together, headroom: headroom, nearest: nearest, screenLoss: screenLoss, carry: carry, fxHit: fxHit, lossHit: lossHit, shocked: shocked,
+  return { local: local, twoFirms: twoFirms, SHOCKS: SHOCKS, PKG: PKG, stress: stress, together: together, headroom: headroom, nearest: nearest, screenLoss: screenLoss, carry: carry, breakEven: breakEven, fxHit: fxHit, lossHit: lossHit, shocked: shocked,
+    ladder: ladder, paidRate: paidRate, rollover: rollover, withStreet: withStreet, hqMonths: hqMonths,
     DATA: DATA, BASE: BASE, LEVERS: LEVERS, project: project, steady: steady, collection: collection, collectionTheory: collectionTheory, robust: robust, backtest: backtest, unit: unit, leverage: leverage,
     accountBridge: accountBridge, cohortMaturity: cohortMaturity, wave: wave, flExit: flExit, implicitRate: implicitRate, decay: decay, opmBridge: opmBridge, levers: levers, rerent: rerent };
 });
