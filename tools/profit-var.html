@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>이익의 차이는 업종 탓인가, 회사 실력인가 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Rumelt(1991)·McGahan·Porter(1997)·Vanneste(2017)의 수익성 분산분해를 OpenDART 코스피 제조업 446곳(2,744건)에 재현한 실증 분석 리포트. 헨더슨 1법으로 지속 회사 효과(45.4%) 대 업종 효과(7.2%)를 가르고, 단순 제곱합 편향과 13개 업종별 실력 지도·3년 5분위 전이 행렬을 확인">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="이익의 차이는 업종 탓인가, 회사 실력인가 · 이기표">
+<meta property="og:description" content="Rumelt(1991)·McGahan·Porter(1997)·Vanneste(2017)의 수익성 분산분해를 OpenDART 코스피 제조업 446곳(2,744건)에 재현한 실증 분석 리포트. 헨더슨 1법으로 지속 회사 효과(45.4%) 대 업종 효과(7.2%)를 가르고, 단순 제곱합 편향과 13개 업종별 실력 지도·3년 5분위 전이 행렬을 확인">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/profit-var.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/profit-var.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="코스피 제조업 446곳 ROA 분산분해: 지속 회사 효과 45.4% 대 업종 효과 7.2%">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/profit-var.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/report.css">
+<style>
+  .rpt-hero { min-height: 440px; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: end; padding: 12px 18px 0; font-size: var(--s-1); }
+  .ctl label.rg { display: grid; gap: 2px; flex: 1 1 200px; min-width: 170px; }
+  .ctl label.rg span { color: var(--muted); font-size: 12px; }
+  .ctl label.rg b { color: var(--ink); font-family: var(--f-num); font-weight: 600; }
+  .ctl .lbl { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .ctl select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--input); max-width: 100%; }
+  .readout { padding: 8px 18px 0; font-size: 13px; line-height: 1.65; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .readout b { color: var(--ink); }
+  .plotbox { position: relative; min-height: 120px; }
+  .plotbox svg { display: block; width: 100%; height: auto; }
+  .plotbox svg text { font-family: var(--f-body); }
+  .plotbox svg text.n { font-family: var(--f-num); }
+  .tw { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 14px 0 6px; }
+  table.pick { border-collapse: collapse; width: 100%; min-width: 740px; font-size: 13px; line-height: 1.55; }
+  table.pick th, table.pick td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule-soft); font-variant-numeric: tabular-nums; }
+  table.pick thead th { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--tab); }
+  table.pick tbody th { font-weight: 600; color: var(--ink); }
+  table.pick td { color: var(--ink-2); }
+  ol.traps { margin: 12px 0 6px; padding-left: 22px; display: grid; gap: 8px; font-size: var(--s-2); line-height: 1.7; color: var(--ink-2); max-width: 78ch; }
+  ol.traps b { color: var(--ink); }
+  ul.refs { margin: 12px 0 6px; padding-left: 18px; display: grid; gap: 6px; font-size: var(--s-1); line-height: 1.65; color: var(--ink-2); max-width: 82ch; }
+  .formula { font-family: var(--f-num); font-size: var(--s-1); background: var(--ledger); border-radius: var(--radius); padding: 12px 14px; line-height: 1.8; overflow-x: auto; white-space: pre; margin: 12px 0; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g cur r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="profit-var.html" aria-current="page">이익의 차이는 업종 탓인가, 회사 실력인가</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="capex-postmortem.html">투자 되짚기: 배터리 공장 네 곳</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="sap-co-manual.html">SAP CO 월마감 매뉴얼</a><a href="bu-pl.html">사업부 손익배부</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="mgmt-methods.html">과학적 경영관리의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-strategy" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-strategy"><i></i>전략</a><span class="ln-g">기업·산업 분석</span><div class="ln-p"><a class="ln-pn" href="index.html#path-read">공시로 기업 읽기 <b>6/13</b></a><ol><li class="done"><a href="fsa.html" title="재무제표 읽는 틀"><span class="sr">재무제표 읽는 틀</span></a></li><li class="done"><a href="samsung.html" title="삼성전자 재무"><span class="sr">삼성전자 재무</span></a></li><li class="done"><a href="cxmt.html" title="CXMT 공시"><span class="sr">CXMT 공시</span></a></li><li class="done"><a href="coway.html" title="코웨이 전략"><span class="sr">코웨이 전략</span></a></li><li class="done"><a href="sectors.html" title="업종별 재무제표"><span class="sr">업종별 재무제표</span></a></li><li class="cur"><a href="profit-var.html" title="업종 대 실력" aria-current="step"><span class="sr">업종 대 실력</span></a></li><li class=""><a href="semi-cycle.html" title="반도체 사이클"><span class="sr">반도체 사이클</span></a></li><li class=""><a href="semi-cos.html" title="반도체 기업 지도"><span class="sr">반도체 기업 지도</span></a></li><li class=""><a href="equip-map.html" title="장비·부품 지도"><span class="sr">장비·부품 지도</span></a></li><li class=""><a href="equip-cos.html" title="장비사 비교"><span class="sr">장비사 비교</span></a></li><li class=""><a href="naura-kematek.html" title="나우라·커마텍"><span class="sr">나우라·커마텍</span></a></li><li class=""><a href="trade-lead.html" title="장비 수출입"><span class="sr">장비 수출입</span></a></li><li class=""><a href="mem-scenario.html" title="메모리 시나리오"><span class="sr">메모리 시나리오</span></a></li></ol><a class="ln-n" href="semi-cycle.html"><span>다음</span> 반도체 사이클 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <section class="rpt-hero" aria-label="표지">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 이익의 차이는 업종 탓인가, 회사 실력인가</div>
+      <div class="rpt-tag">실증 데이터 분석 · 전략경영 이론 검증</div>
+      <h1 id="h1">이익의 차이는 업종 탓인가,<br>회사 실력인가</h1>
+      <p class="dek">전략경영의 고전 질문 — "회사의 수익성 차이는 좋은 업종을 골랐기 때문인가, 아니면 회사 자체의 역량 때문인가" — 을 금융감독원 OpenDART 코스피 제조업 446곳(2,744건) 공시 자료에 그대로 재현했습니다. 헨더슨 1법 랜덤효과 분산분해 결과, 3년 뒤에도 남는 회사 고유 효과는 45.4%로 업종 효과(7.2%)의 6.3배였습니다. 다만 전자부품·의약품과 1차 금속·자동차부품은 실력이 작동하는 방식이 완전히 달랐습니다.</p>
+      <div class="rpt-meta"><span>자료<b>OpenDART 사업보고서 주요 계정</b></span><span>표본<b id="hm-n"></b></span><span>방법<b>헨더슨 1법 분산분해 · 5분위 전이 · 부트스트랩</b></span><span>작성<b>이기표</b></span></div>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    <div class="rpt-grid">
+      <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
+      <div class="rpt-body" data-long>
+
+        <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Does industry or firm capability drive profit differences?</b> A replication of Rumelt (1991), McGahan &amp; Porter (1997), and Vanneste (2017) on 446 KOSPI-listed manufacturers (2,744 firm-years, 2016–2022 with 3-year follow-up from OpenDART filings). Using unbiased Henderson Method 1 random-effects variance components and 3-year within-industry-year covariance, persistent firm capability explains <b>45.4%</b> of operating ROA variance (SD 3.91%p), 6.3× the stable industry share of <b>7.2%</b> (SD 1.56%p), while year effects are 0.9%, industry×year 0.8%, and transient noise 45.7%. Naive sum-of-squares ANOVA inflates industry×year from 0.8% to 5.0% (6.6×), confirming Vanneste's degrees-of-freedom bias warning. Controlling for firm asset-size deciles still leaves 43.2% firm variance. Across 3 years, 47.4% of top-quintile firms remain in the top quintile and 47.0% of bottom-quintile firms remain at the bottom. Dispersion and persistence differ starkly by sector: electronics (SD 7.8%p) and pharma (3-year r = 0.65) reward firm capability, whereas basic metals (r = 0.04) and non-metallic minerals (r = 0.05) churn with cycles, and auto parts face a tight ceiling (mean 2.0%, SD 3.8%p). Both Python and browser engines compute the exact same figures.</aside>
+
+        <section id="s-q" data-toc="질문과 답" data-group="요약">
+          <h2>질문과 답</h2>
+          <p class="ans">코스피 제조업 수익성 차이의 <b>45.4%는 3년 뒤에도 남는 회사 고유 실력</b>이었고, 업종 몫은 <b>7.2%</b>였습니다.</p>
+          <p>경영회의에서 실적이 부진하면 "우리 업종 경기가 안 좋아서"라는 설명이 가장 먼저 나오고, 전략회의에서는 "마진 높은 신사업 업종으로 옮겨야 한다"는 처방이 자주 나옵니다. 전략경영 학계에서는 1991년 Rumelt가 미국 제조업에서 "업종(8.3%)보다 사업부 실력(46.4%)이 훨씬 크다"고 밝힌 뒤, McGahan·Porter(1997)와 Vanneste(2017)가 방법론과 표본을 넓혀 이 논쟁을 검증해 왔습니다. 이 리포트는 그 똑같은 검증을 한국 코스피 제조업 446곳의 실제 공시 데이터에 적용합니다. 이론 배경은 <a href="mgmt-methods.html#s-strat">과학적 경영관리의 기법</a>에 정리해 두었습니다.</p>
+          <div class="takeaways" id="tk"></div>
+          <div class="tw" role="region" aria-label="질문별 결과 요약" tabindex="0">
+            <table class="pick">
+              <thead><tr><th>질문</th><th>검증 방법</th><th>코스피 446곳 결과</th></tr></thead>
+              <tbody id="qa-tb"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="s-data" data-toc="데이터와 모형" data-group="방법">
+          <h2>데이터와 모형: 어떻게 공정하게 나눴나</h2>
+          <p class="ans"><b>헨더슨 1법 랜덤효과 분해</b>로 자유도 착시를 없애고, <b>3년 시차 공분산</b>으로 지속되는 실력과 일시적 운을 갈랐습니다.</p>
+          <p>자료는 <a href="capex-panel.html">설비투자 3년 검증 리포트</a>와 같은 OpenDART 코스피 제조업 446곳 패널(2016~2022년, 3년 뒤 추적 2019~2025년, 2,744건, 표준산업분류 2자리 23개 업종)입니다. 수익성 지표는 영업이익 ÷ 총자산(ROA)을 써서 재무구조와 영업외 일회성 손익을 뺐고, 극단치 영향을 줄이려고 연도별 상하 1% 절단(윈저라이징)을 기본으로 두되 원자료·3년 뒤 ROA·규모 통제 결과를 함께 대조했습니다.</p>
+          <div class="tw" role="region" aria-label="분산성분 정의" tabindex="0">
+            <table class="pick">
+              <thead><tr><th>성분</th><th>뜻하는 것</th><th>추정 방법</th></tr></thead>
+              <tbody>
+                <tr><th>연도 (σ²<sub>Y</sub>)</th><td>금리·환율·글로벌 경기처럼 모든 제조업체가 함께 맞는 해별 변동</td><td>헨더슨 1법 3×3 기대제곱합 연립방정식 해</td></tr>
+                <tr><th>업종 (σ²<sub>I</sub>)</th><td>화학·의약품 vs 자동차부품처럼 7년 내내 유지되는 구조적 업종 격차</td><td>헨더슨 1법 3×3 기대제곱합 연립방정식 해</td></tr>
+                <tr><th>업종 × 연도 (σ²<sub>IY</sub>)</th><td>특정 해에 특정 업종만 겪은 호황·불황 사이클(예: 2021~22 해운·철강·반도체)</td><td>161개 업종×연도 칸의 자유도 오차를 뺀 비편향 성분</td></tr>
+                <tr><th>지속 회사 효과 (σ²<sub>F</sub>)</th><td>같은 해·같은 업종 안에서 3년 뒤까지 이어지는 회사 고유의 경쟁력·운영 역량</td><td>같은 업종×연도 평균을 뺀 ROA(t)와 ROA(t+3)의 공분산</td></tr>
+                <tr><th>일시 변동·오차 (σ²<sub>E</sub>)</th><td>한 해 반짝 수주, 환평가, 일회성 비용 등 3년 안에 사라지는 변동</td><td>업종×연도 내부 분산(σ²<sub>W</sub>)에서 지속 회사 몫을 뺀 나머지</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>공개된 익명 데이터(<code>assets/data/capex-panel.js</code>)는 회사 식별자를 지우고 각 관측치에 올해(t) ROA와 3년 뒤(t+3) ROA를 짝지어 두었습니다. 덕분에 회사 ID를 노출하지 않고도 <b>같은 업종·같은 해 안에서 올해 잘 번 회사가 3년 뒤에도 잘 버는 정도(공분산)</b>로 지속 회사 효과를 직접 잴 수 있습니다. 1년짜리 일시 호황은 3년 시차 공분산에 섞이지 않으므로, 본 리포트의 45.4%는 단기 행운을 걸러 낸 보수적 실력 비중입니다.</p>
+        </section>
+
+        <section id="s-q1" data-toc="Q1 업종 대 회사 실력" data-group="분석">
+          <h2>Q1. 이익의 차이는 업종 탓인가, 회사 실력인가</h2>
+          <p class="ans">코스피 제조업에서 <b>지속 회사 효과는 45.4%</b>, <b>업종 효과는 7.2%</b>로 회사 실력이 <b>6.3배</b> 큽니다.</p>
+          <p>아래 그림은 본 분석의 코스피 제조업 결과를 전략경영 대표 선행연구 4편과 나란히 놓은 것입니다. 기준을 원자료(절단 없음), 3년 뒤 ROA, 자산 규모 통제 후로 바꿔도 지속 회사 효과는 43.2~46.6%, 업종 효과는 4.1~8.1% 범위에서 흔들리지 않습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>ROA 분산분해: 코스피 제조업 446곳 vs 해외 전략경영 연구</h4><span class="muted" style="font-size: 12px">전체 분산 = 100%</span></div>
+            <p class="how"><b>읽는 법</b>막대 하나가 전체 수익성 차이(분산 100%)입니다. 구리색이 업종, 파랑이 회사·사업부 고유 실력, 회색이 연도 및 일시 변동입니다. 위 선택창으로 코스피 계산 기준을 바꿀 수 있습니다.</p>
+            <div class="ctl"><label><span class="lbl">코스피 분석 기준</span><select id="pv-mode" aria-label="분석 기준 선택"><option value="w0">1~99% 절단 ROA (기본 · 2,744건)</option><option value="r0">절단 전 원자료 ROA (극단치 포함)</option><option value="w3">3년 뒤 ROA (t+3 기준)</option><option value="sz0">자산 규모 10분위 통제 후</option></select></label></div>
+            <div class="readout" id="q1-out" aria-live="polite"></div>
+            <div class="fig-b plotbox" id="f-bench"></div>
+            <p class="say"><b>결론</b>미국 제조업(Rumelt 1991: 업종 8.3% vs 사업부 46.4%)과 한국 코스피 제조업(업종 7.2% vs 회사 45.4%)의 구조가 놀라울 만큼 닮았습니다. 전 업종(금융·서비스 포함)을 다룬 McGahan·Porter(1997)보다 제조업 내부는 업종 차이가 더 작고 회사 실력 격차가 더 큽니다.</p>
+            <div class="fig-s">출처: 코스피 446곳은 OpenDART 자체 계산(assets/engines/profitvar.js). 해외 비교치는 Rumelt(1991, SMJ Table 6 Sample A), McGahan·Porter(1997, SMJ Table 2 및 제조업 부분표본), Vanneste(2017, Strategy Science 16편 18개 표본 메타분석). 본 자료는 회사 단위 공시이므로 그룹(재벌) 효과는 별도 분리하지 않았습니다.</div>
+          </div>
+        </section>
+
+        <section id="s-q2" data-toc="Q2 단순 제곱합의 함정">
+          <h2>Q2. 단순 분산분석(SS/SST)으로 나누면 왜 틀리나</h2>
+          <p class="ans">161개 업종×연도 칸에 단순 제곱합을 쓰면 업종 사이클 효과가 <b>0.76%에서 5.02%로 6.6배 부풀어</b> 보입니다.</p>
+          <p>실무 보고서나 BI 대시보드에서는 흔히 엑셀 피벗이나 일반 회귀(고정효과 ANOVA)로 업종·연도 더미를 넣고 <b>R² 증가분(SS/SST)</b>을 "업종이 설명하는 비중"이라고 보고합니다. 하지만 Vanneste(2017)가 수학적으로 증명했듯, 칸(자유도)이 많아질수록 순수한 회사별 무작위 오차가 칸 평균에 우연히 흡수되어 업종·경기 효과가 크게 과대추정됩니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>단순 제곱합(SS/SST) vs 헨더슨 1법 비편향 추정</h4><span class="muted" style="font-size: 12px">코스피 제조업 2,744건 · %</span></div>
+            <p class="how"><b>읽는 법</b>위쪽 회색 막대가 단순 분산분석(SS/SST) 결과이고, 아래쪽 색 막대가 자유도 착시를 걷어 낸 헨더슨 1법 결과입니다.</p>
+            <div class="fig-b plotbox" id="f-bias"></div>
+            <p class="say"><b>결론</b>업종+연도+교호항을 단순 R²로 보면 13.6%를 설명하는 듯 보이지만, 표본 크기와 칸 수(161개)가 만든 착시 4.7%p를 빼면 실제 환경 효과 합계는 8.9%입니다. 특히 업종×연도 추가분은 5.02% 중 85%가 통계적 노이즈였습니다.</p>
+            <div class="fig-s">단순 추가분은 [SS(업종×연도) − SS(업종) − SS(연도)] ÷ SST 기준. 자유도 (161 − 23 − 7 + 1 = 132)개가 내부 분산 σ²<sub>W</sub>를 흡수하면서 양의 편향이 발생합니다.</div>
+          </div>
+        </section>
+
+        <section id="s-q3" data-toc="Q3 업종별 실력 지도">
+          <h2>Q3. 어느 업종에서 회사 실력이 가장 크게 갈리나</h2>
+          <p class="ans"><b>전자부품(표준편차 7.8%p)</b>과 <b>의약품(3년 상관 0.65)</b>은 실력 승부처이고, <b>1차 금속(0.04)·비금속(0.05)</b>은 경기 순환 업종입니다.</p>
+          <p>전체 평균으로 회사 실력이 45.4%라 해도, 모든 업종이 똑같이 움직이지는 않습니다. 관측치 50건 이상인 13개 주요 제조 업종을 <b>① 업종 안 실력 격차(ROA 표준편차)</b>와 <b>② 3년 뒤 순위 고착도(ROA 상관계수)</b> 두 축에 올려 보면 네 가지 전혀 다른 사업 구조가 드러납니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>주요 13개 제조 업종의 실력 격차와 3년 지속성</h4><span class="muted" style="font-size: 12px">원 크기 = 관측치 수 · 점선 = 기준선(5.5%p, 0.40)</span></div>
+            <p class="how"><b>읽는 법</b>오른쪽일수록 같은 업종 안 1등과 꼴찌의 격차가 크고, 위쪽일수록 올해 잘 번 회사가 3년 뒤에도 계속 잘 법니다. 오른쪽 위(구리색)가 개별 회사 역량이 이익을 결정짓는 업종입니다.</p>
+            <div class="fig-b plotbox" id="f-ind"></div>
+            <p class="say"><b>결론</b>의약품·전자부품·기타기계는 격차가 크고 3년 뒤에도 순위가 잘 바뀌지 않습니다. 반대로 1차 금속·비금속 광물·펄프종이는 올해 성적이 3년 뒤 순위와 거의 무관(r ≤ 0.11)하고, 자동차·부품은 평균(2.0%)과 분산(3.8%p)이 모두 좁아 개별 회사가 치고 나가기 어려운 상한선이 보입니다.</p>
+            <div class="fig-s">표본 50건 이상 13개 업종(전체 2,744건 중 2,429건, 88.5%). 원 면적은 업종 관측치 수에 비례합니다.</div>
+          </div>
+          <div class="tw" role="region" aria-label="13개 주요 업종별 ROA 통계" tabindex="0"><table class="pick" id="ind-tb"></table></div>
+        </section>
+
+        <section id="s-q4" data-toc="Q4 3년 뒤 1등의 잔류">
+          <h2>Q4. 올해 상위 20%는 3년 뒤에도 상위 20%일까</h2>
+          <p class="ans">상위 20%의 <b>47.4%가 3년 뒤에도 상위 20%에 남고</b>, 하위 20%의 <b>47.0%가 하위 20%에 머뭅니다.</b></p>
+          <p><a href="capex-panel.html">설비투자 3년 검증</a>에서는 수익성의 강한 평균 회귀를 확인했습니다. 그렇다면 "잘 버는 회사도 3년이면 다 평범해진다"는 뜻일까요? 매년 ROA를 5분위(상위·하위 20%씩)로 나누어 3년 뒤 어느 칸으로 이동했는지 세어 보면, 평균 회귀와 실력 고착이 동시에 작동한다는 사실이 보입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>올해 ROA 5분위 → 3년 뒤 ROA 5분위 전이 행렬</h4><span class="muted" style="font-size: 12px">행 합계 = 100% · 2,744건</span></div>
+            <p class="how"><b>읽는 법</b>가로 행이 올해 순위, 세로 열이 3년 뒤 순위입니다. 실력이 전혀 없고 운뿐이라면 모든 칸이 20.0%여야 합니다. 주황 테두리는 3년 뒤에도 같은 순위 구간에 남은 비율입니다.</p>
+            <div class="fig-b plotbox" id="f-trans"></div>
+            <p class="say"><b>결론</b>양쪽 끝(Q1·Q5)의 고착이 유독 강합니다. 상위 20%가 3년 뒤 상위 40%(Q4+Q5) 안에 남을 확률은 70.7%이고 최하위(Q1)로 추락할 확률은 6.0%뿐입니다. 반대로 최하위 20%가 3년 만에 상위 20%로 역전할 확률도 7.6%에 그칩니다. 중간 구간(Q2~Q4)은 28~30%만 제자리에 남아 변동이 훨씬 큽니다.</p>
+            <div class="fig-s">연도 안에서 올해 ROA와 3년 뒤 ROA를 각각 5분위(각 20%)로 나눈 뒤 7개 연도(2016~2022)를 합산했습니다.</div>
+          </div>
+        </section>
+
+        <section id="s-q5" data-toc="Q5 규모와 우리 회사 진단" data-group="활용">
+          <h2>Q5. 대기업이라서 잘 버는 것뿐인가 — 그리고 우리 회사 진단</h2>
+          <p class="ans">대기업이 평균 ROA는 <b>5.5%p 높지만</b>, 규모 효과를 다 빼고 나서도 <b>회사 고유 실력은 43.2%</b> 그대로 남습니다.</p>
+          <p>"회사 실력이 크다는 말은 결국 대기업이 중소기업보다 잘 번다는 얘기 아닌가?"라는 반문이 자연스럽습니다. 실제로 자산 규모 10분위별 평균 ROA를 보면 가장 작은 1분위는 −0.12%, 가장 큰 10분위는 5.37%로 뚜렷한 우상향을 그립니다. 하지만 각 규모 10분위의 평균 차이를 먼저 제거한 뒤 분산분해를 다시 돌려 보면(Q1 선택창에서 확인 가능), 지속 회사 효과는 45.4%에서 43.2%로 고작 2.3%p 줄 뿐입니다. 덩치보다 같은 체급 안에서의 운영·제품 역량이 압도적으로 큽니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>총자산 규모 10분위별 평균 영업 ROA</h4><span class="muted" style="font-size: 12px">1분위(소형) → 10분위(초대형) · %</span></div>
+            <p class="how"><b>읽는 법</b>해마다 총자산 크기로 10등분한 뒤 평균 영업 ROA를 쟀습니다. 구리색은 상위 20% 대형 제조사입니다.</p>
+            <div class="fig-b plotbox" id="f-size"></div>
+            <p class="say"><b>결론</b>소형 1~2분위는 평균 0~1%대인 반면 대형 9~10분위는 5%대입니다. 그러나 규모가 설명하는 몫은 전체 ROA 분산의 약 2~3%에 불과해, 같은 대기업·중견기업 그룹 안에서도 실력 격차가 훨씬 큽니다.</p>
+            <div class="fig-s">연도 내 총자산 기준 10분위(약 274건씩). 규모 평균 제거 후 헨더슨 1법 결과는 Expert 구역 E2에 정리했습니다.</div>
+          </div>
+
+          <div class="fig" data-rv data-keep>
+            <div class="fig-h"><h4>우리 회사 ROA 분해·3년 기대치 진단기</h4><span class="muted" style="font-size: 12px">코스피 13개 주요 업종 기준</span></div>
+            <p class="how"><b>읽는 법</b>업종과 현재 영업 ROA를 고르면, 그 숫자가 ① 제조업 평균 ② 업종 몫 ③ 업종 안 회사 실력 중 어디에서 왔는지 나누고, 해당 업종의 실제 3년 지속 상관계수로 3년 뒤 기대 ROA를 추정합니다.</p>
+            <div class="ctl">
+              <label><span class="lbl">소속 업종</span><select id="diag-ind" aria-label="진단할 업종 선택"></select></label>
+              <label class="rg"><span>현재 영업 ROA <b id="diag-roa-v">+8.0%</b></span><input type="range" id="diag-roa" min="-10" max="25" step="0.5" value="8"></label>
+            </div>
+            <div class="readout" id="diag-out" aria-live="polite"></div>
+            <div class="fig-b plotbox" id="f-diag"></div>
+            <p class="say"><b>결론</b>같은 영업 ROA 8%라도 자동차·부품(+5.98%p 초과, Z=+1.58)과 화학(+2.40%p 초과, Z=+0.41)에서는 완전히 다른 실력입니다. 또 1차 금속의 초과 ROA는 3년 뒤 거의 업종 평균으로 회귀하지만, 의약품·전자부품의 초과 ROA는 절반 이상이 3년 뒤에도 남습니다.</p>
+            <div class="fig-s">3년 기대 ROA = 업종 3년 뒤 평균 + 업종 3년 상관계수 × (현재 ROA − 업종 평균). 실제 개별 기업 전망이 아니라 업종 평균 회귀 기준선입니다.</div>
+          </div>
+        </section>
+
+        <section id="s-use" data-toc="실무에서 쓰는 법">
+          <h2>실무에서 쓰는 법</h2>
+          <p class="ans">실적 평가는 <b>업종 평균 대비 초과 수익성</b>으로, 전략 처방은 <b>업종 사분면</b>에 맞춰 다르게 씁니다.</p>
+          <ol class="traps">
+            <li><b>성과평가·경영보고는 '절대 ROA'가 아니라 '업종 대비 격차'로 봅니다.</b> 업종 몫(7.2%)은 경영진이 단기에 바꿀 수 없는 외부 조건입니다. 같은 해·같은 업종 중앙값 대비 초과 ROA를 분리해야 "업황 탓" 변명과 "운 좋은 호황" 착시를 동시에 걷어 낼 수 있습니다.</li>
+            <li><b>업종 사분면에 따라 자본 배분 전략이 달라집니다.</b> 전자부품·의약품·기계(고분산·고지속)는 R&amp;D·수율·차별화 투자가 3년 이상 해자로 남으므로 선별 집중이 유리합니다. 반대로 1차 금속·비금속·제지(저지속 순환)는 호황기 공격 증설이 가장 위험하므로(<a href="capex-panel.html">설비투자 3년 검증</a>), 원가 구조와 <a href="fx-hedge.html">환·원자재 헤지</a>·현금 버퍼가 우선입니다.</li>
+            <li><b>기업가치평가(DCF)의 영구 수익성 가정에 3년 지속 상관을 씁니다.</b> 의약품(r=0.65)·식료품(r=0.60)은 초과 ROA가 천천히 줄지만, 경기 순환 업종(r &lt; 0.15)은 호황기 마진을 5년 뒤까지 연장하면 기업가치를 크게 과대평가합니다.</li>
+            <li><b>대시보드에서 요인별 설명력을 보고할 때 단순 R² 분해를 경계합니다.</b> 분기·품목·지역처럼 칸 수가 많은 축은 단순 제곱합으로 나누면 노이즈를 실력이나 시장 효과로 착각합니다. 헨더슨 1법 같은 랜덤효과 분산분해나 <a href="pro-methods.html">경험 베이즈 축소</a>를 함께 봅니다.</li>
+          </ol>
+        </section>
+
+        <section id="s-lim" data-toc="한계와 확인 범위">
+          <h2>한계와 확인 범위</h2>
+          <p class="ans">그룹(재벌) 효과는 분리하지 못했고, <b>KSIC 2자리 업종 분류</b>와 <b>상장 생존 표본</b>의 한계가 있습니다.</p>
+          <ol class="traps">
+            <li><b>그룹(본사·계열) 효과 미분리:</b> 공개 패널은 개별 상장사 단위라 국내 대기업 집단(재벌) 소속 여부를 넣지 못했습니다. 한국 기업을 다룬 Chang &amp; Hong(2002, <i>SMJ</i>)은 대기업 집단 효과가 미국보다 크다는 점을 보고한 바 있으므로, 본 분석의 '지속 회사 효과(45.4%)' 안에는 일부 계열·그룹 시너지 몫이 함께 들어 있을 수 있습니다.</li>
+            <li><b>업종 분류 해상도:</b> 표준산업분류 2자리(23개 업종)는 '전자부품·컴퓨터·통신(26)' 안에 메모리 반도체·PCB·통신부품이 함께 묶일 정도로 넓습니다. 3~4자리 세분류를 쓰면 업종 비중이 다소 올라가고 회사 비중이 일부 내려갈 수 있습니다.</li>
+            <li><b>3년 시차 공분산 추정:</b> 익명 패널에 회사 ID가 없어 다년 랜덤절편 대신 같은 업종·연도 내 <code>Cov(ROA_t, ROA_{t+3})</code>로 지속 회사 효과를 추정했습니다. 1~2년 단기 지속분은 오차(45.7%) 쪽으로 빠지므로 장기 지속 역량만 엄격히 잡은 하한선에 가깝습니다.</li>
+            <li><b>생존 편향과 기간:</b> 2025년 사업보고서를 낸 코스피 상장 제조사만 들어 있어 상장폐지 기업이 빠져 있으며, 2016~2025년 구간에는 코로나19(2020)와 고금리·반도체 침체(2023)가 포함되어 있습니다.</li>
+          </ol>
+        </section>
+
+        <section id="s-rep" data-toc="다시 돌려 보기">
+          <h2>다시 돌려 보기</h2>
+          <p class="ans">표준 라이브러리만 쓰는 Python 스크립트와 브라우저 엔진이 <b>소수점 9자리까지 같은 값</b>을 냅니다.</p>
+          <p>계산은 저장소의 <code>examples/profitvar/analyze.py</code>와 브라우저 엔진 <code>assets/engines/profitvar.js</code>에 똑같이 구현했고, <a href="checks.html">검산 페이지</a>에서 Python 기준값과 브라우저 실시간 계산을 자동 대조합니다.</p>
+          <div class="formula" tabindex="0" role="region" aria-label="실행 명령">python3 examples/profitvar/analyze.py   # OpenDART 패널(assets/data/capex-panel.js) 재계산
+node assets/checks.js                  # Python 기준값 대 브라우저 엔진 자동 검산</div>
+          <ul class="refs">
+            <li><b>[1차 공시 자료 · 직접 계산, 2016~2025]</b> 금융감독원 OpenDART 코스피 제조업 446곳 사업보고서 주요 계정 패널(2,744건) · 분석 코드: <a href="https://github.com/lgppeople-arch/portfolio/blob/main/examples/profitvar/analyze.py" target="_blank" rel="noopener">examples/profitvar/analyze.py</a> · 브라우저 엔진: <a href="https://github.com/lgppeople-arch/portfolio/blob/main/assets/engines/profitvar.js" target="_blank" rel="noopener">assets/engines/profitvar.js</a></li>
+            <li><b>[학술 논문 · 초록·표 수치 확인, 1991]</b> Rumelt, R. P. (1991). How much does industry matter? <i>Strategic Management Journal</i>, 12(3), 167–185. (Sample A: 미국 제조업 업종 8.32%, 업종×연도 7.84%, 본사 0.80%, 사업부 46.37% — 역사적 비교 기준치이며 한국 최신 공시 2016~2025로 직접 재검증)</li>
+            <li><b>[학술 논문 · 초록·표 수치 확인, 1997]</b> McGahan, A. M., &amp; Porter, M. E. (1997). How much does industry matter, really? <i>Strategic Management Journal</i>, 18(S1), 15–30. (전 업종: 업종 18.68%, 사업부 31.71% / 제조업: 업종 10.81%, 사업부 33.79%)</li>
+            <li><b>[학술 논문 · 초록·요약 확인, 2017]</b> Vanneste, B. S. (2017). How much do industry, corporation, and business matter, really? A meta-analysis. <i>Strategy Science</i>, 2(2), 121–139. (16편 18개 표본, N=225,183: 업종 8%, 본사 14%, 사업부 36% · 고정효과 제곱합 편향 증명 및 표준편차 비중 제안)</li>
+            <li><b>[학술 논문 · 서지·요약 확인, 1953 · 2002]</b> Henderson, C. R. (1953). Estimation of variance and covariance components. <i>Biometrics</i>, 9(2), 226–252. · Chang, S. J., &amp; Hong, J. (2002). How much does the business group matter in Korea? <i>SMJ</i>, 23(3), 265–274.</li>
+            <li>이론 해설: <a href="mgmt-methods.html#s-strat">과학적 경영관리의 기법 — 7. 업종 대 기업 역량</a> · 같은 패널의 투자 검증: <a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a> · 업종 재무 읽기: <a href="sectors.html">업종별 재무제표 읽기</a></li>
+          </ul>
+          <p class="rpt-end">이 분석은 공개 공시 자료(OpenDART)로 전략경영 분산분해 이론을 검증한 결과이며 특정 종목 평가나 투자 권유가 아닙니다.</p>
+        </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>본문의 헨더슨 1법 추정치가 어떻게 불균형 패널(업종별 회사 수가 다름)에서 편향을 없애는지, 그리고 240회 부트스트랩 신뢰구간과 Vanneste(2017)의 표준편차 비중이 어떤 숫자를 주는지 확인합니다. 아래 Python 코드는 외부 패키지 없이 표준 라이브러리만으로 저장소 루트에서 그대로 실행됩니다.</p>
+
+          <h3><span class="xn">E1</span>불균형 패널의 헨더슨 1법 연립방정식과 부트스트랩 95% 신뢰구간</h3>
+          <p class="xq">업종마다 회사 수가 5곳에서 60곳 넘게 다른데, 어떻게 세 분산성분(연도·업종·업종×연도)을 편향 없이 풀고 불확실성을 잴까?</p>
+          <div class="xeq">모형: y_{i,j,t} = μ + γ_t + α_j + δ_{j,t} + φ_i + ε_{i,j,t}   (서로 독립, 평균 0)
+내부 분산(비편향):  σ̂²_W = (T₀ − T_{IY}) ÷ (N − K_{IY})     (T₀=Σy², T_{IY}=Σ ȳ²_{jt}·n_{jt})
+기대제곱합 3×3 선형계:
+  E[T_Y  − T_μ] = (N − k_{μY}) σ²_Y + (k_{YI} − k_{μI}) σ²_I + (k_{YI} − k_{μIY}) σ²_{IY} + (K_Y − 1) σ²_W
+  E[T_I  − T_μ] = (k_{IY} − k_{μY}) σ²_Y + (N − k_{μI}) σ²_I + (k_{IY} − k_{μIY}) σ²_{IY} + (K_I − 1) σ²_W
+  E[T_{IY} − T_μ] = (N − k_{μY}) σ²_Y + (N − k_{μI}) σ²_I + (N − k_{μIY}) σ²_{IY} + (K_{IY} − 1) σ²_W
+지속 회사 분산:  σ̂²_F = Σ (y_{i,j,t} − ȳ_{jt})(y_{i,j,t+3} − ȳ_{j,t+3}) ÷ (N − K_{IY}),   σ̂²_E = σ̂²_W − σ̂²_F</div>
+          <div class="xstat" id="x-pv-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>5개 분산성분 비중과 모수 부트스트랩 95% 신뢰구간 (240회)</h4><span class="muted" style="font-size: 12px">% · 불균형 (업종, 연도) 격자 유지 · 시드 6209</span></div><div class="fig-b"><div class="chart" id="x-pv-ci"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>지속 회사 효과와 업종 효과의 95% 신뢰구간이 전혀 겹치지 않습니다.</b> 단순 행 복원추출은 같은 업종×연도 칸 안에 중복 행을 만들어 내부 분산을 인위적으로 줄이므로, 실제 23×7 불균형 표본 구조를 유지한 모수 부트스트랩으로 신뢰구간을 구했습니다.</li>
+            <li><b>업종×연도(0.8%)는 신뢰구간이 0을 걸치거나 0에 매우 가깝습니다.</b> 단순 분산분석(5.0%)에서 큰 것처럼 보였던 교호항이 실제로는 0과 크게 다르지 않은 작은 성분임을 확인할 수 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(표준 라이브러리)</summary><pre>import json, math, re
+from collections import defaultdict
+
+D = json.loads(re.search(r"const D = (\{.*?\});\n", open("assets/data/capex-panel.js", encoding="utf-8").read(), re.S).group(1))
+
+def winsor(v, p=0.01):
+    s = sorted(v); n = len(s)
+    lo, hi = s[int(p * (n - 1))], s[math.ceil((1 - p) * (n - 1))]
+    return [min(max(x, lo), hi) for x in v]
+
+by_y = defaultdict(list)
+for r in D["rows"]: by_y[r[0]].append(r)
+rows = []
+for y in sorted(by_y):
+    g = by_y[y]; w0 = winsor([r[3] for r in g]); w3 = winsor([r[4] for r in g])
+    for r, a, b in zip(g, w0, w3): rows.append((r[0], r[1], r[2], a, b))
+
+def solve3(A, b):
+    M = [A[i][:] + [b[i]] for i in range(3)]
+    for i in range(3):
+        p = max(range(i, 3), key=lambda r: abs(M[r][i])); M[i], M[p] = M[p], M[i]
+        d = M[i][i]; M[i] = [v / d for v in M[i]]
+        for r in range(3):
+            if r != i: M[r] = [M[r][k] - M[r][i] * M[i][k] for k in range(4)]
+    return [M[i][3] for i in range(3)]
+
+def henderson1(data):
+    N = len(data); sy = sum(d[3] for d in data); T0 = sum(d[3]**2 for d in data); Tmu = sy * sy / N
+    bt, bj, bjt = defaultdict(list), defaultdict(list), defaultdict(list)
+    for t, j, sz, y0, y3 in data:
+        bt[t].append(y0); bj[j].append(y0); bjt[(j, t)].append((y0, y3))
+    TY = sum(sum(v)**2 / len(v) for v in bt.values())
+    TI = sum(sum(v)**2 / len(v) for v in bj.values())
+    TIY = sum(sum(x[0] for x in v)**2 / len(v) for v in bjt.values())
+    KY, KI, KIY = len(bt), len(bj), len(bjt)
+    k_mu_Y = sum(len(v)**2 for v in bt.values()) / N
+    k_mu_I = sum(len(v)**2 for v in bj.values()) / N
+    k_mu_IY = sum(len(v)**2 for v in bjt.values()) / N
+    k_Y_I = sum(sum(len(bjt[(j, t)])**2 for j in bj if (j, t) in bjt) / len(bt[t]) for t in bt)
+    k_I_Y = sum(sum(len(bjt[(j, t)])**2 for t in bt if (j, t) in bjt) / len(bj[j]) for j in bj)
+    sW = (T0 - TIY) / (N - KIY)
+    A = [[N - k_mu_Y, k_Y_I - k_mu_I, k_Y_I - k_mu_IY],
+         [k_I_Y - k_mu_Y, N - k_mu_I, k_I_Y - k_mu_IY],
+         [N - k_mu_Y, N - k_mu_I, N - k_mu_IY]]
+    b = [(TY - Tmu) - (KY - 1) * sW, (TI - Tmu) - (KI - 1) * sW, (TIY - Tmu) - (KIY - 1) * sW]
+    sY, sI, sIY = solve3(A, b)
+    m0 = {k: sum(x[0] for x in v) / len(v) for k, v in bjt.items()}
+    m3 = {k: sum(x[1] for x in v) / len(v) for k, v in bjt.items()}
+    sF = sum((y0 - m0[(j, t)]) * (y3 - m3[(j, t)]) for t, j, sz, y0, y3 in data) / (N - KIY)
+    sE = sW - sF; tot = sY + sI + sIY + sF + sE
+    return {k: v / tot for k, v in [("year", sY), ("ind", sI), ("iy", sIY), ("firm", sF), ("err", sE)]}
+
+sh = henderson1(rows)
+print({k: round(v * 100, 2) for k, v in sh.items()})</pre></details>
+
+          <h3><span class="xn">E2</span>규모 통제 검증과 Vanneste(2017) 표준편차 비중</h3>
+          <p class="xq">분산은 제곱 단위라 작은 효과를 지나치게 작아 보이게 만든다는 지적이 있습니다. 표준편차(%p) 단위로 보고, 자산 규모 효과를 빼면 그림이 어떻게 바뀔까?</p>
+          <div class="xeq">분산 비중:     v_k = σ²_k ÷ σ²_total       (합계 = 100%, 비율: 회사/업종 = 6.3배)
+표준편차 비중: s_k = σ_k ÷ σ_total = √v_k  (Vanneste 2017 제안, 비율: 회사/업종 = 2.5배)
+규모 통제:     y*_i = y_i − ȳ_{size(i)} + ȳ   (연도 내 자산 10분위 평균 제거 후 재분해)</div>
+          <div class="xstat" id="x-pv-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>회사 고유 대 업종: 분산 비중 · 표준편차 비중 · 규모 통제 비교</h4></div><div class="fig-b"><div class="chart" id="x-pv-sd"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>표준편차로 바꾸면 업종 효과도 무시할 수 없는 크기(1.56%p)입니다.</b> 분산 비중으로는 업종이 7.2%로 아주 작아 보이지만, 제곱근을 취하면 업종 효과의 표준편차는 1.56%p(전체 5.80%p의 26.9%)로 영업이익률이나 ROA 목표를 세울 때 반드시 감안해야 할 폭입니다. Vanneste(2017)가 두 지표를 함께 보라고 권고한 이유입니다.</li>
+            <li><b>자산 규모를 빼도 결론은 바뀌지 않습니다.</b> 10분위 규모 평균을 제거한 뒤에도 회사 고유 효과는 43.2%, 업종 효과는 8.1%로 회사 실력이 여전히 5.3배 큽니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(표준 라이브러리)</summary><pre># 위 E1 코드에 이어서 실행합니다(rows, henderson1 재사용).
+sz0_sum, sz3_sum, sz_n = defaultdict(float), defaultdict(float), defaultdict(int)
+for t, j, sz, y0, y3 in rows:
+    sz0_sum[sz] += y0; sz3_sum[sz] += y3; sz_n[sz] += 1
+g0 = sum(d[3] for d in rows) / len(rows); g3 = sum(d[4] for d in rows) / len(rows)
+rows_sz = [(t, j, sz, y0 - sz0_sum[sz] / sz_n[sz] + g0, y3 - sz3_sum[sz] / sz_n[sz] + g3) for t, j, sz, y0, y3 in rows]
+
+sh_sz = henderson1(rows_sz)
+print("규모 통제 후(%):", {k: round(v * 100, 2) for k, v in sh_sz.items()})
+print("표준편차 비중(%):", {k: round(math.sqrt(max(0.0, v)) * 100, 1) for k, v in sh.items()})</pre></details>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-read">공시로 기업 읽기</a> <b>6</b> / 13</span>
+        <ol class="fsteps"><li><a href="fsa.html">읽는 틀</a></li><li><a href="samsung.html">한 회사 깊게</a></li><li><a href="cxmt.html">중국 경쟁사</a></li><li><a href="coway.html">다른 업종 깊게</a></li><li><a href="sectors.html">업종 넓게</a></li><li class="cur" aria-current="step"><span>업종 대 실력</span></li><li><a href="semi-cycle.html">산업 사이클</a></li><li><a href="semi-cos.html">기업 지도</a></li><li><a href="equip-map.html">장비·부품 지도</a></li><li><a href="equip-cos.html">장비사 비교</a></li><li><a href="naura-kematek.html">중국 장비·부품</a></li><li><a href="trade-lead.html">산업 데이터</a></li><li><a href="mem-scenario.html">시나리오 가치</a></li></ol>
+        <div class="fnav"><a class="fprev" href="sectors.html"><small>← 이전 단계</small>업종별 재무제표 읽기</a><a class="fnext" href="semi-cycle.html"><small>다음 단계 →</small>반도체 사이클과 재무</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="mgmt-methods.html#s-strat">과학적 경영관리의 기법(이론 배경)</a></li><li><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까(같은 패널)</a></li><li><a href="sectors.html">업종별 재무제표 읽기</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.24</span><span>공개 공시 자료(OpenDART) 실증 분석입니다. 계산 검증은 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/data/capex-panel.js"></script>
+<script src="../assets/engines/profitvar.js"></script>
+<script src="../assets/report.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/expert-profit-var.js"></script>
+<script src="../assets/profit-var.js"></script>
+</body>
+</html>

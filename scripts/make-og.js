@@ -68,6 +68,8 @@ const PAGES = [
   ["tools/rules-note.html", "rules-note", { label: "분석·보고 노트" }],
   ["tools/ledger-report.html", "ledger-report", { label: "실무 도구" }],
   ["tools/naura-kematek.html", "naura-kematek", { label: "분석 리포트" }],
+  ["tools/mgmt-methods.html", "mgmt-methods", { label: "분석·보고 노트" }],
+  ["tools/profit-var.html", "profit-var", { label: "데이터 분석" }],
 ];
 const unesc = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

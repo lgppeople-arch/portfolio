@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>과학적 경영관리의 기법 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="원가 비대칭성, 꺾인 보상선과 예산 게임, 채찍효과, 리틀의 법칙과 제약이론, 체계적 경영관리 실증, 판단의 잡음, 전략 성과 분산분해까지 대표 경영학 논문·서적 7편의 이론을 움직이는 모형과 실무 적용 원칙으로 정리한 노트">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="과학적 경영관리의 기법 · 이기표">
+<meta property="og:description" content="원가 비대칭성, 꺾인 보상선과 예산 게임, 채찍효과, 리틀의 법칙과 제약이론, 체계적 경영관리 실증, 판단의 잡음, 전략 성과 분산분해까지 대표 경영학 논문·서적 7편의 이론을 움직이는 모형과 실무 적용 원칙으로 정리한 노트">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/mgmt-methods.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/mgmt-methods.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="감과 관행 대신 논문과 수식으로 회사를 관리한다">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/mgmt-methods.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/report.css">
+<style>
+  .rpt-hero { min-height: 440px; }
+  .qline { margin: 4px 0 14px; padding: 2px 0 2px 12px; border-left: 3px solid var(--accent); font-size: var(--s-3); font-weight: 700; line-height: 1.5; color: var(--ink); max-width: 72ch; }
+  .qline::before { content: "질문  "; white-space: pre; font-size: 12px; font-weight: 600; color: var(--accent); }
+  .use3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 6px; }
+  @media (max-width: 960px) { .use3 { grid-template-columns: minmax(0, 1fr); } }
+  .use3 > div { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+  .use3 h4 { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--accent); }
+  .use3 ul { margin: 0; padding-left: 16px; display: grid; gap: 5px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+  .use3 code, .tw code { font-family: var(--f-num); font-size: 12px; background: color-mix(in srgb, var(--ink) 5%, transparent); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+  .site-use { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .site-use a { font-weight: 600; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: end; padding: 12px 18px 0; font-size: var(--s-1); }
+  .ctl label.rg { display: grid; gap: 2px; flex: 1 1 170px; min-width: 150px; }
+  .ctl label.rg span { color: var(--muted); font-size: 12px; }
+  .ctl label.rg b { color: var(--ink); font-family: var(--f-num); font-weight: 600; }
+  .readout { padding: 8px 18px 0; font-size: 13px; line-height: 1.65; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .readout b { color: var(--ink); }
+  .plotbox { position: relative; min-height: 120px; }
+  .plotbox svg { display: block; width: 100%; height: auto; }
+  .plotbox svg text { font-family: var(--f-body); }
+  .plotbox svg text.n { font-family: var(--f-num); }
+  .duo { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 760px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+  .tw { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 14px 0 6px; }
+  table.pick { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 13px; line-height: 1.55; }
+  table.pick th, table.pick td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule-soft); }
+  table.pick thead th { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--tab); }
+  table.pick tbody th { font-weight: 600; color: var(--ink); }
+  table.pick td { color: var(--ink-2); }
+  table.pick td a { font-weight: 600; }
+  table.mini { border-collapse: collapse; font-size: 12.5px; margin: 6px 0 2px; width: 100%; }
+  table.mini th, table.mini td { padding: 6px 10px; border-bottom: 1px solid var(--rule-soft); text-align: right; font-variant-numeric: tabular-nums; }
+  table.mini th:first-child, table.mini td:first-child { text-align: left; }
+  table.mini thead th { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  ol.traps { margin: 12px 0 6px; padding-left: 22px; display: grid; gap: 8px; font-size: var(--s-2); line-height: 1.7; color: var(--ink-2); max-width: 78ch; }
+  ol.traps b { color: var(--ink); }
+  .evid { margin: 14px 0 4px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--pos) 35%, var(--rule)); background: color-mix(in srgb, var(--pos) 6%, var(--surface)); display: grid; gap: 6px; max-width: 80ch; }
+  .evid .evk { font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: color-mix(in srgb, var(--pos) 72%, var(--ink)); }
+  .evid p { margin: 0; font-size: var(--s-1); line-height: 1.7; color: var(--ink); }
+  .evid a { font-size: 12.5px; font-weight: 600; justify-self: start; }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="profit-var.html">이익의 차이는 업종 탓인가, 회사 실력인가</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="capex-postmortem.html">투자 되짚기: 배터리 공장 네 곳</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="sap-co-manual.html">SAP CO 월마감 매뉴얼</a><a href="bu-pl.html">사업부 손익배부</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g cur r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="mgmt-methods.html" aria-current="page">과학적 경영관리의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-plus" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-plus"><i></i>플러스알파</a><span class="ln-g">방법·안내</span><div class="ln-p"><a class="ln-pn" href="index.html#path-report">분석해서 보고하기 <b>4/6</b></a><ol><li class="done"><a href="sources.html" title="정보 출처"><span class="sr">정보 출처</span></a></li><li class="done"><a href="stats-notes.html" title="통계 기법"><span class="sr">통계 기법</span></a></li><li class="done"><a href="pro-methods.html" title="추정·가치 기법"><span class="sr">추정·가치 기법</span></a></li><li class="cur"><a href="mgmt-methods.html" title="과학적 경영관리" aria-current="step"><span class="sr">과학적 경영관리</span></a></li><li class=""><a href="charts.html" title="보고·시각화"><span class="sr">보고·시각화</span></a></li><li class=""><a href="ai-workflow.html" title="AI 활용 사례"><span class="sr">AI 활용 사례</span></a></li></ol><a class="ln-n" href="charts.html"><span>다음</span> 보고·시각화 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <section class="rpt-hero" aria-label="표지">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 노트 / 과학적 경영관리의 기법</div>
+      <div class="rpt-tag">업무 노트 · 경영과학과 실증</div>
+      <h1>감과 관행 대신<br>논문과 수식으로<br>회사를 관리한다</h1>
+      <p class="dek">추정과 가치평가 기법을 모은 <a href="pro-methods.html" style="color: inherit; text-decoration: underline">추정과 가치의 기법</a>의 짝꿍 노트입니다. 원가, 예산·보상, 공급망, 공장 운영, 관리 체계, 의사결정, 전략 성과까지 경영학·관리회계·운영과학의 대표 논문과 고전 일곱 편을 골랐습니다. 이론을 요약하는 데 그치지 않고, 핵심 수식을 움직이는 모형으로 만들고 회사에 적용할 때의 함정을 함께 적었습니다.</p>
+      <div class="rpt-meta"><span>기법<b>7가지</b></span><span>바탕<b>실증 논문·고전 서적 12편</b></span><span>함께<b>쉬운 설명 · 시뮬레이터 · 실무 함정</b></span><span>작성<b>이기표</b></span></div>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    <div class="rpt-grid">
+      <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
+      <div class="rpt-body">
+        <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Scientific management techniques from classic and empirical research.</b> Companion note to Estimation &amp; Valuation Techniques. Turns seven landmark papers and books—sticky costs (Anderson, Banker &amp; Janakiraman 2003), kinked bonus gaming vs. linear pay (Jensen 2001/2003; Libby &amp; Lindsay 2010), the bullwhip effect (Lee et al. 1997; Chen et al. 2000), Little's Law &amp; Kingman congestion vs. TOC (Little 1961; Hopp &amp; Spearman; Goldratt), the World Management Survey RCT (Bloom et al. 2013), decision noise and hygiene (Kahneman, Sibony &amp; Sunstein 2021), and variance decomposition of profitability (Rumelt 1991; McGahan &amp; Porter 1997; Vanneste 2017)—into interactive in-browser models with practical caveats and direct links to our KOSPI empirical test.</aside>
+
+        <section id="s-why" data-toc="무엇을 다루는가" data-group="시작">
+          <h2>무엇을 다루는가</h2>
+          <p class="ans">현업에서 되풀이되는 <b>원가 오차·예산 게임·재고 폭증·심사 불일치</b>는 사람 탓이 아니라 구조 탓입니다. 논문으로 검증된 일곱 가지 틀로 그 구조를 숫자로 풉니다.</p>
+          <p>회사에서 예산이 늘 느슨하게 짜이고, 매출이 꺾이면 이익이 예상보다 더 빨리 무너지며, 가동률을 높였는데 납기가 늦어지는 일은 흔합니다. 이를 개인의 성실성 문제로 돌리면 같은 일이 해마다 되풀이됩니다. 아래 일곱 기법은 그 현상을 수식과 대규모 실증 자료로 밝혀낸 대표 연구입니다. 모든 모형은 이 페이지에서 직접 움직여 볼 수 있고, 계산식은 <a href="checks.html">검산 페이지</a>에서 항등식으로 확인합니다.</p>
+          <div class="takeaways">
+            <div><b>구조가 행동을 만든다</b><p>꺾인 보상선과 전부원가 가동률 KPI는 합리적인 실무자에게 거짓 계획과 과잉 재고를 유도합니다.</p></div>
+            <div><b>현장은 직선이 아니다</b><p>하강기 원가는 덜 줄고(하방경직성), 가동률 90% 위에서는 대기시간과 재공품이 급등합니다.</p></div>
+            <div><b>판단에도 잡음이 있다</b><p>편향뿐 아니라 심사자·시점별 흩어짐(잡음)이 손실을 키웁니다. 독립 사전 채점이 가장 싼 해법입니다.</p></div>
+          </div>
+          <div class="tw" role="region" aria-label="질문별 경영과학 기법" tabindex="0">
+            <table class="pick">
+              <thead><tr><th>현업에서 받는 질문</th><th>이론·기법</th><th>대표 논문·서적</th><th>연결된 도구·리포트</th></tr></thead>
+              <tbody>
+                <tr><th>매출이 15% 줄면 판관비도 같이 줄까</th><td><a href="#s-sticky">원가 비대칭성(하방경직성)</a></td><td>Anderson·Banker·Janakiraman (2003, JAR)</td><td><a href="cost-stats.html">원가 행태</a> · <a href="forecast.html">롤링 포캐스트</a></td></tr>
+                <tr><th>왜 연초엔 목표를 낮추고 연말엔 밀어내나</th><td><a href="#s-jensen">꺾인 보상선과 예산 게임</a></td><td>Jensen (2001/2003), Libby·Lindsay (2010)</td><td><a href="mbo-kpi.html">MBO·KPI 평가</a> · <a href="plan-risk.html">사업계획 확률</a></td></tr>
+                <tr><th>최종 수요는 5%인데 부품 발주는 왜 30% 출렁이나</th><td><a href="#s-bull">채찍효과(변동성 증폭)</a></td><td>Lee·Padmanabhan·Whang (1997), Chen 외 (2000)</td><td><a href="semi-cycle.html">반도체 사이클</a> · <a href="trade-lead.html">장비 수출입</a></td></tr>
+                <tr><th>가동률을 95%로 올렸는데 왜 납기와 현금이 막히나</th><td><a href="#s-toc">리틀의 법칙·킹맨 곡선·TOC</a></td><td>Little (1961), Hopp·Spearman, Goldratt (1984)</td><td><a href="co-close.html">SAP CO 월마감</a> · <a href="mgmt-kit.html">관리회계 키트</a></td></tr>
+                <tr><th>KPI·점검 체계가 정말 공장 생산성을 올리나</th><td><a href="#s-wms">체계적 경영관리 실증(WMS)</a></td><td>Bloom·Van Reenen (2007), Bloom 외 (2013, QJE)</td><td><a href="kpi-tree.html">KPI 트리</a> · <a href="cost-stats.html">불량 관리도</a></td></tr>
+                <tr><th>같은 투자안을 심사위원마다 다르게 평가하면 손실은</th><td><a href="#s-noise">판단의 잡음과 의사결정 위생</a></td><td>Kahneman·Sibony·Sunstein (2021), Klein (2007)</td><td><a href="capex-kit.html">설비투자 키트</a> · <a href="mbo-kpi.html#dist">평가자 보정</a></td></tr>
+                <tr><th>이익 차이는 업종 탓인가, 회사 실력인가</th><td><a href="#s-strat">전략 성과 분산분해</a></td><td>Rumelt (1991), McGahan·Porter (1997), Vanneste (2017)</td><td><a href="profit-var.html">코스피 446곳 실증 리포트</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="s-sticky" data-toc="1. 원가 비대칭성(하방경직성)" data-group="원가와 보상">
+          <h2>1. 원가 비대칭성: 내려갈 때 덜 줄어드는 비용</h2>
+          <p class="ans">매출이 1% 늘 때보다 1% 줄 때 비용이 덜 줄어듭니다. <b>대칭 원가 식은 하강기 영업이익을 체계적으로 과대추정</b>합니다.</p>
+          <p class="qline">매출이 15% 줄어들 때, 판관비도 매출이 15% 늘었을 때와 같은 비율로 줄어들까?</p>
+          <div class="callout"><b>쉽게 말하면:</b> 손님이 늘면 직원을 뽑고 창고를 빌리지만, 손님이 줄었다고 바로 해고하거나 계약을 깨지 못합니다. "곧 회복되겠지" 하고 버티는 데 드는 조정 비용 때문입니다. 그래서 비용 곡선은 직선이 아니라 0을 기준으로 왼쪽이 덜 내려가는 꺾인 모양이 됩니다.</div>
+          <p>전통 CVP 분석은 매출이 늘든 줄든 원가가 같은 기울기로 움직인다고 가정합니다. 앤더슨·뱅커·자나키라만(2003)은 로그 변화율 회귀식 <code>ln(C_t/C_{t-1}) = β₀ + β₁ ln(S_t/S_{t-1}) + β₂ D_t ln(S_t/S_{t-1})</code>(매출 감소 시 D=1)로 이 대칭 가정을 검증했습니다. 아래에서 매출 변동률을 음수로 옮겨 보세요. 대칭 모형(회색 점선)과 하방경직 모형(주황 실선) 사이의 틈만큼 하강기 손익이 더 깎입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>매출 변동률별 판관비 변화: 대칭 모형 대 하방경직성</h4><span class="muted" style="font-size: 12px">가상 · 기준 매출 100억 · 판관비 30억 · 매출총이익률 45%</span></div>
+            <p class="how"><b>읽는 법</b>오른쪽(+매출)에서는 두 선이 같지만, 왼쪽(−매출)에서는 주황 실선이 회색 점선보다 위에 있습니다. 두 선 사이의 음영이 "줄이지 못한 비용"입니다.</p>
+            <div class="ctl">
+              <label class="rg"><span>매출 변동률 <b id="st-dsv"></b></span><input type="range" id="st-ds" min="-30" max="30" step="5" value="-15"></label>
+              <label class="rg"><span>상승 탄력성 β₁ <b id="st-b1v"></b></span><input type="range" id="st-b1" min="0.30" max="0.90" step="0.05" value="0.55"></label>
+              <label class="rg"><span>하방경직성 |β₂| <b id="st-b2v"></b></span><input type="range" id="st-b2" min="0.00" max="0.40" step="0.05" value="0.20"></label>
+            </div>
+            <div class="readout" id="st-out" aria-live="polite"></div>
+            <div class="fig-b plotbox" id="st-fig"></div>
+            <p class="say"><b>결론</b>처음 조건(매출 −15%, β₁=0.55, |β₂|=0.20)에서 판관비는 대칭 모형보다 0.91억원 덜 줄고, 영업이익률은 1.1%p(12.7% → 11.7%) 더 낮아집니다.</p>
+            <div class="fig-s">모형: Anderson, Banker &amp; Janakiraman (2003) 로그 탄력성 식. 왕복 비용 초과는 매출이 내려갔다가 원상 복구될 때 단기 조정 지연이 남기는 몫입니다.</div>
+          </div>
+          <div class="evid"><span class="evk">[학술 논문, 2003 · 2025 후속 메타분석] 초록·요약 확인</span><p>Anderson, Banker &amp; Janakiraman(2003, <em>Journal of Accounting Research</em> 41(1))이 미국 상장사 <b>7,629곳의 20년(1979~1998)</b> 자료를 분석한 결과, 매출이 1% 늘 때 판관비는 평균 <b>+0.55%</b> 늘었지만 매출이 1% 줄 때는 <b>−0.35%</b>만 줄었습니다(β₂ = −0.20). 다만 2~4년 누적 기간으로 길게 잡으면 경직성이 줄어, 경영자가 비용을 영원히 못 줄이는 것이 아니라 <b>조정을 늦춘다</b>는 해석을 지지했습니다. 최신 후속 연구인 <b>2025년 메타분석(85편·122개 연구, <em>Accounting Auditing Control</em>)</b>에서도 인건비·영업비용·판관비는 하방경직적이지만 매출원가(COGS)는 그렇지 않음이 재확인되었습니다.</p></div>
+          <div class="use3">
+            <div><h4>기획·분석에서</h4><ul><li>하강기 스트레스 테스트(롤링 포캐스트)에 상승기와 다른 하락 탄력성 적용</li><li>고정자산·정규직 비중이 높은 사업부일수록 하방경직 폭을 크게 잡음</li><li>회복기 마진 추정 시 전년도 미조정 인력·설비 흡수 효과 반영</li></ul></div>
+            <div><h4>주의할 점</h4><ul><li>2년 연속 매출 감소 때는 "일시적" 기대가 깨져 오히려 반(反)경직성이 나타날 수 있음</li><li>계정 합계(판관비 전체)보다 인건비·임차료·수수료를 쪼개 탄력성을 잼</li><li>상승기에 미리 비용을 깎아 놓은 회사는 하락기에 더 줄일 여지가 없음</li></ul></div>
+            <div><h4>출처 (종류 · 연도 · 확인 범위)</h4><ul><li><b>[학술 논문, 2003 · 초록·인용 확인]</b> Anderson, Banker, Janakiraman, <em>JAR</em> 41(1)</li><li><b>[학술 논문, 2018 · 2025 · 초록 확인]</b> Banker, Byzalov, Fang &amp; Liang, <em>JMAR</em> 30(3), 2018 · Cost stickiness meta-analysis(85편·122개 연구), <em>AAC</em>, 2025</li><li>엑셀: 매출 증감 부호 더미 <code>D=IF(S1&lt;S0,1,0)</code>를 넣은 다중회귀</li></ul></div>
+          </div>
+          <p class="site-use">이 사이트에서: <a href="cost-stats.html">원가 행태·불량 관리도</a> · <a href="forecast.html">손익추정·롤링 포캐스트</a> · <a href="bu-pl.html">사업부 손익배부</a></p>
+        </section>
+
+        <section id="s-jensen" data-toc="2. 꺾인 보상선과 예산 게임">
+          <h2>2. 꺾인 보상선과 예산 게임: 왜 거짓 계획을 내는가</h2>
+          <p class="ans">목표 80% 아래 0점·120% 위 상한의 <b>꺾인 보상선은 합리적 관리자에게 실적 이동과 목표 축소를 보상</b>합니다.</p>
+          <p class="qline">예산 달성률 80~120% 구간에만 보너스를 주는 평가표, 무엇이 문제인가?</p>
+          <div class="callout"><b>쉽게 말하면:</b> 올해 75%밖에 못 할 것 같으면 내년 매출을 당겨서라도 80% 계단을 넘으려 하고, 도저히 안 되면 아예 올해 비용을 몰아 털어 내년 목표를 쉽게 만듭니다(빅배스). 반대로 120%를 넘기면 더 팔아도 보너스가 안 느니 주문을 내년으로 숨깁니다. 마이클 젠센은 이를 "사람에게 거짓말하라고 돈을 주는 제도"라고 불렀습니다.</div>
+          <p>2년 합계 실력이 200으로 똑같은 조직이 올해 실적만 앞뒤로 최대 ±20%p 옮길 수 있다고 합시다. 전통 꺾인 보상선(주황)에서는 올해 달성률이 문턱(80%) 직전이나 상한(120%) 위일 때 실적을 옮기기만 해도 2년 합계 보너스가 공짜로 늘어납니다. 반면 젠센이 제안한 <b>선형 보상선(파랑 점선)</b>은 어느 지점에서나 기울기가 같아 실적 이동 차익이 정확히 0입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>꺾인 보상선 대 젠센 선형 보상선</h4><span class="muted" style="font-size: 12px">가상 · 2년 합계 실력 200 고정 · 목표 달성 시 보너스 100</span></div>
+            <p class="how"><b>읽는 법</b>주황 실선의 꺾이는 모서리(하한 문턱·상한 천장)가 게임 유인이 생기는 자리입니다. 올해 달성률을 75%, 65%, 130%로 옮기며 아래 표의 '게임 차익'을 보세요.</p>
+            <div class="ctl">
+              <label class="rg"><span>올해 예상 달성률 <b id="jn-x1v"></b></span><input type="range" id="jn-x1" min="60" max="140" step="5" value="75"></label>
+              <label class="rg"><span>하한 문턱 <b id="jn-fv"></b></span><input type="range" id="jn-f" min="70" max="95" step="5" value="80"></label>
+              <label class="rg"><span>상한 천장 <b id="jn-cv"></b></span><input type="range" id="jn-c" min="105" max="140" step="5" value="120"></label>
+            </div>
+            <div class="readout" id="jn-out" aria-live="polite"></div>
+            <div class="fig-b duo">
+              <div class="plotbox" id="jn-fig"></div>
+              <div id="jn-tb"></div>
+            </div>
+            <p class="say"><b>결론</b>처음 조건(올해 75%·내년 125%)에서 내년 실적 5%p만 당겨오면 꺾인 보상은 보너스가 +50점 뛰지만, 선형 보상은 0점입니다.</p>
+            <div class="fig-s">모형: Jensen (2001/2003) 예산 연동 보상선 비교. 하한 문턱에서 0 → 50점 계단이 있는 일반적 기업 MBO 구간을 가정했습니다.</div>
+          </div>
+          <div class="evid"><span class="evk">[학술 논문 · 기고, 1991~2010 · 2025 컨설팅 기고 보완] 초록·요약 확인</span><p>Jensen(2001 <em>HBR</em> 기고; 2003 <em>EFM</em> 학술 논문 9(3): 379–406)은 보상선의 불연속점(kink)을 없애고 <b>목표와 보상을 분리</b>해야 정직한 예측이 나온다고 논증했습니다. Holmstrom &amp; Milgrom(1991, <em>JLEO</em>)은 측정하기 쉬운 지표에만 강한 보상을 걸면 품질·장기투자가 방치됨을 보였습니다. Libby &amp; Lindsay(2010, <em>MAR</em>)의 북미 관리자 <b>558명</b> 설문에서는 통제용 예산을 폐지할 계획이 없다는 응답이 <b>94%</b>였습니다. 최근 실무 흐름에서도 McKinsey(2025, <em>mckinsey.com</em>) 등 컨설팅 리서치가 불확실성 대응을 위한 민첩한 예산·롤링 포캐스트 전환을 강조하고 있으나, 컨설팅 기고는 표본·방법론 공개 수준이 학술 논문보다 낮으므로 방향성 참고로만 둡니다.</p></div>
+          <div class="use3">
+            <div><h4>기획·분석에서</h4><ul><li>MBO 점수표의 하한 절벽(0점→50점 계단)을 완만하게 하거나 연속 선형화</li><li>예산 수립용 전망과 인센티브 기준을 분리(전년 대비 개선·동종업계 상대평가 병행)</li><li>연말 12월 매출 급증·1월 역분개(컷오프) 점검을 마감 체크리스트에 포함</li></ul></div>
+            <div><h4>주의할 점</h4><ul><li>상한을 완전히 없애면 우연한 업황 호황(유가·환율)에 과도한 보너스가 나갈 위험</li><li>그래서 회사 외부 변수(환율·원자재)는 떼고 통제 가능한 지표만 선형화</li><li>평가 기준 변경은 1년 전 예고하고 시뮬레이션 분포를 함께 공개</li></ul></div>
+            <div><h4>출처 (종류 · 연도 · 확인 범위)</h4><ul><li><b>[학술 논문·기고, 2001·2003 · 초록·요약 확인]</b> M. C. Jensen, <em>HBR</em>(2001) / <em>EFM</em> 9(3), 2003</li><li><b>[학술 논문, 1991·2010 · 초록 확인]</b> Holmstrom &amp; Milgrom, <em>JLEO</em> 7(1991) · Libby &amp; Lindsay, <em>MAR</em> 21(1)(2010)</li><li><b>[책, 2003 · 서지 확인]</b> Hope &amp; Fraser, 『Beyond Budgeting』 · <b>[컨설팅 보고서, 2025 · 표본/방법론 미공개 · 학술 논문보다 근거 수준 낮음 · 요약 확인]</b> McKinsey, "Here's how budgets can keep up with accelerating uncertainty"(2025)</li></ul></div>
+          </div>
+          <p class="site-use">이 사이트에서: <a href="mbo-kpi.html">성과평가 MBO·KPI</a> · <a href="ledger-report.html">전표 종합 분석(연말 컷오프 탐지)</a> · <a href="plan-risk.html">사업계획 달성 확률</a></p>
+        </section>
+
+        <section id="s-bull" data-toc="3. 채찍효과: 공급망 변동 증폭" data-group="운영과 공급망">
+          <h2>3. 채찍효과: 최종 수요보다 부품 발주가 몇 배 크게 흔들리는 이유</h2>
+          <p class="ans">각 단계가 최종 판매 대신 앞 단계의 발주만 보고 리드타임만큼 재고를 맞추면, <b>변동성은 상류로 갈수록 곱셈으로 커집니다.</b></p>
+          <p class="qline">최종 제품 수요는 ±5% 흔들렸을 뿐인데, 왜 장비·부품사의 수주는 30~50%씩 출렁일까?</p>
+          <div class="callout"><b>쉽게 말하면:</b> 최종 수요가 조금 늘면 고객사는 "앞으로 더 늘겠네" 하고 판매 증가분뿐 아니라 리드타임 동안 쌓아 둘 안전재고까지 한꺼번에 늘려 발주합니다. 그 발주를 받은 장비사도 똑같이 행동합니다. 채찍 손잡이를 살짝 흔들어도 끝부분이 크게 휘두르는 것과 같습니다.</div>
+          <p>리·파드마나반·황(1997)이 채찍효과의 네 가지 원인(수요 신호 가공, 묶음 발주, 가격 할인 선매수, 공급 부족 시 배정 게임)을 정리했고, 천 외(2000)는 이동평균(p기간) 예측과 리드타임(L)을 쓰는 단순 발주 규칙의 분산 증폭 하한을 <code>Var(q)/Var(D) ≥ 1 + 2L/p + 2L²/p²</code>로 증명했습니다. 각 단계가 최종 수요를 모르면 이 배수가 단계 수(k)만큼 거듭제곱으로 불어나지만, 최종 수요를 공유하면 리드타임 합계(kL) 한 번만 반영돼 크게 줄어듭니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>단계별 발주 변동성 증폭과 36개월 파동 시뮬레이션</h4><span class="muted" style="font-size: 12px">가상 · 최종 수요 평균 100, 표준편차 5 · 이동평균 Order-Up-To 규칙</span></div>
+            <p class="how"><b>읽는 법</b>위 막대는 각 단계의 표준편차가 최종 수요의 몇 배인지(주황: 정보 단절, 파랑: 최종수요 공유)를, 아래 선은 실제 36개월 모의 발주가 얼마나 커지는지 보여 줍니다.</p>
+            <div class="ctl">
+              <label class="rg"><span>단계당 리드타임 L <b id="bw-lv"></b></span><input type="range" id="bw-l" min="1" max="6" step="1" value="2"></label>
+              <label class="rg"><span>예측 이동평균 창 p <b id="bw-pv"></b></span><input type="range" id="bw-p" min="3" max="18" step="1" value="6"></label>
+              <label class="rg"><span>공급망 단계 수 k <b id="bw-kv"></b></span><input type="range" id="bw-k" min="1" max="4" step="1" value="3"></label>
+            </div>
+            <div class="readout" id="bw-out" aria-live="polite"></div>
+            <div class="fig-b plotbox" id="bw-fig"></div>
+            <div class="fig-b plotbox" id="bw-wave" style="padding-top: 4px"></div>
+            <p class="say"><b>결론</b>처음 조건(L=2개월, p=6개월, 3단계)에서 최상류 부품 발주의 표준편차 하한은 최종 수요의 2.60배지만, 최종수요를 공유하면 2.24배(−14%)로 낮아지고 L이 길어질수록 격차가 더 벌어집니다.</p>
+            <div class="fig-s">공식: Chen, Drezner, Ryan &amp; Simchi-Levi (2000, Management Science). 하한 공식은 독립동일분포(i.i.d.) 수요와 이동평균 예측 가정이며, 실제 호황기 배정 게임(중복 발주)이 겹치면 더 커집니다.</div>
+          </div>
+          <div class="evid"><span class="evk">[학술 논문, 1997 · 2000] 초록·요약 확인</span><p>Lee, Padmanabhan &amp; Whang(1997, <em>Management Science</em> 43(4): 546–558)은 각 참여자가 완전히 합리적으로 행동해도 정보 지연과 리드타임만으로 상류 발주 분산이 반드시 커짐을 정리(Theorem 1)로 증명했습니다. 반도체처럼 <b>최종 AI 서버 → 팹 → 전공정 장비 → 세라믹 부품</b>까지 3~4단계를 거치고 장비 리드타임이 긴 산업에서 부품사 실적이 완제품보다 훨씬 큰 파도를 타는 구조적 이유입니다.</p></div>
+          <div class="use3">
+            <div><h4>기획·분석에서</h4><ul><li>부품사 증설 심의 시 당장 수주 증가율 대신 <b>최종 수요·고객사 재고일수·고객 CAPEX</b>를 함께 확인</li><li>호황기 중복 발주(배정 게임)에 속아 최상단 수주를 영구 수요로 잡지 않음</li><li>리드타임 단축·고객사 POS/출하 지표 추적이 가장 강력한 변동성 헤지</li></ul></div>
+            <div><h4>주의할 점</h4><ul><li>공식은 단순 이동평균 예측의 하한. 고객의 재고 정책·묶음 발주에 따라 실제 배수는 다름</li><li>예측 창(p)을 너무 길게 늘리면 잡음은 줄지만 진짜 추세 전환을 늦게 잡음</li><li>공급망 전체 재고 가시성이 없는 중소 부품사는 무역통계·장비사 수주잔고로 대리 관측</li></ul></div>
+            <div><h4>출처 (종류 · 연도 · 확인 범위)</h4><ul><li><b>[학술 논문, 1997 · 초록·요약 확인]</b> Lee, Padmanabhan, Whang, <em>Management Science</em> 43(4) / <em>MIT SMR</em> 38(3)</li><li><b>[학술 논문, 2000 · 공식·초록 확인]</b> Chen, Drezner, Ryan, Simchi-Levi, <em>Management Science</em> 46(3)</li></ul></div>
+          </div>
+          <p class="site-use">이 사이트에서: <a href="semi-cycle.html">반도체 사이클과 재무</a> · <a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a> · <a href="capex-postmortem.html">투자 되짚기: 고객이 먼저 멈췄다</a></p>
+        </section>
+
+        <section id="s-toc" data-toc="4. 공장 물리학: 리틀의 법칙과 TOC">
+          <h2>4. 공장 물리학: 가동률 95%의 함정과 처리량 회계</h2>
+          <p class="ans">가동률이 85%를 넘으면 대기시간과 재공품이 비선형으로 폭발하고, <b>안 팔릴 재고를 더 만들면 회계 이익은 늘어도 현금은 마릅니다.</b></p>
+          <p class="qline">공장 가동률을 85%에서 95%로 끌어올리면 원가가 내려가 이익이 커질까, 납기와 운전자본이 먼저 막힐까?</p>
+          <div class="callout"><b>쉽게 말하면:</b> 고속도로에 차를 95%까지 채우면 작은 브레이크 하나에도 정체가 몇 시간씩 늘어납니다. 공장도 똑같습니다. 리틀의 법칙(<code>재공품 WIP = 산출률 TH × 통과시간 CT</code>) 때문에 대기줄이 길어지면 재공품에 묶이는 현금이 그대로 늘어납니다. 또 병목이 아닌 공정을 돌려 재고를 쌓으면 전부원가 회계에서는 고정비가 재고로 숨어 이익이 커 보이지만, 현금은 재료비만큼 오히려 빠집니다.</div>
+          <p>리틀(1961)이 분포 가정 없이 성립하는 항등식 <code>L = λW</code>(공장 표기 <code>WIP = TH × CT</code>)를 증명했고, 홉과 스피어만(『Factory Physics』)은 킹맨의 근사식 <code>CT_q ≈ ((c_a² + c_e²)/2) · (u/(1−u)) · t_e</code>으로 가동률 <code>u</code>가 1에 가까워질수록 대기시간이 수직 상승함을 보였습니다. 골드랫(『The Goal』)의 제약이론(TOC)은 병목 밖의 과잉 생산을 막기 위해 전부원가 대신 팔린 몫만 이익으로 잡는 처리량 회계를 제안합니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>가동률과 공정 통과시간(킹맨 VUT) · 전부원가 대 TOC 함정</h4><span class="muted" style="font-size: 12px">가상 · 순수 가공시간 1일 · 병목 최대 100개/일 · 개당 변동원가 100만원</span></div>
+            <p class="how"><b>읽는 법</b>왼쪽 곡선은 가동률이 85%를 지나며 리드타임이 급격히 꺾여 올라가는 지점(주황 실선)과 공정 변동성을 줄였을 때(파랑 점선)를 비교합니다. 오른쪽 표는 판매가 800개에 묶였을 때 생산만 늘리면 이익과 현금이 반대로 움직임을 보여 줍니다.</p>
+            <div class="ctl">
+              <label class="rg"><span>병목 가동률 u <b id="fp-uv"></b></span><input type="range" id="fp-u" min="50" max="97" step="1" value="85"></label>
+              <label class="rg"><span>공정 변동성 CV <b id="fp-cvv"></b></span><input type="range" id="fp-cv" min="0.3" max="1.5" step="0.1" value="1.0"></label>
+              <label class="rg"><span>월 생산량(판매 800 고정) <b id="fp-qv"></b></span><input type="range" id="fp-q" min="800" max="1100" step="50" value="950"></label>
+            </div>
+            <div class="readout" id="fp-out" aria-live="polite"></div>
+            <div class="fig-b duo">
+              <div class="plotbox" id="fp-fig"></div>
+              <div id="fp-tb"></div>
+            </div>
+            <p class="say"><b>결론</b>처음 조건(가동률 85%, CV=1.0)에서 통과시간은 6.7일이지만 95%로 10%p만 올리면 20.0일(3.0배)로 뛰고, 판매 없이 150개 더 만들면 전부원가 이익은 +56.8억 늘지만 현금은 −60.0억 줄어듭니다.</p>
+            <div class="fig-s">식: Little (1961, Operations Research 9(3): 383–387) WIP = TH × CT, Kingman VUT 근사(ca = ce = CV 가정), Goldratt 처리량(T = 매출 − 순수변동비).</div>
+          </div>
+          <div class="evid"><span class="evk">[학술 논문 · 책, 1961 · 1984 · 1995] 서지·요약 확인</span><p>Little(1961, <em>Operations Research</em> 9(3): 383–387)의 식은 정상상태라면 도착·가공 분포와 무관하게 성립하는 정밀 항등식입니다. Noreen, Smith &amp; Mackey(1995, 『The Theory of Constraints and Its Implications for Management Accounting』)는 TOC를 도입한 기업 현장 조사에서, 공장장 평가에 <b>설비 가동률·표준원가 배부 차이</b>를 쓰면 불필요한 재고가 쌓이는 반면 <b>병목 처리량·재고·운영비</b> 세 지표로 바꾸면 납기와 현금이 동시에 개선됨을 보고했습니다.</p></div>
+          <div class="use3">
+            <div><h4>기획·분석에서</h4><ul><li>공장장 KPI에서 '전 공정 가동률' 대신 <b>병목 OEE·납기 준수율·재공품 일수</b>를 함께 평가</li><li>월 손익 보고에서 재고 증가로 생긴 고정비 이연 이익을 별도 줄로 분리 표시</li><li>설비 증설 전 '평균 가동률'뿐 아니라 피크 납기·변동성(CV) 축소 대안을 함께 검토</li></ul></div>
+            <div><h4>주의할 점</h4><ul><li>킹맨 식은 단일 대기열 근사. 병렬 설비·배치 공정에서는 시뮬레이션으로 정밀 확인</li><li>TOC의 순수 변동비(재료비만) 관점은 단기 판단용이며, 장기 가격·증설 결정에는 설비 투자비를 반영</li><li>계절성 제품처럼 비수기 사전 생산이 합리적인 경우에는 보관·진부화 비용과 견줌</li></ul></div>
+            <div><h4>출처 (종류 · 연도 · 확인 범위)</h4><ul><li><b>[학술 논문, 1961 · 초록·공식 확인]</b> J. D. C. Little, <em>Operations Research</em> 9(3)</li><li><b>[책, 1984 · 2008 · 서지·요약 확인]</b> Goldratt &amp; Cox, 『The Goal』(1984) · Hopp &amp; Spearman, 『Factory Physics』</li><li><b>[책·현장조사, 1995 · 요약 확인]</b> Noreen, Smith &amp; Mackey, 『The Theory of Constraints and Its Implications for Management Accounting』</li></ul></div>
+          </div>
+          <p class="site-use">이 사이트에서: <a href="co-close.html#s-rec">SAP CO 월마감(팔지 않고 더 만들 때 이익과 현금)</a> · <a href="mgmt-kit.html#dec">관리회계 키트(병목 제품 배합)</a> · <a href="cashflow.html">캐시플로우 분석</a></p>
+        </section>
+
+        <section id="s-wms" data-toc="5. 체계적 경영관리의 실증(WMS)" data-group="조직과 의사결정">
+          <h2>5. 체계적 경영관리: 정말 생산성과 이익을 올리는가</h2>
+          <p class="ans">무작위 대조실험(RCT)으로 검증해 보니, <b>불량·재고·목표를 숫자로 재는 기본 관리 체계만으로 1년 만에 생산성이 약 17%</b> 올랐습니다.</p>
+          <p class="qline">경영관리(KPI·일일 점검·목표 관리·성과 연동)는 행정 비용인가, 실제 이익을 만드는 기술인가?</p>
+          <div class="callout"><b>쉽게 말하면:</b> "관리가 잘되는 회사가 원래 돈을 잘 버는 회사 아닌가?"라는 의문(역인과)을 풀기 위해, 스탠퍼드대 블룸 교수팀은 인도 대형 면직물 공장들을 제비뽑기로 나눠 한쪽에만 38가지 기본 관리 관행을 도입했습니다. 새 기계를 사지 않고 측정·점검·보상 습관만 바꿨는데 불량이 절반으로 줄고 생산성이 17% 뛰었습니다.</div>
+          <p>월드 매니지먼트 서베이(WMS)는 기업의 경영관리 수준을 <b>모니터링(공정·불량 측정), 목표 설정(명확하고 연결된 KPI), 인력·보상(성과 연동과 문제 해결)</b> 축으로 1~5점 평가합니다. 아래는 가상 제조사(매출 1,000억원, 기존 영업이익 80억원, 불량원가 60억원, 재고 150억원)에서 관리 점수가 올라갈 때 불량 감축·산출 증가·재고 해제가 영업이익과 ROIC에 어떻게 이어지는지 번역해 본 예시입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>경영관리 체계 개선의 손익·ROIC 번역 예시</h4><span class="muted" style="font-size: 12px">가상 공장 · 매출 1,000억 · 기존 영업이익 80억 · 투하자본 600억</span></div>
+            <p class="how"><b>읽는 법</b>기존 관리 점수에서 목표 점수로 올릴 때 영업이익이 어느 경로(불량 감축·유효 산출 증가)로 늘어나는지 폭포 차트로 보여 줍니다. 숫자는 이해를 돕기 위한 가정 모형입니다.</p>
+            <div class="ctl">
+              <label class="rg"><span>현재 관리 점수(1~5) <b id="wm-fromv"></b></span><input type="range" id="wm-from" min="1.5" max="4.0" step="0.5" value="2.5"></label>
+              <label class="rg"><span>목표 관리 점수(1~5) <b id="wm-tov"></b></span><input type="range" id="wm-to" min="2.0" max="4.5" step="0.5" value="3.5"></label>
+            </div>
+            <div class="readout" id="wm-out" aria-live="polite"></div>
+            <div class="fig-b plotbox" id="wm-fig"></div>
+            <p class="say"><b>결론</b>처음 조건(2.5 → 3.5점)에서는 새 설비 투자 없이도 불량 감축 +15.0억, 산출 증가 +15.7억, 재고 해제 18.0억이 겹쳐 ROIC가 13.3%에서 19.0%로 올라갑니다.</p>
+            <div class="fig-s">실증 근거는 Bloom et al.(2013, QJE) 인도 공장 실험이며, 위 차트의 점수당 탄력성(불량 −25%, 산출 +4.5%, 재고 −12%)은 설명용 가상 가정입니다.</div>
+          </div>
+          <div class="evid"><span class="evk">[학술 논문, 2007·2013 · 2024 최신 WMS 데이터·후속 연구] 초록·공식 요약 확인</span><p>Bloom, Eifert, Mahajan, McKenzie &amp; Roberts(2013, <em>Quarterly Journal of Economics</em> 128(1): 1–51)는 인도 뭄바이 대형 직물업체 <b>17개사 28개 공장(평균 직원 약 270명)</b>에서 무작위 대조실험을 수행했습니다. 실험군 공장은 품질 불량 기록·예방정비·재고 정리·일일 점검 등 38개 관행을 도입해 1년 차 생산성이 <b>+16.6%(약 +17%)</b>, 산출량이 <b>+9.4%</b> 늘었고 품질 불량이 <b>약 50%</b> 줄었으며, 공장당 연간 추정 추가 이익은 <b>약 32.5만 달러</b>에 달했습니다. 이후 World Management Survey 공식 공개 데이터는 <b>40개국 13,000여 제조사(17,400건)</b>까지 확대되었고(<em>worldmanagementsurvey.org</em>, 2024 보고서), <em>Strategy Science</em>(2024)의 재검증 연구에서도 체계적 관리와 생산성의 정(+)의 관계가 이어지고 있습니다.</p></div>
+          <div class="use3">
+            <div><h4>기획·분석에서</h4><ul><li>신규 설비 증설을 승인하기 전에 기존 공장의 불량·비가동·재고 관리 수준부터 점검</li><li>KPI 트리와 현장 일일 지표(OEE·수율·폐기율)가 실제로 연결돼 있는지 감사</li><li>M&amp;A 인수 후 통합(PMI)에서 가장 빠른 가치 창출(Quick Win) 체크리스트로 활용</li></ul></div>
+            <div><h4>주의할 점</h4><ul><li>이미 관리가 고도화된 선진 대기업에서는 개도국 공장 실험(17%)보다 개선 폭이 작음</li><li>경쟁이 치열한 시장에서는 생산성 향상이 판가 인하로 고객에게 넘어가 이익률로 다 남지 않을 수 있음</li><li>형식적 보고서만 늘고 현장 행동이 안 바뀌면 관료주의 비용만 증가</li></ul></div>
+            <div><h4>출처 (종류 · 연도 · 확인 범위)</h4><ul><li><b>[학술 논문, 2013 · 초록·J-PAL 요약 확인]</b> Bloom, Eifert, Mahajan, McKenzie, Roberts, <em>QJE</em> 128(1)</li><li><b>[학술 논문, 2007 · 2024 · 초록 확인]</b> Bloom &amp; Van Reenen, <em>QJE</em> 122(4)(2007) · Revisiting the WMS in Strategy, <em>Strategy Science</em> 9(1)(2024)</li><li><b>[1차 설문 데이터, 2024 공개 · 공식 사이트 확인]</b> World Management Survey (40개국 13,000+ 제조사)</li></ul></div>
+          </div>
+          <p class="site-use">이 사이트에서: <a href="kpi-tree.html">KPI 트리(ROIC 가치동인·균형성과표)</a> · <a href="cost-stats.html">원가 행태·불량 관리도</a></p>
+        </section>
+
+        <section id="s-noise" data-toc="6. 판단의 잡음과 의사결정 위생">
+          <h2>6. 판단의 잡음: 편향만큼 비싼 일관성 부족</h2>
+          <p class="ans">총 판단 오차는 <b>편향² + 잡음²</b>입니다. 회의에서 상사가 먼저 말하면 5명이 모여도 잡음이 잘 줄지 않고, <b>독립 사전 채점</b>을 해야 분산이 1/k로 줄어듭니다.</p>
+          <p class="qline">같은 투자안이나 MBO를 심사위원마다 다르게 평가할 때, 회사가 치르는 비용은 얼마나 될까?</p>
+          <div class="callout"><b>쉽게 말하면:</b> 과녁의 오른쪽 위로만 쏘는 것이 '편향(Bias)'이고, 평균은 가운데지만 사방팔방으로 퍼져 맞는 것이 '잡음(Noise)'입니다. 두 오류는 제곱해서 더해지므로, 낙관 편향을 줄여도 심사자마다 기준이 제각각이면 오판(나쁜 투자 승인·좋은 투자 기각)은 줄지 않습니다.</div>
+          <p>심사위원 k명의 평균 판단이 갖는 잡음 분산은 <code>σ² · (1 + (k − 1)ρ) / k</code>입니다. 여기서 <code>ρ</code>는 심사위원들이 서로 영향을 주고받는 정도(동조율)입니다. 회의 전에 각자 점수를 적고(독립, ρ = 0) 나중에 토론하면 5명일 때 잡음 분산이 80% 줄어듭니다. 반대로 토론부터 하거나 임원이 먼저 의견을 밝혀 동조율 ρ가 0.4만 돼도, 인원을 아무리 늘려도 잡음은 바닥선(<code>√ρ · σ</code>) 아래로 내려가지 않습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>심사위원 수·동조율에 따른 남은 판단 잡음</h4><span class="muted" style="font-size: 12px">가상 · 투자안 NPV 추정 오차(억원) · 진짜 NPV ~ N(5, 30)</span></div>
+            <p class="how"><b>읽는 법</b>초록 선은 각자 독립적으로 사전 채점(ρ=0)했을 때, 주황 선은 회의 동조(ρ)가 있을 때 남은 잡음입니다. 빨간 점선은 동조 회의에서 인원을 무한히 늘려도 넘지 못하는 한계선입니다.</p>
+            <div class="ctl">
+              <label class="rg"><span>낙관 편향 Bias <b id="ns-bv"></b></span><input type="range" id="ns-b" min="0" max="30" step="5" value="10"></label>
+              <label class="rg"><span>1인 판단 잡음 σ <b id="ns-sv"></b></span><input type="range" id="ns-s" min="5" max="50" step="5" value="25"></label>
+              <label class="rg"><span>심사위원 수 k <b id="ns-kv"></b></span><input type="range" id="ns-k" min="1" max="9" step="1" value="5"></label>
+              <label class="rg"><span>회의 동조율 ρ <b id="ns-rv"></b></span><input type="range" id="ns-r" min="0" max="0.8" step="0.1" value="0.4"></label>
+            </div>
+            <div class="readout" id="ns-out" aria-live="polite"></div>
+            <div class="fig-b plotbox" id="ns-fig"></div>
+            <p class="say"><b>결론</b>처음 조건(편향 10억, 잡음 25억, 5명)에서 독립 사전 채점은 잡음을 25억→11.2억으로 낮추지만, 동조율 0.4 회의는 18.0억에 머뭅니다.</p>
+            <div class="fig-s">오차 항등식: MSE = Bias² + Noise² (Kahneman, Sibony &amp; Sunstein, 2021). 오판율은 진짜 NPV ~ N(5, 30)인 가상 안건 2,500건 모의 결과입니다.</div>
+          </div>
+          <div class="evid"><span class="evk">[책 · 기고, 2007 · 2016 · 2021] 초록·단행본 요약 확인</span><p>Kahneman, Sibony &amp; Sunstein(2021, 『Noise』)과 Kahneman 외(2016, <em>HBR</em> 기고)가 보험사에서 같은 위험 건을 심사자 두 명에게 따로 맡겨 본 '잡음 감사'에서, 경영진은 차이를 <b>약 10%</b>로 예상했지만 실제 언더라이터 간 중앙값 차이는 <b>55%</b>(손해사정사 <b>43%</b>)였습니다. 처방은 <b>① 항목별 분리 평가(매개 평가), ② 토론 전 독립 채점, ③ 기준 척도(앵커) 제공, ④ 실패를 가정하고 원인을 거꾸로 찾는 프리모텀(Gary Klein, 2007 <em>HBR</em>)</b>입니다.</p></div>
+          <div class="use3">
+            <div><h4>기획·분석에서</h4><ul><li>투자심의·MBO 평가에서 <b>회의 전 익명·독립 점수 제출</b>을 절차로 고정</li><li>"이 투자안 어떤가?" 한 번에 묻지 않고 수요·원가·실행력·하방리스크로 쪼개 각각 채점</li><li>큰 투자 승인 직전 30분 <b>프리모텀</b>("3년 뒤 이 공장이 망했다면 이유는?") 실시</li></ul></div>
+            <div><h4>주의할 점</h4><ul><li>독립 평균은 <b>잡음</b>만 줄이고, 모두가 공유하는 <b>편향(집단 낙관)</b>은 줄이지 못함 → 기준율 보정(<a href="pro-methods.html#s-base">추정 기법</a>)과 함께 사용</li><li>항목별 채점표를 너무 복잡하게 만들면 형식적 점수 맞추기로 흐를 수 있음</li><li>심사 기준은 사후 실적과 맞춰 해마다 보정</li></ul></div>
+            <div><h4>출처 (종류 · 연도 · 확인 범위)</h4><ul><li><b>[책, 2021 · 요약·서지 확인]</b> Kahneman, Sibony, Sunstein, 『Noise: A Flaw in Human Judgment』</li><li><b>[기고, 2016 · 요약 확인]</b> Kahneman, Rosenfield, Gandhi, Blaser, "Noise", <em>HBR</em>, Oct 2016</li><li><b>[기고, 2007 · 요약 확인]</b> Gary Klein, "Performing a Project Premortem", <em>HBR</em>, Sep 2007</li></ul></div>
+          </div>
+          <p class="site-use">이 사이트에서: <a href="mbo-kpi.html#dist">성과평가 평가자 편향 ANOVA·z보정</a> · <a href="capex-postmortem.html">투자 되짚기(심의 질문 6가지)</a> · <a href="pro-methods.html#s-base">기준율 보정</a></p>
+        </section>
+
+        <section id="s-strat" data-toc="7. 업종 효과 대 기업 역량" data-group="전략 실증">
+          <h2>7. 전략 성과의 분산분해: 업종 탓인가, 회사 실력인가</h2>
+          <p class="ans">30년 논쟁과 한국 코스피 제조업 446곳 실증의 답은 같습니다. <b>제조업 이익 차이에서 지속적 기업 역량은 업종 효과의 3~6배</b>입니다.</p>
+          <p class="qline">잘 버는 제조사는 좋은 업종을 잘 골라서인가, 같은 업종 안에서 잘 경영해서인가?</p>
+          <div class="callout"><b>쉽게 말하면:</b> 마이클 포터의 산업구조론은 "좋은 업종(5 Forces가 유리한 시장)을 고르는 것"을 강조하고, 리처드 루멜트와 자원기반관점(RBV)은 "같은 업종 안에서 회사가 쌓은 고유 역량"을 강조합니다. 누가 맞는지 말로 싸우는 대신, 수천 개 기업의 ROA 분산을 연도·업종·본사·기업 고유 몫으로 쪼개 비교한 것이 분산분해 연구입니다.</div>
+          <p>아래 그림은 미국 제조업(Rumelt 1991), 미국 전체·제조업(McGahan &amp; Porter 1997), 16편 메타분석(Vanneste 2017), 그리고 이 사이트가 <b>OpenDART 코스피 제조업 446곳(2,744건)</b>으로 직접 검증한 결과를 한 줄에 놓은 것입니다. 슬라이더로 업종 순위와 기업 순위를 움직여 기대 ROA가 어느 쪽에 더 크게 반응하는지 확인해 보세요.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>영업 ROA 분산분해: 학계 대표 연구 대 코스피 제조업 446곳</h4><span class="muted" style="font-size: 12px">총 분산 = 100% 기준</span></div>
+            <p class="how"><b>읽는 법</b>파랑은 업종 효과, 주황은 기업·사업부 고유 효과, 연한 회색은 연도·일시 변동입니다. 모든 연구에서 제조업은 주황(기업)이 파랑(업종)보다 훨씬 깁니다.</p>
+            <div class="ctl">
+              <label class="rg"><span>업종 매력도 백분위 <b id="sr-iv"></b></span><input type="range" id="sr-i" min="10" max="90" step="5" value="50"></label>
+              <label class="rg"><span>같은 업종 내 기업 실력 <b id="sr-fv"></b></span><input type="range" id="sr-f" min="10" max="90" step="5" value="80"></label>
+            </div>
+            <div class="readout" id="sr-out" aria-live="polite"></div>
+            <div class="fig-b plotbox" id="sr-fig"></div>
+            <p class="say"><b>결론</b>코스피 제조업에서 업종을 상위 20%로 옮기면 ROA가 +1.31%p 오르지만, 같은 업종 안에서 상위 20% 실력을 갖추면 +3.29%p(2.5배) 올라갑니다.</p>
+            <div class="fig-s">출처: Rumelt (1991, SMJ), McGahan &amp; Porter (1997, SMJ), Vanneste (2017, Strategy Science), 및 이 사이트 코스피 제조업 실증(<a href="profit-var.html">자세한 분석과 검산 보기 →</a>).</div>
+          </div>
+          <div class="evid"><span class="evk">[1차 공시 자료 · 직접 계산, 2016~2025] OpenDART 코스피 제조업 446곳 2,744건</span><p>이론을 인용하는 데서 멈추지 않고, <a href="profit-var.html">이익의 차이는 업종 탓인가, 회사 실력인가</a> 리포트에서 코스피 제조업 446곳(2016~2022년, 3년 추적 2025년 공시까지)에 헨더슨 1법 랜덤효과 분산분해를 직접 적용했습니다. 결과는 <b>업종 7.2% · 업종×연도 0.8% · 연도 0.9% · 지속적 기업 역량 45.4% · 일시 변동 45.7%</b>로, Rumelt(1991) 및 Vanneste(2017) 메타분석과 놀라울 만큼 일치했습니다. 동시에 업종별로 보면 <b>전자·반도체 부품(KSIC 26)</b>은 기업 간 격차가 가장 크고, <b>비금속 광물(KSIC 23)·철강(KSIC 24)</b>은 3년 지속성이 거의 0에 가까웠습니다.</p><a href="profit-var.html">코스피 제조업 446곳 실증 리포트 전문 보기 →</a></div>
+          <div class="use3">
+            <div><h4>기획·분석에서</h4><ul><li>신사업·M&amp;A 검토 시 "성장 업종이니까"보다 <b>그 업종에서 상위 20%가 될 고유 역량</b>을 먼저 검증</li><li>업종 내 분산이 작은 업종(자동차 부품 등)은 구조적 천장을 인정하고 원가·자본 효율에 집중</li><li>단일 연도 호실적의 절반(46%)은 일시 변동이므로 3년 이동평균으로 실력 판단</li></ul></div>
+            <div><h4>주의할 점</h4><ul><li>분산(제곱) 비율로는 6배 차이지만 표준편차(실제 %p 폭)로는 2.5배 차이 — 업종 선택도 결코 무시할 수준은 아님</li><li>서비스·유통·숙박처럼 제조업 밖에서는 McGahan·Porter(1997)처럼 업종 비중이 더 큼</li><li>표준산업분류 2자리(23개)는 거친 구분이라 세분류(4자리)로 쪼개면 업종 몫이 다소 커질 수 있음</li></ul></div>
+            <div><h4>출처 (종류 · 연도 · 확인 범위)</h4><ul><li><b>[1차 공시 자료, 2016~2025 · 직접 계산]</b> 금융감독원 OpenDART 코스피 제조업 446곳</li><li><b>[학술 논문, 1991·1997 · 초록·표 확인]</b> Rumelt, <em>SMJ</em> 12(3)(1991) · McGahan &amp; Porter, <em>SMJ</em> 18(S1)(1997)</li><li><b>[학술 논문, 2017 · 초록·요약 확인]</b> Vanneste, <em>Strategy Science</em> 2(2)(2017)</li></ul></div>
+          </div>
+          <p class="site-use">이 사이트에서: <a href="profit-var.html">이익의 차이는 업종 탓인가, 회사 실력인가(코스피 실증)</a> · <a href="sectors.html">업종별 재무제표 읽기</a></p>
+        </section>
+
+        <section id="s-ref" data-toc="정리" data-group="정리">
+          <h2>정리: 실무에 옮길 때의 일곱 가지 원칙</h2>
+          <ol class="traps">
+            <li><b>하강기 손익은 대칭으로 추정하지 않습니다.</b> 판관비·고정성 비용은 매출 감소 시 덜 줄어듭니다.</li>
+            <li><b>예산 게임은 사람 탓보다 보상선의 모서리 탓입니다.</b> 하한 절벽과 상한 천장을 완화하고 전망과 평가를 나눕니다.</li>
+            <li><b>부품사 증설은 수주가 아니라 최종 수요를 보고 정합니다.</b> 단계가 많고 리드타임이 길수록 채찍효과가 커집니다.</li>
+            <li><b>가동률 100%는 목표가 아닙니다.</b> 병목 밖 과잉 생산은 회계 이익만 부풀리고 납기와 현금을 해칩니다.</li>
+            <li><b>설비를 늘리기 전에 기본 관리 체계부터 점검합니다.</b> 불량·비가동·재고의 일일 측정이 가장 싼 투자입니다.</li>
+            <li><b>큰 의사결정은 토론 전에 각자 따로 채점합니다.</b> 독립 사전 평가와 프리모텀이 잡음을 가장 싸게 줄입니다.</li>
+            <li><b>업종 간판보다 업종 안에서의 지속 역량을 봅니다.</b> 단, 단년 실적의 절반은 일시 변동임을 감안합니다.</li>
+          </ol>
+          <p class="rpt-end">이 노트의 계산은 모두 <a href="checks.html">계산 검산</a> 페이지에서 항등식으로 검증했습니다. 추정·가치평가 쪽 기법은 <a href="pro-methods.html">추정과 가치의 기법</a>에, 기초 통계는 <a href="stats-notes.html">통계 기법과 활용</a>에, 7번 이론을 한국 상장사 공시로 직접 검증한 결과는 <a href="profit-var.html">이익의 차이는 업종 탓인가, 회사 실력인가</a>에 있습니다.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-report">분석해서 보고하기</a> <b>4</b> / 6</span>
+        <ol class="fsteps"><li><a href="sources.html">자료</a></li><li><a href="stats-notes.html">분석</a></li><li><a href="pro-methods.html">추정</a></li><li class="cur" aria-current="step"><span>경영과학</span></li><li><a href="charts.html">그림과 보고</a></li><li><a href="ai-workflow.html">AI로 만들고 검산</a></li></ol>
+        <div class="fnav"><a class="fprev" href="pro-methods.html"><small>← 이전 단계</small>추정과 가치의 기법</a><a class="fnext" href="charts.html"><small>다음 단계 →</small>보고·시각화 원칙</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="profit-var.html">이익의 차이는 업종 탓인가, 회사 실력인가(실증 리포트)</a></li><li><a href="pro-methods.html">추정과 가치의 기법</a></li><li><a href="mbo-kpi.html">성과평가 MBO·KPI</a></li><li><a href="cost-stats.html">원가 행태·불량 관리도</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.24</span><span>예시 수치는 가상이며, 논문 수치는 확인된 원문·초록 기준입니다. 계산 검산은 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+
+<script src="../assets/fin.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/mgmtlab.js"></script>
+<script src="../assets/report.js"></script>
+<script src="../assets/mgmt-methods.js"></script>
+</body>
+</html>
