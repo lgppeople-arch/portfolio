@@ -32,7 +32,7 @@
         { l: "판관비 상승 탄력성", s: "ABJ 2003 · 매출 +1%당", v: 55.0 },
         { l: "판관비 하락 탄력성", s: "ABJ 2003 · 매출 −1%당", v: 35.0, hi: true },
         { l: "언더라이터 판단 잡음", s: "Kahneman 외 · 동일 안건 중앙차", v: 55.0, hi: true },
-        { l: "기업 고유 효과 몫", s: "코스피 제조업 446곳 ROA 분산", v: 45.4, hi: true },
+        { l: "지속 회사 효과 몫", s: "코스피 제조업 446곳 ROA 분산", v: M.STRAT_BENCH[M.STRAT_BENCH.length - 1].firm, hi: true },
         { l: "관리 체계 도입 1년", s: "Bloom 외 2013 · 공장 생산성", v: 16.6 }
       ]
     });
@@ -108,11 +108,11 @@
     $("jn-fv").textContent = f + "%";
     $("jn-cv").textContent = cp + "%";
     put({
-      "jn-out": "올해 " + x1 + "% · 내년 " + x2 + "%(2년 합계 200 고정) → 상태: " + G.zone + " · 꺾인 보상선은 실적을 " + (G.bestShift === 0 ? "옮길 유인이 없지만" : (G.bestShift > 0 ? "내년에서 +" + G.bestShift + "%p 당겨오면" : "내년으로 " + Math.abs(G.bestShift) + "%p 미루면") + " 보너스 +" + fmt(G.kinkGain, 1) + "점 공짜 증가") + " · 젠센 선형 보상선은 차익 0.0점"
+      "jn-out": "올해 " + x1 + "% · 내년 " + x2 + "%(2년 합계 200 고정) → 상태: " + G.zone + " · 꺾인 보상선은 실적을 " + (G.bestShift === 0 ? "옮길 유인이 없지만" : (G.bestShift > 0 ? "내년에서 +" + G.bestShift + "%p 당겨오면" : "내년으로 " + Math.abs(G.bestShift) + "%p 미루면") + " 보너스 +" + fmt(G.kinkGain, 1) + "점 증가") + " · 젠센 선형 보상선은 차익 0.0점"
     });
     table("jn-tb", ["보상 방식", "그대로 보고(2년)", "실적 이동 후", "게임 차익", "목표 10% 낮출 때"], [
       ["전통 꺾인 보상", fmt(G.baseKink, 1), fmt(G.bestKink, 1), sg(G.kinkGain, 1), sg(G.sandbagKink, 1)],
-      ["젠센 선형 보상", fmt(G.baseLin, 1), fmt(G.baseLin, 1), "0.0", "목표와 무관"]
+      ["젠센 선형 보상", fmt(G.baseLin, 1), fmt(G.baseLin, 1), "0.0", sg(G.sandbagLin, 1)]
     ]);
   }
 
@@ -151,7 +151,7 @@
     $("bw-lv").textContent = L + "개월"; $("bw-pv").textContent = p + "개월"; $("bw-kv").textContent = k + "단계";
     const last = B.stages[k];
     put({
-      "bw-out": "단계당 이론 분산 하한 " + fmt(B.single, 2) + "배 → " + k + "단계(정보 단절) 표준편차 " + fmt(last.decSd, 2) + "배(분산 " + fmt(last.decVar, 1) + "배) · 최종수요 공유 시 " + fmt(last.cenSd, 2) + "배로 " + pc(1 - last.cenSd / last.decSd, 0) + " 완화"
+      "bw-out": "단계당 이론 분산 하한 " + fmt(B.single, 2) + "배 → " + k + "단계(정보 단절) 표준편차 " + fmt(last.decSd, 2) + "배(분산 " + fmt(last.decVar, 1) + "배) · 최종수요 공유 시 " + fmt(last.cenSd, 2) + "배로 " + pc(1 - last.cenSd / last.decSd, 0) + " 완화" + (sim.mins[k] < 0 ? " · 아래 그림의 음수 발주(최저 " + fmt(sim.mins[k], 0) + ")는 반품·발주 취소를 막지 않는 규칙이 만든 값이라 실제 크기로 읽지 않습니다" : "")
     });
   }
 
@@ -214,10 +214,11 @@
   }
 
   /* 6. 판단의 잡음과 의사결정 위생 (Kahneman·Sibony·Sunstein 2021) */
+  const NSIM = 20000; /* 오판율 모의 건수: 표본오차 약 ±0.6%p */
   function drawNS() {
     const bias = +$("ns-b").value, noise = +$("ns-s").value, k = +$("ns-k").value, rho = +$("ns-r").value;
     const N = M.noiseModel(bias, noise, k, rho);
-    const e1 = M.committeeErrors(bias, noise, 2500, 8821), ek = M.committeeErrors(bias, N.noiseSdAvg, 2500, 8821), ei = M.committeeErrors(bias, N.noiseSdIndep, 2500, 8821);
+    const e1 = M.committeeErrors(bias, noise, NSIM, 8821), ek = M.committeeErrors(bias, N.noiseSdAvg, NSIM, 8821), ei = M.committeeErrors(bias, N.noiseSdIndep, NSIM, 8821);
     const fr = frame("ns-fig", 265, "심사위원 수와 동조율에 따른 남은 잡음(표준편차)"), svg = fr.svg, l = 48, r = fr.W - (fr.nar ? 14 : 118);
     const x = lin(1, 9, l, r), top = Math.max(noise * 1.12, 15), y = lin(0, top, 224, 18);
     axes(svg, x, y, [1, 3, 5, 7, 9], F.niceTicks(0, top, 4).ticks.filter((v) => v <= top), l, r, 18, 224, (v) => v + "명", (v) => fmt(v, 0) + "억");
@@ -276,7 +277,7 @@
     $("sr-iv").textContent = "상위 " + fmt((1 - pi) * 100, 0) + "%";
     $("sr-fv").textContent = "상위 " + fmt((1 - pf) * 100, 0) + "%";
     put({
-      "sr-out": "코스피 제조업 평균 ROA 3.80% + 업종 몫(" + sg(E.dInd, 2) + "%p, σ=1.56%p) + 기업 실력 몫(" + sg(E.dFirm, 2) + "%p, σ=3.91%p) = 기대 ROA " + fmt(E.roa, 2) + "%"
+      "sr-out": "코스피 제조업 평균 ROA 3.78% + 업종 몫(" + sg(E.dInd, 2) + "%p, σ=1.24%p) + 업종 안 회사 몫(" + sg(E.dFirm, 2) + "%p, σ=3.91%p) = 기대 ROA " + fmt(E.roa, 2) + "%"
     });
   }
 

@@ -1565,7 +1565,11 @@
       const nmInd = M.noiseModel(6, 20, 5, 0), nmCor = M.noiseModel(6, 20, 5, 0.5);
       add(G, "판단의 잡음(Kahneman): MSE = Bias² + Noise² 항등식 및 독립 채점(ρ=0) < 집단 동조(ρ=0.5)", near(nmInd.mseSingle, 36 + 400, 1e-12) && near(nmInd.mseAvg, 36 + 400 / 5, 1e-12) && nmInd.noiseSdAvg < nmCor.noiseSdAvg && nmCor.noiseSdAvg < 20, "RMSE 1인 " + nmInd.rmseSingle.toFixed(1) + " → 독립 " + nmInd.rmseAvg.toFixed(1) + " vs 동조 " + nmCor.rmseAvg.toFixed(1));
       const erMid = M.expectedRoa(0.5, 0.5), erHiF = M.expectedRoa(0.5, 0.9), erHiI = M.expectedRoa(0.9, 0.5);
-      add(G, "업종 대 기업 백분위: 중위(50/50)이면 평균 ROA, 기업 상위 10% 효과가 업종 상위 10%보다 큼", near(erMid.roa, 3.80, 1e-9) && erHiF.roa > erHiI.roa && M.STRAT_BENCH.every((b) => Math.abs(b.ind + b.iy + b.corp + b.firm + b.other - 100) < 0.05), "기업 90% " + erHiF.roa.toFixed(2) + "% > 업종 90% " + erHiI.roa.toFixed(2) + "%");
+      add(G, "업종 대 기업 백분위: 중위(50/50)이면 평균 ROA, 기업 상위 10% 효과가 업종 상위 10%보다 큼", near(erMid.roa, 3.78, 1e-9) && erHiF.roa > erHiI.roa && M.STRAT_BENCH.every((b) => Math.abs(b.ind + b.iy + b.corp + b.firm + b.other - 100) < 0.05), "기업 90% " + erHiF.roa.toFixed(2) + "% > 업종 90% " + erHiI.roa.toFixed(2) + "%");
+      const cl = M.stickyCost(-0.3, 0.3, 0.4);
+      add(G, "하방경직성이 상승 탄력성보다 커도 매출이 줄 때 비용이 늘지 않음(하락 탄력성 0에서 멈춤)", near(cl.cSticky, cl.c0, 1e-12) && near(cl.eDown, 0, 1e-12) && [0.3, 0.6, 0.9].every((b1) => [0, 0.2, 0.4].every((b2) => M.stickyCost(-0.3, b1, b2).cSticky <= 30 + 1e-12)), "β₁ 0.30·|β₂| 0.40, 매출 −30% → " + cl.cSticky.toFixed(2) + "억");
+      const sb = M.budgetGaming(75, 125, 80, 120, 20);
+      add(G, "목표를 10% 낮추면 달성률 기준 선형 보상도 늘어남(75%에서 2.5점 × 8.33%p = 20.8점), 꺾인 보상은 58.3점", near(sb.sandbagLin, 2.5 * (75 / 0.9 - 75), 1e-9) && near(sb.sandbagKink, 50 + 2.5 * (75 / 0.9 - 80), 1e-9), "선형 +" + sb.sandbagLin.toFixed(1) + " · 꺾인 +" + sb.sandbagKink.toFixed(1));
     }
 
     /* ---------- 업종 대 실력 분산분해 (OpenDART 코스피 446곳) ---------- */
@@ -1575,14 +1579,22 @@
       const sumSh = (o) => o.share.year + o.share.ind + o.share.iy + o.share.firm + o.share.err;
       add(G, "헨더슨 1법 다섯 분산성분 비중 합 = 100% (기본·원자료·3년뒤·규모통제)", [w0, r0, A.w3, sz0].every((x) => near(sumSh(x), 1, 1e-12)) && w0.N === R.n, w0.N + "건");
       add(G, "브라우저 엔진 = Python 분석 결과(analyze.py) 소수점 9자리 일치 (기본 분산성분 5개)", near(w0.share.year, R.w_year, 1e-9) && near(w0.share.ind, R.w_ind, 1e-9) && near(w0.share.iy, R.w_iy, 1e-9) && near(w0.share.firm, R.w_firm, 1e-9) && near(w0.share.err, R.w_err, 1e-9), "회사 " + (w0.share.firm * 100).toFixed(2) + "% · 업종 " + (w0.share.ind * 100).toFixed(2) + "%");
-      add(G, "단순 제곱합(SS/SST) 업종×연도 추가분 > 헨더슨 1법 비편향 추정 (Vanneste 2017 편향 검증)", near(w0.naive.iyIncr, R.w_naive_iy_incr, 1e-9) && w0.naive.iyIncr > w0.share.iy * 5, "단순 " + (w0.naive.iyIncr * 100).toFixed(2) + "% vs 비편향 " + (w0.share.iy * 100).toFixed(2) + "%");
+      add(G, "단순 제곱합(SS/SST)은 업종을 1.6배, 업종×연도를 1.5배로 키움(본문 숫자)", near(w0.naive.iyIncr, R.w_naive_iy_incr, 1e-9) && (w0.naive.ind / w0.share.ind).toFixed(1) === "1.6" && (w0.naive.iyIncr / w0.share.iy).toFixed(1) === "1.5", "단순 " + (w0.naive.iyIncr * 100).toFixed(2) + "% vs 헨더슨 " + (w0.share.iy * 100).toFixed(2) + "%");
       add(G, "원자료·규모 통제 결과도 Python 기준과 일치하고 지속 회사 > 업종 5배 이상", near(r0.share.ind, R.raw_ind, 1e-9) && near(r0.share.firm, R.raw_firm, 1e-9) && near(sz0.share.firm, R.sz_firm, 1e-9) && sz0.share.firm / sz0.share.ind > 5, "규모통제 후 회사 " + (sz0.share.firm * 100).toFixed(2) + "%");
       const tr = A.trans;
       add(G, "3년 5분위 전이 행렬: 모든 행 합 = 100%, 전체 합 = 2,744건, Q5·Q1 잔류율 = Python 기준", tr.pct.every((row) => near(Fin.sum(row), 1, 1e-12)) && Fin.sum(tr.counts.map(Fin.sum)) === R.n && near(tr.pct[4][4], R.q5_stay, 1e-9) && near(tr.pct[0][0], R.q1_stay, 1e-9), "Q5 " + (tr.pct[4][4] * 100).toFixed(1) + "% · Q1 " + (tr.pct[0][0] * 100).toFixed(1) + "%");
       const ind26 = A.inds.find((d) => d.ind === 26), ind30 = A.inds.find((d) => d.ind === 30), ind21 = A.inds.find((d) => d.ind === 21), ind24 = A.inds.find((d) => d.ind === 24);
-      add(G, "업종별 구조 차이: 전자부품 분산 > 자동차·부품, 의약품 3년 지속성 > 1차 금속", ind26 && ind30 && ind21 && ind24 && ind26.sd > ind30.sd * 1.8 && ind21.corr3 > 0.6 && ind24.corr3 < 0.1, "전자 SD " + (ind26.sd * 100).toFixed(1) + "%p · 의약 r=" + ind21.corr3.toFixed(2));
+      add(G, "업종별 구조 차이: 전자부품 분산 > 자동차·부품, 의약품 3년 지속성 > 1차 금속", ind26 && ind30 && ind21 && ind24 && ind26.sd > ind30.sd * 1.8 && ind21.rank3.toFixed(2) === "0.61" && ind24.corr3.toFixed(2) === "0.04" && ind24.rank3.toFixed(2) === "0.36", "전자 SD " + (ind26.sd * 100).toFixed(1) + "%p · 같은 해 순위 상관 의약품 " + ind21.rank3.toFixed(2) + " · 1차 금속 " + ind24.rank3.toFixed(2));
       const dg = PV.diagnose(ind26, w0.mean, 0.08);
       add(G, "우리 회사 진단 항등식: 전체 평균 + 업종 효과 + 회사 격차 = 현재 ROA, 표준편차 비중² = 분산 비중", near(dg.overallMean + dg.indEff + dg.firmGap, 0.08, 1e-12) && near(w0.sdShare.firm * w0.sdShare.firm, w0.share.firm, 1e-12) && near(w0.sdShare.ind * w0.sdShare.ind, w0.share.ind, 1e-12), "3년 기대 ROA " + (dg.pred3 * 100).toFixed(2) + "%");
+      const bal = []; ["a", "b"].forEach((j) => [1, 2, 3, 4].forEach(() => bal.push({ ind: j, n: 3 })));
+      const fb = PV.firmRepeats(bal);
+      add(G, "같은 회사 반복 계수: 업종 2·회사 3·4년 균형 자료의 손 계산(6과 3), 코스피 자료는 Python과 일치", near(fb.ind, 6, 1e-12) && near(fb.mu, 3, 1e-12) && fb.firms === 6 && near(w0.repeats.ind, R.rep_ind, 1e-9) && near(w0.repeats.mu, R.rep_mu, 1e-9), "C_I " + w0.repeats.ind.toFixed(1) + " · C_μ " + w0.repeats.mu.toFixed(2));
+      /* 같은 식을 Python과 JS에 옮겨 맞춰 보는 것만으로는 식의 잘못을 못 잡는다. 분산을 미리 정한 자료에서 그 값을 되찾는지 본다 */
+      const T = { year: 1, ind: 4, iy: 3, firm: 30, err: 32 }, tt = 70, tb = PV.bootstrap(A.w, 200, 1225, T);
+      const off = (o) => Math.max.apply(null, Object.keys(T).map((k) => Math.abs(o[k] - T[k] / tt)));
+      add(G, "분산을 미리 정한 가상 자료 200벌에서 다섯 성분을 1%p 안으로 되찾고, 회사 반복을 무시한 식은 못 찾음", off(tb.mean) < 0.01 && tb.meanNoRepeat.ind - T.ind / tt > 0.02 && T.iy / tt - tb.meanNoRepeat.iy > 0.02, "업종 참값 " + (T.ind / tt * 100).toFixed(1) + "% → " + (tb.mean.ind * 100).toFixed(1) + "%(무시하면 " + (tb.meanNoRepeat.ind * 100).toFixed(1) + "%)");
+      add(G, "6년 뒤까지 이어지는 회사 몫: 상관 0.51 → 0.33, 공분산 36% 감소(Python과 일치)", near(A.pers.corr6, R.corr6, 1e-9) && near(A.pers.ratio, R.ratio6, 1e-9) && A.pers.linked === 1443 && A.pers.elig === 1510, "6년 기준 회사 몫 " + (A.pers.ratio * w0.share.firm * 100).toFixed(0) + "%");
     }
     return out;
   }
