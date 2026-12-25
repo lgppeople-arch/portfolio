@@ -15,6 +15,7 @@
             "cxmt.html",
             "coway.html",
             "sectors.html",
+            "profit-var.html",
             "equip-cos.html",
             "naura-kematek.html",
             "fsa.html"
@@ -241,6 +242,7 @@
             "ai-workflow.html",
             "stats-notes.html",
             "pro-methods.html",
+            "mgmt-methods.html",
             "sources.html",
             "ideas.html",
             "guide.html"
@@ -666,6 +668,35 @@
         ]
       ],
       "short": "투자 뒤 3년 검증"
+    },
+    {
+      "file": "profit-var.html",
+      "title": "이익의 차이는 업종 탓인가, 회사 실력인가",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "산업·경쟁사 분석",
+        "통계",
+        "빅데이터",
+        "Python"
+      ],
+      "career": "",
+      "more": [
+        [
+          "mgmt-methods.html#s-strat",
+          "과학적 경영관리의 기법(이론 배경)"
+        ],
+        [
+          "capex-panel.html",
+          "투자를 늘린 제조업체는 3년 뒤 더 벌까(같은 패널)"
+        ],
+        [
+          "sectors.html",
+          "업종별 재무제표 읽기"
+        ]
+      ],
+      "short": "업종 대 실력",
+      "find": "Rumelt McGahan Porter Vanneste 분산분해 헨더슨 업종효과 기업역량 ROA 지속성"
     },
     {
       "file": "capex-postmortem.html",
@@ -1267,6 +1298,39 @@
       "find": "역DCF 의사결정나무 경험곡선"
     },
     {
+      "file": "mgmt-methods.html",
+      "title": "과학적 경영관리의 기법",
+      "kind": "노트",
+      "role": "플러스알파",
+      "kw": [
+        "KPI·MBO",
+        "사업계획·예산",
+        "원가·배부",
+        "통계"
+      ],
+      "career": "",
+      "more": [
+        [
+          "profit-var.html",
+          "이익의 차이는 업종 탓인가, 회사 실력인가(실증 리포트)"
+        ],
+        [
+          "pro-methods.html",
+          "추정과 가치의 기법"
+        ],
+        [
+          "mbo-kpi.html",
+          "성과평가 MBO·KPI"
+        ],
+        [
+          "cost-stats.html",
+          "원가 행태·불량 관리도"
+        ]
+      ],
+      "short": "과학적 경영관리",
+      "find": "원가 비대칭 젠센 예산게임 채찍효과 리틀의 법칙 TOC Bloom WMS 잡음 Noise Rumelt"
+    },
+    {
       "file": "charts.html",
       "title": "보고·시각화 원칙",
       "kind": "노트",
@@ -1626,6 +1690,10 @@
           "업종 넓게"
         ],
         [
+          "profit-var.html",
+          "업종 대 실력"
+        ],
+        [
           "semi-cycle.html",
           "산업 사이클"
         ],
@@ -1671,6 +1739,10 @@
         [
           "pro-methods.html",
           "추정"
+        ],
+        [
+          "mgmt-methods.html",
+          "경영과학"
         ],
         [
           "charts.html",

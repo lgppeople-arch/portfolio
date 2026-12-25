@@ -6,7 +6,7 @@
 
 ```
 python3 scripts/build-site.py   # 메뉴·모음·읽는 경로·하단 '이어서 볼 것'을 site-map.json에서 다시 만든다
-node assets/checks.js           # 계산 엔진 검산 (현재 404개)
+node assets/checks.js           # 계산 엔진 검산 (현재 420개)
 node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 SQL 대조·검산 개수 문구 포함)
 ```
 
@@ -16,7 +16,7 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 
 - `tools/roles.html`(직무별 역량 지도)의 표는 build-site.py가 `roles[].kw`(키워드, 홈에 공개한 경력 근거)와 페이지 `kw`에서 만든다. 경력 근거 칸에는 홈에 이미 공개한 문장만 쓰고, 없으면 빈 문자열로 둔다(표에 '보강할 곳'·'구현만'으로 나온다). 키워드는 그 페이지에서 실제로 계산·분석한 것에만 붙인다.
 - `pages` 순서가 중요도 순이고, `star`는 모음의 '먼저 볼 것' 6개, `research`는 아직 기초 단계인 연구과제(카드에 '연구과제' 표시).
 - 컨설팅 방식 사례 `case-capex.html`(전략, 2026-12-09): 관리회계 세 도구(forecast·co-close·cashflow)의 가상 회사를 한 회사로 묶어 가설을 판정한다. 근거 숫자는 화면에서 세 엔진으로 다시 계산하므로, 세 엔진의 자료를 바꾸면 이 페이지의 문장(권고 1~3, Expert 해석)도 다시 확인한다. 컨설팅 회사 경력으로 읽히지 않게 첫머리의 '이 페이지의 성격' 상자를 둔다.
-- AI 활용 사례 `ai-workflow.html`(플러스알파 노트, 2026-12-09): 검산 개수(404·30)·Python 블록 88·커밋 112·PR 39는 기준일 숫자다. 검산을 더하면 이 페이지의 숫자와 기준일도 고친다. 3절 표에는 저장소에서 실제로 있었던 일만 쓴다.
+- AI 활용 사례 `ai-workflow.html`(플러스알파 노트, 2026-12-09): 검산 개수(420·30)·Python 블록 88·커밋 112·PR 39는 기준일 숫자다. 검산을 더하면 이 페이지의 숫자와 기준일도 고친다. 3절 표에는 저장소에서 실제로 있었던 일만 쓴다.
 - 나우라·커마텍 공시 분석 `naura-kematek.html`(전략, 2026-12-22): 회사 숫자는 `assets/data/cnequip.js`에 쪽수와 함께 둔다. 분기 공시가 나오면 `is`·`dev`·`rdTotal`·`bal`을 갱신하고 본문·영어 요약·Expert 문장의 숫자를 함께 고친다. 중국 기준 영업이익(营业利润)은 쓰지 않고 `CnEquip.core`로 다시 계산한다. 히터 단가·고객별 매출은 전환사채 심사 회신(2025년 9월까지)에만 있으므로 새 값이 없으면 그대로 둔다. 히터 이익률 74%는 역산이며 회사가 밝힌 숫자가 아니라고 적는다. 증설 사업의 투자 시점·운전자본은 가정이다.
 - 영어 요약(2026-12-09): 주요 페이지 15곳(먼저 볼 것 6개 + bu-pl·co-close·forecast·cashflow·case-capex·cxmt·coway·naura-kematek·capex-postmortem)의 첫머리에 `<aside class="en-sum" id="s-en" lang="en">`를 둔다(스타일은 site.css 끝). 숫자를 바꾸면 영어 요약의 숫자도 고치고, `en.html` 목록도 함께 맞춘다.
 - CXMT 공시 분석 `cxmt.html`(전략, 2026-12-22): 회사 숫자는 `assets/data/cxmt.js`에 쪽수와 함께, 2026년 단가·웨이퍼 투입 능력처럼 공시가 아닌 값은 "추정"으로 둔다. 분기 공시가 나오면 `is`·`bs`·`q1`·`gm3q26`과 `path`를 갱신하고 본문·영어 요약·Expert 문장의 숫자를 함께 고친다. 중국 기준 영업이익(营业利润)은 쓰지 않고 `Cxmt.core`로 다시 계산한다. "중국 증설" 표는 `memscen.js`를 화면에서 바로 돌리므로 모형이 바뀌면 "단계 하나가 4~5%" 문장을 확인한다.
@@ -172,3 +172,19 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 30개, 화면 
 - 필수 열: 법인·일자·계정코드·차변·대변(머리글 별칭은 엔진의 COLS). 계정과목표가 없으면 계정코드 앞 세 자리 범위로 분류한다(현금흐름 구분은 계정과목표가 있어야 정확).
 - 구역 계획: 1 전표 품질·감사, 2 재무제표 재구성·듀폰, 3 물량·믹스·가격·원가 (여기까지 PR 1) → 4 원가 행태 회귀, 5 제품·거래처 수익성, 6 운전자본·채권 연령 (PR 2) → 7 ROIC KPI 트리, 8 내부거래 대사, 9 예산 대비 실적 (PR 3).
 - 가상 누리그룹 전표에 감사 시험용 이상 2건을 일부러 넣었다(`examples/group/config.py`의 `a_hook`): 2024년 5월 외주가공비 중복 지급(8월 환입), 2025-12-31 컷오프 매출(2026년 1월 역분개). 보고서가 이 두 건을 잡아야 한다.
+
+## 경영기법·전략·재무 출처 우선순위와 인용 규칙 (2026-12-24)
+
+경영기법·전략·재무 분석 자료를 찾거나 근거를 댈 때 아래 출처를 우선 참고하고 5가지 규칙을 지킨다.
+- **1차 자료 최우선(규칙 5):** 아래 목록에 없더라도 공시(OpenDART·SEC EDGAR)·정부 통계 등 더 권위 있는 1차 자료가 있으면 그것을 우선한다.
+- **글로벌 컨설팅펌 리서치:** McKinsey Featured Insights / MGI(`mckinsey.com`), BCG Publications / Henderson Institute(`bcg.com`), Bain Insights(`bain.com`), Deloitte Insights(`deloitte.com`), PwC Research & Insights / Strategy&(`pwc.com`, `strategyand.pwc.com`), EY Insights(`ey.com`), KPMG Insights(`kpmg.com`), Kearney(`kearney.com`), Roland Berger(`rolandberger.com`), Oliver Wyman(`oliverwyman.com`).
+- **국내 연구소:** 삼정KPMG 경제연구원, 삼일PwC 경영연구원, 딜로이트 인사이트 코리아, 산업연구원(`kiet.re.kr`), KDI(`kdi.re.kr`), 한국은행(`bok.or.kr`), LG경영연구원(`lgbr.co.kr`), 현대경제연구원(`hri.co.kr`), 포스코경영연구원(`posri.re.kr`).
+- **경영 저널·학술 DB:** Harvard Business Review(`hbr.org`), MIT Sloan Management Review(`sloanreview.mit.edu`), SSRN(`ssrn.com`), NBER(`nber.org`), Google Scholar, KCI(`kci.go.kr`), DBpia(`dbpia.co.kr`).
+- **반도체 산업 데이터:** SEMI(`semi.org`), SIA(`semiconductors.org`), TrendForce(`trendforce.com`).
+- **인용 5원칙:**
+  1. 자료마다 종류(학술 논문 / 컨설팅 보고서 / 기고 / 책 / 1차 공시·통계)와 발행연도를 명시한다.
+  2. 컨설팅 보고서는 표본·방법론 공개 여부를 함께 적고, 학술 논문보다 근거 수준이 낮다고 본다.
+  3. 원문을 직접 읽었는지, 초록·요약만 봤는지 구분해 적는다.
+  4. 2년 넘은 수치는 최신 자료(후속 연구·최신 설문·공시)로 갱신 가능한지 먼저 확인한다.
+  5. 더 권위 있는 1차 자료(공시, 정부 통계)가 있으면 우선 사용한다.
+
