@@ -22,6 +22,9 @@
   const ratio = w0.share.firm / w0.share.ind;
   const sdRatio = w0.sdShare.firm / w0.sdShare.ind;
   const biasRatio = w0.naive.iyIncr / w0.share.iy;
+  const byInd = (k) => A.inds.find((d) => d.ind === k), sdOf = (k) => fmt(byInd(k).sd * 100, 1), rk = (k) => fmt(byInd(k).rank3, 2);
+  /* 업종 지도의 기준선: 두 축 모두 업종이 비어 있는 구간에 그었다 */
+  const SD_LINE = 5.5, RK_LINE = 0.48;
 
   /* ---------- 표지 메타와 히어로 그래프 ---------- */
   $("hm-n").textContent = M.n_firms + "곳 · " + w0.N.toLocaleString("ko-KR") + "건 (" + M.years[0] + "~" + M.years[1] + ")";
@@ -30,7 +33,7 @@
     R.heroFig(hero, {
       type: "rows", title: "코스피 제조업 ROA 분산분해 (헨더슨 1법)", unit: "전체 분산 중 비중 · 2,744건", dec: 1, suffix: "%", max: 52,
       data: [
-        { l: "지속 회사 효과", s: "3년 뒤에도 유지되는 고유 역량", v: w0.share.firm * 100, hi: true },
+        { l: "지속 회사 효과", s: "3년 뒤에도 남는 회사 간 차이", v: w0.share.firm * 100, hi: true },
         { l: "일시 변동·오차", s: "단기 수급·일회성 손익·노이즈", v: w0.share.err * 100 },
         { l: "업종 효과", s: "KSIC 2자리 23개 제조 업종", v: w0.share.ind * 100 },
         { l: "연도(거시 경기)", s: "2016~2022 공통 경기 변동", v: w0.share.year * 100 },
@@ -42,25 +45,25 @@
   /* ---------- 요약 카드와 질문 표 ---------- */
   const tk = $("tk");
   [
-    ["회사 실력이 업종보다 " + fmt(ratio, 1) + "배 큽니다", "코스피 제조업 ROA 분산의 " + pct(w0.share.firm) + "가 3년 뒤에도 남는 회사 고유 효과였고, 업종 효과는 " + pct(w0.share.ind) + "였습니다. 표준편차 기준으로는 회사 " + fmt(w0.sdPp.firm * 100, 2) + "%p, 업종 " + fmt(w0.sdPp.ind * 100, 2) + "%p(" + fmt(sdRatio, 1) + "배)로 Rumelt(1991)의 미국 제조업 결과와 매우 닮았습니다."],
-    ["단순 분산분석(SS/SST)은 업종 사이클을 " + fmt(biasRatio, 1) + "배 부풀립니다", "Vanneste(2017)가 경고한 자유도 편향이 한국 자료에서도 그대로 나타났습니다. 161개 업종×연도 칸의 단순 추가 제곱합은 " + pct(w0.naive.iyIncr) + "이지만, 헨더슨 1법으로 표본 오차를 걷어 내면 실제 업종×연도 효과는 " + pct(w0.share.iy) + "에 그칩니다."],
-    ["업종에 따라 실력이 갈리는 구조가 다릅니다", "전자부품(표준편차 7.8%p)·의약품(3년 상관 0.65)은 회사 간 격차가 크고 오래 유지됩니다. 반면 1차 금속(상관 0.04)·비금속 광물(0.05)은 경기 국면에 따라 순위가 크게 뒤바뀌고, 자동차·부품은 평균(2.0%)과 분산(3.8%p)이 모두 좁습니다."]
+    ["회사 몫이 업종 몫보다 큽니다", "코스피 제조업 ROA 분산의 " + pct(w0.share.firm) + "가 3년 뒤에도 남는 회사 간 차이였고, 업종 효과는 " + pct(w0.share.ind) + "였습니다. 실제 폭인 표준편차로는 회사 " + fmt(w0.sdPp.firm * 100, 2) + "%p, 업종 " + fmt(w0.sdPp.ind * 100, 2) + "%p로 " + fmt(sdRatio, 1) + "배입니다."],
+    ["단순 분산분석(SS/SST)은 업종 몫을 " + fmt(w0.naive.ind / w0.share.ind, 1) + "배로 키웁니다", "칸이 많으면 우연한 변동이, 같은 회사가 여러 해 나오면 그 회사의 특징이 업종 효과로 넘어갑니다. 둘을 빼면 업종은 " + pct(w0.naive.ind) + "에서 " + pct(w0.share.ind) + "로, 업종×연도는 " + pct(w0.naive.iyIncr) + "에서 " + pct(w0.share.iy) + "로 줄어듭니다."],
+    ["격차와 순위 유지는 업종마다 다릅니다", "전자부품은 회사 간 격차(표준편차 " + sdOf(26) + "%p)가 가장 크고, 식료품(순위 상관 " + rk(10) + ")·의복(" + rk(14) + ")·의약품(" + rk(21) + ")은 3년 뒤에도 순위가 가장 잘 유지됩니다. 펄프·종이(" + rk(17) + ")와 1차 금속(" + rk(24) + ")은 순위가 더 많이 바뀝니다."]
   ].forEach((q) => { const d = F.el("div"); d.append(F.el("b", { text: q[0] }), F.el("p", { text: q[1] })); tk.appendChild(d); });
 
   const qa = $("qa-tb");
   [
     ["이익 차이는 업종 탓인가, 회사 실력인가", "헨더슨 1법 랜덤효과 분산분해 + 3년 공분산(연도·업종·업종×연도·지속 회사·오차)", "지속 회사 " + pct(w0.share.firm) + " vs 업종 " + pct(w0.share.ind) + " (" + fmt(ratio, 1) + "배). 규모 통제 후에도 회사 " + pct(sz0.share.firm)],
-    ["단순 ANOVA(R²)로 나누면 왜 틀리나", "단순 제곱합 비율(SS/SST) vs 헨더슨 1법 비편향 추정 비교 (Vanneste 2017)", "업종×연도 추가 비중이 " + pct(w0.naive.iyIncr) + " → " + pct(w0.share.iy) + "로 급감 (" + fmt(biasRatio, 1) + "배 과대추정)"],
-    ["어느 업종에서 회사 실력이 크게 갈리나", "관측치 50건 이상 13개 주요 업종의 ROA 평균·표준편차·3년 지속 상관 비교", "실력 격차 최대: 전자부품(SD 7.8%p) · 지속성 최대: 의약품(r=0.65) · 순위 변동: 1차 금속(r=0.04)"],
+    ["단순 ANOVA(R²)로 나누면 왜 틀리나", "단순 제곱합 비율(SS/SST) vs 칸 수와 회사 반복을 고친 헨더슨 1법", "업종 " + pct(w0.naive.ind) + " → " + pct(w0.share.ind) + ", 업종×연도 " + pct(w0.naive.iyIncr) + " → " + pct(w0.share.iy) + "(" + fmt(biasRatio, 1) + "배 과대추정)"],
+    ["어느 업종에서 회사 간 차이가 크고 오래가나", "관측치 50건 이상 13개 업종의 ROA 표준편차와 같은 해 안 순위의 3년 상관", "격차 최대: 전자부품(" + sdOf(26) + "%p) · 순위 유지 최대: 식료품(" + rk(10) + ") · 최소: 펄프·종이(" + rk(17) + ")"],
     ["올해 상위 20%는 3년 뒤에도 상위 20%인가", "연도별 ROA 5분위 → 3년 뒤 ROA 5분위 전이 행렬(2,744건)", "상위 20% 잔류 " + pct(A.trans.pct[4][4]) + " (상위 40% 유지 " + pct(A.trans.pct[4][4] + A.trans.pct[4][3]) + "), 하위 20% 잔류 " + pct(A.trans.pct[0][0])],
-    ["회사 크기가 커서 잘 버는 것뿐인가", "자산 규모 10분위 평균 ROA 비교 및 규모 평균 제거 후 분산 재분해", "소형 1분위 −0.1% → 초대형 10분위 5.4% 격차는 크나, 규모 제거 후에도 회사 고유 효과 " + pct(sz0.share.firm) + " 유지"]
+    ["회사 크기가 커서 잘 버는 것뿐인가", "자산 규모 10분위 평균 ROA 비교 및 규모 평균 제거 후 분산 재분해", "1분위 " + pct(A.sizes[0].mean) + " → 10분위 " + pct(A.sizes[9].mean) + "로 차이가 크지만, 규모를 빼도 지속 회사 효과 " + pct(sz0.share.firm)]
   ].forEach((q) => { const tr = F.el("tr"); tr.append(F.el("th", { text: q[0] }), F.el("td", { text: q[1] }), F.el("td", { text: q[2] })); qa.appendChild(tr); });
 
   /* ---------- Q1: 해외 선행연구 vs 코스피 446곳 누적 가로 막대 ---------- */
   const modeSel = $("pv-mode");
   const MODES = {
-    w0: { d: w0, label: "코스피 제조업 446곳 (1~99% 절단 · 기본)" },
-    r0: { d: r0, label: "코스피 제조업 446곳 (절단 전 원자료)" },
+    w0: { d: w0, label: "코스피 제조업 446곳 (윈저라이징 · 기본)" },
+    r0: { d: r0, label: "코스피 제조업 446곳 (원자료)" },
     w3: { d: w3, label: "코스피 제조업 446곳 (3년 뒤 ROA 기준)" },
     sz0: { d: sz0, label: "코스피 제조업 446곳 (자산 규모 통제 후)" }
   };
@@ -85,8 +88,8 @@
       tx(s, x(v), top + rows.length * rowH + 8, v + "%", { "text-anchor": "middle", "font-size": 9.5, fill: c("--muted"), class: "n" });
     });
     const shortRow = (nm) => nm
-      .replace("코스피 제조업 446곳 (1~99% 절단 · 기본)", "코스피 (기본)")
-      .replace("코스피 제조업 446곳 (절단 전 원자료)", "코스피 (원자료)")
+      .replace("코스피 제조업 446곳 (윈저라이징 · 기본)", "코스피 (기본)")
+      .replace("코스피 제조업 446곳 (원자료)", "코스피 (원자료)")
       .replace("코스피 제조업 446곳 (3년 뒤 ROA 기준)", "코스피 (3년뒤)")
       .replace("코스피 제조업 446곳 (자산 규모 통제 후)", "코스피 (규모통제)")
       .replace("Rumelt (1991, 미국 제조업)", "Rumelt '91")
@@ -120,8 +123,13 @@
       lx += wItem;
     });
     const out = $("q1-out"); out.textContent = "";
-    out.append(m.label + ": 평균 ROA ", F.el("b", { text: pct(d.mean, 2) }), " · 전체 표준편차 ", F.el("b", { text: fmt(d.sd * 100, 2) + "%p" }), " | 지속 회사 ", F.el("b", { text: pct(d.share.firm) }), " (SD ", fmt(d.sdPp.firm * 100, 2), "%p) vs 업종 ", F.el("b", { text: pct(d.share.ind) }), " (SD ", fmt(d.sdPp.ind * 100, 2), "%p) — 분산 기준 ", F.el("b", { text: fmt(d.share.firm / d.share.ind, 1) + "배" }));
+    out.append(m.label + ": 평균 ROA ", F.el("b", { text: pct(d.mean, 2) }), " · 전체 표준편차 ", F.el("b", { text: fmt(d.sd * 100, 2) + "%p" }), " | 지속 회사 ", F.el("b", { text: pct(d.share.firm) }), " (SD ", fmt(d.sdPp.firm * 100, 2), "%p) vs 업종 ", F.el("b", { text: pct(d.share.ind) }), " (SD ", fmt(d.sdPp.ind * 100, 2), "%p), 분산 기준 ", F.el("b", { text: fmt(d.share.firm / d.share.ind, 1) + "배" }));
   }
+
+  /* 두 착시를 차례로 뺀 표: 단순 → 칸 수만 고침 → 회사 반복까지 고침 */
+  const btb = $("bias-tb"), nr = w0.shareNoRepeat;
+  btb.appendChild(F.el("thead", null, [F.el("tr", null, ["성분", "단순 제곱합", "칸 수만 고침", "회사 반복까지 고침"].map((h) => F.el("th", { text: h })))]));
+  btb.appendChild(F.el("tbody", null, [["업종", w0.naive.ind, nr.ind, w0.share.ind], ["업종×연도", w0.naive.iyIncr, nr.iy, w0.share.iy], ["연도", w0.naive.year, nr.year, w0.share.year]].map((q) => F.el("tr", null, [F.el("th", { text: q[0] })].concat(q.slice(1).map((v) => F.el("td", { text: pct(v, 2) })))))));
 
   /* ---------- Q2: 단순 SS/SST vs 헨더슨 1법 비교 ---------- */
   function drawQ2() {
@@ -131,7 +139,7 @@
       { l: "업종 × 연도 추가분 (161칸)", naive: w0.naive.iyIncr * 100, unbiased: w0.share.iy * 100 },
       { l: "업종 + 연도 + 교호 합계", naive: w0.naive.iyTot * 100, unbiased: (w0.share.year + w0.share.ind + w0.share.iy) * 100 }
     ];
-    const fr = frame("f-bias", 240, "단순 제곱합 비율(SS/SST)과 헨더슨 1법 비편향 분산성분 비교"), s = fr.svg, W = fr.W;
+    const fr = frame("f-bias", 240, "단순 제곱합 비율(SS/SST)과 헨더슨 1법 분산성분 비교"), s = fr.svg, W = fr.W;
     const l = fr.nar ? 136 : 196, r2 = W - 52, top = 14, rowH = 48;
     const maxV = Math.ceil(Math.max(w0.naive.iyTot * 100, 15));
     const x = lin(0, maxV, l, r2);
@@ -151,37 +159,36 @@
     sv("rect", { x: l, y: ly - 8, width: 10, height: 10, fill: c("--mark-muted"), rx: 2 }, s);
     tx(s, l + 14, ly, "단순 제곱합 비율 (SS/SST · 편향)", { "font-size": 10 });
     sv("rect", { x: l + (fr.nar ? 165 : 210), y: ly - 8, width: 10, height: 10, fill: c("--input"), rx: 2 }, s);
-    tx(s, l + (fr.nar ? 179 : 224), ly, "헨더슨 1법 (자유도 보정 · 비편향)", { "font-size": 10 });
+    tx(s, l + (fr.nar ? 179 : 224), ly, "헨더슨 1법 (칸 수·회사 반복 보정)", { "font-size": 10 });
   }
 
-  /* ---------- Q3: 업종별 실력 격차(SD) × 3년 지속성(r) 산점도 & 표 ---------- */
+  /* ---------- Q3: 업종별 격차(SD) × 3년 순위 유지 산점도 & 표 ---------- */
   function drawQ3() {
     const inds = A.inds;
-    const fr = frame("f-ind", 320, "주요 13개 제조 업종의 ROA 표준편차(실력 격차)와 3년 뒤 상관계수(순위 고착도)"), s = fr.svg, W = fr.W;
+    const fr = frame("f-ind", 320, "주요 13개 제조 업종의 ROA 표준편차(회사 간 격차)와 3년 순위 상관"), s = fr.svg, W = fr.W;
     const l = 52, r2 = W - 18, top = 22, bot = 272;
-    const x = lin(2.8, 8.6, l, r2), y = lin(-0.05, 0.72, bot, top);
-    [0, 0.2, 0.4, 0.6].forEach((v) => {
-      sv("line", { x1: l, x2: r2, y1: y(v), y2: y(v), stroke: v === 0 ? c("--ink-2") : c("--rule-soft") }, s);
+    const x = lin(2.8, 8.6, l, r2), y = lin(0.1, 0.8, bot, top);
+    [0.2, 0.4, 0.6, 0.8].forEach((v) => {
+      sv("line", { x1: l, x2: r2, y1: y(v), y2: y(v), stroke: c("--rule-soft") }, s);
       tx(s, l - 6, y(v) + 4, fmt(v, 1), { "text-anchor": "end", "font-size": 9.5, fill: c("--muted"), class: "n" });
     });
     [3, 4, 5, 6, 7, 8].forEach((v) => {
       sv("line", { x1: x(v), x2: x(v), y1: top, y2: bot, stroke: c("--rule-soft") }, s);
       tx(s, x(v), bot + 15, v + "%p", { "text-anchor": "middle", "font-size": 9.5, fill: c("--muted"), class: "n" });
     });
-    /* 사분면 기준선: SD 5.5%p, corr 0.40 */
-    sv("line", { x1: x(5.5), x2: x(5.5), y1: top, y2: bot, stroke: c("--accent"), "stroke-dasharray": "4 3", opacity: 0.45 }, s);
-    sv("line", { x1: l, x2: r2, y1: y(0.40), y2: y(0.40), stroke: c("--accent"), "stroke-dasharray": "4 3", opacity: 0.45 }, s);
-    tx(s, r2 - 4, top + 12, "격차 크고 순위 고착 (역량 승부)", { "text-anchor": "end", "font-size": 9.5, fill: c("--accent"), "font-weight": 600 });
-    tx(s, l + 6, y(0.36), "격차 작고 순위 변동 (경기·교섭력)", { "font-size": 9.5, fill: c("--muted") });
+        sv("line", { x1: x(SD_LINE), x2: x(SD_LINE), y1: top, y2: bot, stroke: c("--accent"), "stroke-dasharray": "4 3", opacity: 0.45 }, s);
+    sv("line", { x1: l, x2: r2, y1: y(RK_LINE), y2: y(RK_LINE), stroke: c("--accent"), "stroke-dasharray": "4 3", opacity: 0.45 }, s);
+    tx(s, r2 - 4, top + 12, "격차 크고 순위 유지", { "text-anchor": "end", "font-size": 9.5, fill: c("--accent"), "font-weight": 600 });
+    tx(s, l + 6, bot - 8, "격차 작고 순위 변동", { "font-size": 9.5, fill: c("--muted") });
 
     /* 원 자체의 영역도 장애물로 미리 등록해 라벨이 다른 점을 덮지 않게 한다 */
-    const pts = inds.map((d) => ({ d: d, cx: x(d.sd * 100), cy: y(d.corr3), rad: 4.5 + Math.sqrt(d.n) * 0.35 }));
+    const pts = inds.map((d) => ({ d: d, cx: x(d.sd * 100), cy: y(d.rank3), rad: 4.5 + Math.sqrt(d.n) * 0.35 }));
     const boxes = pts.map((p) => ({ x: p.cx - p.rad - 2, y: p.cy - p.rad - 2, w: p.rad * 2 + 4, h: p.rad * 2 + 4 }));
     const shortName = (n) => n.replace("전자부품·컴퓨터·통신", "전자부품").replace("고무·플라스틱", "고무·플라").replace("비금속 광물", "비금속").replace("기타 운송장비", "기타운송");
     pts.forEach((p) => {
       const d = p.d, cx = p.cx, cy = p.cy, rad = p.rad;
       const hi = d.ind === 26 || d.ind === 21 || d.ind === 30 || d.ind === 24 || d.ind === 23 || d.ind === 10;
-      const col = d.corr3 >= 0.40 && d.sd * 100 >= 5.5 ? c("--accent") : d.corr3 < 0.25 ? c("--neg") : c("--input");
+      const col = d.rank3 >= RK_LINE && d.sd * 100 >= SD_LINE ? c("--accent") : d.rank3 < RK_LINE ? c("--neg") : c("--input");
       sv("circle", { cx: cx, cy: cy, r: rad, fill: col, "fill-opacity": hi ? 0.85 : 0.55, stroke: c("--surface"), "stroke-width": 1.2 }, s);
       const lb = shortName(d.name);
       const lw = lb.length * 10.5;
@@ -207,19 +214,19 @@
         }
       }
     });
-    tx(s, r2, 308, "업종 내 ROA 표준편차(회사 간 실력 격차, %p) →", { "text-anchor": "end", "font-size": 10, fill: c("--muted") });
-    tx(s, l + 4, top - 8, "↑ 3년 뒤 ROA 상관계수(순위 고착도)", { "font-size": 10, fill: c("--muted") });
+    tx(s, r2, 308, "업종 내 ROA 표준편차(회사 간 격차, %p) →", { "text-anchor": "end", "font-size": 10, fill: c("--muted") });
+    tx(s, l + 4, top - 8, "↑ 같은 해 안 ROA 순위의 3년 상관", { "font-size": 10, fill: c("--muted") });
   }
 
   /* 업종 표 */
   const itb = $("ind-tb");
-  itb.appendChild(F.el("thead", null, [F.el("tr", null, ["업종 (KSIC 2자리)", "관측치", "평균 ROA", "표준편차", "하위 25% ~ 상위 25%", "3년 지속 상관", "구조 유형"].map((h) => F.el("th", { text: h })))]));
+  itb.appendChild(F.el("thead", null, [F.el("tr", null, ["업종 (KSIC 2자리)", "관측치", "평균 ROA", "표준편차", "하위 25% ~ 상위 25%", "3년 순위 상관", "1%p 중 3년 뒤 남는 몫", "유형"].map((h) => F.el("th", { text: h })))]));
   const itbody = F.el("tbody");
   A.inds.forEach((d) => {
     const tr = F.el("tr");
-    const kind = d.corr3 >= 0.45 && d.sd * 100 >= 5.5 ? "역량 승부(격차 큼·고착)" : d.corr3 < 0.20 ? "경기 순환(순위 급변)" : d.mean * 100 < 2.5 && d.sd * 100 < 4.5 ? "저마진 압박(격차 좁음)" : d.corr3 >= 0.50 ? "안정 브랜드·기술" : "중간형";
+    const kind = "격차 " + (d.sd * 100 >= SD_LINE ? "큼" : "작음") + " · 순위 " + (d.rank3 >= RK_LINE ? "유지" : "변동");
     tr.appendChild(F.el("th", { text: d.name + " (" + d.ind + ")" }));
-    [d.n + "건", pct(d.mean, 2), fmt(d.sd * 100, 2) + "%p", pct(d.q25, 1) + " ~ " + pct(d.q75, 1), fmt(d.corr3, 2), kind].forEach((v) => tr.appendChild(F.el("td", { text: v })));
+    [d.n + "건", pct(d.mean, 2), fmt(d.sd * 100, 2) + "%p", pct(d.q25, 1) + " ~ " + pct(d.q75, 1), fmt(d.rank3, 2), fmt(d.slope3, 2) + "%p", kind].forEach((v) => tr.appendChild(F.el("td", { text: v })));
     itbody.appendChild(tr);
   });
   itb.appendChild(itbody);
@@ -303,7 +310,7 @@
       tx(s, xB + 5, y + 19, st.val, { "font-size": 10, fill: c("--ink"), "font-weight": 600, class: "n" });
     });
     const out = $("diag-out"); out.textContent = "";
-    out.append("현재 ROA ", F.el("b", { text: pct(myRoa, 1) }), " = 전체 평균 ", pct(r.overallMean, 2), " ", F.el("b", { text: pp(r.indEff, 2) }), " (업종 몫) ", F.el("b", { text: pp(r.firmGap, 2) }), " (회사 실력, 업종 내 Z = ", fmt(r.z, 2), ") → 이 업종의 3년 지속 상관(", fmt(indRow.corr3, 2), ")을 적용한 3년 뒤 기대 ROA는 ", F.el("b", { text: pct(r.pred3, 2) }), "입니다.");
+    out.append("현재 ROA ", F.el("b", { text: pct(myRoa, 1) }), " = 전체 평균 ", pct(r.overallMean, 2), " ", F.el("b", { text: pp(r.indEff, 2) }), " (업종 몫) ", F.el("b", { text: pp(r.firmGap, 2) }), " (업종 안 회사 격차, 표준편차의 ", fmt(r.z, 2), "배). 이 업종에서 격차 1%p 중 3년 뒤 남은 몫(", fmt(indRow.slope3, 2), "%p)을 적용한 3년 뒤 기대 ROA는 ", F.el("b", { text: pct(r.pred3, 2) }), "입니다.");
   }
 
   /* ---------- 전체 렌더 및 이벤트 ---------- */

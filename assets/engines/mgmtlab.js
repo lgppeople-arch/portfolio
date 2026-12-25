@@ -24,7 +24,7 @@
     const isDown = dS < 0 ? 1 : 0;
     const eDown = Math.max(0, b1 + b2);
     const cSym = c0 * Math.exp(b1 * lns);
-    const cSticky = c0 * Math.exp((b1 + b2 * isDown) * lns);
+    const cSticky = c0 * Math.exp((isDown ? eDown : b1) * lns);
     const op0 = s0 * grossM - c0;
     const opSym = s1 * grossM - cSym;
     const opSticky = s1 * grossM - cSticky;
@@ -73,14 +73,16 @@
       const l = linearBonus(x1 + s, floor, cap) + linearBonus(x2 - s, floor, cap);
       if (l > bestLin + 1e-9) bestLin = l;
     }
-    /* 모래주머니(Sandbagging): 실제 실력이 x1인데 목표를 10% 낮춰 잡으면(상대 달성률 x1/0.9) 얻는 공짜 보너스 */
+    /* 모래주머니(Sandbagging): 실제 실력이 x1인데 목표를 10% 낮춰 잡으면(상대 달성률 x1/0.9) 늘어나는 보너스.
+       보상을 달성률로 계산하면 선형 보상선에서도 늘어난다(목표와 보상을 떼어야 사라진다) */
     const sandbagKink = kinkBonus(x1 / 0.9, floor, cap) - kinkBonus(x1, floor, cap);
+    const sandbagLin = linearBonus(x1 / 0.9, floor, cap) - linearBonus(x1, floor, cap);
     return {
       x1: x1, x2: x2, floor: floor, cap: cap,
       baseKink: baseKink, bestKink: bestKink, bestShift: bestShift,
       kinkGain: bestKink - baseKink,
       baseLin: baseLin, linGain: bestLin - baseLin,
-      sandbagKink: sandbagKink,
+      sandbagKink: sandbagKink, sandbagLin: sandbagLin,
       zone: x1 < floor - 10 ? "포기·이연(빅배스)" : x1 < floor ? "문턱 직전(무리한 밀어내기)" : x1 > cap ? "상한 초과(내년으로 숨기기)" : "정상 구간"
     };
   }
@@ -125,12 +127,14 @@
     }
     const trim = series.map((a) => a.slice(warm));
     const sds = trim.map((a) => S.sd(a));
-    return { series: trim, sds: sds, ratios: sds.map((x) => x / sds[0]) };
+    /* 규칙이 반품과 발주 취소를 막지 않으므로 발주가 음수로 내려갈 수 있다. 화면에서 알린다 */
+    const mins = trim.map((a) => Math.min.apply(null, a));
+    return { series: trim, sds: sds, mins: mins, ratios: sds.map((x) => x / sds[0]) };
   }
 
   /* 4. 공장 물리학: 리틀의 법칙(Little 1961) + 킹맨 VUT(Hopp & Spearman) + TOC */
   function factoryPhysics(u, cv, te, capPerDay, unitCost) {
-    te = te === undefined ? 1.0 : te;          /* 순수 가공시간(일) */
+    te = te === undefined ? 1.0 : te;          /* 순수 가공시간(일). 하루 100개를 한 묶음으로 가공 */
     capPerDay = capPerDay === undefined ? 100 : capPerDay; /* 병목 일 최대 생산량(개) */
     unitCost = unitCost === undefined ? 0.01 : unitCost;   /* 개당 변동원가(억원, 100만원) */
     const uClamped = Math.min(0.98, Math.max(0.05, u));
@@ -150,8 +154,8 @@
   /* TOC vs 전부원가(Absorption): 판매량은 병목(800개)에 막혀 있는데 비병목 공정을 더 돌려 생산량을 늘릴 때 */
   function tocTrap(prodQty, salesQty, price, tvc, fixedCost) {
     salesQty = salesQty === undefined ? 800 : salesQty;
-    price = price === undefined ? 1.0 : price;     /* 단위 판가(억원/100개 기준=100만원) */
-    tvc = tvc === undefined ? 0.4 : tvc;           /* 순수 변동비 */
+    price = price === undefined ? 1.0 : price;     /* 단위 판가(억원). 왼쪽 통과시간 그림과 다른, 대형 장비를 만드는 가상 공장 */
+    tvc = tvc === undefined ? 0.4 : tvc;           /* 개당 재료비(억원) */
     fixedCost = fixedCost === undefined ? 360 : fixedCost;
     const q = Math.max(salesQty, prodQty);
     const invAdd = q - salesQty;
@@ -230,14 +234,14 @@
   const STRAT_BENCH = [
     { name: "Rumelt (1991, 미국 제조업)", ind: 8.32, iy: 7.84, corp: 0.80, firm: 46.37, other: 36.67, note: "FTC 제조업 1974~1977(Sample A, 원표 오차 36.87·합계 조정 36.67)" },
     { name: "McGahan·Porter (1997, 미국 전체)", ind: 18.68, iy: 0.0, corp: 4.33, firm: 31.71, other: 45.28, note: "Compustat 전 업종 1981~1994(연도 2.39·오차 48.40·본사-업종 공분산 −5.51)" },
-    { name: "McGahan·Porter (1997, 미국 제조업)", ind: 10.81, iy: 0.0, corp: 0.0, firm: 33.79, other: 55.40, note: "Compustat 제조업 표본(업종 10.81·사업부 33.79, 나머지는 연도·본사·오차 합)" },
+    { name: "McGahan·Porter (1997, 미국 제조업)", ind: 10.81, iy: 0.0, corp: 0.0, firm: 35.45, other: 53.74, note: "Compustat 제조업 표본, 표 4(업종 10.81·사업 부문 35.45, 나머지는 연도 2.34·오차 53.67·공분산 합)" },
     { name: "Vanneste (2017, 16편 메타분석)", ind: 8.0, iy: 0.0, corp: 14.0, firm: 36.0, other: 42.0, note: "16편 18개 표본(N=225,183) 랜덤효과 분산 몫" },
-    { name: "코스피 제조업 446곳(이 사이트 실증)", ind: 7.24, iy: 0.76, corp: 0.0, firm: 45.45, other: 46.56, note: "OpenDART 2016~2022(2,744건, 연도 0.90 + 일시 변동 45.66 = 46.56)" }
+    { name: "코스피 제조업 446곳(이 사이트 실증)", ind: 4.58, iy: 3.42, corp: 0.0, firm: 45.50, other: 46.50, note: "OpenDART 2016~2022(2,744건, 연도 0.79 + 일시 변동 45.71 = 46.50)" }
   ];
-  /* 업종 백분위(pInd)·기업 백분위(pFirm)에 따른 기대 ROA(코스피 실증 평균 3.8%, σ_ind 1.56%p, σ_firm 3.91%p) */
+  /* 업종 백분위(pInd)·기업 백분위(pFirm)에 따른 기대 ROA(코스피 실증 평균 3.78%, σ_ind 1.24%p, σ_firm 3.91%p) */
   function expectedRoa(pInd, pFirm, mu, sdInd, sdFirm) {
-    mu = mu === undefined ? 3.80 : mu;
-    sdInd = sdInd === undefined ? 1.56 : sdInd;
+    mu = mu === undefined ? 3.78 : mu;
+    sdInd = sdInd === undefined ? 1.24 : sdInd;
     sdFirm = sdFirm === undefined ? 3.91 : sdFirm;
     const zI = S.normInv(Math.min(0.99, Math.max(0.01, pInd)));
     const zF = S.normInv(Math.min(0.99, Math.max(0.01, pFirm)));

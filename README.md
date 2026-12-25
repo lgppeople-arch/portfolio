@@ -31,7 +31,7 @@
 | `tools/trade-lead.html` | 데이터 분석 01 장비 수출입으로 읽는 반도체 투자 사이클: UN Comtrade 월별 교역액(한국 메모리 수출·장비 수입, 일본·네덜란드·미국 장비 수출, 중국 장비 수입)으로 시차 상관(자기상관 보정 유효 표본), 표본 밖 예측 검증(두 방향), 지역별 장비 수요 비중. 가설(메모리가 앞섬) 기각. 장비가 6개월 앞서던 관계도 2020년까지만 성립(기간 나누기·시차 고르기 보정·평균 회귀 기준). 수집·분석 코드 `examples/trade/`, 브라우저 엔진 `assets/engines/tradelead.js`와 답을 대조 |
 | `tools/capex-postmortem.html` | 투자 되짚기(리포트): SK온 서산·켄터키, 에코프로비엠 CAM9, 포스코퓨처엠 포항 흑연 투자가 계획과 달라진 날짜·금액, 누적 가동률에서 되푼 석 달치 가동률, 멈출 때 묶인 돈, 나눠 짓기에 더 낼 수 있는 비용의 한도(조절), 투자 심의에서 물을 여섯 가지 |
 | `tools/capex-panel.html` | 데이터 분석 02 투자를 늘린 제조업체는 3년 뒤 더 벌까: OpenDART 사업보고서 주요 계정으로 코스피 제조업 패널을 만들어 투자율(비유동자산 증가 ÷ 전년 말 총자산)과 3년 뒤 ROA 변화를 검증. 5분위 비교, 평균 회귀를 통제한 연도별 횡단면 회귀(뉴이-웨스트 t), 표본 밖 예측, 매출 성장. 수집·분석 코드 `examples/dart/`(인증키는 저장소 밖), 공개 데이터는 회사 식별자 없는 비율만, 브라우저 엔진 `assets/engines/capexpanel.js`와 답을 대조 |
-| `tools/profit-var.html` | 데이터 분석 03 이익의 차이는 업종 탓인가, 회사 실력인가: Rumelt(1991)·McGahan·Porter(1997)·Vanneste(2017)의 수익성 분산분해를 OpenDART 코스피 제조업 446곳(2,744건)에 재현. 헨더슨 1법 랜덤효과 분산분해(지속 회사 45.4% vs 업종 7.2%), 단순 제곱합(SS/SST) 자유도 편향 검증, 13개 주요 업종 실력 지도, 3년 5분위 전이 행렬, 규모 통제·우리 회사 진단기. 분석 코드 `examples/profitvar/analyze.py`, 브라우저 엔진 `assets/engines/profitvar.js`와 소수점 9자리 대조, Expert 구역(부트스트랩 95% 신뢰구간·Vanneste 표준편차 비중) |
+| `tools/profit-var.html` | 데이터 분석 03 이익의 차이는 업종 탓인가, 회사 실력인가: Rumelt(1991)·McGahan·Porter(1997)·Vanneste(2017)의 수익성 분산분해를 OpenDART 코스피 제조업 446곳(2,744건)에 적용. 같은 회사의 연도 반복을 반영한 헨더슨 1법 분산분해(3년 뒤에도 남는 회사 간 차이 45.5% vs 업종 4.6%), 단순 제곱합(SS/SST)의 두 가지 착시, 13개 주요 업종의 격차·순위 유지 지도, 3년 5분위 전이 행렬, 규모 통제·우리 회사 진단기. 분석 코드 `examples/profitvar/analyze.py`, 브라우저 엔진 `assets/engines/profitvar.js`와 소수점 9자리 대조, 참값을 정한 가상 자료로 식 검증, 검산 10개, Expert 구역(부트스트랩 95% 신뢰구간·Vanneste 표준편차 비중) |
 | `tools/pl-report.html` | 월 손익 보고: SAP 조회 형식 데이터로 당월·누계 손익, 영업이익 차이 분해, 3개월 추정과 연간 전망, 계절조정 추세선·±1σ/±2σ 밴드·이격도·이상치 표시, 계획 편향 t검정 |
 | `tools/ledger-report.html` | 전표 종합 분석 보고서: 전표(분개 행) CSV·zip을 넣으면 브라우저 안에서 재무제표(손익·재무상태·간접법 현금흐름과 직접법 대조)를 다시 만들고 전표 품질·감사(차대 일치, 휴일 전기, 벤포드 첫 자리, 중복 지급 의심, 연말 대형 전표와 기초 역분개), ROE 듀폰 로그 분해, 물량·믹스·가격·원가 분해를 한 번에 적용. 처음에는 가상 누리그룹 5개년 전표를 보여 준다(`assets/engines/ledger.js`, `assets/ledger-report.js`, 검산 7개) |
 | `tools/mbo-kpi.html` | 성과평가 MBO·KPI: KPI 구간 점수, 조직 등급, 인센티브 배분, KPI 설계 점검, 평가 분포(산포·중심화·등급 가이드 카이제곱), 평가자 편향 분산분석과 z점수 보정, 인센티브 지니계수 |
@@ -47,7 +47,7 @@
 | `tools/sources.html` | 리포트 09 정보 출처와 참고 자료: 공시·거시·산업·가치평가·법령 출처, 보고서·차트 서적, 표준·색·서체·도구 |
 | `tools/rules-note.html` | 리포트 12 세액공제·내부회계·지속가능성 공시: 조특법 제24조 공제율표와 추가·이월공제 현재가치 계산(`assets/engines/rules.js`), 외부감사법 제8조 보고 순서와 연결 확대 일정, 금융위 2026.7 ESG 공시 최종안 일정 |
 | `tools/pro-methods.html` | 리포트 11 추정과 가치의 기법: 가치동인 공식(Koller), 역DCF(Rappaport·Mauboussin), 경쟁우위 기간과 페이드, 기준율 보정(Kahneman·Tversky), 경험곡선(Wright·BCG), 바스 확산 모형, 결정나무와 완전정보의 가치, 가격·물량·믹스 분해. 기법마다 쉬운 말 설명, 움직이는 그림, 쓰는 곳·주의점·출처(`assets/engines/prolab.js`, `assets/pro-notes.js`, 검산 9개) |
-| `tools/mgmt-methods.html` | 과학적 경영관리의 기법(방법 노트): 원가 비대칭성(Anderson·Banker·Janakiraman 2003), 꺾인 보상선과 예산 게임(Jensen 2001/2003), 채찍효과(Lee et al. 1997; Chen et al. 2000), 공장 물리학·리틀의 법칙·TOC(Little 1961; Hopp·Spearman; Goldratt), 체계적 경영관리 RCT(Bloom et al. 2013), 판단의 잡음과 의사결정 위생(Kahneman·Sibony·Sunstein 2021), 업종 대 기업 역량(Rumelt 1991; McGahan·Porter 1997; Vanneste 2017). 7개 체험 시뮬레이터·실무 적용·출처(`assets/engines/mgmtlab.js`, `assets/mgmt-methods.js`, 검산 9개) |
+| `tools/mgmt-methods.html` | 과학적 경영관리의 기법(방법 노트): 원가 비대칭성(Anderson·Banker·Janakiraman 2003), 꺾인 보상선과 예산 게임(Jensen 2001/2003), 채찍효과(Lee et al. 1997; Chen et al. 2000), 공장 물리학·리틀의 법칙·TOC(Little 1961; Hopp·Spearman; Goldratt), 체계적 경영관리 RCT(Bloom et al. 2013), 판단의 잡음과 의사결정 위생(Kahneman·Sibony·Sunstein 2021), 업종 대 기업 역량(Rumelt 1991; McGahan·Porter 1997; Vanneste 2017). 7개 체험 시뮬레이터·실무 적용·출처(`assets/engines/mgmtlab.js`, `assets/mgmt-methods.js`, 검산 11개) |
 | `tools/stats-notes.html` | 리포트 10 통계 기법과 활용: 분포 요약, 신뢰구간과 표본 크기, 부트스트랩, 웰치 t검정과 효과 크기·다중비교, 앤스컴 4종, 회귀 신뢰·예측구간, 심슨의 역설, 고전적 시계열 분해, 홀트 지수평활 예측구간(ETS(A,A,N)), 몬테카를로·토네이도, 베타-이항 베이지안 갱신, 파레토·로렌츠·HHI·ABC, k-평균 군집, 평균으로의 회귀. 기법마다 실무 사용처·함정·엑셀·R 함수(`assets/engines/statlab.js`, `assets/stat-notes.js`) |
 | `tools/plan-risk.html` | 사업계획 달성 확률: 상관된 동인(촐레스키) 몬테카를로, 달성 확률·EaR·CVaR, 토네이도와 오일러 변동 기여도, 초과확률 곡선과 목표 설정 |
 | `tools/budget-opt.html` | 비용예산 증액 우선순위: 삼각분포·성공확률 기대가치, 0-1 배낭 동적계획법 최적 조합, 확실성등가 위험조정, 효율적 경계와 예산 한계가치, 효율 순·일률 삭감 비교 |
@@ -56,7 +56,7 @@
 | `tools/forecast.html` | 손익추정·롤링 포캐스트(관리회계): 물량·달러 단가·환율 드라이버로 10~12월을 추정한 연간 전망과 12개월 롤링 포캐스트, 1~9월 영업이익 예실 차이를 물량·믹스·단가·재료비·가공비·환율·고정비로 나눈 브리지, 3~8월 빈티지의 시차별 MAPE·편향과 순진한 추정 비교. SQL 4개(창 함수 포함). Expert: 순단가·환율 두 요인 분해의 순서 의존과 섀플리, 편향 t 검정·테일의 U |
 | `tools/cashflow.html` | 캐시플로우 분석(관리회계): 7분기 영업이익 → EBITDA → 운전자본 → OCF → FCF 다리, DSO·DIO·DPO·CCC 추적, 운전자본이 쓴 현금의 성장 효과·일수 효과 분해, 일수 목표로 풀리는 현금. SQL 3개(LAG 포함). Expert: 자체 조달 성장률(FCF = 0인 분기 성장률), 분해의 순서·기간·경로 의존 |
 | `tools/case-capex.html` | 컨설팅 방식 사례(전략): 가상 회사의 "설비투자를 계속할까"를 상황·문제·질문 → 이슈 트리 → 가설 4개 검증(손익추정·SAP CO 월마감·캐시플로우 엔진에서 근거 숫자 재계산) → 결론부터 쓰는 권고·실행 순서·반론으로 풂. 컨설팅 회사 경력이 아니라 방법을 적용한 연습임을 밝힘. Expert: 자체 조달 성장률 지도(설비투자 감속 × 매출채권 일수), 병목 가동률이 90%·100%에 닿는 분기 |
-| `tools/ai-workflow.html` | AI 활용 사례(플러스알파 노트): 사람·AI 코딩 도구·기계 검산의 역할 분담, 다섯 겹 검산(항등식 404·사이트 30·SQL 세 엔진·Python 88·렌더링), 저장소에서 실제로 있었던 AI의 실수와 잡은 장치, 회사 업무에 옮길 때의 원칙, 영어 요약. 검산 개수는 2026-12-22 기준이라 검산 개수가 바뀌면 함께 고친다 |
+| `tools/ai-workflow.html` | AI 활용 사례(플러스알파 노트): 사람·AI 코딩 도구·기계 검산의 역할 분담, 다섯 겹 검산(항등식 425·사이트 30·SQL 세 엔진·Python 90·렌더링), 저장소에서 실제로 있었던 AI의 실수와 잡은 장치, 회사 업무에 옮길 때의 원칙, 영어 요약. 검산 개수는 2026-12-25 기준이라 검산 개수가 바뀌면 함께 고친다 |
 | `tools/bu-pl.html` | 사업부 손익배부(관리회계): 공헌이익 → 통제가능이익 → 사업부이익 → 배부 후 이익, 공통비 묶음 10개의 배부 기준(인원·연구 프로젝트·공정별 투입시간·매출액 등) 고르기와 방법별 비교, 공정별로 나눌 때와 총시간으로 나눌 때의 차이, 배부율 세 가지(실제 단일·예산 단일·이중), 배부 후 적자 사업부의 철수 판단, 판단별로 볼 이익과 한 해 운영 규칙. SQL 3개. Expert: 배부율이 남의 청구서에 주는 영향(편미분), 따로 차릴 때의 원가와 견준 코어·섀플리 (`assets/engines/bupl.js`) |
 | `tools/mgmt-kit.html` | 관리회계 키트(탭 5개): 표준원가 차이(재료 가격·수량, 노무 임률·능률, 변동간접비 소비·능률, 고정간접비 예산·조업도)와 전부원가 대 변동원가 이익, 사업부 손익 단계와 공통비 배부 기준 비교·보조부문 배부(직접·단계·상호)·철수 판단 함정, 재고 회전일·연령 충당금·저가법·EOQ와 안전재고, 특별주문·외주 대 자가제조·병목 배합·다제품 손익분기, 판매 차이(물량·믹스·단가·변동비·고정비 영업이익 브리지)(`assets/engines/mgmt.js`, `assets/mgmt-kit.js`, 검산 12개) |
 | `tools/cost-stats.html` | 원가 행태와 불량 관리도: 고정비·변동비 회귀와 신뢰구간, 고저점법 비교, Chow 구조변화·더미 회귀, 손익분기 구간, p 관리도·넬슨 규칙·EWMA, 정비 전후 두 비율 검정 |
@@ -98,7 +98,7 @@
 
 ```bash
 python3 scripts/build-site.py    # 메뉴·모음·읽는 경로·하단 연결 다시 만들기
-node assets/checks.js            # 계산 검산 420개
+node assets/checks.js            # 계산 검산 425개
 node scripts/check-site.js       # 사이트 점검 30개
 node scripts/qa.js --axe         # 화면·접근성 점검 (Playwright, npm i --no-save axe-core)
 python3 scripts/stamp-dates.py   # 바닥글 페이지 수정일(데이터 기준일이 아님. 리포트의 자료 기준 시점은 표지에 적음)
