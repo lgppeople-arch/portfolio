@@ -37,6 +37,7 @@
           [
             "ma-process.html",
             "ma-case.html",
+            "pe-buyout.html",
             "mna-screen.html"
           ]
         ]
@@ -521,6 +522,10 @@
         [
           "fsa.html",
           "재무제표 분석 프레임워크"
+        ],
+        [
+          "pe-buyout.html",
+          "두 인수: 사모펀드가 주인이던 때의 코웨이"
         ]
       ]
     },
@@ -644,10 +649,43 @@
         [
           "ma-process.html",
           "M&A 절차 지도"
+        ],
+        [
+          "pe-buyout.html",
+          "두 인수: 코웨이와 홈플러스"
         ]
       ],
       "short": "조선 합병 사례",
       "find": "HD현대 조선 합병비율"
+    },
+    {
+      "file": "pe-buyout.html",
+      "title": "같은 주인이 샀는데 왜 결말이 달랐나",
+      "nav": "두 인수: 코웨이와 홈플러스",
+      "short": "두 인수 비교",
+      "find": "사모펀드 PEF MBK파트너스 홈플러스 코웨이 이마트 인수금융 차입매수 LBO 세일앤리스백 매각 후 재임차 임차료 회생절차 구매전용카드",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "인수(M&A)",
+        "산업·경쟁사 분석",
+        "자금·자본구조"
+      ],
+      "career": "",
+      "more": [
+        [
+          "coway.html",
+          "코웨이 기업분석(넷마블이 인수한 뒤)"
+        ],
+        [
+          "capital.html",
+          "적정 부채와 파산 위험"
+        ],
+        [
+          "capex-postmortem.html",
+          "투자 되짚기: 배터리 공장 네 곳"
+        ]
+      ]
     },
     {
       "file": "trade-lead.html",
@@ -1153,6 +1191,10 @@
         [
           "coway.html",
           "코웨이 기업분석(배율 목표를 지키는 선택지)"
+        ],
+        [
+          "pe-buyout.html",
+          "두 인수: 코웨이와 홈플러스"
         ]
       ],
       "short": "적정 부채",
@@ -1744,6 +1786,10 @@
         [
           "ma-case.html",
           "공개 사례"
+        ],
+        [
+          "pe-buyout.html",
+          "인수 뒤 되짚기"
         ],
         [
           "holdco-nav.html",
