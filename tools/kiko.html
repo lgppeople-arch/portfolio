@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>환헤지는 왜 손실이 됐나: 2008년 키코 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="금융감독원 발표, 대법원 판결, 공시로 확인한 키코 계약 조건을 실제 환율에 넣어 헤지가 손실로 바뀐 까닭을 계산하고, 심텍과 태산엘시디의 결말을 견줘 환헤지 한도 규칙을 만든 리포트">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="환헤지는 왜 손실이 됐나: 2008년 키코 · 이기표">
+<meta property="og:description" content="금융감독원 발표, 대법원 판결, 공시로 확인한 키코 계약 조건을 실제 환율에 넣어 헤지가 손실로 바뀐 까닭을 계산하고, 심텍과 태산엘시디의 결말을 견줘 환헤지 한도 규칙을 만든 리포트">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/kiko.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/kiko.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="환율을 막으려다 환율에 걸었다">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/kiko.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/report.css">
+<style>
+  .numband b span { font-size: inherit; color: inherit; }
+  .numband b small { font-size: 0.45em; font-weight: 700; margin-left: 2px; }
+  table.fs { border-collapse: collapse; width: 100%; min-width: 660px; font-size: var(--s-1); }
+  table.fs th, table.fs td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft); }
+  table.fs thead th { color: var(--muted); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+  table.fs tbody th { text-align: left; font-weight: 500; color: var(--ink-2); }
+  table.fs td { font-family: var(--f-num); }
+  table.fs tr.grp th { font-size: 12px; font-weight: 600; color: var(--accent); padding-top: 14px; }
+  table.fs tr.tot th, table.fs tr.tot td { font-weight: 700; color: var(--ink); }
+  table.fs tr.chk td, table.fs tr.chk th { color: var(--pos); font-size: 12px; font-family: var(--f-body); }
+  table.fs td.neg { color: var(--neg-ink); }
+  table.fs .sub { color: var(--muted); font-size: 11.5px; }
+  table.fs th.hl, table.fs td.hl { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .src, .rpt-body p.src { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .src b { font-weight: 600; color: var(--ink-2); }
+  .pbr-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0; }
+  @media (max-width: 640px) { .pbr-ctl { grid-template-columns: minmax(0, 1fr); } }
+  .pbr-ctl label { display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .pbr-ctl label span { display: flex; justify-content: space-between; }
+  .pbr-ctl label b { color: var(--input); font-weight: 600; }
+  svg.plot .cline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  svg.plot .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  svg.plot text.lab { fill: var(--ink-2); font-size: 11px; }
+  svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
+  svg.plot .conn { stroke: var(--mark-muted); stroke-width: 1; stroke-dasharray: 2 2; }
+  .watch { list-style: none; margin: 10px 0; padding: 0; border-top: 1px solid var(--rule); max-width: 86ch; }
+  .watch li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); font-size: var(--s-2); line-height: 1.65; color: var(--ink-2); counter-increment: w; }
+  .watch { counter-reset: w; }
+  .watch li::before { content: counter(w, decimal-leading-zero); font-family: var(--f-num); font-size: 12px; color: var(--accent); padding-top: 3px; }
+  .watch b { color: var(--ink); }
+  .checks-list { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .checks-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
+  .checks-list li::before { content: "✓"; color: var(--pos); font-weight: 700; }
+  .checks-list li.bad::before { content: "✕"; color: var(--neg); }
+  .pbr-ctl.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .pbr-ctl.three { grid-template-columns: minmax(0, 1fr); } }
+  table.fs.kr td { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+  table.fs td.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); }
+  table.fs td.txt, table.fs th.txt { text-align: left; white-space: normal; font-family: var(--f-body); line-height: 1.6; }
+  .tscroll { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0 6px; }
+  table.fs td.sig { background: color-mix(in srgb, var(--neg) 12%, transparent); color: var(--neg-ink); font-weight: 600; }
+  .ledger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 24px; margin: 12px 0; padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  .ledger div { font-size: var(--s-1); line-height: 1.65; color: var(--ink-2); }
+  .ledger b { display: block; color: var(--ink); }
+  @media (max-width: 760px) { .ledger { grid-template-columns: minmax(0, 1fr); } }
+  .out3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+  .out3 div { padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); font-size: var(--s-1); line-height: 1.6; color: var(--ink-2); }
+  .out3 b { display: block; font-size: var(--s-4); font-family: var(--f-num); color: var(--ink); }
+  .out3 .bad b { color: var(--neg-ink); }
+  @media (max-width: 760px) { .out3 { grid-template-columns: minmax(0, 1fr); } }
+  .pbr-ctl select { font: inherit; padding: 6px 8px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--input); min-height: 36px; }
+  table.fs td.good { color: var(--pos); }
+  @media (max-width: 760px) { #t-fit, #t-med { min-width: 0; } #t-two { min-width: 480px; } #t-apply { min-width: 560px; } }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="dsme.html">대우조선해양: 이익과 현금</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="profit-var.html">이익의 차이는 업종 탓인가, 회사 실력인가</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="capex-postmortem.html">투자 되짚기: 배터리 공장 네 곳</a><a href="lg-exit.html">철수와 유지: LG 휴대폰과 양사 가전</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="pe-buyout.html">두 인수: 코웨이와 홈플러스</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g cur r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a><a href="kiko.html" aria-current="page">키코: 환헤지가 손실이 된 까닭</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="sap-co-manual.html">SAP CO 월마감 매뉴얼</a><a href="bu-pl.html">사업부 손익배부</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="mgmt-methods.html">과학적 경영관리의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-finance" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-finance"><i></i>재무</a><span class="ln-g">자금·자본구조</span><div class="ln-p"><a class="ln-pn" href="index.html#path-invest">투자 한 건 <b>8/11</b></a><ol><li class="done"><a href="capex-kit.html" title="설비투자 키트"><span class="sr">설비투자 키트</span></a></li><li class="done"><a href="case-capex.html" title="컨설팅형 사례"><span class="sr">컨설팅형 사례</span></a></li><li class="done"><a href="rules-note.html" title="세제·공시 제도"><span class="sr">세제·공시 제도</span></a></li><li class="done"><a href="doa.html" title="위임전결 점검"><span class="sr">위임전결 점검</span></a></li><li class="done"><a href="capital.html" title="적정 부채"><span class="sr">적정 부채</span></a></li><li class="done"><a href="cash-13w.html" title="13주 자금"><span class="sr">13주 자금</span></a></li><li class="done"><a href="fx-hedge.html" title="환헤지"><span class="sr">환헤지</span></a></li><li class="cur"><a href="kiko.html" title="키코 환헤지" aria-current="step"><span class="sr">키코 환헤지</span></a></li><li class=""><a href="capex-postmortem.html" title="투자 되짚기"><span class="sr">투자 되짚기</span></a></li><li class=""><a href="capex-panel.html" title="투자 뒤 3년 검증"><span class="sr">투자 뒤 3년 검증</span></a></li><li class=""><a href="asset-kit.html" title="손상·운전자본"><span class="sr">손상·운전자본</span></a></li></ol><a class="ln-n" href="capex-postmortem.html"><span>다음</span> 투자 되짚기 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <section class="rpt-hero" aria-label="표지">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 2008년 키코</div>
+      <div class="rpt-tag">위험 관리 · 환헤지, 통화옵션</div>
+      <h1>환율을<br>막으려다<br>환율에 걸었다</h1>
+      <p class="dek">2007년과 2008년 초 수출기업 수백 곳이 환율이 떨어질까 봐 키코라는 통화옵션 계약을 맺었습니다. 그런데 환율은 올랐고, 달러를 버는 회사들이 큰 손실을 냈습니다. 판결과 공시에 나온 계약 조건을 실제 환율에 넣어 손실이 어디서 생겼는지 계산하고, 같은 상품을 쓴 두 회사의 결말이 갈린 까닭을 찾았습니다.</p>
+      <div class="rpt-meta"><span>대상<b>키코 계약과 수출기업의 환헤지</b></span><span>견준 회사<b>심텍·태산엘시디, 판결 속 회사 3곳</b></span><span>자료<b>대법원 판결, 금융감독원 발표, DART 공시</b></span><span>분석 기준일<b>2026.12.26</b></span><span>작성<b>이기표</b></span></div>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    <div class="takeaways">
+      <div><b>상품보다 금액이 손실을 갈랐습니다</b><p>2008년 환율에 넣으면 수출액만큼 맺은 키코는 선물환과 결과가 거의 같습니다. 수출액의 두 배로 맺으면 늘어난 몫 전부가 달러를 사서 메워야 하는 진짜 손실입니다.</p></div>
+      <div><b>달러가 충분해도 자본은 먼저 바닥났습니다</b><p>심텍의 매도 의무는 수출액과 비슷했지만 앞으로 2년 치 손실이 2008년 장부에 한꺼번에 잡혀 자기자본이 마이너스가 됐습니다. 이듬해 수출로 메우고 회복했습니다.</p></div>
+      <div><b>계약은 하나씩 보면 멀쩡했습니다</b><p>판결 속 한 회사는 첫 은행 계약까지 예상 수출의 96%였고, 다른 은행 계약이 더해지자 192%가 됐습니다. 필요한 것은 모든 계약을 더한 숫자 하나였습니다.</p></div>
+    </div>
+
+    <div class="rpt-grid">
+      <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
+      <div class="rpt-body" data-long>
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>KIKO, 2008: when a hedge became a bet.</b> Korean exporters bought knock-in knock-out currency options to protect against a weaker dollar, and lost heavily when the won collapsed from 921 to 1,468 per dollar. I put the contract terms published by the regulator through actual 2008 rates. An exporter whose sold-call amount equalled its dollar sales ended the year with KRW 11.2bn on USD 12m of exports, almost the same as a plain forward (11.1bn). At twice its sales it kept only 9.1bn, and the extra 2.1bn loss was real cash. In a year when the dollar slid 10%, the same contract would have knocked out in month three and covered 3% of the damage. Two filers show the rest. Simmtech owed about as many dollars as it earned, yet booked two years of future losses at once: equity went from +122bn to −43bn won, then recovered. Taesan LCD owed more than its exports and could absorb a rate of only 1,007 won before its equity was gone. In a Supreme Court case one exporter was 96% hedged until a second bank took it to 192%. The report ends with five limits, including: add up sold calls across all banks, and cap them at net dollar income after losing the largest customer.</aside>
+
+        <section id="s-what">
+          <h2>키코는 환율이 많이 오르면 두 배로 팔아야 하는 계약입니다</h2>
+          <p class="ans">환율이 조금 내릴 때는 막아 주지만, <b>많이 내리면 사라지고 많이 오르면 두 배로 팔아야 합니다.</b></p>
+          <div class="ledger">
+            <div><b>환율이 행사환율보다 조금 낮을 때</b>달러를 행사환율에 팔 권리(풋옵션)가 있습니다. 이 구간에서만 이익입니다.</div>
+            <div><b>아래쪽 기준(녹아웃)에 닿으면</b>계약이 사라집니다. 환율이 크게 떨어진, 보호가 가장 필요한 때입니다.</div>
+            <div><b>위쪽 기준(녹인)에 닿으면</b>계약금액의 두 배를 행사환율에 팔 의무(콜옵션을 판 것)가 생깁니다. 환율이 오를수록 손해가 커집니다.</div>
+          </div>
+          <p>처음에 내는 돈은 없었습니다. 대신 두 배로 팔 의무를 은행에 준 것이 값이었습니다. 금융감독원이 2019년에 든 예는 행사환율 930원, 녹아웃 900원, 녹인 960원에 풋 100만 달러, 콜 200만 달러입니다. 한 달에 100만 달러를 수출하는 회사가 손에 쥐는 돈은 이렇게 달라집니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>한 달 수출 100만 달러로 손에 쥐는 돈 (억원)</h4><div class="legend"><span><i class="key-line" style="background: var(--ink-2)"></i>헤지 안 함</span><span><i class="key-line" style="background: var(--mark-muted)"></i>선물환</span><span><i class="key-line" style="background: var(--input)"></i>키코, 팔 의무 = 수출</span><span><i class="key-line" style="background: var(--accent)"></i>키코, 팔 의무 = 수출의 두 배</span></div></div>
+            <p class="how"><b>읽는 법</b>가로는 그달 말 환율입니다. 검정 점선은 헤지하지 않은 회사, 파랑은 팔 의무가 수출액과 같은 키코, 주황은 수출액의 두 배인 키코입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-pay"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>파랑은 960원 위에서 9.3억원에 멈춥니다. 더 벌지 못할 뿐입니다. 주황은 환율이 오를수록 내려가 1,468원이면 3.9억원이 됩니다.</p>
+            <div class="fig-s">그달 안에 기준에 닿았는지는 월말 환율로 봤습니다. 선물환은 921원에 전액 판 경우입니다.</div>
+          </div>
+        </section>
+
+        <section id="s-sim">
+          <h2>2008년 환율에 넣어 보면 손실을 가른 것은 금액입니다</h2>
+          <p class="ans">수출액만큼 맺은 키코는 <b>선물환과 거의 같은 결과</b>였고, 두 배로 맺은 키코만 계획보다 덜 벌었습니다.</p>
+          <p>달마다 100만 달러를 수출하는 가상의 회사가 2007년 11월 30일(921원)에 앞으로 열두 달을 헤지했다고 봤습니다. 조건을 바꿔 보세요.</p>
+          <div class="pbr-ctl three" data-keep>
+            <label><span>키코로 팔 의무 ÷ 계획한 수출 <b id="v-c"></b></span><input type="range" id="i-c" min="50" max="300" step="10" value="200" aria-label="키코로 팔 의무를 계획한 수출로 나눈 비율"></label>
+            <label><span>수출이 계획보다 줄어든 폭 <b id="v-d"></b></span><input type="range" id="i-d" min="0" max="60" step="5" value="0" aria-label="수출이 계획보다 줄어든 폭"></label>
+            <label><span>환율</span><select id="i-p" aria-label="환율 경로"><option value="y2008">2008년 실제 환율</option><option value="fall">열두 달 동안 10% 내린 가상의 해</option></select></label>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>열두 달 동안 손에 쥔 돈 (억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--input)"></i>손에 쥔 돈</span><span><i class="key-bar" style="background: var(--accent)"></i>키코로 손에 쥔 돈</span><span><i class="key-bar" style="background: var(--rule)"></i>놓친 이익</span><span><i class="key-bar" style="background: var(--neg)"></i>진짜 손실</span></div></div>
+            <p class="how"><b>읽는 법</b>파랑과 주황은 실제로 손에 쥔 돈입니다. 옅은 회색은 환율이 오른 덕에 더 벌 수 있었는데 놓친 돈, 빨강은 없는 달러를 비싸게 사서 메운 진짜 손실입니다. 세로 점선은 921원으로 계산한 수입입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-sim"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b><span id="sim-say"></span></p>
+            <div class="fig-s" id="sim-note"></div>
+          </div>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-sim"></table></div>
+          <p class="src">처음 조건은 팔 의무가 수출의 두 배입니다. 풋옵션은 921원에 팔 권리를 산 경우이고 값은 계약 전 1년의 환율 변동성 4.8%로 계산했습니다. 선물환 가격은 그날 환율과 같다고 봤습니다.</p>
+          <p>놓친 이익은 아깝지만 회사를 무너뜨리지 않습니다. 수출로 받은 달러를 약속한 값에 넘기면 끝입니다. 진짜 손실은 다릅니다. 가진 달러보다 많이 팔기로 했으니 모자란 달러를 시장에서 비싸게 사 와야 합니다. 대법원도 이 둘을 나눠, 가진 달러가 콜옵션 계약금액 이상이면 손실은 현물의 이익으로 메워진다고 설명했습니다.</p>
+          <p><b>수출이 줄면 선물환도 같은 문제를 겪습니다.</b> 수출이 40% 줄면 전액을 선물환으로 판 회사도 계획보다 덜 법니다. 반대로 환율이 10% 내린 해를 고르면 키코는 석 달째 900원에 닿아 사라지고, 줄어든 수입 6.0억원 가운데 0.2억~0.4억원만 막아 줍니다.</p>
+        </section>
+
+        <section id="s-sum">
+          <h2>한 가지만 더해져도 팔 달러가 두 배가 됐습니다</h2>
+          <p class="ans">판결 속 세 회사 모두 <b>마지막 한 가지를 더하자</b> 팔아야 할 달러가 버는 달러의 두 배 안팎이 됐습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>팔아야 할 달러 ÷ 버는 달러 (1년 기준, %)</h4><div class="legend"><span><i class="key-bar" style="background: var(--input)"></i>버는 달러 안</span><span><i class="key-bar" style="background: var(--accent)"></i>넘은 경우</span></div></div>
+            <p class="how"><b>읽는 법</b>회사마다 위에서 아래로 일이 일어난 순서입니다. 세로선 100%를 넘으면 모자란 달러를 사서 메워야 합니다.</p>
+            <div class="fig-b"><div class="chart" id="c-over"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>96%는 192%가 됐고 115%는 한 달 만에 201%가 됐습니다. 세 번째 회사는 83%였지만 매출의 60~70%를 맡던 거래처를 빼면 236%입니다.</p>
+            <div class="fig-s">콜옵션 계약금액 기준. 세 번째 회사의 마지막 막대는 65%를 잃었다고 보고 계산한 값이고 실제 수출 실적이 아닙니다. 출처: 대법원 2013.9.26 판결.</div>
+          </div>
+          <ul class="watch">
+            <li><span><b>의료기기 수출회사.</b> 첫 은행과 맺은 두 건의 팔 의무는 월 100만 달러로 2008년 예상 수출 1,250만 달러의 96%였습니다. 2008년 4월 다른 은행이 같은 금액을 권해 두 배가 됐습니다. 대법원은 이 세 번째 계약이 투기적 성격이라며 권유한 은행의 책임을 인정했습니다.</span></li>
+            <li><span><b>두 번 권유받은 회사.</b> 2007년 달러 순유입은 477만 달러였습니다. 2심은 첫 계약의 초과분이 작다고 봤지만, 대법원은 다른 계약 잔액까지 더해 회사가 견딜 수 있는지 다시 따지라고 했습니다. 한 달 뒤 계약까지 더하면 960만 달러입니다.</span></li>
+            <li><span><b>의류 수출회사.</b> 직원 5명 안팎이고 매출 대부분을 한 거래처에 기댔습니다. 회사가 다음 계약이 불투명하다고 말했는데도 은행이 권유했습니다. 거래처가 끊기며 수출이 급감했고 은행은 손실의 30%를 물었습니다.</span></li>
+          </ul>
+          <p>대법원은 키코라는 상품 자체를 불공정하다고 보지는 않았습니다. 일부 구간에서만 막아 주는 계약도 헤지로 인정했습니다. 문제가 된 것은 그 회사에 맞지 않는 크기를 권한 일과 위험을 충분히 설명하지 않은 일이었습니다.</p>
+        </section>
+
+        <section id="s-simm">
+          <h2>심텍: 달러는 충분했는데 자본이 먼저 바닥났습니다</h2>
+          <p class="ans">팔 의무가 수출액과 비슷했던 회사도 <b>2년 치 손실이 한 해 장부에 몰려</b> 자본잠식에 빠졌습니다.</p>
+          <p>반도체 기판을 만드는 심텍은 2008년 말에 남아 있던 계약 11건의 조건을 모두 공시했습니다. 은행 두 곳과 맺은 계약을 달마다 더했습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>심텍이 달마다 팔아야 할 달러 (백만 달러)</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>팔아야 할 달러</span><span><i class="key-line" style="background: var(--ink-2)"></i>월평균 수출</span></div></div>
+            <p class="how"><b>읽는 법</b>막대는 11건의 콜옵션 계약금액을 그달에 해당하는 것만 더한 값입니다. 선은 그해 수출액을 달러로 바꿔 열둘로 나눈 값입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-book"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>2008년 초 월 700만 달러이던 의무가 2009년 4월 3,100만 달러로 늘어 수출 월평균 3,050만 달러와 같아졌습니다. 어긋날 여유가 없었습니다.</p>
+            <div class="fig-s">2008년 말까지 끝난 계약은 빠져 있어 2008년 막대는 실제보다 작을 수 있습니다. 수출액은 국내 수출업체에 판 것(로컬)을 포함하며 달러 원가는 빼지 않았습니다.</div>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>심텍의 영업이익, 파생상품 손익, 자기자본 (억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>영업이익</span><span><i class="key-bar" style="background: var(--accent)"></i>파생상품 손익</span><span><i class="key-bar" style="background: var(--input)"></i>연말 자기자본</span></div></div>
+            <p class="how"><b>읽는 법</b>해마다 막대 세 개입니다. 회색은 본업의 이익, 주황은 파생상품 손익, 파랑은 연말에 남은 자기자본입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-simm"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>2008년 영업이익은 355억원으로 그대로였는데 파생상품 손실 2,173억원이 자기자본을 −434억원으로 만들었습니다. 2009년에는 영업이익이 늘고 평가손실이 되돌아와 140억원으로 회복했습니다.</p>
+            <div class="fig-s">파생상품 손익은 거래손익과 평가손익의 합입니다. 자기자본에는 법인세 효과가 들어 있습니다. 출처: 심텍 2008·2009년 사업보고서.</div>
+          </div>
+          <p>장부가 먼저 무너진 까닭은 시차입니다. 앞으로 2년 동안 팔 달러의 손실은 2008년 말에 한 번에 적었지만, 그 손실을 메워 줄 2009·2010년 수출은 아직 매출로 적을 수 없었습니다. 회사는 관리종목이 됐다가 2010년 2월에 풀렸습니다.</p>
+          <p>현금도 빠듯했습니다. 2009년에 파생상품으로 나간 돈은 1,100억원, 들어온 돈은 292억원으로 순유출 808억원이 그해 영업이익 513억원보다 많았습니다. 회사는 이 돈을 "기회손실"이라고 적었습니다. 오른 환율 덕에 수출대금도 늘었으니 맞는 말이지만, 버티는 동안 차입금은 196억원 늘었습니다.</p>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-fit"></table></div>
+          <p class="src">위 표는 공시한 계약 조건만으로 제가 계산한 값이 회사가 적은 숫자와 맞는지 본 것입니다. 들어온 돈 292억원이 어떤 거래에서 생겼는지는 본문에 설명이 없습니다.</p>
+        </section>
+
+        <section id="s-tae">
+          <h2>태산엘시디: 자본에 견줘 계약이 너무 컸습니다</h2>
+          <p class="ans">태산엘시디는 팔 의무가 수출보다 컸고, <b>환율이 1,007원만 돼도 자기자본이 사라지는</b> 크기였습니다.</p>
+          <p>LCD 화면의 조명 부품을 만들던 태산엘시디는 2007년 매출이 6,343억원이지만 영업이익은 15억원, 자기자본은 625억원이었습니다. 키코에 더해 피봇이라는 계약도 맺었습니다. 피봇은 환율이 1,030원을 넘으면 두 배로 팔고 980원 아래로 내려가면 두 배로 사야 해, 어느 쪽으로든 크게 움직이면 손해를 봅니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>환율이 오를 때 남은 계약의 평가손실 ÷ 자기자본 (배)</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>태산엘시디</span><span><i class="key-line" style="background: var(--input)"></i>심텍</span></div></div>
+            <p class="how"><b>읽는 법</b>가로는 환율, 세로는 남은 계약의 손실이 2007년 말 자기자본의 몇 배인지입니다. 가로 점선 1배를 넘으면 손실이 자본보다 큽니다.</p>
+            <div class="fig-b"><div class="chart" id="c-two"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>태산엘시디는 1,007원, 심텍은 1,131원에서 자본이 모두 사라집니다. 2008년 말 환율 1,258원에서는 각각 9.4배와 1.7배입니다.</p>
+            <div class="fig-s">2008년 말에 남은 계약만으로 계산했고 할인과 세금은 뺐습니다. 태산엘시디가 그 전에 강제로 정리당한 3억 2,400만 달러는 들어 있지 않아 실제 위험은 더 컸습니다.</div>
+          </div>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-two"></table></div>
+          <p>2008년 6월 말 환율은 1,047원이었습니다. 태산엘시디는 상반기에만 파생상품으로 806억원을 잃어 이미 자기자본을 넘겼고, 9월 16일 회생절차를 신청했습니다. 그날 뒤로 은행들이 계약 일부를 강제로 정리하며 손실 1,622억원이 확정됐습니다. 이듬해 2월 채권은행들은 이 손실과 연말 평가액 5,350억원을 2010년 말까지 주식으로 바꾸기로 약정했습니다.</p>
+          <p class="src">태산엘시디 계약금액은 공시한 금액의 두 배를 팔 의무로 봤습니다. 공시한 평가손실이 한 배로는 나올 수 없는 크기라 이 해석이 맞다고 판단했습니다. 1달러당 손실은 키코 574원, 피봇 411원인데 한 배라면 313원과 228원이 끝입니다.</p>
+        </section>
+
+        <section id="s-rule">
+          <h2>그래서 저는 한도를 다섯 가지로 두겠습니다</h2>
+          <p class="ans">한도는 상품 이름이 아니라 <b>모든 계약을 더한 팔 의무</b>에 겁니다.</p>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-rule"></table></div>
+          <p>이 규칙을 다섯 회사에 거꾸로 대 봤습니다. 1번만 있었다면 심텍은 간신히 걸리고 의류 회사는 통과했을 것입니다. 2번과 3번이 함께 있어야 걸러집니다.</p>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-apply"></table></div>
+          <p class="src">결과를 알고 만든 규칙이라 "막을 수 있었다"는 증거는 아닙니다. 한도 숫자는 회사마다 거래처와 자본에 맞춰 정해야 합니다. 판결문에 자기자본이 나오지 않는 회사는 3번을 비웠습니다.</p>
+          <h3>우리 회사 숫자로 보기</h3>
+          <div class="pbr-ctl three" data-keep>
+            <label><span>달러 순수입, 한 달 <b id="v-n"></b></span><input type="range" id="i-n" min="1" max="30" step="0.5" value="5" aria-label="한 달 달러 순수입"></label>
+            <label><span>모든 은행에 팔 의무, 한 달 <b id="v-q"></b></span><input type="range" id="i-q" min="0" max="60" step="0.5" value="5" aria-label="모든 은행에 팔 의무, 한 달"></label>
+            <label><span>남은 기간 <b id="v-m"></b></span><input type="range" id="i-m" min="1" max="36" step="1" value="24" aria-label="남은 기간"></label>
+            <label><span>약속한 환율 <b id="v-k"></b></span><input type="range" id="i-k" min="1000" max="1600" step="10" value="1400" aria-label="약속한 환율"></label>
+            <label><span>자기자본 <b id="v-e"></b></span><input type="range" id="i-e" min="50" max="2000" step="50" value="300" aria-label="자기자본"></label>
+            <label><span>가장 큰 거래처 비중 <b id="v-b"></b></span><input type="range" id="i-b" min="0" max="80" step="5" value="30" aria-label="가장 큰 거래처 비중"></label>
+          </div>
+          <div class="out3" id="calc" data-keep aria-live="polite"></div>
+          <p class="src">처음 값은 보기로 넣은 숫자입니다. 환율이 두 배 가까이 뛴 1997년 9월부터 12월까지의 85% 상승을 위기 환율로 썼습니다.</p>
+        </section>
+
+        <section id="s-after">
+          <h2>손실의 크기와 그 뒤의 판단</h2>
+          <p class="ans">손실은 넉 달 만에 두 배가 됐고, <b>한도 규정과 배상은 뒤늦게</b> 따라왔습니다.</p>
+          <ul class="watch">
+            <li><span><b>손실 규모(2008년 10월 말).</b> 키코 손실은 3조 1,874억원이고 이 가운데 중소기업 447곳이 2조 3,859억원이었습니다. 6월 말에는 1조 4,781억원이었습니다. 절반 넘는 1조 7,160억원은 아직 확정되지 않은 평가손실이었습니다.</span></li>
+            <li><span><b>한도(2010년과 2015년).</b> 2010년부터 은행은 회사가 가진 달러를 확인하고 그 100%까지만 헤지 계약을 맺을 수 있게 됐습니다. 2015년부터는 같은 수출에 계약을 겹쳐 맺지 못하도록 기간 안의 새 계약을 모두 더해 셉니다.</span></li>
+            <li><span><b>대법원(2013년 9월 26일).</b> 키코는 불공정한 계약이 아니라고 봤습니다. 회사에 맞지 않는 계약을 권하거나 위험을 충분히 설명하지 않은 은행에는 배상을 명했습니다. 금융감독원에 따르면 배상 판결을 받은 23곳의 배상 비율은 평균 26.4%, 금액은 모두 105억원입니다.</span></li>
+            <li><span><b>분쟁조정(2019년 12월 13일 발표).</b> 금융감독원 분쟁조정위원회는 네 회사에 손실의 15~41%를 배상하라고 권고했습니다. 강제력은 없습니다. 2021년 2월 보도까지 우리·씨티·신한·대구은행은 배상이나 보상을 결정했고, 산업은행은 거부했고, 하나은행은 검토하고 있었습니다.</span></li>
+          </ul>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-med"></table></div>
+          <p class="src">손실 규모는 금융감독원 집계를 옮긴 논문(2008년)에서 가져왔습니다. 당시 발표 원문은 파일이 열리지 않아 직접 확인하지 못했습니다. 2021년 2월 뒤의 결정은 확인하지 않았습니다. 네 회사의 이름은 공개되지 않았습니다.</p>
+        </section>
+
+        <section id="s-check">
+          <h2>출처와 검산</h2>
+          <p class="ans">계약 조건과 손실은 <b>판결문, 금융감독원 발표, DART 원문</b>에서, 환율은 미국 연준의 일별 자료에서 가져왔습니다.</p>
+          <ul class="checks-list" id="checks-list"></ul>
+          <h3>이 분석이 틀릴 수 있는 곳</h3>
+          <ul class="plain">
+            <li><b>2절의 회사는 가상입니다.</b> 계약 조건은 금융감독원의 예를 썼지만 계약한 날과 그날 환율은 제가 정했습니다. 판결문에는 행사환율이 나오지 않아 판결 속 회사의 손실은 계산하지 않았습니다.</li>
+            <li><b>두 회사의 달러 순수입은 정확히 알 수 없습니다.</b> 태산엘시디는 원재료 단가표에서 달러로 적힌 품목(매입액의 30.5%)만 뺐습니다. 엔화로 사는 품목은 빼지 않았습니다. 심텍은 달러 원가를 찾지 못해 수출액 그대로 썼습니다.</li>
+            <li><b>두 회사가 갈린 까닭은 환율만이 아닙니다.</b> 이익률, 차입금, 은행의 태도도 달랐습니다. 두 곳을 견준 것이지 원인을 증명한 것은 아닙니다.</li>
+            <li><b>환율 자료가 은행의 정산 환율과 다릅니다.</b> 뉴욕 정오 환율이라 국내 기준 환율과 몇 원에서 수십 원까지 차이 날 수 있습니다. 2008년 말은 1,262원이고 회사들이 쓴 환율은 1,258원 안팎입니다.</li>
+          </ul>
+          <p class="src" id="src-list"></p>
+        </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>초과 헤지가 왜 방향을 뒤집는지와, 처음에 공짜로 보이던 계약의 값이 어떻게 변했는지 적었습니다.</p>
+
+          <h3><span class="xn">E1</span>초과 헤지의 손실과 안전한 한도</h3>
+          <p class="xq">수출이 줄 수 있다면 팔 의무는 어디까지가 안전할까?</p>
+          <div class="xeq">W(S) = D·S − Q(S − K)          S ≥ 녹인, D = 실제 달러, Q = 콜 계약금액
+dW/dS = D − Q                    Q &gt; D이면 환율이 오를수록 손해
+진짜 손실 = (Q − D)⁺ (S − K)     놓친 이익 = min(Q, D)(S − K)
+D = (1 − d)D₀, Q = hD₀ 이면   Q ≤ D  ⇔  h ≤ 1 − d
+자본이 사라지는 환율   Σ Qⱼ (S* − Kⱼ)⁺ = 자기자본</div>
+          <div class="xstat" id="x-kk-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>진짜 손실 ÷ 실제 수출대금 (%, 행사환율 930원, 월말 환율 1,262원)</h4></div><div class="fig-b"><div class="chart" id="x-kk-heat"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>한도는 1에서 수출 감소 폭을 뺀 값입니다.</b> 표의 0은 h ≤ 1 − d를 지킨 칸입니다. 30% 줄 수 있는 회사가 70% 넘게 헤지하면 상품과 상관없이 손실이 시작됩니다.</li>
+            <li><b>초과는 두 방향에서 곱해집니다.</b> 의무가 수출의 두 배이면 손실은 수출대금의 26%이고, 수출까지 40% 줄면 61%입니다. 계약을 늘리는 일과 수출이 주는 일은 식에서 구분되지 않습니다.</li>
+            <li><b>자본이 사라지는 환율은 미리 계산할 수 있습니다.</b> 필요한 것은 남은 의무, 행사환율, 자기자본 세 숫자입니다. 심텍에 넣은 단순한 식은 공시한 공정가치보다 2% 큽니다.</li>
+            <li><b>한계:</b> 수출 감소와 환율 상승을 따로 봤습니다. 2008년처럼 세계 수요가 줄며 환율이 뛰면 둘이 함께 와서 위험이 더 큽니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산</summary><pre>K, S = 930, 1262
+for d in (0, .2, .4, .6):                                  # 수출 감소 폭
+    print(f"수출 −{d:.0%}", [round(max(h / (1 - d) - 1, 0) * (S - K) / S * 100) for h in (.5, .7, 1, 1.5, 2)])
+
+def kill(legs, equity):                                    # legs = (행사환율, 백만 달러), 자본은 억원
+    lo, hi = 500, 5000
+    for _ in range(80):
+        m = (lo + hi) / 2
+        loss = sum(q * max(m - k, 0) / 100 for k, q in legs)
+        lo, hi = (m, hi) if loss &lt; equity else (lo, m)
+    return lo
+# 심텍: 2008년 말 뒤에 남은 달 × 월 콜 금액
+deals = [(983, 2, 6), (933.5, 3, 23), (965, 2, 24), (945, 3, 24), (945, 3, 24), (945, 3, 24),
+         (969, 3, 13), (950, 2, 24), (940, 4, 24), (940.2, 4, 24), (994, 2, 24)]
+simm = [(k, q * n) for k, q, n in deals]
+print("심텍 남은 의무", sum(q for _, q in simm), "백만 달러, 자본이 사라지는 환율", round(kill(simm, 1219.6)))
+print("1,257.5원 손실", round(sum(q * (1257.5 - k) / 100 for k, q in simm)), "억원 (공시 2,025)")
+print("태산엘시디", round(kill([(944.7, 1004), (1030, 1200)], 624.7)))</pre></details>
+
+          <h3><span class="xn">E2</span>공짜로 보이던 계약의 값</h3>
+          <p class="xq">환율이 그대로여도 계약의 값이 나빠질 수 있었을까?</p>
+          <div class="xeq">계약의 값 = 풋(녹아웃) − 2 × 콜(녹인, 녹아웃되면 함께 끝남)
+V(S, t) = p₊V(S₊, t+Δ) + p₀V(S, t+Δ) + p₋V(S₋, t+Δ)     삼항 격자(두 기준이 격자점에 오게 간격을 잡음)
+S ≤ 900이면 V = 0,  S ≥ 960에 닿은 뒤에는 보통 콜과 같음</div>
+          <div class="xstat" id="x-kk-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>계약의 값 (풋 1달러당 원, 열두 달 평균)</h4></div><div class="fig-b"><div class="chart" id="x-kk-val"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>변동성만 커져도 값은 나빠집니다.</b> 환율이 921원 그대로여도 변동성이 4.8%에서 2008년 한 해의 29%로 오르면 −10원이 −36원이 됩니다. 회사는 환율의 방향뿐 아니라 환율이 조용할 것에도 걸었습니다.</li>
+            <li><b>환율이 오른 뒤에는 변동성보다 환율이 정합니다.</b> 1,100원에서는 변동성이 4.8%든 29.1%든 −340~−361원입니다. 이때는 옵션이라기보다 두 배로 판 선물환입니다.</li>
+            <li><b>받은 보호의 값은 달러당 2.5원입니다.</b> 900원에 닿으면 사라지는 조건 때문입니다. 같은 행사환율의 보통 풋은 열두 달 평균이 17.6원입니다.</li>
+            <li><b>한계:</b> 어느 은행의 실제 계약을 평가한 값이 아닙니다. 계약일 환율을 921원으로 정했고, 두 나라 금리가 같고, 기준에 닿았는지를 첫날부터 계속 본다고 가정했습니다. 달마다 따로 보는 계약이면 풋과 콜의 값이 달라집니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy, 난수로 다시 확인)</summary><pre>import numpy as np
+rng = np.random.default_rng(3)
+def value(S0, vol, K=930, KO=900, KI=960, paths=40000, per_month=80):
+    c = np.exp(0.5826 * vol * np.sqrt(1 / (12 * per_month)))    # 띄엄띄엄 보는 오차를 줄이려고 기준을 그만큼 당긴다
+    S = np.full(paths, float(S0)); alive = S > KO; hit = S >= KI; put = call = 0
+    for i in range(12 * per_month):
+        dt = 1 / (12 * per_month)
+        S *= np.exp(-vol ** 2 / 2 * dt + vol * np.sqrt(dt) * rng.standard_normal(paths))
+        alive &amp;= S > KO * c; hit |= S >= KI / c
+        if (i + 1) % per_month == 0:
+            put += np.mean(alive * np.maximum(K - S, 0)) / 12
+            call += 2 * np.mean(alive * hit * np.maximum(S - K, 0)) / 12
+    return put, call, put - call
+for S0, vol in ((920.9, .048), (920.9, .291), (1000, .048), (1100, .291)):
+    print(S0, vol, np.round(value(S0, vol), 1))</pre></details>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-invest">투자 한 건</a> <b>8</b> / 11</span>
+        <ol class="fsteps"><li><a href="capex-kit.html">타당성</a></li><li><a href="case-capex.html">사례 풀기</a></li><li><a href="rules-note.html">세금·제도</a></li><li><a href="doa.html">승인 권한</a></li><li><a href="capital.html">차입 여력</a></li><li><a href="cash-13w.html">자금 일정</a></li><li><a href="fx-hedge.html">외화 대금</a></li><li class="cur" aria-current="step"><span>헤지가 손실이 된 사례</span></li><li><a href="capex-postmortem.html">실제로 어긋난 사례</a></li><li><a href="capex-panel.html">업계 평균 검증</a></li><li><a href="asset-kit.html">손상·운전자본</a></li></ol>
+        <div class="fnav"><a class="fprev" href="fx-hedge.html"><small>← 이전 단계</small>환리스크 헤지</a><a class="fnext" href="capex-postmortem.html"><small>다음 단계 →</small>투자 되짚기: 배터리 공장 네 곳</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="fx-hedge.html">환리스크 헤지(지금 쓰는 헤지 도구)</a></li><li><a href="capital.html">차입 여력(위기 때 버틸 자본)</a></li><li><a href="dsme.html">대우조선해양: 이익과 현금</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.26</span><span>계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+<script src="../assets/fin.js"></script>
+<script src="../assets/engines/kiko.js"></script>
+<script src="../assets/checks.js"></script>
+<script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/kiko.js"></script>
+<script src="../assets/expert-kiko.js"></script>
+</body>
+</html>

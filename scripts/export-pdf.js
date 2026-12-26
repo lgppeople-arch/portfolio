@@ -65,6 +65,7 @@ const PAGES = [
   ["tools/ma-valuation.html", "29_M_A_가치평가", "M&A 가치평가"],
   ["tools/holdco-nav.html", "30_지주사_포트폴리오_가치", "지주사 포트폴리오 가치"],
   ["tools/fx-hedge.html", "31_환리스크_헤지", "환리스크 헤지"],
+  ["tools/kiko.html", "31b_키코_환헤지_손실", "환헤지는 왜 손실이 됐나"],
   ["tools/mem-scenario.html", "30a_메모리_사이클_시나리오_가치평가", "메모리 사이클 시나리오 가치평가"],
   ["tools/ideas.html", "31a_아이디어_노트", "아이디어 노트"],
   ["tools/roles.html", "00a_직무별_역량_지도", "직무별 역량 지도"],
