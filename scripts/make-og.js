@@ -53,6 +53,7 @@ const PAGES = [
   ["tools/ideas.html", "ideas", { label: "아이디어 노트" }],
   ["tools/trade-lead.html", "trade-lead", { label: "데이터 분석" }],
   ["tools/capex-postmortem.html", "capex-postmortem", { label: "분석 리포트" }],
+  ["tools/lg-exit.html", "lg-exit", { label: "분석 리포트" }],
   ["tools/capex-panel.html", "capex-panel", { label: "데이터 분석" }],
   ["tools/samsung.html", "samsung", { label: "분석 리포트" }],
   ["tools/cxmt.html", "cxmt", { label: "분석 리포트" }],
