@@ -117,4 +117,4 @@
 .has-trip .mline li.on i { border-width: 0; font-size: 13px; letter-spacing: -.02em; }
 
 /* 이름이 옆 칸 경계에 닿으면 노선에 가리므로 두 줄로 접는다 */
-@media (min-width: 981px) { .mline li span { max-width: calc(100% - 16px); padding: 0; } }
+@media (min-width: 981px) { .mline { grid-template-columns: 92px minmax(0, 1fr); } .mline li span { max-width: calc(100% - 8px); padding: 0; font-size: 13px; letter-spacing: -.02em; } }

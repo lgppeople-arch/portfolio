@@ -65,8 +65,11 @@
     CnEquip: require("./engines/cnequip.js"),
     CnEquipData: require("./data/cnequip.js"),
     CapexPost: require("./engines/capexpost.js"),
+    Dsme: require("./engines/dsme.js"),
+    LgExit: require("./engines/lgexit.js"),
     MgmtLab: require("./engines/mgmtlab.js"),
-    ProfitVar: require("./engines/profitvar.js")
+    ProfitVar: require("./engines/profitvar.js"),
+    PeBuyout: require("./engines/pebuyout.js")
   } : null;
   const api = factory();
   if (node) {
@@ -1543,6 +1546,66 @@
       add(G, "첫 단계가 투자 전체면 나눠 짓는 값은 0, 신호를 많이 놓칠수록 한도가 작아짐", near(C.breakEven({ s: 1 }), 0, 1e-12) && C.breakEven({ beta: 0.25 }) < b && C.breakEven({ beta: 0.5 }) < C.breakEven({ beta: 0.25 }));
       const t = D.pohang.map((x) => x.i / x.t * 1e4);
       add(G, "포항 인조흑연 톤당 투자비 1,361만원 → 3,548만원(2.6배), CAM9를 4년 미룬 값 1,254억원", Math.round(t[0]) === 1361 && Math.round(t[2]) === 3548 && Math.round(t[2] / t[0] * 10) === 26 && Math.round(C.delayValue(D.cam9.plan, 4, 0.08)) === 1254);
+    }
+
+    /* ---------- 대우조선해양: 이익과 현금 ---------- */
+    if (env.Dsme) {
+      const C = env.Dsme, D = C.DATA, G = "대우조선해양", V = D.versions, S = C.sum, g = C.gap(D), r1 = (x) => Math.round(x * 1000) / 10;
+      add(G, "세 번 공시한 영업현금흐름은 같고(−17,581억) 영업이익만 9,120 → −15,109 → −15,751억", V.every((v) => S(v.cfo) === -17581) && V.map((v) => S(v.op)).join() === "9120,-15109,-15751");
+      add(G, "순이익 − 영업현금 48,368억 = 순미청구 44,163 + 매출채권 8,165 + 재고 7,874 + 그 밖 −11,834", g.gap === 48368 && g.net === 44163 && g.ar === 8165 && g.inv === 7874 && g.net + g.ar + g.inv + g.rest === g.gap && g.rest === -11834);
+      add(G, "처음 신호(2014-03-31)는 반기보고서(2015-08-17)보다 504일 빠름, 2013년까지 두 해 연속 신호는 세 회사 중 대우조선해양뿐", C.days(D.dates.fy2013, D.dates.loss) === 504 && C.fires(D.dsme, 3) === "A" && [D.shi, D.hhi].every((f) => [1, 2, 3, 4].every((i) => C.fires(f, i) !== "A")));
+      const us = [0, 0.05, 0.1, 0.15, 0.2], base = C.poc({ u: 0 });
+      add(G, "공사 한 건: 누적 이익 − 누적 현금 = 미청구공사 − 손실충당부채, 끝나면 어떻게 적어도 이익 = 현금 = P − C", us.every((u) => { const a = C.poc({ u: u }); return a.every((x, i) => near(x.profit - x.cash, x.due - x.prov, 1e-9) && x.cash === base[i].cash) && near(a[3].profit, -1000, 1e-9) && near(a[3].cash, -1000, 1e-9); }));
+      const j = C.poc({}), q = [j[2].profit, j[3].profit - j[2].profit, j[2].due, j[2].due - base[2].due].map(Math.round);
+      add(G, "본문의 612·−1,612·6,412·1,412억원, 누적 이익의 닫힌 식이 해마다 쌓은 계산과 같음", q.join() === "612,-1612,6412,1412" && us.every((u) => C.poc({ u: u }).slice(0, 3).every((x, i) => near(x.profit, C.cumProfit(10000, 11000, u, C.JOB.path[i]), 1e-9))));
+      /* 참값 6%를 정한 가상 공사 40건에서 매출만 보고 축소율을 되찾는다 */
+      const rnd = rng(1226); let tr = 0, bk = 0;
+      for (let i = 0; i < 40; i++) { const c = 500 + 1500 * rnd(), P = c * (0.9 + 0.2 * rnd()), s0 = 0.1 + 0.3 * rnd(), s1 = s0 + 0.1 + 0.3 * rnd(), rev = (u) => { const w = C.poc({ P: P, C: c, u: u, path: [s0, s1, 1] }); return w[1].rev - w[0].rev; }; tr += rev(0); bk += rev(0.06); }
+      add(G, "참값 6%인 가상 공사 40건의 매출에서 예정원가 축소율을 되찾음, 실제 자료는 4.7%·7.3%", near(C.impliedU(bk, tr), 0.06, 1e-9) && r1(C.impliedU(V[0].rev[0], V[2].rev[0])) === 4.7 && r1(C.impliedU(V[0].rev[1], V[2].rev[1])) === 7.3);
+      const a = C.test(D.panel, 2), b = C.test(D.panel, 1), o = C.onsets(D.panel), t = (x) => [x.T.A, x.T.B, x.T.none].join();
+      add(G, "13곳 시험: 2년 기준 2/3·5/18·16/71, 1년 기준 3/6·5/23·7/73, 적자 전환 15번 중 신호 없음 7번", D.panel.length === 13 && D.panel.every((f) => f.op.length === 12 && f.cfo.length === 12) && t(a) === "2,3,5,18,16,71" && t(b) === "3,6,5,23,7,73" && o.length === 15 && o.filter((x) => x.g === "none").length === 7);
+      const ci = C.exactCI(3, 6), c0 = C.exactCI(0, 10);
+      add(G, "피셔 검정은 차 맛 실험(3/4 대 1/4)의 17/70, 정확 구간은 알려진 값(0/10의 위쪽 30.8%, 3/6은 11.8~88.2%)과 같음", near(C.fisher([3, 4], [1, 4]), 17 / 70, 1e-12) && c0[0] === 0 && near(c0[1], 1 - Math.pow(0.025, 0.1), 1e-9) && r1(ci[0]) === 11.8 && r1(ci[1]) === 88.2 && a.pAny.toFixed(2) === "0.23" && b.pAny.toFixed(3) === "0.026");
+    }
+
+    /* ---------- 접을 사업과 지킬 사업(LG 휴대폰, 양사 가전) ---------- */
+    if (env.LgExit) {
+      const L = env.LgExit, D = L.DATA, G = "철수와 유지", C = L.BASE.cost, pc = (x) => Math.round(x * 1000) / 10, m = L.meter(D.mc), ms = L.meter(D.mc, { scale: true }), at = (a, y) => a.find((r) => r[0] === y || r.y === y);
+      add(G, "사라진 손실 7,101억원 = 휴대폰을 뺀 이익 − 처음 이익 = 중단영업 영업손실, 남은 비용 1,311억원(15.6%), 2019년은 15.1%", D.restate[2020].after - D.restate[2020].before === 7101 && Math.round(8412 * L.stranded(2020)) === 1311 && pc(L.stranded(2020)) === 15.6 && pc(L.stranded(2019)) === 15.1);
+      add(G, "한도 규칙은 2017년 말, 닫는 비용을 매출만큼 늘리면 2019년 말. 2011년은 한도의 50%", L.firstHit(m) === 2017 && L.firstHit(ms) === 2019 && pc(at(m, 2011).cum / C) === 50.2 && pc(at(m, 2017).cum / C) === 106.5);
+      add(G, "아끼는 돈: 2017년 2조 2,194억원(닫는 비용이 컸다면 2,764억원), 2019년 4,843억원, 2020년은 0", Math.round(L.saving(2017)) === 22194 && Math.round(L.saving(2017, { scale: true })) === 2764 && Math.round(L.saving(2019, { scale: true })) === 4843 && near(L.saving(2020), 0, 1e-9) && near(L.saving(2020, { scale: true }), 0, 1e-9));
+      add(G, "흑자에 되돌리지 않고 이어서 셌다면 2016년 말에 한도의 95%", pc(D.mc.filter((r) => r[0] >= 2010 && r[0] <= 2016).reduce((s, r) => s - r[2] * L.BASE.avoid, 0) / C) === 94.9);
+      const a = L.lgSum(), q = (rows, y) => pc(L.margin(at(rows, y)));
+      add(G, "같은 범위(TV + 가전) 2025년: LG 54조 8,752억원에 2.1%, 삼성 −0.3%, 2014년부터 해마다 LG가 높음", at(a, 2025)[1] === 548752 && q(a, 2025) === 2.1 && q(D.ss, 2025) === -0.3 && a.every((r, i) => D.ss[i][0] === r[0] && (r[0] < 2014 || L.margin(r) > L.margin(D.ss[i]))));
+      add(G, "삼성 가전 되풀기: TV 이익 + 가전 쪽 이익 = 합계, TV −3.9%면 +3.8%, +2%면 −3.1%", [-0.04, 0, 0.03].every((t) => near(L.impliedRest(2025, t).op + D.ssTv[2025] * t, -2000, 1e-9)) && pc(L.impliedRest(2025, L.margin(at(D.tv, 2025))).margin) === 3.8 && pc(L.impliedRest(2025, 0.02).margin) === -3.1);
+      const h0 = at(D.ha, 2020), h1 = at(D.ha, 2025), g = (k) => Math.round((h1[k] / h0[k] - 1) * 100);
+      add(G, "LG 가전 2020 → 2025년: 매출 +59%, 자산 +69%, 이익 −18%, 자산 대비 이익 11.2% → 5.4%. 연간 적자 없음", g(1) === 59 && g(3) === 69 && g(2) === -18 && pc(h0[2] / h0[3]) === 11.2 && pc(h1[2] / h1[3]) === 5.4 && D.ha.every((r) => r[2] > 0));
+      add(G, "최근 네 분기 LG 2조 2,577억원, 분기를 더한 2026년 1~9월이 공시 누계와 같음(반올림 1억원)", D.ttm.lg.reduce((x, y) => x + y, 0) === 22577 && Math.abs(D.ttm.lg[0] + 1622 - 15148) <= 1 && D.ttm.lg[1] + 2615 === 7379 && D.ttm.lg[2] + 1428 === 5715 && at(D.ha, "2026")[2] === 15148 + 5715);
+      let worst = 0, over = false;
+      [0.35, 0.5, 1, 1.5, 2.48].forEach((b) => { for (let k = 1; k <= 4000; k++) { const v = L.playRule(k / 4000 * 6 * C, C, b); if (v > L.worstRatio(b) + 1e-9) over = true; if (b === 1) worst = Math.max(worst, v); } });
+      add(G, "손실 총액을 24,000가지로 바꿔도 최악의 배율을 넘지 않고, 한도 1배에서 2배로 가장 작음", !over && near(worst, 2, 1e-9) && [0.2, 0.6, 0.9, 1.1, 2, 3].every((b) => L.worstRatio(b) > 2) && Math.round(L.worstRatio(m[1].cum / C) * 10) === 38 && Math.round(L.worstRatio(m[m.length - 1].cum / C) * 10) === 35, "본문의 3.8배·3.5배");
+      const s = L.mcMoves(2012).sd, V = (p, mu) => L.valueAt(-3000, p, mu, s, 0.08, C);
+      add(G, "닫는 선은 사업 가치를 가장 크게 하는 선(조금 옮기면 가치가 줄어듦), 그 선에서 가치 = −닫는 비용", [-2000, -500, 0, 800].every((mu) => { const p = L.exitLine(mu, s, 0.08, C), b = L.beta(mu, s, 0.08); return near(0.5 * s * s * b * b + mu * b, 0.08, 1e-9) && V(p, mu) > V(p + 50, mu) && V(p, mu) > V(p - 50, mu) && near(L.valueAt(p, p, mu, s, 0.08, C), -C, 1e-6); }));
+      const T = L.driftTable(0.08);
+      add(G, "추세로 보면 2016~2018년은 닫는 쪽, 2019~2020년은 기다리는 쪽. 2016년 필요한 추세 −250억원, 실제 −3,626억원", T.filter((t) => t.trend < t.need).map((t) => t.y).join() === "2016,2017,2018" && Math.round(T[1].need) === -250 && Math.round(T[1].trend) === -3626 && near(L.exitLine(L.needDrift(-6000, s, 0.08, C), s, 0.08, C), -6000, 1e-6));
+    }
+
+    /* ---------- 두 인수(코웨이·홈플러스) ---------- */
+    if (env.PeBuyout) {
+      const C = env.PeBuyout, D = C.DATA, G = "두 인수", r1 = (x) => Math.round(x * 1000) / 10, B = D.home.map(C.burden), by = (y) => B.find((b) => b.y === y), h = (y) => D.home.find((r) => r.y === y);
+      add(G, "빚 ÷ 영업이익: 코웨이 2.4배, 홈플러스 18.5배. 코웨이홀딩스 다섯 해 배당 3,064억원, 이자 2,142억원", Math.round((D.coway[0].debt + D.spcDeal.loan) / D.coway[0].op * 10) === 24 && Math.round(D.homeDebt0 / h(2014).op * 10) === 185 && D.spc.reduce((s, r) => s + r.div, 0) === 3064 && D.spc.reduce((s, r) => s + r.int, 0) === 2142);
+      add(G, "2016 → 2018년도: 빚 27% 감소, 이자 −775억원과 임차료 +714억원으로 둘의 합은 1% 감소", r1(1 - h(2018).debt / h(2016).debt) === 27.2 && by(2018).interest - by(2016).interest === -775 && by(2018).rent - by(2016).rent === 714 && r1(1 - by(2018).fixed / by(2016).fixed) === 1.2, "매출 대비 " + r1(by(2014).share) + "% → " + r1(by(2016).share) + "% → " + r1(by(2024).share) + "%");
+      const L = C.ledger(D), inn = L.earned + L.sold + L.other, out = L.interest + L.repaid + L.capex + L.pref + L.change;
+      add(G, "아홉 해 현금: 들어온 돈 = 나간 돈, 설명하지 못한 나머지는 들어온 돈의 5% 안", near(inn, out, 1e-9) && Math.abs(L.other) / inn < 0.05 && L.earned === 7326 && L.interest === 13481 && L.sold === 42105 && L.repaid === 25745 && L.capex === 8127, "나머지 " + L.other + "억원");
+      add(G, "현금흐름으로 줄인 빚과 재무상태표에서 준 빚의 차이가 10% 안", Math.abs(L.repaid - (D.homeDebt0 - h(2024).debt)) / L.repaid < 0.1, L.repaid + "억원 · " + (D.homeDebt0 - h(2024).debt) + "억원");
+      const g = C.gapVsPeer(D), twin = Object.assign({}, D, { emart: C.after(D).map((r) => ({ y: r.y, rev: r.rev * 2, capex: r.capex * 2 })) });
+      add(G, "투자 비율 홈플러스 1.3%·이마트 2.9%, 차이 약 1조 368억원. 비율이 같은 회사와 견주면 0", r1(g.own) === 1.3 && r1(g.peer) === 2.9 && Math.round(g.money) === 10368 && near(C.gapVsPeer(twin).money, 0, 1e-6));
+      const a = C.commonShare(D.home, D.emart, 2014, 2024), lam = (D.lease16.after - D.lease16.before) / D.lease16.rev;
+      const mk = (m) => m.map((v, i) => ({ y: i, rev: 1000, op: v * 1000 })), t = C.commonShare(mk([0.05, -0.01]), mk([0.06, 0.02]), 0, 1);
+      add(G, "이중차분: 업황 −4%p·회사 −2%p로 만든 가상 자료에서 2%p와 67%를 되찾음, 본문의 72%·59%", near(t.only, -0.02, 1e-12) && near(t.share, 2 / 3, 1e-12) && Math.round(a.share * 100) === 72 && Math.round(a.peer / (a.own - lam) * 100) === 59 && r1(a.own) === -7.3 && r1(a.peer) === -5.3);
+      const grid = [{}, { debt: 16178 }, { debt: 0, d: 0.08 }, { s: 20000, y: 0.08 }].every((o) => { const T = C.life(o), q = Object.assign({}, C.BASE, o); let e = q.e, k = 0; const f = Math.pow(1 - q.d, 0.001); while (e > C.outgo(q)) { e *= f; k += 0.001; } return Math.abs(k - T) < 0.01 && near(C.debtLimit(T, o), q.debt, 1e-6); });
+      add(G, "버티는 햇수: 잘게 굴린 값과 닫힌 식이 같고 그 햇수를 넣으면 원래 빚이 나옴, 실제 빚 8.2년·인수 전 빚 12.8년", grid && Math.round(C.life({}) * 10) === 82 && Math.round(C.life({ debt: 16178 }) * 10) === 128 && Math.round(C.life({ d: 1 - 10006 / 10399 }) * 10) === 116 && Math.round(C.life({ d: 1 - 10006 / 10399, capex: 2283 }) * 10) === 69 && Math.round(C.debtLimit(10) / 1000) === 33 && C.life({ d: 0 }) === Infinity);
+      add(G, "임차료율이 금리와 같으면 팔아 갚아도 햇수가 그대로, 높으면 줄고 낮으면 늘어남", near(C.life({ s: 25745, y: C.BASE.i }), C.life({}), 1e-12) && C.life({ s: 25745, y: 0.06 }) < C.life({}) && C.life({ s: 25745, y: 0.04 }) > C.life({}));
     }
 
     /* ---------- 과학적 경영관리의 기법 ---------- */
