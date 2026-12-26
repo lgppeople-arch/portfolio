@@ -1,4 +1,4 @@
-/* 접을 사업과 지킬 사업 Expert 구역: E1 손실 한도의 최악 배율, E2 기다림의 값을 넣은 닫는 선 */
+/* 접을 사업과 지킬 사업 Expert 구역: E1 손실 한도의 최악 배율, E2 기다림의 값을 넣은 철수 기준선 */
 (function () {
   "use strict";
   const F = window.Fin, X = window.Expert, L = window.LgExit;
@@ -20,24 +20,24 @@
     F.wireHit(F.svgEl("circle", { class: "hit", cx: g.X(x), cy: g.Y(y), r: 12 }, g.svg), g.fr.plot, g.tip, () => ({ title: t, rows: rows }));
   }
   function drawRatio() {
-    const g = frame("x-lg-ratio", "최악의 배율", 310, [0.2, 3], [0, 6], (v) => F.num(v, 1), (v) => v + "배", [0.5, 1, 1.5, 2, 2.5, 3], [0, 1, 2, 3, 4, 5, 6], "한도 b (닫는 비용의 몇 배)");
+    const g = frame("x-lg-ratio", "최악의 배율", 310, [0.2, 3], [0, 6], (v) => F.num(v, 1), (v) => v + "배", [0.5, 1, 1.5, 2, 2.5, 3], [0, 1, 2, 3, 4, 5, 6], "한도 b (철수 비용의 몇 배)");
     let d = ""; for (let b = 0.2; b <= 3.0001; b += 0.02) d += (d ? "L" : "M") + g.X(b).toFixed(1) + " " + g.Y(L.worstRatio(b)).toFixed(1);
     F.svgEl("path", { class: "cline rv-line", d: d, stroke: F.css("--accent") }, g.svg);
-    [[b0, "첫 적자에 접기", 10, -6, "start"], [1, "한도 = 닫는 비용", 0, 20, "middle"], [b1, "실제(2020년 말)", 0, -12, "middle"]].forEach((q) => dot(g, q[0], L.worstRatio(q[0]), q[0] === 1 ? "--pos" : "--input", q[1] + " " + F.num(L.worstRatio(q[0]), 1) + "배", q[2], q[3], q[4], [["한도 b", F.num(q[0], 2) + "배"], ["최악의 배율", F.num(L.worstRatio(q[0]), 2) + "배"]]));
+    [[b0, "첫 적자에 접기", 10, -6, "start"], [1, "한도 = 철수 비용", 0, 20, "middle"], [b1, "실제(2020년 말)", 0, -12, "middle"]].forEach((q) => dot(g, q[0], L.worstRatio(q[0]), q[0] === 1 ? "--pos" : "--input", q[1] + " " + F.num(L.worstRatio(q[0]), 1) + "배", q[2], q[3], q[4], [["한도 b", F.num(q[0], 2) + "배"], ["최악의 배율", F.num(L.worstRatio(q[0]), 2) + "배"]]));
   }
   function drawExit() {
-    const x = [-4500, 1500], y = [-16000, 1000], g = frame("x-lg-exit", "닫는 선과 해마다의 위치", 350, x, y, (v) => F.num(v / 1e4, 1), (v) => F.num(v / 1e4, 1), [-4000, -3000, -2000, -1000, 0, 1000], [-15000, -10000, -5000, 0], "이익이 한 해에 변하는 폭(지난 3년 평균, 조원)");
+    const x = [-4500, 1500], y = [-16000, 1000], g = frame("x-lg-exit", "철수 기준선과 해마다의 위치", 350, x, y, (v) => F.num(v / 1e4, 1), (v) => F.num(v / 1e4, 1), [-4000, -3000, -2000, -1000, 0, 1000], [-15000, -10000, -5000, 0], "이익이 한 해에 변하는 폭(지난 3년 평균, 조원)");
     const pts = []; for (let m = x[0]; m <= x[1]; m += 50) { const v = L.exitLine(m, s, r, C); if (v >= y[0]) pts.push([m, v]); }
     const d = pts.map((p, i) => (i ? "L" : "M") + g.X(p[0]).toFixed(1) + " " + g.Y(p[1]).toFixed(1)).join("");
     F.svgEl("path", { d: d + "L" + g.X(pts[pts.length - 1][0]) + " " + g.Y(y[0]) + "L" + g.X(x[0]) + " " + g.Y(y[0]) + "Z", fill: F.css("--neg"), "fill-opacity": 0.08 }, g.svg);
     F.svgEl("path", { class: "cline rv-line", d: d, stroke: F.css("--accent") }, g.svg);
-    F.svgText(g.svg, g.X(-4400), g.Y(-14800), "닫는 편이 나은 곳", { class: "lab" });
+    F.svgText(g.svg, g.X(-4400), g.Y(-14800), "접는 편이 나은 곳", { class: "lab" });
     F.svgText(g.svg, g.X(1450), g.Y(-1700), "기다릴 만한 곳", { class: "lab", "text-anchor": "end" });
-    T.forEach((t) => dot(g, t.trend, t.p, t.trend < t.need ? "--neg" : "--pos", t.y + "년", 9, 4, "start", [["접으면 사라질 이익", sg(t.p) + "억원"], ["지난 3년 추세", "해마다 " + sg(t.trend) + "억원"], ["기다리려면 필요한 추세", t.need < -19000 ? "제한 없음" : "해마다 " + sg(t.need) + "억원"]]));
+    T.forEach((t) => dot(g, t.trend, t.p, t.trend < t.need ? "--neg" : "--pos", t.y + "년", 9, 4, "start", [["접으면 없어질 이익", sg(t.p) + "억원"], ["지난 3년 추세", "해마다 " + sg(t.trend) + "억원"], ["기다리려면 필요한 추세", t.need < -19000 ? "제한 없음" : "해마다 " + sg(t.need) + "억원"]]));
   }
   $("x-lg-e1-stat").innerHTML = "<span>첫 적자(2010년) b <b>" + F.num(b0, 2) + "</b> · 최악 <b>" + F.num(L.worstRatio(b0), 1) + "배</b></span><span>한도 규칙 b <b>1</b> · 최악 <b>2배</b></span><span>실제(2020년 말) b <b>" + F.num(b1, 2) + "</b> · 최악 <b>" + F.num(L.worstRatio(b1), 1) + "배</b></span>";
   const t16 = T.find((t) => t.y === 2016);
-  $("x-lg-e2-stat").innerHTML = "<span>출렁임 σ <b>" + F.num(s) + "억원</b>(변화 9개) · r <b>8%</b> · C <b>" + F.num(C) + "억원</b></span><span>추세가 0일 때 닫는 선 <b>" + sg(L.exitLine(0, s, r, C)) + "억원</b></span><span>2016년: 추세 <b>" + sg(t16.trend) + "</b> · 필요 <b>" + sg(t16.need) + "억원</b></span>";
+  $("x-lg-e2-stat").innerHTML = "<span>변동성 σ <b>" + F.num(s) + "억원</b>(변화 9개) · r <b>8%</b> · C <b>" + F.num(C) + "억원</b></span><span>추세가 0일 때 철수 기준선 <b>" + sg(L.exitLine(0, s, r, C)) + "억원</b></span><span>2016년: 추세 <b>" + sg(t16.trend) + "</b> · 필요 <b>" + sg(t16.need) + "억원</b></span>";
   const draw = () => { drawRatio(); drawExit(); };
   draw(); F.onRedraw(draw);
 })();

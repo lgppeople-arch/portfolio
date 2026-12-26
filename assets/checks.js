@@ -1621,7 +1621,7 @@
       add(G, "아홉 해 현금: 들어온 돈 = 나간 돈, 설명하지 못한 나머지는 들어온 돈의 5% 안", near(inn, out, 1e-9) && Math.abs(L.other) / inn < 0.05 && L.earned === 7326 && L.interest === 13481 && L.sold === 42105 && L.repaid === 25745 && L.capex === 8127, "나머지 " + L.other + "억원");
       add(G, "현금흐름으로 줄인 빚과 재무상태표에서 준 빚의 차이가 10% 안", Math.abs(L.repaid - (D.homeDebt0 - h(2024).debt)) / L.repaid < 0.1, L.repaid + "억원 · " + (D.homeDebt0 - h(2024).debt) + "억원");
       const g = C.gapVsPeer(D), twin = Object.assign({}, D, { emart: C.after(D).map((r) => ({ y: r.y, rev: r.rev * 2, capex: r.capex * 2 })) });
-      add(G, "투자 비율 홈플러스 1.3%·이마트 2.9%, 차이 약 1조 368억원. 비율이 같은 회사와 견주면 0", r1(g.own) === 1.3 && r1(g.peer) === 2.9 && Math.round(g.money) === 10368 && near(C.gapVsPeer(twin).money, 0, 1e-6));
+      add(G, "투자 비율 홈플러스 1.3%·이마트 2.9%, 차이 약 1조 368억원. 비율이 같은 회사와 비교하면 0", r1(g.own) === 1.3 && r1(g.peer) === 2.9 && Math.round(g.money) === 10368 && near(C.gapVsPeer(twin).money, 0, 1e-6));
       const a = C.commonShare(D.home, D.emart, 2014, 2024), lam = (D.lease16.after - D.lease16.before) / D.lease16.rev;
       const mk = (m) => m.map((v, i) => ({ y: i, rev: 1000, op: v * 1000 })), t = C.commonShare(mk([0.05, -0.01]), mk([0.06, 0.02]), 0, 1);
       add(G, "이중차분: 업황 −4%p·회사 −2%p로 만든 가상 자료에서 2%p와 67%를 되찾음, 본문의 72%·59%", near(t.only, -0.02, 1e-12) && near(t.share, 2 / 3, 1e-12) && Math.round(a.share * 100) === 72 && Math.round(a.peer / (a.own - lam) * 100) === 59 && r1(a.own) === -7.3 && r1(a.peer) === -5.3);

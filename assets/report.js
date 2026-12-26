@@ -290,5 +290,13 @@
     t.append(h, b); box.textContent = ""; box.append(t);
   }
 
-  root.Report = { heroFig: heroFig, cites: cites, flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
+  /* 표의 글에 적은 [[출처 id]]를 출처 번호로 바꿔 넣는다. cites()보다 먼저 부른다 */
+  function rich(node, text) {
+    String(text).split(/\[\[([\w-]+)\]\]/).forEach((t, i) => {
+      if (i % 2) { const a = mk("a", "ct"); a.dataset.s = t; node.append(a); } else if (t) node.append(t);
+    });
+    return node;
+  }
+
+  root.Report = { heroFig: heroFig, cites: cites, rich: rich, flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
 })(typeof self !== "undefined" ? self : this);
