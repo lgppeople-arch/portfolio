@@ -66,7 +66,8 @@
     CnEquipData: require("./data/cnequip.js"),
     CapexPost: require("./engines/capexpost.js"),
     MgmtLab: require("./engines/mgmtlab.js"),
-    ProfitVar: require("./engines/profitvar.js")
+    ProfitVar: require("./engines/profitvar.js"),
+    PeBuyout: require("./engines/pebuyout.js")
   } : null;
   const api = factory();
   if (node) {
@@ -1543,6 +1544,24 @@
       add(G, "첫 단계가 투자 전체면 나눠 짓는 값은 0, 신호를 많이 놓칠수록 한도가 작아짐", near(C.breakEven({ s: 1 }), 0, 1e-12) && C.breakEven({ beta: 0.25 }) < b && C.breakEven({ beta: 0.5 }) < C.breakEven({ beta: 0.25 }));
       const t = D.pohang.map((x) => x.i / x.t * 1e4);
       add(G, "포항 인조흑연 톤당 투자비 1,361만원 → 3,548만원(2.6배), CAM9를 4년 미룬 값 1,254억원", Math.round(t[0]) === 1361 && Math.round(t[2]) === 3548 && Math.round(t[2] / t[0] * 10) === 26 && Math.round(C.delayValue(D.cam9.plan, 4, 0.08)) === 1254);
+    }
+
+    /* ---------- 두 인수(코웨이·홈플러스) ---------- */
+    if (env.PeBuyout) {
+      const C = env.PeBuyout, D = C.DATA, G = "두 인수", r1 = (x) => Math.round(x * 1000) / 10, B = D.home.map(C.burden), by = (y) => B.find((b) => b.y === y), h = (y) => D.home.find((r) => r.y === y);
+      add(G, "빚 ÷ 영업이익: 코웨이 2.4배, 홈플러스 18.5배. 코웨이홀딩스 다섯 해 배당 3,064억원, 이자 2,142억원", Math.round((D.coway[0].debt + D.spcDeal.loan) / D.coway[0].op * 10) === 24 && Math.round(D.homeDebt0 / h(2014).op * 10) === 185 && D.spc.reduce((s, r) => s + r.div, 0) === 3064 && D.spc.reduce((s, r) => s + r.int, 0) === 2142);
+      add(G, "2016 → 2018년도: 빚 27% 감소, 이자 −775억원과 임차료 +714억원으로 둘의 합은 1% 감소", r1(1 - h(2018).debt / h(2016).debt) === 27.2 && by(2018).interest - by(2016).interest === -775 && by(2018).rent - by(2016).rent === 714 && r1(1 - by(2018).fixed / by(2016).fixed) === 1.2, "매출 대비 " + r1(by(2014).share) + "% → " + r1(by(2016).share) + "% → " + r1(by(2024).share) + "%");
+      const L = C.ledger(D), inn = L.earned + L.sold + L.other, out = L.interest + L.repaid + L.capex + L.pref + L.change;
+      add(G, "아홉 해 현금: 들어온 돈 = 나간 돈, 설명하지 못한 나머지는 들어온 돈의 5% 안", near(inn, out, 1e-9) && Math.abs(L.other) / inn < 0.05 && L.earned === 7326 && L.interest === 13481 && L.sold === 42105 && L.repaid === 25745 && L.capex === 8127, "나머지 " + L.other + "억원");
+      add(G, "현금흐름으로 줄인 빚과 재무상태표에서 준 빚의 차이가 10% 안", Math.abs(L.repaid - (D.homeDebt0 - h(2024).debt)) / L.repaid < 0.1, L.repaid + "억원 · " + (D.homeDebt0 - h(2024).debt) + "억원");
+      const g = C.gapVsPeer(D), twin = Object.assign({}, D, { emart: C.after(D).map((r) => ({ y: r.y, rev: r.rev * 2, capex: r.capex * 2 })) });
+      add(G, "투자 비율 홈플러스 1.3%·이마트 2.9%, 차이 약 1조 368억원. 비율이 같은 회사와 견주면 0", r1(g.own) === 1.3 && r1(g.peer) === 2.9 && Math.round(g.money) === 10368 && near(C.gapVsPeer(twin).money, 0, 1e-6));
+      const a = C.commonShare(D.home, D.emart, 2014, 2024), lam = (D.lease16.after - D.lease16.before) / D.lease16.rev;
+      const mk = (m) => m.map((v, i) => ({ y: i, rev: 1000, op: v * 1000 })), t = C.commonShare(mk([0.05, -0.01]), mk([0.06, 0.02]), 0, 1);
+      add(G, "이중차분: 업황 −4%p·회사 −2%p로 만든 가상 자료에서 2%p와 67%를 되찾음, 본문의 72%·59%", near(t.only, -0.02, 1e-12) && near(t.share, 2 / 3, 1e-12) && Math.round(a.share * 100) === 72 && Math.round(a.peer / (a.own - lam) * 100) === 59 && r1(a.own) === -7.3 && r1(a.peer) === -5.3);
+      const grid = [{}, { debt: 16178 }, { debt: 0, d: 0.08 }, { s: 20000, y: 0.08 }].every((o) => { const T = C.life(o), q = Object.assign({}, C.BASE, o); let e = q.e, k = 0; const f = Math.pow(1 - q.d, 0.001); while (e > C.outgo(q)) { e *= f; k += 0.001; } return Math.abs(k - T) < 0.01 && near(C.debtLimit(T, o), q.debt, 1e-6); });
+      add(G, "버티는 햇수: 잘게 굴린 값과 닫힌 식이 같고 그 햇수를 넣으면 원래 빚이 나옴, 실제 빚 8.2년·인수 전 빚 12.8년", grid && Math.round(C.life({}) * 10) === 82 && Math.round(C.life({ debt: 16178 }) * 10) === 128 && Math.round(C.life({ d: 1 - 10006 / 10399 }) * 10) === 116 && Math.round(C.life({ d: 1 - 10006 / 10399, capex: 2283 }) * 10) === 69 && Math.round(C.debtLimit(10) / 1000) === 33 && C.life({ d: 0 }) === Infinity);
+      add(G, "임차료율이 금리와 같으면 팔아 갚아도 햇수가 그대로, 높으면 줄고 낮으면 늘어남", near(C.life({ s: 25745, y: C.BASE.i }), C.life({}), 1e-12) && C.life({ s: 25745, y: 0.06 }) < C.life({}) && C.life({ s: 25745, y: 0.04 }) > C.life({}));
     }
 
     /* ---------- 과학적 경영관리의 기법 ---------- */

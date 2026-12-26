@@ -61,6 +61,7 @@ const PAGES = [
   ["tools/coway.html", "coway", { label: "분석 리포트" }],
   ["tools/sectors.html", "sectors", { label: "분석 리포트" }],
   ["tools/ma-case.html", "ma-case", { label: "분석 리포트" }],
+  ["tools/pe-buyout.html", "pe-buyout", { label: "분석 리포트" }],
   ["tools/charts.html", "charts", { label: "분석·보고 노트" }],
   ["tools/sources.html", "sources", { label: "분석·보고 노트" }],
   ["tools/stats-notes.html", "stats-notes", { label: "분석·보고 노트" }],

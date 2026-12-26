@@ -20,6 +20,7 @@ const PAGES = [
   ["tools/coway.html", "02b_코웨이_기업분석과_전략", "코웨이 기업분석과 전략 도출"],
   ["tools/sectors.html", "03_업종별_재무제표_읽기", "업종별 재무제표 읽기"],
   ["tools/ma-case.html", "04_M_A_사례_HD현대중공업_미포_합병", "M&A 사례: HD현대중공업·미포 합병"],
+  ["tools/pe-buyout.html", "04a_두_인수_코웨이와_홈플러스", "두 인수: 코웨이와 홈플러스는 어디서 갈렸나"],
   ["tools/reading.html", "05_AI_인프라_읽기_노트", "AI 인프라 읽기 노트"],
   ["tools/fsa.html", "06_재무제표_분석_프레임워크", "재무제표 분석 프레임워크"],
   ["tools/semi-cycle.html", "07_반도체_사이클과_재무", "반도체 사이클과 재무"],
