@@ -66,6 +66,7 @@
     CnEquipData: require("./data/cnequip.js"),
     CapexPost: require("./engines/capexpost.js"),
     Dsme: require("./engines/dsme.js"),
+    Kiko: require("./engines/kiko.js"),
     LgExit: require("./engines/lgexit.js"),
     MgmtLab: require("./engines/mgmtlab.js"),
     ProfitVar: require("./engines/profitvar.js"),
@@ -1568,16 +1569,37 @@
       add(G, "피셔 검정은 차 맛 실험(3/4 대 1/4)의 17/70, 정확 구간은 알려진 값(0/10의 위쪽 30.8%, 3/6은 11.8~88.2%)과 같음", near(C.fisher([3, 4], [1, 4]), 17 / 70, 1e-12) && c0[0] === 0 && near(c0[1], 1 - Math.pow(0.025, 0.1), 1e-9) && r1(ci[0]) === 11.8 && r1(ci[1]) === 88.2 && a.pAny.toFixed(2) === "0.23" && b.pAny.toFixed(3) === "0.026");
     }
 
+    /* ---------- 키코: 환헤지가 손실이 된 까닭 ---------- */
+    if (env.Kiko) {
+      const C = env.Kiko, D = C.DATA, E = D.example, A = D.simm, T = D.tae, G = "키코", r1 = (x) => Math.round(x * 10) / 10, sim = (cover, drop, path) => C.simulate({ usd: 1, cover: cover, drop: drop, path: path || "y2008" });
+      const a1 = sim(1, 0), a2 = sim(2, 0), f2 = sim(2, 0, "fall"), f1 = sim(1, 0, "fall");
+      add(G, "2008년 환율에 넣은 열두 달: 헤지 안 함 132.7, 선물환 110.5, 풋 131.2, 키코 111.9(수출만큼)·91.0억원(두 배)", [a1.S.none, a1.S.fwd, a1.S.put, a1.S.kiko, a2.S.kiko].map(r1).join() === "132.7,110.5,131.2,111.9,91");
+      add(G, "수출만큼 맺은 키코는 실제 손실이 0, 두 배면 놓친 이익과 실제 손실이 똑같이 20.8억원, 수출이 40% 줄면 29.2억원", near(a1.k.real, 0, 1e-9) && r1(a2.k.real) === 20.8 && near(a2.k.real, a2.k.missed, 1e-9) && r1(sim(2, 0.4).k.real) === 29.2);
+      const mix = [[0.5, 0], [1, 0.4], [2, 0], [2, 0.4], [3, 0.6]];
+      add(G, "키코로 받은 돈 = 헤지 안 한 돈 + 풋 이익 − 놓친 이익 − 실제 손실(조건 다섯 벌, 두 환율 경로)", mix.every((m) => ["y2008", "fall"].every((p) => { const s = sim(m[0], m[1], p); return near(s.S.kiko, s.S.none + s.k.gain - s.k.missed - s.k.real, 1e-9); })));
+      add(G, "환율이 10% 내린 해: 줄어든 수입 6.0억원 가운데 키코는 0.2억~0.4억원만 막음", r1(f2.plan - f2.S.none) === 6 && r1(f1.k.gain) === 0.2 && r1(f2.k.gain) === 0.4);
+      const legs = C.remaining(A.deals, "2008-12"), y9 = C.book(A.deals, "2009-01", "2009-12").reduce((s, b) => s + b.avg, 0), l8 = C.lossAt(legs, A.rate08);
+      add(G, "심텍 계약 11건으로 계산한 2008년 말 손실 2,068억원과 2009년 정산액 1,064억원이 공시한 2,025억·1,100억원과 4% 안에서 맞음", Math.round(l8) === 2068 && Math.round(y9) === 1064 && near(l8 / A.fair, 1, 0.04) && near(y9 / A.cash09.out, 1, 0.04));
+      const ks = C.killRate(legs, A.eq[1]), tl = C.taeLegs(T), kt = C.killRate(tl, T.eq[1]);
+      add(G, "손실이 자기자본과 같아지는 환율: 심텍 1,131원, 태산엘시디 1,007원. 그 환율의 손실 = 자기자본, 2008년 말에는 1.7배와 9.4배", Math.round(ks) === 1131 && Math.round(kt) === 1007 && near(C.lossAt(legs, ks), A.eq[1], 1e-6) && near(C.lossAt(tl, kt), T.eq[1], 1e-6) && r1(l8 / A.eq[1]) === 1.7 && r1(C.lossAt(tl, A.rate08) / T.eq[1]) === 9.4);
+      /* 참값을 아는 값: 보통 옵션은 가먼-콜하겐, 닿으면 사라지는 풋은 반사 원리의 닫힌 식 */
+      const vs = [[920.9, 4.8, 1], [920.9, 29.1, 0.5], [960, 10, 0.25], [1000, 20, 1]];
+      add(G, "삼항 격자가 보통 풋·콜(가먼-콜하겐)과 닿으면 사라지는 풋(닫힌 식)의 값을 0.05원 안에서 되찾음", vs.every((v) => { const o = { S: v[0], K: E.K, KO: E.KO, KI: E.KI, vol: v[1], T: v[2] }, q = C.lattice(o); return near(q.vput, C.gk(v[0], E.K, v[1], v[2], true), 0.05) && near(q.vcall, C.gk(v[0], E.K, v[1], v[2], false), 0.05) && near(q.put, C.koPut(o), 0.05); }));
+      const st = (S, v, n) => C.strip(S, v, E, n);
+      add(G, "계약의 값: 921원에서 변동성 4.8%면 −9.7원(풋 2.5 − 콜 12.2), 29.1%면 −36.3원, 1,100원에서는 −340·−361원. 격자를 반으로 줄여도 같음", r1(st(D.deal.spot, 4.8).net) === -9.7 && r1(st(D.deal.spot, 29.1).net) === -36.3 && Math.round(st(1100, 4.8).net) === -340 && Math.round(st(1100, 29.1).net) === -361 && near(st(D.deal.spot, 29.1, 2000).net, st(D.deal.spot, 29.1).net, 0.02));
+      add(G, "실제 손실 ÷ 수출대금: 의무가 두 배면 26%, 수출이 40% 줄면 61%, 의무가 줄어든 수출 안이면 0", Math.round(C.realShare(2, 1262, 930) * 100) === 26 && Math.round(C.realShare(2 / 0.6, 1262, 930) * 100) === 61 && [0, 0.2, 0.4, 0.6].every((d) => C.realShare((1 - d) / (1 - d), 1262, 930) === 0));
+    }
+
     /* ---------- 접을 사업과 지킬 사업(LG 휴대폰, 양사 가전) ---------- */
     if (env.LgExit) {
       const L = env.LgExit, D = L.DATA, G = "철수와 유지", C = L.BASE.cost, pc = (x) => Math.round(x * 1000) / 10, m = L.meter(D.mc), ms = L.meter(D.mc, { scale: true }), at = (a, y) => a.find((r) => r[0] === y || r.y === y);
       add(G, "사라진 손실 7,101억원 = 휴대폰을 뺀 이익 − 처음 이익 = 중단영업 영업손실, 남은 비용 1,311억원(15.6%), 2019년은 15.1%", D.restate[2020].after - D.restate[2020].before === 7101 && Math.round(8412 * L.stranded(2020)) === 1311 && pc(L.stranded(2020)) === 15.6 && pc(L.stranded(2019)) === 15.1);
-      add(G, "한도 규칙은 2017년 말, 닫는 비용을 매출만큼 늘리면 2019년 말. 2011년은 한도의 50%", L.firstHit(m) === 2017 && L.firstHit(ms) === 2019 && pc(at(m, 2011).cum / C) === 50.2 && pc(at(m, 2017).cum / C) === 106.5);
-      add(G, "아끼는 돈: 2017년 2조 2,194억원(닫는 비용이 컸다면 2,764억원), 2019년 4,843억원, 2020년은 0", Math.round(L.saving(2017)) === 22194 && Math.round(L.saving(2017, { scale: true })) === 2764 && Math.round(L.saving(2019, { scale: true })) === 4843 && near(L.saving(2020), 0, 1e-9) && near(L.saving(2020, { scale: true }), 0, 1e-9));
+      add(G, "한도 규칙은 2017년 말, 철수 비용을 매출만큼 늘리면 2019년 말. 2011년은 한도의 50%", L.firstHit(m) === 2017 && L.firstHit(ms) === 2019 && pc(at(m, 2011).cum / C) === 50.2 && pc(at(m, 2017).cum / C) === 106.5);
+      add(G, "아끼는 돈: 2017년 2조 2,194억원(철수 비용이 컸다면 2,764억원), 2019년 4,843억원, 2020년은 0", Math.round(L.saving(2017)) === 22194 && Math.round(L.saving(2017, { scale: true })) === 2764 && Math.round(L.saving(2019, { scale: true })) === 4843 && near(L.saving(2020), 0, 1e-9) && near(L.saving(2020, { scale: true }), 0, 1e-9));
       add(G, "흑자에 되돌리지 않고 이어서 셌다면 2016년 말에 한도의 95%", pc(D.mc.filter((r) => r[0] >= 2010 && r[0] <= 2016).reduce((s, r) => s - r[2] * L.BASE.avoid, 0) / C) === 94.9);
       const a = L.lgSum(), q = (rows, y) => pc(L.margin(at(rows, y)));
       add(G, "같은 범위(TV + 가전) 2025년: LG 54조 8,752억원에 2.1%, 삼성 −0.3%, 2014년부터 해마다 LG가 높음", at(a, 2025)[1] === 548752 && q(a, 2025) === 2.1 && q(D.ss, 2025) === -0.3 && a.every((r, i) => D.ss[i][0] === r[0] && (r[0] < 2014 || L.margin(r) > L.margin(D.ss[i]))));
-      add(G, "삼성 가전 되풀기: TV 이익 + 가전 쪽 이익 = 합계, TV −3.9%면 +3.8%, +2%면 −3.1%", [-0.04, 0, 0.03].every((t) => near(L.impliedRest(2025, t).op + D.ssTv[2025] * t, -2000, 1e-9)) && pc(L.impliedRest(2025, L.margin(at(D.tv, 2025))).margin) === 3.8 && pc(L.impliedRest(2025, 0.02).margin) === -3.1);
+      add(G, "삼성 가전 이익 계산: TV 이익 + 가전 쪽 이익 = 합계, TV −3.9%면 +3.8%, +2%면 −3.1%", [-0.04, 0, 0.03].every((t) => near(L.impliedRest(2025, t).op + D.ssTv[2025] * t, -2000, 1e-9)) && pc(L.impliedRest(2025, L.margin(at(D.tv, 2025))).margin) === 3.8 && pc(L.impliedRest(2025, 0.02).margin) === -3.1);
       const h0 = at(D.ha, 2020), h1 = at(D.ha, 2025), g = (k) => Math.round((h1[k] / h0[k] - 1) * 100);
       add(G, "LG 가전 2020 → 2025년: 매출 +59%, 자산 +69%, 이익 −18%, 자산 대비 이익 11.2% → 5.4%. 연간 적자 없음", g(1) === 59 && g(3) === 69 && g(2) === -18 && pc(h0[2] / h0[3]) === 11.2 && pc(h1[2] / h1[3]) === 5.4 && D.ha.every((r) => r[2] > 0));
       add(G, "최근 네 분기 LG 2조 2,577억원, 분기를 더한 2026년 1~9월이 공시 누계와 같음(반올림 1억원)", D.ttm.lg.reduce((x, y) => x + y, 0) === 22577 && Math.abs(D.ttm.lg[0] + 1622 - 15148) <= 1 && D.ttm.lg[1] + 2615 === 7379 && D.ttm.lg[2] + 1428 === 5715 && at(D.ha, "2026")[2] === 15148 + 5715);
@@ -1585,7 +1607,7 @@
       [0.35, 0.5, 1, 1.5, 2.48].forEach((b) => { for (let k = 1; k <= 4000; k++) { const v = L.playRule(k / 4000 * 6 * C, C, b); if (v > L.worstRatio(b) + 1e-9) over = true; if (b === 1) worst = Math.max(worst, v); } });
       add(G, "손실 총액을 24,000가지로 바꿔도 최악의 배율을 넘지 않고, 한도 1배에서 2배로 가장 작음", !over && near(worst, 2, 1e-9) && [0.2, 0.6, 0.9, 1.1, 2, 3].every((b) => L.worstRatio(b) > 2) && Math.round(L.worstRatio(m[1].cum / C) * 10) === 38 && Math.round(L.worstRatio(m[m.length - 1].cum / C) * 10) === 35, "본문의 3.8배·3.5배");
       const s = L.mcMoves(2012).sd, V = (p, mu) => L.valueAt(-3000, p, mu, s, 0.08, C);
-      add(G, "닫는 선은 사업 가치를 가장 크게 하는 선(조금 옮기면 가치가 줄어듦), 그 선에서 가치 = −닫는 비용", [-2000, -500, 0, 800].every((mu) => { const p = L.exitLine(mu, s, 0.08, C), b = L.beta(mu, s, 0.08); return near(0.5 * s * s * b * b + mu * b, 0.08, 1e-9) && V(p, mu) > V(p + 50, mu) && V(p, mu) > V(p - 50, mu) && near(L.valueAt(p, p, mu, s, 0.08, C), -C, 1e-6); }));
+      add(G, "닫는 선은 사업 가치를 가장 크게 하는 선(조금 옮기면 가치가 줄어듦), 그 선에서 가치 = −철수 비용", [-2000, -500, 0, 800].every((mu) => { const p = L.exitLine(mu, s, 0.08, C), b = L.beta(mu, s, 0.08); return near(0.5 * s * s * b * b + mu * b, 0.08, 1e-9) && V(p, mu) > V(p + 50, mu) && V(p, mu) > V(p - 50, mu) && near(L.valueAt(p, p, mu, s, 0.08, C), -C, 1e-6); }));
       const T = L.driftTable(0.08);
       add(G, "추세로 보면 2016~2018년은 닫는 쪽, 2019~2020년은 기다리는 쪽. 2016년 필요한 추세 −250억원, 실제 −3,626억원", T.filter((t) => t.trend < t.need).map((t) => t.y).join() === "2016,2017,2018" && Math.round(T[1].need) === -250 && Math.round(T[1].trend) === -3626 && near(L.exitLine(L.needDrift(-6000, s, 0.08, C), s, 0.08, C), -6000, 1e-6));
     }
@@ -1599,7 +1621,7 @@
       add(G, "아홉 해 현금: 들어온 돈 = 나간 돈, 설명하지 못한 나머지는 들어온 돈의 5% 안", near(inn, out, 1e-9) && Math.abs(L.other) / inn < 0.05 && L.earned === 7326 && L.interest === 13481 && L.sold === 42105 && L.repaid === 25745 && L.capex === 8127, "나머지 " + L.other + "억원");
       add(G, "현금흐름으로 줄인 빚과 재무상태표에서 준 빚의 차이가 10% 안", Math.abs(L.repaid - (D.homeDebt0 - h(2024).debt)) / L.repaid < 0.1, L.repaid + "억원 · " + (D.homeDebt0 - h(2024).debt) + "억원");
       const g = C.gapVsPeer(D), twin = Object.assign({}, D, { emart: C.after(D).map((r) => ({ y: r.y, rev: r.rev * 2, capex: r.capex * 2 })) });
-      add(G, "투자 비율 홈플러스 1.3%·이마트 2.9%, 차이 약 1조 368억원. 비율이 같은 회사와 견주면 0", r1(g.own) === 1.3 && r1(g.peer) === 2.9 && Math.round(g.money) === 10368 && near(C.gapVsPeer(twin).money, 0, 1e-6));
+      add(G, "투자 비율 홈플러스 1.3%·이마트 2.9%, 차이 약 1조 368억원. 비율이 같은 회사와 비교하면 0", r1(g.own) === 1.3 && r1(g.peer) === 2.9 && Math.round(g.money) === 10368 && near(C.gapVsPeer(twin).money, 0, 1e-6));
       const a = C.commonShare(D.home, D.emart, 2014, 2024), lam = (D.lease16.after - D.lease16.before) / D.lease16.rev;
       const mk = (m) => m.map((v, i) => ({ y: i, rev: 1000, op: v * 1000 })), t = C.commonShare(mk([0.05, -0.01]), mk([0.06, 0.02]), 0, 1);
       add(G, "이중차분: 업황 −4%p·회사 −2%p로 만든 가상 자료에서 2%p와 67%를 되찾음, 본문의 72%·59%", near(t.only, -0.02, 1e-12) && near(t.share, 2 / 3, 1e-12) && Math.round(a.share * 100) === 72 && Math.round(a.peer / (a.own - lam) * 100) === 59 && r1(a.own) === -7.3 && r1(a.peer) === -5.3);

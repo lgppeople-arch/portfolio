@@ -22,7 +22,7 @@
     ],
     share: { 2012: 3.4, 2013: 4.0, 2014: 4.3, 2015: 3.1, 2016: 2.6, 2017: 2.5, 2018: 1.7, 2019: 1.3, 2020: 1.1 },   /* 세계 휴대폰 점유율(금액, %) */
     /* 2021년 중단영업(주석 43)과, 휴대폰을 뺀 뒤 다시 쓴 전사 영업이익 */
-    close: { pretax: 15718, op: 11424, impair: 3491, sales: 17917, opCash: -16536, tax: 4219, staff: 3700 },
+    close: { pretax: 15718, op: 11424, impair: 3491, sales: 17917, opCash: -16536, tax: 4219, staff: 3300 },
     restate: { 2019: { before: 24361, after: 32933, mc: -10098, ha: [19961, 19244] }, 2020: { before: 31950, after: 39051, mc: -8412, ha: [23526, 22906] } },
     /* LG 가전: H&A(2009~2014년은 HA + AE), 2023년부터 HS(생활가전) + ES(냉난방공조). [연도, 매출, 영업이익, 자산] */
     ha: [
@@ -44,19 +44,6 @@
     /* 최근 네 분기(2025년 4분기~2026년 3분기) 영업이익. LG는 HS·MS·ES 차례 */
     ttm: { lg: [-1622 + 5697 + 6859 + 2592, -2615 + 3718 + 2194 + 1467, -1428 + 2485 + 2358 + 872], ss: -6000 + 2000 - 100 - 2000 },
     oneOff2026: 3000,   /* LG전자 2026년 2분기 일회성 손익(관세 환급 포함, 회사 전체) */
-    sources: [
-      ["LG전자 사업보고서 2011년", DART + "20120330001022"], ["2014년", DART + "20150331003966"], ["2017년", DART + "20180402003670"], ["2020년", DART + "20210316000661"],
-      ["2021년(중단영업 주석)", DART + "20220316000886"], ["2023년", DART + "20240318000755"], ["2025년", DART + "20260313000662"], ["2026년 3분기보고서", DART + "20261116000748"],
-      ["휴대폰 영업정지 공시(2021.4.5)", DART + "20210405000322"], ["휴대폰 종료(회사 발표)", "https://www.lg.co.kr/media/release/23217"], ["LG전자 2025년 실적(회사 발표)", "https://www.lg.co.kr/media/release/29819"],
-      ["LG전자 2026년 3분기 실적 자료", "https://www.lge.co.kr/kr/upload/admin/investment/result/2026_Q3_Earnings%20Release%20of%20LGE_KR.pdf"], ["LG전자 2026년 2분기 설명회 녹취", "https://www.lge.co.kr/kr/upload/admin/investment/result/2026_Q2_Earning_Release_of_LGE_Transcript_KR.pdf"],
-      ["삼성전자 사업보고서 2013년", DART + "20140331002427"], ["2016년", DART + "20170331004518"], ["2020년", DART + "20210309000744"],
-      ["삼성전자 실적 발표 2022년 4분기", SEC + "2022_4Q_conference_eng.pdf"], ["2023년 4분기", SEC + "2023_4Q_conference_eng.pdf"], ["2025년 4분기", SEC + "2025_4Q_conference_eng.pdf"], ["2026년 2분기", SEC + "2026_2Q_conference_eng.pdf"], ["2026년 3분기", SEC + "2026_3Q_conference_eng.pdf"],
-      ["삼성 중국 가전 판매 중단(2026.5)", "https://www.scmp.com/business/companies/article/3352690/samsung-halts-all-home-appliance-sales-china-pivot-ai-accelerates"], ["삼성 외주 전환 보도(2026.4)", "https://www.koreajoongangdaily.com/business/samsung-electronics-moves-to-outsource-dishwashers-microwaves-amid-restructuring/12529861"], ["삼성 일부 가전 철수 검토 보도(2026.6)", "https://v.daum.net/v/20260619073109264"]
-    ],
-    studies: [
-      ["슬리스먼 외(2012)", "https://gwern.net/doc/psychology/cognitive-bias/sunk-cost/2012-sleesman.pdf"], ["딕싯(1989)", "https://econpapers.repec.org/RePEc:ucp:jpolec:v:97:y:1989:i:3:p:620-38"],
-      ["매킨지(2006)", "https://www.mckinsey.com/capabilities/strategy-and-corporate-finance/our-insights/learning-to-let-go-making-better-exit-decisions"], ["스키 대여 문제", "https://en.wikipedia.org/wiki/Ski_rental_problem"]
-    ]
   };
   const U = DATA.restate, stranded = (y) => (U[y].before - U[y].mc - U[y].after) / -U[y].mc;   /* 접었는데 다른 부문에 남은 몫 */
   const BASE = { cost: DATA.close.pretax, avoid: 1 - stranded(2020), scale: false };

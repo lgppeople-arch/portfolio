@@ -194,6 +194,10 @@ table.fs .fs-gl { position: sticky; left: 10px; display: inline-block; max-width
 .rpt-body p.ans { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.65; font-weight: 600; color: var(--ink); max-width: 46em; margin: 0 0 18px; padding-left: 14px; border-left: 3px solid var(--accent); } .rpt-body p.ans b { color: var(--accent); }
 .fig p.how, .fig p.say { max-width: 74ch; font-size: 15px; line-height: 1.7; margin: 10px 0 0; color: var(--ink-2); } .fig p.say { margin: 4px 0 6px; color: var(--ink); }
 .fig p.how b:first-child, .fig p.say b:first-child { display: inline-block; font-size: 12.5px; font-weight: 700; line-height: 1; padding: 5px 8px; margin-right: 8px; border-radius: 4px; vertical-align: 1px; } .fig p.how b:first-child { background: var(--rule-soft); color: var(--ink-2); } .fig p.say b:first-child { background: var(--ink); color: var(--paper); }
+/* 출처 번호와 출처 표, 처음에 두는 용어 풀이 */
+a.ct { font-variant-numeric: tabular-nums; } a.ct:not(.full) { display: inline-block; min-width: 18px; padding: 0 5px; margin: 0 1px 0 3px; border: 1px solid var(--rule); border-radius: 9px; background: var(--surface); color: var(--ink-2); font-size: 11.5px; font-weight: 600; line-height: 16px; text-align: center; text-decoration: none; vertical-align: 2px; } a.ct:not(.full):hover, a.ct:not(.full):focus-visible { border-color: var(--accent); color: var(--accent); }
+table.fs.src-t { width: 100%; border-collapse: collapse; font-size: var(--s-1); } .src-t td, .src-t th { vertical-align: top; text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); } .src-t thead th { color: var(--muted); font-weight: 500; font-size: 12px; } .src-t tr > :first-child { white-space: nowrap; } .src-t td.txt { white-space: normal; min-width: 7em; line-height: 1.55; } .src-t td:nth-child(3) { min-width: 15em; } .src-t td:nth-child(4) { min-width: 15em; } .src-t small { display: block; font-size: 12.5px; color: var(--muted); }
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 28px; margin: 18px 0 8px; } .terms > div { padding: 12px 0; border-top: 1px solid var(--rule); } .terms dt { font-weight: 700; color: var(--ink); font-size: 15px; } .terms dd { margin: 4px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
 /* 휴대폰 목차 */
 .m-toc { display: none; }
 @media (max-width: 1000px) {
@@ -207,3 +211,4 @@ table.fs .fs-gl { position: sticky; left: 10px; display: inline-block; max-width
   .m-toc .sk-btn { min-height: 48px; border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 12px 34px rgb(5 15 25 / .35); flex: none; }
   .m-toc .sk-btn[aria-pressed="true"] { background: var(--ink); }
 }
+#src-tb { overflow-x: auto; max-width: 100%; }

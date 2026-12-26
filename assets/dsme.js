@@ -38,7 +38,7 @@
       F.svgEl("rect", { class: "rv-bar", x: a, y: y + 6, width: b - a, height: 24, rx: 3, fill: F.css(r[1] < 0 ? "--mark-muted" : "--accent") }, svg);
       F.svgText(svg, r[1] < 0 ? a - 6 : b + 6, y + 22, n0(r[1]), { "text-anchor": r[1] < 0 ? "end" : "start", class: "val" });
       const h = F.svgEl("rect", { class: "hit", x: 0, y: y, width: W, height: rowH }, svg);
-      F.wireHit(h, fr.plot, tip, () => ({ title: r[0], rows: [["늘어난 금액", eok(r[1])], ["차이에서 차지하는 몫", F.pct(r[1] / g.gap, 0)]] }));
+      F.wireHit(h, fr.plot, tip, () => ({ title: r[0], rows: [["늘어난 금액", eok(r[1])], ["차이에서 차지하는 비율", F.pct(r[1] / g.gap, 0)]] }));
     });
     F.svgEl("line", { class: "base", x1: X(0), x2: X(0), y1: 2, y2: H - 2 }, svg);
   }
@@ -65,7 +65,7 @@
     lines("c-job", "공사 한 건의 누적 이익과 누적 현금", XS, [{ n: "현금", v: z(a, "cash"), c: "--input", show: (i) => i === 3 }, { n: "원칙대로 적은 이익", v: z(t, "profit"), c: "--ink-2", dash: "5 4", show: (i) => i === 2, below: 1 }, { n: "장부 이익", v: z(a, "profit"), c: "--accent", show: (i) => i === 3 }], { tick: n0, fmt: n0 });
     const drop = a[3].profit - a[2].profit;
     $("job-note").textContent = "지금 조건: 3년째까지 장부 이익 " + eok(a[2].profit) + ", 4년째 한 해에 " + (Math.abs(drop) < 0.5 ? "더 적을 손실이 없습니다" : eok(drop)) + ". 1~3년째 이익이 원칙대로일 때보다 " + eok(a[2].profit - t[2].profit) + " 많아 보입니다. 예정원가는 마지막 해에 실제 값으로 바로잡는다고 봤습니다.";
-    const H = 250, fr = F.plotFrame($("c-due"), H, "미청구공사의 두 몫"), svg = fr.svg, W = fr.W, tip = F.makeTip(fr.plot), pad = { l: 54, r: 14, t: 22, b: 30 };
+    const H = 250, fr = F.plotFrame($("c-due"), H, "미청구공사를 둘로 나눈 금액"), svg = fr.svg, W = fr.W, tip = F.makeTip(fr.plot), pad = { l: 54, r: 14, t: 22, b: 30 };
     const T = F.niceTicks(Math.min(0, Math.min.apply(null, t.map((x) => x.due))), Math.max.apply(null, a.map((x) => x.due)), 4).ticks, lo = T[0], hi = T[T.length - 1], Y = (v) => pad.t + (hi - v) / (hi - lo) * (H - pad.t - pad.b), gw = (W - pad.l - pad.r) / 4, bw = Math.min(90, gw * 0.5);
     T.forEach((v) => { F.svgEl("line", { class: v ? "grid" : "base", x1: pad.l, x2: W - pad.r, y1: Y(v), y2: Y(v) }, svg); F.svgText(svg, pad.l - 6, Y(v) + 4, n0(v), { "text-anchor": "end" }); });
     a.forEach((x, i) => {
@@ -96,49 +96,46 @@
 
   function table(id, head, rows, txt) {
     const t = $(id); t.textContent = "";
-    const cell = (c, i) => { const o = c && typeof c === "object" ? c : { t: c }; return F.el(i ? "td" : "th", { scope: i ? null : "row", class: [i && txt ? "txt" : "", o.c || ""].join(" ").trim() || null, text: o.t }); };
+    const cell = (c, i) => { const o = c && typeof c === "object" ? c : { t: c }; return F.el(i ? "td" : "th", { scope: i ? null : "row", class: [i && txt ? "txt" : "", o.c || ""].join(" ").trim() || null }); }, put = (c, i) => window.Report.rich(cell(c, i), c && typeof c === "object" ? c.t : c);
     t.appendChild(F.el("thead", {}, [F.el("tr", {}, head.map((h, i) => F.el("th", { class: i && !txt ? null : "txt", scope: "col", text: h })))]));
-    t.appendChild(F.el("tbody", {}, rows.map((r) => r.grp ? F.el("tr", { class: "grp" }, [F.el("th", { colspan: head.length, scope: "colgroup", text: r.grp })]) : F.el("tr", {}, r.map(cell)))));
+    t.appendChild(F.el("tbody", {}, rows.map((r) => r.grp ? F.el("tr", { class: "grp" }, [F.el("th", { colspan: head.length, scope: "colgroup", text: r.grp })]) : F.el("tr", {}, r.map(put)))));
   }
   const m = (v) => ({ t: n0(v), c: v < 0 ? "neg" : "" });
   function tables() {
     const V = D.versions, row = (l, k) => [l].concat([0, 1].flatMap((y) => V.map((v) => m(v[k][y]))));
-    table("t-ver", ["억원", "2013년 처음", "첫 정정", "두 번째 정정", "2014년 처음", "첫 정정", "두 번째 정정"], [row("매출", "rev"), row("영업이익", "op"), row("순이익", "ni"), row("미청구공사", "due"), row("자본총계", "eq"), row("영업현금흐름", "cfo")]);
+    table("t-ver", ["억원", "2013년 처음 공시", "첫 번째 정정", "두 번째 정정", "2014년 처음 공시", "첫 번째 정정", "두 번째 정정"], [row("매출", "rev"), row("영업이익", "op"), row("순이익", "ni"), row("미청구공사", "due"), row("자본총계", "eq"), row("영업현금흐름", "cfo")]);
     const co = (k) => { const f = D[k], bad = f.op.map((v, i) => v > 0 && f.cfo[i] < 0); return [{ grp: f.n }, ["영업이익"].concat(f.op.map(m)), ["영업현금흐름"].concat(f.cfo.map((v, i) => ({ t: n0(v), c: bad[i] ? "sig" : v < 0 ? "neg" : "" }))), ["미청구공사 − 초과청구공사"].concat(f.due.map((v, i) => m(v - f.over[i])))]; };
     const d = co("dsme"); d.push(["장기 매출채권"].concat(D.dsme.lar.map(m)));
     table("t-sig", ["억원, 처음 공시"].concat(D.years.map((y) => y + "년")), d.concat(co("shi"), co("hhi")));
     const a = C.test(D.panel, 2), b = C.test(D.panel, 1), r = (x) => x[1] + "번 중 " + x[0] + "번 (" + F.pct(x[0] / x[1], 0) + ")";
-    table("t-test", ["", "2년 안에 영업적자(미리 정한 기준)", "다음 해에 영업적자(나중에 본 기준)"], [["흑자인데 현금 적자, 두 해 연속", r(a.T.A), r(b.T.A)], ["흑자인데 현금 적자, 한 해", r(a.T.B), r(b.T.B)], ["흑자이고 현금도 흑자", r(a.T.none), r(b.T.none)], ["신호가 쓸모없어도 이만큼 차이 날 확률(p값)", a.pAny.toFixed(2), b.pAny.toFixed(3)]]);
-    table("t-agent", ["누가", "볼 수 있었거나 정할 수 있었던 것", "확인된 일", "출처"], [
-      ["경영진", "공사마다 앞으로 들 원가. 이 숫자가 이익을 정합니다", "예정원가를 줄여 매출을 늘려 적었고, 전임 대표이사와 재무 책임자의 유죄가 확정됐습니다", "대법원 판결 공시"],
-      ["대주주(산업은행)", "출자회사의 분식을 찾는 재무이상치 분석시스템", "2013년 2월 뒤로 대우조선해양을 분석하지 않았습니다. 감사원이 돌려 보니 2013·2014년 모두 가장 위험한 5등급이었습니다", "감사원 발표(보도)"],
-      ["이사회", "투자와 수주 안건의 승인", "산업은행 출신 재무 책임자 등이 모든 안건에 찬성했습니다", "감사원 발표(보도)"],
-      ["성과급", "지급 기준이 된 이익", "부풀린 실적을 바탕으로 임원 " + D.bonus.exec + "억원, 직원 " + F.num(D.bonus.staff) + "억원의 성과급이 나갔습니다", "감사원 발표(보도)"],
-      ["투자자와 채권자", "사업보고서의 현금흐름표", "영업현금 적자는 처음 공시부터 그대로 적혀 있었습니다", "사업보고서"]], 1);
-    table("t-rule", ["무엇을", "어떻게", "움직이는 기준의 예"], [
-      ["1. 이익과 현금의 차이", "공사별 누적 이익과 누적 현금을 한 표에 놓고 차이의 까닭을 적게 합니다", "두 해 연속 흑자이면서 현금 적자면 공사별 원가를 다시 셉니다"],
-      ["2. 예정원가가 바뀐 기록", "바꾼 날, 금액, 바꾼 사람과 근거를 남기고 재무 부서가 따로 확인합니다", "한 분기에 3% 넘게 내려가면 현장이 아닌 사람이 다시 추정합니다"],
-      ["3. 미청구공사", "계약서의 대금 일정으로 설명되는 몫과 남는 몫을 나눕니다", "설명되지 않는 몫이 그 공사 매출의 5%를 넘으면 매출을 멈춥니다"],
-      ["4. 1년 넘은 받을 돈", "발주처마다 갚을 능력과 담보를 적습니다", "한 해에 두 배가 되면 손실을 먼저 잡고 봅니다"],
-      ["5. 성과급", "이익의 일부는 현금이 들어온 뒤에 줍니다", "공사가 끝날 때까지 절반을 미루고, 이익이 고쳐지면 돌려받습니다"],
-      ["6. 경보 장치", "결과뿐 아니라 돌리지 않은 회사의 목록도 이사회에 올립니다", "분기마다 빠진 곳이 있으면 까닭을 적습니다"]], 1);
+    table("t-test", ["", "2년 안에 영업적자(시험 전에 정한 기준)", "다음 해에 영업적자(결과를 본 뒤의 기준)"], [["신호가 2년 연속", r(a.T.A), r(b.T.A)], ["신호가 한 해만", r(a.T.B), r(b.T.B)], ["신호 없음(이익도 현금도 흑자)", r(a.T.none), r(b.T.none)], ["우연히 이만큼 차이 날 확률(p값)", a.pAny.toFixed(2), b.pAny.toFixed(3)]]);
+    table("t-agent", ["누가", "무엇을 알거나 정할 수 있었나", "확인된 사실"], [
+      ["경영진", "공사별 예정원가. 이 숫자에 따라 이익이 달라집니다", "예정원가를 줄여 매출을 늘려 적었습니다. 전임 대표이사와 재무 책임자의 유죄가 확정됐습니다[[court]]"],
+      ["대주주(산업은행)", "투자한 회사의 분식을 찾는 재무이상치 분석시스템", "2013년 2월 이후 이 시스템으로 대우조선해양을 분석하지 않았습니다. 감사원이 분석하니 2013·2014년은 가장 위험한 5등급이었습니다[[seg]]"],
+      ["이사회", "투자와 수주 안건의 승인", "산업은행 출신 재무 책임자 등이 모든 안건에 찬성했습니다[[yna]][[seg]]"],
+      ["임직원 성과급", "성과급의 기준이 된 이익", "부풀린 실적을 바탕으로 임원 " + D.bonus.exec + "억원, 직원 " + F.num(D.bonus.staff) + "억원의 성과급이 나갔습니다[[seg]]"],
+      ["투자자와 채권자", "사업보고서의 현금흐름표", "영업현금 적자는 처음 공시부터 적혀 있었습니다[[a12]][[a14]]"]], 1);
+    table("t-rule", ["무엇을 보나", "어떻게 보나", "이럴 때 조치한다(예)"], [
+      ["1. 이익과 현금의 차이", "공사별 누적 이익과 누적 현금을 한 표에 놓고 차이가 난 이유를 적습니다", "2년 연속 흑자이면서 현금이 적자면 공사별 원가를 다시 계산합니다"],
+      ["2. 예정원가가 바뀐 기록", "바꾼 날짜, 금액, 사람, 근거를 남기고 재무 부서가 따로 확인합니다", "한 분기에 3% 넘게 내려가면 현장이 아닌 사람이 다시 추정합니다"],
+      ["3. 미청구공사", "계약서의 대금 일정으로 설명되는 금액과 그렇지 않은 금액을 나눕니다", "설명되지 않는 금액이 그 공사 매출의 5%를 넘으면 매출을 더 적지 않고 원인부터 찾습니다"],
+      ["4. 1년 넘은 받을 돈", "발주처마다 갚을 능력과 담보를 적습니다", "한 해에 두 배로 늘면 받지 못할 금액을 먼저 손실로 적습니다"],
+      ["5. 성과급", "이익의 일부는 현금이 들어온 뒤에 줍니다", "절반은 공사가 끝난 뒤에 주고, 이익이 정정되면 돌려받습니다"],
+      ["6. 이상 징후 분석", "분석 결과와 함께 분석하지 않은 회사의 목록도 이사회에 보고합니다", "분석에서 빠진 회사가 있으면 이유를 적습니다"]], 1);
     const f = V[0], z = V[2], K = D.court, S = D.sfc, sf = (i) => S.before[i] - S.after[i];
-    table("t-fact", ["많이 적은 금액, 억원", "무엇을", "2013년", "2014년"], [
-      ["감사원(2016.6)", "영업이익", "4,407", "10,935"], ["대법원 판결", "영업이익", n0(K.op[1]), n0(K.op[2])], ["회사의 두 번째 정정", "영업이익(연결)", n0(f.op[0] - z.op[0]), n0(f.op[1] - z.op[1])],
-      ["증권선물위원회", "순이익(별도)", n0(sf(5)), n0(sf(6))], ["대법원 판결", "연말 자기자본", n0(K.eq[1]), n0(K.eq[2])], ["회사의 두 번째 정정", "연말 자본총계(연결)", n0(f.eq[0] - z.eq[0]), n0(f.eq[1] - z.eq[1])], ["증권선물위원회", "연말 자기자본(별도)", n0(S.eqBefore[5] - S.eqAfter[5]), n0(S.eqBefore[6] - S.eqAfter[6])]]);
+    table("t-fact", ["부풀린 금액, 억원", "항목", "2013년", "2014년"], [
+      ["감사원(2016.6)[[seg]][[yna]]", "영업이익", "4,407", "10,935"], ["대법원 판결[[court]]", "영업이익", n0(K.op[1]), n0(K.op[2])], ["회사의 두 번째 정정[[f15]]", "영업이익(연결)", n0(f.op[0] - z.op[0]), n0(f.op[1] - z.op[1])],
+      ["증권선물위원회[[sfc]]", "순이익(별도)", n0(sf(5)), n0(sf(6))], ["대법원 판결[[court]]", "연말 자기자본", n0(K.eq[1]), n0(K.eq[2])], ["회사의 두 번째 정정[[f15]]", "연말 자본총계(연결)", n0(f.eq[0] - z.eq[0]), n0(f.eq[1] - z.eq[1])], ["증권선물위원회[[sfc]]", "연말 자기자본(별도)", n0(S.eqBefore[5] - S.eqAfter[5]), n0(S.eqBefore[6] - S.eqAfter[6])]]);
   }
   function checkList() {
     const ul = $("checks-list");
     window.Checks.run({ Fin: F, Dsme: C }).filter((r) => r.group === "대우조선해양").forEach((r) => ul.appendChild(F.el("li", { class: r.ok ? "" : "bad", text: r.name + (r.detail ? " — " + r.detail : "") })));
-    const p = $("src-list"); p.textContent = "자료: ";
-    D.sources.map((s) => [s[0] + "(DART)", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + s[1]]).concat(D.press).forEach((s, i) => { if (i) p.appendChild(document.createTextNode(", ")); p.appendChild(F.el("a", { href: s[1], text: s[0] })); });
-    p.appendChild(document.createTextNode(". 13곳의 숫자는 OpenDART 전체 재무제표에서 받았습니다. 공개 자료로 만든 분석 연습이며 투자 권유가 아니고, 제가 다니거나 다닌 회사의 자료나 견해와 관계없습니다."));
   }
   function render() { drawVer(); drawYear(); drawGap(); drawJob(); drawRatio(); drawGrid(); }
-  tables(); checkList(); render(); F.onRedraw(render);
+  tables(); window.Report.cites("#src-tb"); checkList(); render(); F.onRedraw(render);
   ["i-u", "i-h"].forEach((id) => $(id).addEventListener("input", drawJob));
   const jo = (a) => C.sum(a) / 1e4;
-  window.Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "다섯 해를 더하면", unit: "조원, 2010~2014년 합계, 처음 공시한 숫자", dec: 1, data: [{ l: "영업이익", v: jo(D.dsme.op) }, { l: "순이익", v: jo(D.dsme.ni) }, { l: "영업현금흐름", v: jo(D.dsme.cfo), hi: 1 }] });
+  window.Report.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "5년을 모두 더하면", unit: "조원, 2010~2014년 합계, 처음 공시한 숫자", dec: 1, data: [{ l: "영업이익", v: jo(D.dsme.op) }, { l: "순이익", v: jo(D.dsme.ni) }, { l: "영업현금흐름", v: jo(D.dsme.cfo), hi: 1 }] });
   window.Report.toc("#toc", ".rpt-body > section");
   window.Report.reveal("[data-rv]");
 })();
