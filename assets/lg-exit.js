@@ -39,11 +39,11 @@
     lines("c-ha", "LG 가전의 매출, 자산, 이익", [{ n: "매출", c: "--mark-muted", pts: ix(1), dy: 4 }, { n: "부문 자산", c: "--input", pts: ix(3), dy: -4 }, { n: "영업이익", c: "--accent", pts: ix(2) }], { H: 310, lo: 30, hi: 180, base: 100, ticks: [40, 60, 80, 100, 120, 140, 160, 180], f: (v) => F.num(v) });
   }
 
-  /* 누적 손실와 철수 비용. 두 조절 칸이 막대와 두 선을 함께 움직인다 */
+  /* 누적 손실과 철수 비용. 두 조절 칸이 막대와 두 선을 함께 움직인다 */
   function drawMeter() {
     const cost = Number($("i-c").value) * 1e4, u = Number($("i-u").value) / 100, def = $("i-c").value === "1.57" && $("i-u").value === "15.6", o = def ? {} : { cost: cost, avoid: 1 - u };
     $("v-c").textContent = def ? "1조 5,718억원" : F.num(cost / 1e4, 2) + "조원"; $("v-u").textContent = F.pct(u, 1);
-    const a = L.meter(D.mc, o), b = L.meter(D.mc, Object.assign({ scale: true }, o)), rows = a.slice(1), H = 340, fr = F.plotFrame($("c-meter"), H, "누적 손실와 철수 비용"), svg = fr.svg, W = fr.W, tip = F.makeTip(fr.plot), narrow = W < 560, pad = { l: 40, r: 12, t: 18, b: 30 };
+    const a = L.meter(D.mc, o), b = L.meter(D.mc, Object.assign({ scale: true }, o)), rows = a.slice(1), H = 340, fr = F.plotFrame($("c-meter"), H, "누적 손실과 철수 비용"), svg = fr.svg, W = fr.W, tip = F.makeTip(fr.plot), narrow = W < 560, pad = { l: 40, r: 12, t: 18, b: 30 };
     const hi = 4.4e4, gw = (W - pad.l - pad.r) / rows.length, bw = Math.min(44, gw * 0.6), X = (i) => pad.l + gw * (i + 0.5), Y = (v) => pad.t + (hi - Math.min(hi, v)) / hi * (H - pad.t - pad.b);
     [0, 1, 2, 3, 4].forEach((t) => { F.svgEl("line", { class: t ? "grid" : "base", x1: pad.l, x2: W - pad.r, y1: Y(t * 1e4), y2: Y(t * 1e4) }, svg); F.svgText(svg, pad.l - 6, Y(t * 1e4) + 4, t, { "text-anchor": "end" }); });
     rows.forEach((r, i) => {
@@ -96,7 +96,7 @@
     table("t-mc", ["LG 휴대폰(억원)", "매출", "영업이익", "영업이익률", "부문 자산", "부문 부채", "점유율"], D.mc.map((r) => [r[0] + "년", n(r[1]), n(r[2]), F.pct(L.margin(r), 1), n(r[3]), n(r[4]), D.share[r[0]] === undefined ? "–" : F.num(D.share[r[0]], 1) + "%"]));
     const g = (loss, y, rows) => F.pct(L.gauge(loss, rows.find((r) => r[0] === y)[1]), 0);
     table("t-now", ["사업", "지금 상태", "철수 비용 대비 누적 손실(계산)", "내 결정", "결정을 바꿀 조건"], [
-      ["LG 가전", "17년 동안 연간 적자 없음. 자산 대비 이익은 5년 사이에 절반[[l20]][[l25]]", "0%", "계속한다. 다만 새 투자는 자산 대비 이익이 8%를 넘는 계획만 받는다", "한 해라도 적자가 나면 누적 손실을 세기 시작한다"],
+      ["LG 가전", "17년 동안 연간 적자 없음. 자산 대비 이익은 5년 사이에 절반[[l20]][[l25]]", "0%", "계속한다. 다만 새 투자는 자산 대비 이익이 8%(필요한 수익률로 가정)를 넘는 계획만 받는다", "한 해라도 적자가 나면 누적 손실을 세기 시작한다"],
       ["LG TV", "2025년 7,509억원 적자, 2026년 1~9월 7,379억원 흑자[[l25]][[l26]]", "2025년 말 " + g(7509, 2025, D.tv) + ", 올해 흑자로 끝나면 0%", "계속한다. 이익이 회복한 이유가 일회성인지 분기마다 확인한다", "2027년에 다시 적자면 누적 손실을 센다"],
       ["삼성 TV·가전", "2025년 약 2,000억원 적자, 2026년 1~9월은 거의 0[[q25]][[q263]]", "약 " + g(2100, 2025, D.ss), "사업은 계속하고, 제품·지역별로 손익과 없어질 비용을 계산해 접을 것을 고른다", "제품별 비율이 100%가 된 것부터 접는다"]], "txt");
     table("t-ask", ["적어 둘 것", "이유", "LG 휴대폰의 경우"], [
@@ -118,7 +118,7 @@
   function render() { drawMargin(); drawMeter(); drawLeave(); drawSame(); drawSplit(); drawHa(); }
   tables(); window.Report.cites("#src-tb"); checkList(); render(); F.onRedraw(render);
   ["i-c", "i-u"].forEach((id) => $(id).addEventListener("input", drawMeter));
-  window.Report.heroFig(document.querySelector(".rpt-hero"), { type: "bars", title: "LG 휴대폰의 영업이익", unit: "천억원. 2017년 말에 누적 손실가 철수 비용을 넘음", dec: 1,
+  window.Report.heroFig(document.querySelector(".rpt-hero"), { type: "bars", title: "LG 휴대폰의 영업이익", unit: "천억원. 2017년 말에 누적 손실이 철수 비용을 넘음", dec: 1,
     data: D.mc.filter((r) => r[0] >= 2010).map((r) => ({ l: "’" + String(r[0]).slice(2), v: r[2] / 1e3 })) });
   window.Report.toc("#toc", ".rpt-body > section");
   window.Report.reveal("[data-rv]");
