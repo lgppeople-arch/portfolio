@@ -31,6 +31,7 @@
 | `tools/ideas.html` | 아이디어 노트(연구과제 메뉴, 한 쪽에 세 묶음 `?c=vibe|stats|bold`): AI로 만드는 사내 도구(바이브코딩), 통계로 다시 보는 경영 문제, 공격적 성장 전략. 각 8개, 문제→아이디어→AI가 바꾸는 점→회사에서 어려운 이유→통제·법규→첫 2주→성공 지표, 효과×용이성 지도·정렬·태그. 자료 `assets/engines/ideas.js`, 화면 `assets/ideas.js`. 옛 주소 `idea-vibe/stats/bold.html`은 해당 묶음으로 넘긴다 |
 | `tools/trade-lead.html` | 데이터 분석 01 장비 수출입으로 읽는 반도체 투자 사이클: UN Comtrade 월별 교역액(한국 메모리 수출·장비 수입, 일본·네덜란드·미국 장비 수출, 중국 장비 수입)으로 시차 상관(자기상관 보정 유효 표본), 표본 밖 예측 검증(두 방향), 지역별 장비 수요 비중. 가설(메모리가 앞섬) 기각. 장비가 6개월 앞서던 관계도 2020년까지만 성립(기간 나누기·시차 고르기 보정·평균 회귀 기준). 수집·분석 코드 `examples/trade/`, 브라우저 엔진 `assets/engines/tradelead.js`와 답을 대조 |
 | `tools/capex-postmortem.html` | 투자 되짚기(리포트): SK온 서산·켄터키, 에코프로비엠 CAM9, 포스코퓨처엠 포항 흑연 투자가 계획과 달라진 날짜·금액, 누적 가동률에서 되푼 석 달치 가동률, 멈출 때 묶인 돈, 나눠 짓기에 더 낼 수 있는 비용의 한도(조절), 투자 심의에서 물을 여섯 가지 |
+| `tools/lg-exit.html` | 접을 사업과 지킬 사업(리포트): LG전자 휴대폰 철수와 LG·삼성의 TV·가전을 사업보고서 원문 17년 치로 비교, 손실 누계가 닫는 비용과 같아지면 닫는 규칙(조절), 접어도 남은 공통비, 삼성 가전 이익의 되풀기, LG 가전의 자산 대비 이익, 적자 첫해에 적어 둘 다섯 가지 |
 | `tools/capex-panel.html` | 데이터 분석 02 투자를 늘린 제조업체는 3년 뒤 더 벌까: OpenDART 사업보고서 주요 계정으로 코스피 제조업 패널을 만들어 투자율(비유동자산 증가 ÷ 전년 말 총자산)과 3년 뒤 ROA 변화를 검증. 5분위 비교, 평균 회귀를 통제한 연도별 횡단면 회귀(뉴이-웨스트 t), 표본 밖 예측, 매출 성장. 수집·분석 코드 `examples/dart/`(인증키는 저장소 밖), 공개 데이터는 회사 식별자 없는 비율만, 브라우저 엔진 `assets/engines/capexpanel.js`와 답을 대조 |
 | `tools/profit-var.html` | 데이터 분석 03 이익의 차이는 업종 탓인가, 회사 실력인가: Rumelt(1991)·McGahan·Porter(1997)·Vanneste(2017)의 수익성 분산분해를 OpenDART 코스피 제조업 446곳(2,744건)에 적용. 같은 회사의 연도 반복을 반영한 헨더슨 1법 분산분해(3년 뒤에도 남는 회사 간 차이 45.5% vs 업종 4.6%), 단순 제곱합(SS/SST)의 두 가지 착시, 13개 주요 업종의 격차·순위 유지 지도, 3년 5분위 전이 행렬, 규모 통제·우리 회사 진단기. 분석 코드 `examples/profitvar/analyze.py`, 브라우저 엔진 `assets/engines/profitvar.js`와 소수점 9자리 대조, 참값을 정한 가상 자료로 식 검증, 검산 10개, Expert 구역(부트스트랩 95% 신뢰구간·Vanneste 표준편차 비중) |
 | `tools/pl-report.html` | 월 손익 보고: SAP 조회 형식 데이터로 당월·누계 손익, 영업이익 차이 분해, 3개월 추정과 연간 전망, 계절조정 추세선·±1σ/±2σ 밴드·이격도·이상치 표시, 계획 편향 t검정 |
@@ -75,6 +76,7 @@
 | `assets/engines/statlab.js` | 통계 기법 노트의 계산과 시드 고정 가상 데이터. 검산 16개(앤스컴 알려진 값, 예측분산 공식 대 시뮬레이션, 부트스트랩 표준오차 이론값 등) |
 | `assets/engines/capexpost.js` | 투자 되짚기의 날짜·금액·출처와 가동률 되풀기·단계 투자 한도 계산. 화면은 `assets/capex-postmortem.js`, Expert는 `assets/expert-capex-postmortem.js` |
 | `assets/engines/dsme.js` | 대우조선해양의 공시 숫자·출처와 진행률 회계 모형, 신호 시험(13곳), 피셔 검정·정확 구간. 화면은 `assets/dsme.js`, Expert는 `assets/expert-dsme.js` |
+| `assets/engines/lgexit.js` | 접을 사업과 지킬 사업의 부문 실적·출처와 손실 한도·남는 비용·최악의 배율·철수 옵션 계산. 화면은 `assets/lg-exit.js`, Expert는 `assets/expert-lg-exit.js` |
 | `assets/data/cnequip.js`, `assets/engines/cnequip.js` | 나우라·커마텍 공시에서 옮긴 숫자(억 위안, 쪽수 표시)와 순이익 다리·연구비 조정·이익률 역산·증설 사업 모형. 화면은 `assets/naura-kematek.js`, Expert는 `assets/expert-naura-kematek.js` |
 | `assets/checks.js` | 검산 묶음. `node assets/checks.js`로도 실행 |
 | `assets/data/sectors.js` | 업종별 리포트 7개사의 공시 숫자(원 단위로 환산)와 출처 쪽수, 주석 값 |

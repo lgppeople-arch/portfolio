@@ -15,7 +15,6 @@
             "cxmt.html",
             "coway.html",
             "dsme.html",
-            "dsme.html",
             "sectors.html",
             "profit-var.html",
             "equip-cos.html",
@@ -29,7 +28,8 @@
             "case-capex.html",
             "capex-kit.html",
             "capex-panel.html",
-            "capex-postmortem.html"
+            "capex-postmortem.html",
+            "lg-exit.html"
           ]
         ],
         [
@@ -339,6 +339,10 @@
         [
           "cxmt.html",
           "CXMT 공시 분석(중국 D램 경쟁사)"
+        ],
+        [
+          "lg-exit.html",
+          "접을 사업과 지킬 사업(LG 휴대폰, 양사 가전)"
         ]
       ],
       "star": true,
@@ -759,6 +763,42 @@
         [
           "asset-kit.html",
           "자산 손상·운전자본"
+        ],
+        [
+          "lg-exit.html",
+          "접을 사업과 지킬 사업(LG 휴대폰, 양사 가전)"
+        ]
+      ]
+    },
+    {
+      "file": "lg-exit.html",
+      "title": "접을 사업과 지킬 사업은 어떻게 가르나",
+      "nav": "철수와 유지: LG 휴대폰과 양사 가전",
+      "short": "철수와 유지",
+      "find": "LG전자 스마트폰 MC 사업 철수 삼성전자 생활가전 VD TV 매몰비용 적자 사업 구조조정 중단영업 손실 한도 공통비 철수 옵션",
+      "kind": "리포트",
+      "role": "전략",
+      "kw": [
+        "산업·경쟁사 분석",
+        "컨설팅형 문제 해결"
+      ],
+      "career": "주력사업(매출 약 1조원) 구조 전환안 검토: 두 안의 부문 손익 재추정과 수익성 밖 고려사항 6가지",
+      "more": [
+        [
+          "capex-postmortem.html",
+          "투자 되짚기: 계획대로 안 된 공장 네 곳"
+        ],
+        [
+          "bu-pl.html",
+          "사업부 손익배부(철수하면 남는 공통비)"
+        ],
+        [
+          "case-capex.html",
+          "컨설팅 방식 사례: 설비투자를 계속할까"
+        ],
+        [
+          "samsung.html",
+          "삼성전자, 메모리 호황의 재무"
         ]
       ]
     },
@@ -1013,6 +1053,10 @@
         [
           "mbo-kpi.html",
           "성과평가 MBO·KPI(이익을 평가에 쓰기)"
+        ],
+        [
+          "lg-exit.html",
+          "접을 사업과 지킬 사업(LG 휴대폰, 양사 가전)"
         ]
       ],
       "short": "사업부 손익배부",
@@ -1731,6 +1775,10 @@
         [
           "dsme.html",
           "숫자 의심하기"
+        ],
+        [
+          "lg-exit.html",
+          "접은 사업과 비교"
         ],
         [
           "sectors.html",
