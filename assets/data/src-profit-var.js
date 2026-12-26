@@ -1,0 +1,9 @@
+/* 업종 대 실력 리포트(tools/profit-var.html)의 출처. k 종류, n 자료, w 위치, u 원문 주소, f 이 글에서 쓴 곳, h 확인한 방법. 2026-12-26에 주소 확인 */
+(function (root, S) { if (typeof module === "object" && module.exports) module.exports = S; else root.SRC = S; })(typeof self !== "undefined" ? self : this, {
+  dart: { k: "공시 원자료, 2016~2025", n: "금융감독원 OpenDART 사업보고서 주요 계정", w: "코스피 제조업 446곳. 2016~2022년과 그 3년 뒤(2019~2025년)의 영업이익과 총자산. 회사 이름을 지운 자료는 저장소의 assets/data/capex-panel.js", u: "https://opendart.fss.or.kr", f: "이 글의 한국 숫자 전부", h: "공시 자료를 받아 직접 계산" },
+  rumelt: { k: "학술 논문, 1991", n: "Rumelt, How much does industry matter?", w: "Strategic Management Journal 12(3), 167~185쪽. 표본 A(미국 제조업)", u: "https://doi.org/10.1002/smj.4250120302", f: "업종 8.3%, 업종×연도 7.8%, 본사 0.8%, 사업부 46.4%", h: "초록과 결과 표" },
+  mp: { k: "학술 논문, 1997", n: "McGahan·Porter, How much does industry matter, really?", w: "Strategic Management Journal 18(S1), 15~30쪽. 표 2(전 업종), 표 4(제조업)", u: "https://scispace.com/pdf/how-much-does-industry-matter-really-3j0mtalpg4.pdf", f: "전 업종은 업종 18.7%·사업부 31.7%, 제조업은 업종 10.8%·사업부 35.5%", h: "본문과 표" },
+  van: { k: "학술 논문(메타분석), 2017", n: "Vanneste, How much do industry, corporation, and business matter, really?", w: "Strategy Science 2(2), 121~139쪽. 논문 16편, 표본 18개", u: "https://doi.org/10.1287/stsc.2017.0029", f: "업종 8%, 본사 14%, 사업부 36%. 단순한 계산이 업종의 비중을 키운다는 지적, 표준편차로도 보자는 제안", h: "초록과 요약" },
+  hend: { k: "학술 논문, 1953", n: "Henderson, Estimation of Variance and Covariance Components", w: "Biometrics 9(2), 226쪽부터", u: "https://doi.org/10.2307/3001853", f: "차이를 업종, 연도, 회사로 나누는 계산법(헨더슨 1법)", h: "서지와 요약. 식은 가상 자료로 따로 검산" },
+  ch: { k: "학술 논문, 2002", n: "Chang·Hong, How much does the business group matter in Korea?", w: "Strategic Management Journal 23(3), 265~274쪽", u: "https://doi.org/10.1002/smj.224", f: "한국 대기업 집단의 영향이 있었고 시간이 지나며 줄었다는 결과", h: "초록" }
+});

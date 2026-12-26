@@ -30,9 +30,9 @@
 | `tools/mna-screen.html` | 개인 프로젝트(진행 중): 경영권 거래 후보 스크리닝. 상장사 1,000여 곳의 OpenDART 2025 사업보고서(주요 계정·전체 재무제표·최대주주·주식 총수·5% 보유)와 시가총액으로 저평가·현금 창출·지분 구조 점수, 공개매수 비용·인수 금융·회수 기간 계산기, 업종별 볼트온 순위. 자료 수집 `examples/mna/`(인증키는 저장소 밖), 계산 `assets/engines/mnascreen.js`, 자료 `assets/data/mna-screen.js` |
 | `tools/ideas.html` | 아이디어 노트(연구과제 메뉴, 한 쪽에 세 묶음 `?c=vibe|stats|bold`): AI로 만드는 사내 도구(바이브코딩), 통계로 다시 보는 경영 문제, 공격적 성장 전략. 각 8개, 문제→아이디어→AI가 바꾸는 점→회사에서 어려운 이유→통제·법규→첫 2주→성공 지표, 효과×용이성 지도·정렬·태그. 자료 `assets/engines/ideas.js`, 화면 `assets/ideas.js`. 옛 주소 `idea-vibe/stats/bold.html`은 해당 묶음으로 넘긴다 |
 | `tools/trade-lead.html` | 데이터 분석 01 장비 수출입으로 읽는 반도체 투자 사이클: UN Comtrade 월별 교역액(한국 메모리 수출·장비 수입, 일본·네덜란드·미국 장비 수출, 중국 장비 수입)으로 시차 상관(자기상관 보정 유효 표본), 표본 밖 예측 검증(두 방향), 지역별 장비 수요 비중. 가설(메모리가 앞섬) 기각. 장비가 6개월 앞서던 관계도 2020년까지만 성립(기간 나누기·시차 고르기 보정·평균 회귀 기준). 수집·분석 코드 `examples/trade/`, 브라우저 엔진 `assets/engines/tradelead.js`와 답을 대조 |
-| `tools/pe-buyout.html` | 두 인수(리포트): MBK파트너스가 인수한 코웨이와 홈플러스를 감사보고서 원문으로 비교. 인수 빚이 놓인 자리, 점포를 팔아도 줄지 않은 이자+임차료, 아홉 해 현금의 출처와 쓰임, 이마트와 견준 투자 격차와 업황 몫, 벌이가 줄 때 버티는 햇수(조절), 인수 심의에서 물을 여섯 가지 |
+| `tools/pe-buyout.html` | 두 인수(리포트): MBK파트너스가 인수한 코웨이와 홈플러스를 감사보고서 원문으로 비교. 인수 빚이 놓인 자리, 점포를 팔아도 줄지 않은 이자+임차료, 아홉 해 현금의 출처와 쓰임, 이마트와 비교한 투자 차이, 이익이 줄 때 버티는 햇수(조절), 인수 심의에서 물을 여섯 가지 |
 | `tools/capex-postmortem.html` | 투자 되짚기(리포트): SK온 서산·켄터키, 에코프로비엠 CAM9, 포스코퓨처엠 포항 흑연 투자가 계획과 달라진 날짜·금액, 누적 가동률에서 되푼 석 달치 가동률, 멈출 때 묶인 돈, 나눠 짓기에 더 낼 수 있는 비용의 한도(조절), 투자 심의에서 물을 여섯 가지 |
-| `tools/lg-exit.html` | 접을 사업과 지킬 사업(리포트): LG전자 휴대폰 철수와 LG·삼성의 TV·가전을 사업보고서 원문 17년 치로 비교, 손실 누계가 닫는 비용과 같아지면 닫는 규칙(조절), 접어도 남은 공통비, 삼성 가전 이익의 되풀기, LG 가전의 자산 대비 이익, 적자 첫해에 적어 둘 다섯 가지 |
+| `tools/lg-exit.html` | 접을 사업과 지킬 사업(리포트): LG전자 휴대폰 철수와 LG·삼성의 TV·가전을 사업보고서 원문 17년 치로 비교, 누적 손실이 철수 비용과 같아지면 접는 기준(조절), 접어도 남은 공통비, 삼성 가전 이익의 되풀기, LG 가전의 자산 대비 이익, 적자 첫해에 적어 둘 다섯 가지 |
 | `tools/capex-panel.html` | 데이터 분석 02 투자를 늘린 제조업체는 3년 뒤 더 벌까: OpenDART 사업보고서 주요 계정으로 코스피 제조업 패널을 만들어 투자율(비유동자산 증가 ÷ 전년 말 총자산)과 3년 뒤 ROA 변화를 검증. 5분위 비교, 평균 회귀를 통제한 연도별 횡단면 회귀(뉴이-웨스트 t), 표본 밖 예측, 매출 성장. 수집·분석 코드 `examples/dart/`(인증키는 저장소 밖), 공개 데이터는 회사 식별자 없는 비율만, 브라우저 엔진 `assets/engines/capexpanel.js`와 답을 대조 |
 | `tools/profit-var.html` | 데이터 분석 03 이익의 차이는 업종 탓인가, 회사 실력인가: Rumelt(1991)·McGahan·Porter(1997)·Vanneste(2017)의 수익성 분산분해를 OpenDART 코스피 제조업 446곳(2,744건)에 적용. 같은 회사의 연도 반복을 반영한 헨더슨 1법 분산분해(3년 뒤에도 남는 회사 간 차이 45.5% vs 업종 4.6%), 단순 제곱합(SS/SST)의 두 가지 착시, 13개 주요 업종의 격차·순위 유지 지도, 3년 5분위 전이 행렬, 규모 통제·우리 회사 진단기. 분석 코드 `examples/profitvar/analyze.py`, 브라우저 엔진 `assets/engines/profitvar.js`와 소수점 9자리 대조, 참값을 정한 가상 자료로 식 검증, 검산 10개, Expert 구역(부트스트랩 95% 신뢰구간·Vanneste 표준편차 비중) |
 | `tools/pl-report.html` | 월 손익 보고: SAP 조회 형식 데이터로 당월·누계 손익, 영업이익 차이 분해, 3개월 추정과 연간 전망, 계절조정 추세선·±1σ/±2σ 밴드·이격도·이상치 표시, 계획 편향 t검정 |
@@ -50,7 +50,7 @@
 | `tools/sources.html` | 리포트 09 정보 출처와 참고 자료: 공시·거시·산업·가치평가·법령 출처, 보고서·차트 서적, 표준·색·서체·도구 |
 | `tools/rules-note.html` | 리포트 12 세액공제·내부회계·지속가능성 공시: 조특법 제24조 공제율표와 추가·이월공제 현재가치 계산(`assets/engines/rules.js`), 외부감사법 제8조 보고 순서와 연결 확대 일정, 금융위 2026.7 ESG 공시 최종안 일정 |
 | `tools/pro-methods.html` | 리포트 11 추정과 가치의 기법: 가치동인 공식(Koller), 역DCF(Rappaport·Mauboussin), 경쟁우위 기간과 페이드, 기준율 보정(Kahneman·Tversky), 경험곡선(Wright·BCG), 바스 확산 모형, 결정나무와 완전정보의 가치, 가격·물량·믹스 분해. 기법마다 쉬운 말 설명, 움직이는 그림, 쓰는 곳·주의점·출처(`assets/engines/prolab.js`, `assets/pro-notes.js`, 검산 9개) |
-| `tools/mgmt-methods.html` | 과학적 경영관리의 기법(방법 노트): 원가 비대칭성(Anderson·Banker·Janakiraman 2003), 꺾인 보상선과 예산 게임(Jensen 2001/2003), 채찍효과(Lee et al. 1997; Chen et al. 2000), 공장 물리학·리틀의 법칙·TOC(Little 1961; Hopp·Spearman; Goldratt), 체계적 경영관리 RCT(Bloom et al. 2013), 판단의 잡음과 의사결정 위생(Kahneman·Sibony·Sunstein 2021), 업종 대 기업 역량(Rumelt 1991; McGahan·Porter 1997; Vanneste 2017). 7개 체험 시뮬레이터·실무 적용·출처(`assets/engines/mgmtlab.js`, `assets/mgmt-methods.js`, 검산 11개) |
+| `tools/mgmt-methods.html` | 과학적 경영관리의 기법(방법 노트): 매출이 줄 때의 비용, 보너스와 예산, 부품 주문의 변동, 가동률과 납기, 기본 관리의 효과, 심사자마다 다른 판단, 업종과 회사 실력까지 일곱 질문을 논문 결과로 답함. 7개 체험 시뮬레이터·실무 적용·출처(`assets/engines/mgmtlab.js`, `assets/mgmt-methods.js`, 검산 11개) |
 | `tools/stats-notes.html` | 리포트 10 통계 기법과 활용: 분포 요약, 신뢰구간과 표본 크기, 부트스트랩, 웰치 t검정과 효과 크기·다중비교, 앤스컴 4종, 회귀 신뢰·예측구간, 심슨의 역설, 고전적 시계열 분해, 홀트 지수평활 예측구간(ETS(A,A,N)), 몬테카를로·토네이도, 베타-이항 베이지안 갱신, 파레토·로렌츠·HHI·ABC, k-평균 군집, 평균으로의 회귀. 기법마다 실무 사용처·함정·엑셀·R 함수(`assets/engines/statlab.js`, `assets/stat-notes.js`) |
 | `tools/plan-risk.html` | 사업계획 달성 확률: 상관된 동인(촐레스키) 몬테카를로, 달성 확률·EaR·CVaR, 토네이도와 오일러 변동 기여도, 초과확률 곡선과 목표 설정 |
 | `tools/budget-opt.html` | 비용예산 증액 우선순위: 삼각분포·성공확률 기대가치, 0-1 배낭 동적계획법 최적 조합, 확실성등가 위험조정, 효율적 경계와 예산 한계가치, 효율 순·일률 삭감 비교 |
@@ -95,7 +95,7 @@
 | `assets/report.css`, `assets/report.js` | 분석 리포트 템플릿: 표지의 실제 그래프(`Report.heroFig`: 막대·가로줄·꺾은선), 목차 강조, 스크롤 진입 애니메이션 |
 | `scripts/export-pdf.js`, `scripts/merge-pdf.py` | 모든 화면을 기본값 그대로 A4 가로 PDF로 내보내기(화면별 PDF + 표지·목차·책갈피가 붙은 합본) |
 | `scripts/site-map.json`, `scripts/build-site.py` | 사이트 지도 한 곳에서 상단 메뉴, 도구·리포트 모음(카드·개수·읽는 경로 여섯 가지), 각 페이지 하단 '이어서 볼 것'(경로의 이전·다음, 제 경력과의 연결, 만든 사람), 404 제안 목록을 다시 만듦. 새 페이지는 지도에 한 줄을 더하고 스크립트를 돌림 |
-| `scripts/check-site.js` | 사이트 점검 30개: 모든 페이지의 검색 노출 차단(noindex), 제목·설명·미리보기 이미지, 사이트 안 링크와 #위치, 목록 일치(지도 = 파일 = 미리보기 = PDF 목록), 홈에 적은 숫자 = 계산 엔진 결과 |
+| `scripts/check-site.js` | 사이트 점검 31개: 모든 페이지의 검색 노출 차단(noindex), 제목·설명·미리보기 이미지, 사이트 안 링크와 #위치, 목록 일치(지도 = 파일 = 미리보기 = PDF 목록), 홈에 적은 숫자 = 계산 엔진 결과 |
 | `scripts/qa.js` | 화면 점검: 모든 페이지를 넓은 화면·휴대폰 × 밝은·어두운 화면으로 열어 오류, 가로 넘침, 비어 있는 숫자 자리, 펼친 상단 메뉴의 겹침·잘림을 확인. `--axe`를 붙이면 접근성 자동 검사(axe-core)까지 |
 | `assets/xlsx-out.js`, `assets/engines/capexxlsx.js` | 엑셀로 받기: 설비투자 타당성의 가정·현금흐름·NPV·IRR을 수식이 살아 있는 xlsx로 브라우저 안에서 만듦(write-excel-file, `assets/vendor`). `scripts/check-xlsx.py`가 LibreOffice로 다시 계산해 화면과 대조 |
 | `scripts/check-python.py` | 화면에 접어 둔 Python 코드를 페이지마다 실행해 오류 없이 끝나는지 확인 (numpy·scipy 필요) |
@@ -107,7 +107,7 @@
 ```bash
 python3 scripts/build-site.py    # 메뉴·모음·읽는 경로·하단 연결 다시 만들기
 node assets/checks.js            # 계산 검산 461개
-node scripts/check-site.js       # 사이트 점검 30개
+node scripts/check-site.js       # 사이트 점검 31개
 node scripts/qa.js --axe         # 화면·접근성 점검 (Playwright, npm i --no-save axe-core)
 python3 scripts/stamp-dates.py   # 바닥글 페이지 수정일(데이터 기준일이 아님. 리포트의 자료 기준 시점은 표지에 적음)
 ```

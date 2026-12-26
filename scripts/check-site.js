@@ -5,7 +5,8 @@
    3. 링크: 사이트 안 링크와 #위치가 실제로 있는지
    4. 목록 일치: 사이트 지도 = tools/ = 미리보기 이미지 = PDF 내보내기 목록, 빌드 결과가 최신인지
    4-1. 화면의 SQL = 계산 엔진(scripts/check-sql.py)
-   5. 홈에 적은 숫자 = 계산 엔진 결과, 홈·요약 PDF에 적은 개수 = 실제 개수 */
+   5. 홈에 적은 숫자 = 계산 엔진 결과, 홈·요약 PDF에 적은 개수 = 실제 개수
+   6. 출처: 본문의 출처 번호 = 출처 자료, 모든 출처에 주소와 확인 방법 */
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process");
 const root = path.resolve(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
@@ -148,6 +149,23 @@ const pct = (v) => Math.round(v * 100);
   const back = insIds.filter((id) => !pages.some((p) => p !== "tools/sources.html" && src[p].indexOf("sources.html#" + id) >= 0));
   add("홈 숫자", "인사이트 카드마다 그것을 반영한 페이지가 거꾸로 링크한다", back.length === 0, back.join(", "));
   add("홈 숫자", "경력 요약 PDF 파일이 있다", has("assets/docs/lee-gipyo-profile.pdf"), "");
+})();
+
+/* ---------- 6. 출처: 본문의 번호가 출처 자료에 있고, 모든 출처에 열 수 있는 주소와 쓴 곳이 있다(assets/data/src-<이름>.js) ---------- */
+(function () {
+  const bad = [], files = fs.readdirSync(path.join(root, "assets/data")).filter((f) => /^src-.+\.js$/.test(f));
+  files.forEach((f) => {
+    const name = f.slice(4, -3), page = "tools/" + name + ".html", S = require(path.join(root, "assets/data", f));
+    if (!src[page] || src[page].indexOf("data/" + f) < 0) { bad.push(f + ": 페이지에 싣지 않음"); return; }
+    const js = [name, "expert-" + name].map((n) => "assets/" + n + ".js").filter(has).map(read).join("\n");
+    const used = new Set((src[page].match(/data-s="[^"]+"/g) || []).map((m) => m.slice(8, -1)).concat((js.match(/\[\[\w+\]\]/g) || []).map((m) => m.slice(2, -2))));
+    used.forEach((id) => { if (!S[id]) bad.push(name + ": 없는 출처 " + id); });
+    Object.keys(S).forEach((id) => {
+      if (!used.has(id)) bad.push(name + ": 쓰지 않은 출처 " + id);
+      if (!/^https?:\/\//.test(S[id].u || "") || !["k", "n", "f", "h"].every((q) => S[id][q])) bad.push(name + ": 주소나 설명이 빠진 출처 " + id);
+    });
+  });
+  add("출처", "출처표가 있는 페이지(" + files.length + "개)의 본문 번호 = 출처 자료, 모든 출처에 주소·쓴 곳·확인 방법", bad.length === 0, bad.join(", "));
 })();
 
 /* 검산 개수를 적은 곳(AI 활용 사례 페이지, CLAUDE.md)이 실제 개수와 같은가. 사이트 검사 수는 이 항목까지 센다 */

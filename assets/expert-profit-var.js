@@ -12,17 +12,17 @@
 
   $("x-pv-e1-stat").innerHTML =
     "<span>관측치 <b>" + w0.N.toLocaleString("ko-KR") + "</b>건 (업종 " + w0.KI + " · 연도 " + w0.KY + " · 칸 " + w0.KIY + ")</span>" +
-    "<span>지속 회사 <b>" + pct(w0.share.firm) + "</b> (95% CI " + pct(B.ci.firm[0]) + "~" + pct(B.ci.firm[1]) + ")</span>" +
-    "<span>업종 <b>" + pct(w0.share.ind) + "</b> (95% CI " + pct(B.ci.ind[0]) + "~" + pct(B.ci.ind[1]) + ")</span>" +
-    "<span>업종×연도 <b>" + pct(w0.share.iy) + "</b> (95% CI " + pct(B.ci.iy[0]) + "~" + pct(B.ci.iy[1]) + ")</span>";
+    "<span>오래가는 회사 차이 <b>" + pct(w0.share.firm) + "</b> (95% 구간 " + pct(B.ci.firm[0]) + "~" + pct(B.ci.firm[1]) + ")</span>" +
+    "<span>업종 <b>" + pct(w0.share.ind) + "</b> (95% 구간 " + pct(B.ci.ind[0]) + "~" + pct(B.ci.ind[1]) + ")</span>" +
+    "<span>업종×연도 <b>" + pct(w0.share.iy) + "</b> (95% 구간 " + pct(B.ci.iy[0]) + "~" + pct(B.ci.iy[1]) + ")</span>";
 
   $("x-pv-e2-stat").innerHTML =
-    "<span>표준편차 비중: 회사 <b>" + pct(w0.sdShare.firm) + "</b> (" + (w0.sdPp.firm * 100).toFixed(2) + "%p) vs 업종 <b>" + pct(w0.sdShare.ind) + "</b> (" + (w0.sdPp.ind * 100).toFixed(2) + "%p)</span>" +
-    "<span>규모(자산 10분위) 통제 후 회사 몫 <b>" + pct(sz0.share.firm) + "</b> · 업종 몫 <b>" + pct(sz0.share.ind) + "</b></span>";
+    "<span>표준편차 비중: 회사 <b>" + pct(w0.sdShare.firm) + "</b> (" + (w0.sdPp.firm * 100).toFixed(2) + "%p), 업종 <b>" + pct(w0.sdShare.ind) + "</b> (" + (w0.sdPp.ind * 100).toFixed(2) + "%p)</span>" +
+    "<span>크기 차이를 뺀 회사 비중 <b>" + pct(sz0.share.firm) + "</b> · 업종 비중 <b>" + pct(sz0.share.ind) + "</b></span>";
 
   /* coefPlot 형식을 빌려 5개 분산성분의 점추정과 부트스트랩 95% 신뢰구간을 그린다 */
   const keys = ["firm", "err", "ind", "year", "iy"];
-  const labels = ["", "지속 회사 효과", "일시 변동·오차", "업종 효과", "연도(거시 경기)", "업종 × 연도"];
+  const labels = ["", "오래가는 회사 차이", "일시적인 차이", "업종", "연도", "업종×연도"];
   const ciSpec = {
     names: labels,
     b: [0].concat(keys.map((k) => w0.share[k] * 100)),
@@ -35,12 +35,12 @@
   function draw() {
     X.coefPlot($("x-pv-ci"), ciSpec, { label: "분산성분 비중과 부트스트랩 95% 신뢰구간(%)", tick: (v) => v.toFixed(1) + "%" });
     X.bars($("x-pv-sd"), [
-      ["회사 고유 · 표준편차 비중", w0.sdShare.firm * 100],
-      ["회사 고유 · 분산 비중 (기본)", w0.share.firm * 100],
-      ["회사 고유 · 규모 통제 후", sz0.share.firm * 100],
+      ["회사 · 표준편차 비중", w0.sdShare.firm * 100],
+      ["회사 · 분산 비중 (기본)", w0.share.firm * 100],
+      ["회사 · 크기 차이 뺌", sz0.share.firm * 100],
       ["업종 · 표준편차 비중", w0.sdShare.ind * 100],
       ["업종 · 분산 비중 (기본)", w0.share.ind * 100],
-      ["업종 · 규모 통제 후", sz0.share.ind * 100]
+      ["업종 · 크기 차이 뺌", sz0.share.ind * 100]
     ], { label: "분산 비중 대 표준편차 비중 및 규모 통제 비교", f: (v) => v.toFixed(1) + "%" });
   }
   draw();

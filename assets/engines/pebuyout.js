@@ -57,36 +57,6 @@
     ],
     spcDeal: { price: 12068, equity: 7637, loan: 4700, stake: 0.309, sale: 16832, block: 3693 },
     covenant: [4.5, 4.0, 3.5, 3.0, 2.5, 2.0],                                  /* 순차입금 ÷ 조정 EBITDA 상한, 2012~2017년 말 */
-    sources: [
-      ["홈플러스 감사보고서 2026년 2월", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260608000212"],
-      ["2025년 2월", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250612000418"],
-      ["2024년 2월", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240531002475"],
-      ["2022년 2월", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20220531002513"],
-      ["2020년 2월", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20200612000308"],
-      ["2015년 2월(연결)", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20150625000292"],
-      ["홈플러스스토어즈 감사보고서 2019년 2월(연결)", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20190613000469"],
-      ["2017년 2월(연결)", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20170601000469"],
-      ["2016년 2월", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20160614000391"],
-      ["홈플러스홀딩스 감사보고서 2016년 2월", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20160614000377"],
-      ["코웨이홀딩스 감사보고서 2013년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20140326000880"],
-      ["2014년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20150410002535"],
-      ["2015년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20160411001663"],
-      ["2017년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20180402003822"],
-      ["이마트 사업보고서 2015년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20160330004084"],
-      ["2017년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20180330003129"],
-      ["2020년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20210316001234"],
-      ["2023년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240320001504"],
-      ["2025년", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001024"],
-      ["테스코의 매각 이유", "https://www.thedrum.com/news/2015/09/07/tesco-offloads-homeplus-mbk-partners-4bn-"],
-      ["홈플러스 인수 구조(2015.9)", "https://mobile.newsis.com/view/NISX20150907_0010273172"],
-      ["홈플러스 인수금융", "https://www.mt.co.kr/living/2025/03/05/2025030421142612384"],
-      ["홈플러스의 반박(2025.9)", "https://www.newsis.com/view/NISX20250924_0003342474"],
-      ["코웨이 인수 완료(2013.1)", "https://newstomato.com/ReadNews.aspx?no=320395"],
-      ["코웨이 매각 완료(2019.3)", "https://zdnet.co.kr/view/?no=20190322121250"],
-      ["홈플러스 전면 휴업(2026.11)", "https://www.lawtv.kr/news/articleView.html?idxno=61529"],
-      ["홈플러스 급여 미지급(2026.12)", "https://www.fnnews.com/news/202612211446461736"],
-      ["홈플러스 인수 협상(2026.12)", "https://zdnet.co.kr/view?no=20261222143838"]
-    ]
   };
   const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
   /* 이자와 임차료를 내기 전 현금. 리스 회계 뒤에는 임차료가 리스 이자와 원금으로 나뉘어 있어 다시 합친다 */
