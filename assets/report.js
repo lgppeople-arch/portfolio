@@ -261,5 +261,34 @@
     return [box];
   }
 
-  root.Report = { heroFig: heroFig, flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
+  /* ---------- 출처: 본문의 번호와 출처 표 ----------
+     자료는 assets/data/src-<페이지>.js의 window.SRC = { id: { k 종류, n 자료 이름, w 위치, u 주소, h 확인 방법, f 이 글에서 쓴 곳 } }.
+     본문에는 <a class="ct" data-s="id"></a>만 둔다. 처음 나온 순서로 번호를 매기고 원문으로 바로 잇는다.
+     class에 full을 더하면 번호 대신 자료 이름을 적는다(그림 아래 출처 줄). 표는 host에 그린다. */
+  function cites(host) {
+    const S = root.SRC, box = document.querySelector(host);
+    if (!S || !box) return;
+    const no = {}, list = [];
+    document.querySelectorAll("a.ct[data-s]").forEach((a) => {
+      const id = a.dataset.s, s = S[id];
+      if (!s) return;
+      if (!no[id]) { list.push(id); no[id] = list.length; }
+      const full = a.classList.contains("full"), label = "출처 " + no[id] + ": " + s.n + (s.w ? ", " + s.w : "");
+      a.textContent = full ? s.n + (s.w ? " " + s.w : "") : String(no[id]);
+      a.href = s.u; a.target = "_blank"; a.rel = "noopener"; a.title = label;
+      if (!full) a.setAttribute("aria-label", label + " (새 창)");
+    });
+    const t = mk("table", "fs src-t"), h = mk("thead"), hr = mk("tr"), b = mk("tbody");
+    ["번호", "종류", "자료와 위치", "이 글에서 쓴 곳", "확인"].forEach((x) => { const c = mk("th", "txt", x); c.scope = "col"; hr.append(c); });
+    h.append(hr);
+    list.forEach((id) => {
+      const s = S[id], r = mk("tr"), n = mk("th", "", String(no[id])), a = mk("a", "", s.n), c = mk("td", "txt");
+      n.scope = "row"; n.id = "src-" + id; a.href = s.u; a.target = "_blank"; a.rel = "noopener"; c.append(a);
+      if (s.w) c.append(mk("small", "", s.w));
+      r.append(n, mk("td", "txt", s.k), c, mk("td", "txt", s.f), mk("td", "txt", s.h)); b.append(r);
+    });
+    t.append(h, b); box.textContent = ""; box.append(t);
+  }
+
+  root.Report = { heroFig: heroFig, cites: cites, flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
 })(typeof self !== "undefined" ? self : this);

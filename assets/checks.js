@@ -1574,20 +1574,20 @@
       const C = env.Kiko, D = C.DATA, E = D.example, A = D.simm, T = D.tae, G = "키코", r1 = (x) => Math.round(x * 10) / 10, sim = (cover, drop, path) => C.simulate({ usd: 1, cover: cover, drop: drop, path: path || "y2008" });
       const a1 = sim(1, 0), a2 = sim(2, 0), f2 = sim(2, 0, "fall"), f1 = sim(1, 0, "fall");
       add(G, "2008년 환율에 넣은 열두 달: 헤지 안 함 132.7, 선물환 110.5, 풋 131.2, 키코 111.9(수출만큼)·91.0억원(두 배)", [a1.S.none, a1.S.fwd, a1.S.put, a1.S.kiko, a2.S.kiko].map(r1).join() === "132.7,110.5,131.2,111.9,91");
-      add(G, "수출만큼 맺은 키코는 진짜 손실이 0, 두 배면 놓친 이익과 진짜 손실이 똑같이 20.8억원, 수출이 40% 줄면 29.2억원", near(a1.k.real, 0, 1e-9) && r1(a2.k.real) === 20.8 && near(a2.k.real, a2.k.missed, 1e-9) && r1(sim(2, 0.4).k.real) === 29.2);
+      add(G, "수출만큼 맺은 키코는 실제 손실이 0, 두 배면 놓친 이익과 실제 손실이 똑같이 20.8억원, 수출이 40% 줄면 29.2억원", near(a1.k.real, 0, 1e-9) && r1(a2.k.real) === 20.8 && near(a2.k.real, a2.k.missed, 1e-9) && r1(sim(2, 0.4).k.real) === 29.2);
       const mix = [[0.5, 0], [1, 0.4], [2, 0], [2, 0.4], [3, 0.6]];
-      add(G, "키코로 손에 쥔 돈 = 헤지 안 한 돈 + 풋 이익 − 놓친 이익 − 진짜 손실(조건 다섯 벌, 두 환율 경로)", mix.every((m) => ["y2008", "fall"].every((p) => { const s = sim(m[0], m[1], p); return near(s.S.kiko, s.S.none + s.k.gain - s.k.missed - s.k.real, 1e-9); })));
+      add(G, "키코로 받은 돈 = 헤지 안 한 돈 + 풋 이익 − 놓친 이익 − 실제 손실(조건 다섯 벌, 두 환율 경로)", mix.every((m) => ["y2008", "fall"].every((p) => { const s = sim(m[0], m[1], p); return near(s.S.kiko, s.S.none + s.k.gain - s.k.missed - s.k.real, 1e-9); })));
       add(G, "환율이 10% 내린 해: 줄어든 수입 6.0억원 가운데 키코는 0.2억~0.4억원만 막음", r1(f2.plan - f2.S.none) === 6 && r1(f1.k.gain) === 0.2 && r1(f2.k.gain) === 0.4);
       const legs = C.remaining(A.deals, "2008-12"), y9 = C.book(A.deals, "2009-01", "2009-12").reduce((s, b) => s + b.avg, 0), l8 = C.lossAt(legs, A.rate08);
       add(G, "심텍 계약 11건으로 계산한 2008년 말 손실 2,068억원과 2009년 정산액 1,064억원이 공시한 2,025억·1,100억원과 4% 안에서 맞음", Math.round(l8) === 2068 && Math.round(y9) === 1064 && near(l8 / A.fair, 1, 0.04) && near(y9 / A.cash09.out, 1, 0.04));
       const ks = C.killRate(legs, A.eq[1]), tl = C.taeLegs(T), kt = C.killRate(tl, T.eq[1]);
-      add(G, "자본이 사라지는 환율: 심텍 1,131원, 태산엘시디 1,007원. 그 환율의 손실 = 자기자본, 2008년 말에는 1.7배와 9.4배", Math.round(ks) === 1131 && Math.round(kt) === 1007 && near(C.lossAt(legs, ks), A.eq[1], 1e-6) && near(C.lossAt(tl, kt), T.eq[1], 1e-6) && r1(l8 / A.eq[1]) === 1.7 && r1(C.lossAt(tl, A.rate08) / T.eq[1]) === 9.4);
+      add(G, "손실이 자기자본과 같아지는 환율: 심텍 1,131원, 태산엘시디 1,007원. 그 환율의 손실 = 자기자본, 2008년 말에는 1.7배와 9.4배", Math.round(ks) === 1131 && Math.round(kt) === 1007 && near(C.lossAt(legs, ks), A.eq[1], 1e-6) && near(C.lossAt(tl, kt), T.eq[1], 1e-6) && r1(l8 / A.eq[1]) === 1.7 && r1(C.lossAt(tl, A.rate08) / T.eq[1]) === 9.4);
       /* 참값을 아는 값: 보통 옵션은 가먼-콜하겐, 닿으면 사라지는 풋은 반사 원리의 닫힌 식 */
       const vs = [[920.9, 4.8, 1], [920.9, 29.1, 0.5], [960, 10, 0.25], [1000, 20, 1]];
       add(G, "삼항 격자가 보통 풋·콜(가먼-콜하겐)과 닿으면 사라지는 풋(닫힌 식)의 값을 0.05원 안에서 되찾음", vs.every((v) => { const o = { S: v[0], K: E.K, KO: E.KO, KI: E.KI, vol: v[1], T: v[2] }, q = C.lattice(o); return near(q.vput, C.gk(v[0], E.K, v[1], v[2], true), 0.05) && near(q.vcall, C.gk(v[0], E.K, v[1], v[2], false), 0.05) && near(q.put, C.koPut(o), 0.05); }));
       const st = (S, v, n) => C.strip(S, v, E, n);
       add(G, "계약의 값: 921원에서 변동성 4.8%면 −9.7원(풋 2.5 − 콜 12.2), 29.1%면 −36.3원, 1,100원에서는 −340·−361원. 격자를 반으로 줄여도 같음", r1(st(D.deal.spot, 4.8).net) === -9.7 && r1(st(D.deal.spot, 29.1).net) === -36.3 && Math.round(st(1100, 4.8).net) === -340 && Math.round(st(1100, 29.1).net) === -361 && near(st(D.deal.spot, 29.1, 2000).net, st(D.deal.spot, 29.1).net, 0.02));
-      add(G, "진짜 손실 ÷ 수출대금: 의무가 두 배면 26%, 수출이 40% 줄면 61%, 의무가 줄어든 수출 안이면 0", Math.round(C.realShare(2, 1262, 930) * 100) === 26 && Math.round(C.realShare(2 / 0.6, 1262, 930) * 100) === 61 && [0, 0.2, 0.4, 0.6].every((d) => C.realShare((1 - d) / (1 - d), 1262, 930) === 0));
+      add(G, "실제 손실 ÷ 수출대금: 의무가 두 배면 26%, 수출이 40% 줄면 61%, 의무가 줄어든 수출 안이면 0", Math.round(C.realShare(2, 1262, 930) * 100) === 26 && Math.round(C.realShare(2 / 0.6, 1262, 930) * 100) === 61 && [0, 0.2, 0.4, 0.6].every((d) => C.realShare((1 - d) / (1 - d), 1262, 930) === 0));
     }
 
     /* ---------- 접을 사업과 지킬 사업(LG 휴대폰, 양사 가전) ---------- */
