@@ -65,6 +65,7 @@
     CnEquip: require("./engines/cnequip.js"),
     CnEquipData: require("./data/cnequip.js"),
     CapexPost: require("./engines/capexpost.js"),
+    Dsme: require("./engines/dsme.js"),
     MgmtLab: require("./engines/mgmtlab.js"),
     ProfitVar: require("./engines/profitvar.js")
   } : null;
@@ -1543,6 +1544,26 @@
       add(G, "첫 단계가 투자 전체면 나눠 짓는 값은 0, 신호를 많이 놓칠수록 한도가 작아짐", near(C.breakEven({ s: 1 }), 0, 1e-12) && C.breakEven({ beta: 0.25 }) < b && C.breakEven({ beta: 0.5 }) < C.breakEven({ beta: 0.25 }));
       const t = D.pohang.map((x) => x.i / x.t * 1e4);
       add(G, "포항 인조흑연 톤당 투자비 1,361만원 → 3,548만원(2.6배), CAM9를 4년 미룬 값 1,254억원", Math.round(t[0]) === 1361 && Math.round(t[2]) === 3548 && Math.round(t[2] / t[0] * 10) === 26 && Math.round(C.delayValue(D.cam9.plan, 4, 0.08)) === 1254);
+    }
+
+    /* ---------- 대우조선해양: 이익과 현금 ---------- */
+    if (env.Dsme) {
+      const C = env.Dsme, D = C.DATA, G = "대우조선해양", V = D.versions, S = C.sum, g = C.gap(D), r1 = (x) => Math.round(x * 1000) / 10;
+      add(G, "세 번 공시한 영업현금흐름은 같고(−17,581억) 영업이익만 9,120 → −15,109 → −15,751억", V.every((v) => S(v.cfo) === -17581) && V.map((v) => S(v.op)).join() === "9120,-15109,-15751");
+      add(G, "순이익 − 영업현금 48,368억 = 순미청구 44,163 + 매출채권 8,165 + 재고 7,874 + 그 밖 −11,834", g.gap === 48368 && g.net === 44163 && g.ar === 8165 && g.inv === 7874 && g.net + g.ar + g.inv + g.rest === g.gap && g.rest === -11834);
+      add(G, "처음 신호(2014-03-31)는 반기보고서(2015-08-17)보다 504일 빠름, 2013년까지 두 해 연속 신호는 세 회사 중 대우조선해양뿐", C.days(D.dates.fy2013, D.dates.loss) === 504 && C.fires(D.dsme, 3) === "A" && [D.shi, D.hhi].every((f) => [1, 2, 3, 4].every((i) => C.fires(f, i) !== "A")));
+      const us = [0, 0.05, 0.1, 0.15, 0.2], base = C.poc({ u: 0 });
+      add(G, "공사 한 건: 누적 이익 − 누적 현금 = 미청구공사 − 손실충당부채, 끝나면 어떻게 적어도 이익 = 현금 = P − C", us.every((u) => { const a = C.poc({ u: u }); return a.every((x, i) => near(x.profit - x.cash, x.due - x.prov, 1e-9) && x.cash === base[i].cash) && near(a[3].profit, -1000, 1e-9) && near(a[3].cash, -1000, 1e-9); }));
+      const j = C.poc({}), q = [j[2].profit, j[3].profit - j[2].profit, j[2].due, j[2].due - base[2].due].map(Math.round);
+      add(G, "본문의 612·−1,612·6,412·1,412억원, 누적 이익의 닫힌 식이 해마다 쌓은 계산과 같음", q.join() === "612,-1612,6412,1412" && us.every((u) => C.poc({ u: u }).slice(0, 3).every((x, i) => near(x.profit, C.cumProfit(10000, 11000, u, C.JOB.path[i]), 1e-9))));
+      /* 참값 6%를 정한 가상 공사 40건에서 매출만 보고 축소율을 되찾는다 */
+      const rnd = rng(1226); let tr = 0, bk = 0;
+      for (let i = 0; i < 40; i++) { const c = 500 + 1500 * rnd(), P = c * (0.9 + 0.2 * rnd()), s0 = 0.1 + 0.3 * rnd(), s1 = s0 + 0.1 + 0.3 * rnd(), rev = (u) => { const w = C.poc({ P: P, C: c, u: u, path: [s0, s1, 1] }); return w[1].rev - w[0].rev; }; tr += rev(0); bk += rev(0.06); }
+      add(G, "참값 6%인 가상 공사 40건의 매출에서 예정원가 축소율을 되찾음, 실제 자료는 4.7%·7.3%", near(C.impliedU(bk, tr), 0.06, 1e-9) && r1(C.impliedU(V[0].rev[0], V[2].rev[0])) === 4.7 && r1(C.impliedU(V[0].rev[1], V[2].rev[1])) === 7.3);
+      const a = C.test(D.panel, 2), b = C.test(D.panel, 1), o = C.onsets(D.panel), t = (x) => [x.T.A, x.T.B, x.T.none].join();
+      add(G, "13곳 시험: 2년 기준 2/3·5/18·16/71, 1년 기준 3/6·5/23·7/73, 적자 전환 15번 중 신호 없음 7번", D.panel.length === 13 && D.panel.every((f) => f.op.length === 12 && f.cfo.length === 12) && t(a) === "2,3,5,18,16,71" && t(b) === "3,6,5,23,7,73" && o.length === 15 && o.filter((x) => x.g === "none").length === 7);
+      const ci = C.exactCI(3, 6), c0 = C.exactCI(0, 10);
+      add(G, "피셔 검정은 차 맛 실험(3/4 대 1/4)의 17/70, 정확 구간은 알려진 값(0/10의 위쪽 30.8%, 3/6은 11.8~88.2%)과 같음", near(C.fisher([3, 4], [1, 4]), 17 / 70, 1e-12) && c0[0] === 0 && near(c0[1], 1 - Math.pow(0.025, 0.1), 1e-9) && r1(ci[0]) === 11.8 && r1(ci[1]) === 88.2 && a.pAny.toFixed(2) === "0.23" && b.pAny.toFixed(3) === "0.026");
     }
 
     /* ---------- 과학적 경영관리의 기법 ---------- */

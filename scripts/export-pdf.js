@@ -18,6 +18,7 @@ const PAGES = [
   ["tools/samsung.html", "02_삼성전자_재무_분석", "삼성전자 재무 분석"],
   ["tools/cxmt.html", "02a_CXMT_공시_분석", "CXMT 공시 분석"],
   ["tools/coway.html", "02b_코웨이_기업분석과_전략", "코웨이 기업분석과 전략 도출"],
+  ["tools/dsme.html", "02c_대우조선해양_이익과_현금", "대우조선해양: 이익은 났는데 현금이 없었다"],
   ["tools/sectors.html", "03_업종별_재무제표_읽기", "업종별 재무제표 읽기"],
   ["tools/ma-case.html", "04_M_A_사례_HD현대중공업_미포_합병", "M&A 사례: HD현대중공업·미포 합병"],
   ["tools/reading.html", "05_AI_인프라_읽기_노트", "AI 인프라 읽기 노트"],

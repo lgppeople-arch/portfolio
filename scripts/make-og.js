@@ -59,6 +59,7 @@ const PAGES = [
   ["tools/reading.html", "reading", { label: "분석 리포트" }],
   ["tools/semi-cos.html", "semi-cos", { label: "분석 리포트" }],
   ["tools/coway.html", "coway", { label: "분석 리포트" }],
+  ["tools/dsme.html", "dsme", { label: "분석 리포트" }],
   ["tools/sectors.html", "sectors", { label: "분석 리포트" }],
   ["tools/ma-case.html", "ma-case", { label: "분석 리포트" }],
   ["tools/charts.html", "charts", { label: "분석·보고 노트" }],

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>대우조선해양: 이익은 났는데 현금이 없었다 · 이기표</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="대우조선해양의 처음 공시와 두 번의 정정, 법원과 감독당국의 판단을 나란히 놓고 어떤 숫자가 미리 신호를 줬는지, 그 신호가 다른 수주 기업에서도 맞는지 시험한 리포트">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이기표 재무기획 포트폴리오">
+<meta property="og:title" content="대우조선해양: 이익은 났는데 현금이 없었다 · 이기표">
+<meta property="og:description" content="대우조선해양의 처음 공시와 두 번의 정정, 법원과 감독당국의 판단을 나란히 놓고 어떤 숫자가 미리 신호를 줬는지, 그 신호가 다른 수주 기업에서도 맞는지 시험한 리포트">
+<meta property="og:url" content="https://lgppeople-arch.github.io/portfolio/tools/dsme.html">
+<meta property="og:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/dsme.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="이익은 났는데 현금이 없었다">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lgppeople-arch.github.io/portfolio/assets/og/dsme.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/report.css">
+<style>
+  .numband b span { font-size: inherit; color: inherit; }
+  .numband b small { font-size: 0.45em; font-weight: 700; margin-left: 2px; }
+  table.fs { border-collapse: collapse; width: 100%; min-width: 660px; font-size: var(--s-1); }
+  table.fs th, table.fs td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft); }
+  table.fs thead th { color: var(--muted); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+  table.fs tbody th { text-align: left; font-weight: 500; color: var(--ink-2); }
+  table.fs td { font-family: var(--f-num); }
+  table.fs tr.grp th { font-size: 12px; font-weight: 600; color: var(--accent); padding-top: 14px; }
+  table.fs tr.tot th, table.fs tr.tot td { font-weight: 700; color: var(--ink); }
+  table.fs tr.chk td, table.fs tr.chk th { color: var(--pos); font-size: 12px; font-family: var(--f-body); }
+  table.fs td.neg { color: var(--neg-ink); }
+  table.fs .sub { color: var(--muted); font-size: 11.5px; }
+  table.fs th.hl, table.fs td.hl { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .src, .rpt-body p.src { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .src b { font-weight: 600; color: var(--ink-2); }
+  .pbr-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0; }
+  @media (max-width: 640px) { .pbr-ctl { grid-template-columns: minmax(0, 1fr); } }
+  .pbr-ctl label { display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .pbr-ctl label span { display: flex; justify-content: space-between; }
+  .pbr-ctl label b { color: var(--input); font-weight: 600; }
+  svg.plot .cline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  svg.plot .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  svg.plot text.lab { fill: var(--ink-2); font-size: 11px; }
+  svg.plot text.val { fill: var(--ink); font-size: 11px; font-family: var(--f-num); }
+  svg.plot .conn { stroke: var(--mark-muted); stroke-width: 1; stroke-dasharray: 2 2; }
+  .watch { list-style: none; margin: 10px 0; padding: 0; border-top: 1px solid var(--rule); max-width: 86ch; }
+  .watch li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); font-size: var(--s-2); line-height: 1.65; color: var(--ink-2); counter-increment: w; }
+  .watch { counter-reset: w; }
+  .watch li::before { content: counter(w, decimal-leading-zero); font-family: var(--f-num); font-size: 12px; color: var(--accent); padding-top: 3px; }
+  .watch b { color: var(--ink); }
+  .checks-list { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: var(--s-1); color: var(--ink-2); }
+  .checks-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
+  .checks-list li::before { content: "✓"; color: var(--pos); font-weight: 700; }
+  .checks-list li.bad::before { content: "✕"; color: var(--neg); }
+  .pbr-ctl.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .pbr-ctl.three { grid-template-columns: minmax(0, 1fr); } }
+  table.fs.kr td { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+  table.fs td.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); }
+  table.fs td.txt, table.fs th.txt { text-align: left; white-space: normal; font-family: var(--f-body); line-height: 1.6; }
+  .tscroll { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); margin: 12px 0 6px; }
+  table.fs td.sig { background: color-mix(in srgb, var(--neg) 12%, transparent); color: var(--neg-ink); font-weight: 600; }
+  .ledger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 24px; margin: 12px 0; padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  .ledger div { font-size: var(--s-1); line-height: 1.65; color: var(--ink-2); }
+  .ledger b { display: block; color: var(--ink); }
+  @media (max-width: 760px) { .ledger { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap wide">
+    <a class="brand" href="../index.html"><span class="mono">LGP</span><b>이기표</b><span>재무기획 · 전략기획</span></a>
+    <nav class="site-nav grouped" aria-label="사이트">
+      <a href="../index.html">홈</a>
+      <details class="nav-g cur r-strategy"><summary>전략</summary><div class="nav-m three"><div><span class="nav-h">기업·산업 분석</span><a href="samsung.html">삼성전자 재무 분석</a><a href="cxmt.html">CXMT 공시 분석</a><a href="coway.html">코웨이 기업분석과 전략</a><a href="dsme.html" aria-current="page">대우조선해양: 이익과 현금</a><a href="dsme.html" aria-current="page">대우조선해양: 이익과 현금</a><a href="sectors.html">업종별 재무제표 읽기</a><a href="profit-var.html">이익의 차이는 업종 탓인가, 회사 실력인가</a><a href="equip-cos.html">장비사 심층 분석: 해외 5곳·국내 9곳</a><a href="naura-kematek.html">나우라·커마텍 공시 분석</a><a href="fsa.html">재무제표 분석 프레임워크</a></div><div><span class="nav-h">투자타당성·사후관리</span><a href="case-capex.html">컨설팅 방식 사례: 설비투자</a><a href="capex-kit.html">설비투자 분석 키트</a><a href="capex-panel.html">투자를 늘린 제조업체는 3년 뒤 더 벌까</a><a href="capex-postmortem.html">투자 되짚기: 배터리 공장 네 곳</a></div><div><span class="nav-h">인수·M&amp;A</span><a href="ma-process.html">M&amp;A 절차 지도</a><a href="ma-case.html">M&amp;A 사례: HD현대중공업·미포 합병</a><a href="mna-screen.html">경영권 거래 후보 스크리닝(진행 중)</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-finance"><summary>재무</summary><div class="nav-m three"><div><span class="nav-h">자금·자본구조</span><a href="cash-13w.html">13주 자금수지</a><a href="capital.html">적정 부채·파산 위험</a><a href="fx-hedge.html">환리스크 헤지</a></div><div><span class="nav-h">가치평가</span><a href="ma-valuation.html">M&amp;A 가치평가</a><a href="holdco-nav.html">지주사 포트폴리오 가치</a><a href="asset-kit.html">자산 손상·운전자본</a></div><div><span class="nav-h">제도·공시</span><a href="rules-note.html">세액공제·내부회계·지속가능성 공시</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmt"><summary>경영관리</summary><div class="nav-m three"><div><span class="nav-h">계획·예산</span><a href="plan-risk.html">사업계획 달성 확률</a><a href="budget-opt.html">비용예산 증액 우선순위</a></div><div><span class="nav-h">실적·보고</span><a href="pl-report.html">월 손익 보고</a><a href="ledger-report.html">전표 종합 분석 보고서</a><a href="charts.html">보고·시각화 원칙</a></div><div><span class="nav-h">성과·통제</span><a href="kpi-tree.html">KPI 트리</a><a href="mbo-kpi.html">성과평가 MBO·KPI</a><a href="doa.html">위임전결 기준 점검</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-mgmtacct"><summary>관리회계</summary><div class="nav-m three"><div><span class="nav-h">원가·배부</span><a href="co-close.html">SAP CO 월마감 재현</a><a href="sap-co-manual.html">SAP CO 월마감 매뉴얼</a><a href="bu-pl.html">사업부 손익배부</a><a href="mgmt-kit.html">관리회계 키트</a><a href="cost-stats.html">원가 행태·불량 관리도</a></div><div><span class="nav-h">손익추정</span><a href="forecast.html">손익추정·롤링 포캐스트</a></div><div><span class="nav-h">캐시플로우</span><a href="cashflow.html">캐시플로우 분석</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <details class="nav-g r-plus"><summary>플러스알파</summary><div class="nav-m two"><div><span class="nav-h">반도체 연구과제</span><a href="mem-scenario.html">메모리 시나리오 가치평가</a><a href="semi-cycle.html">반도체 사이클과 재무</a><a href="semi-cos.html">반도체 기업 지도</a><a href="trade-lead.html">장비 수출입으로 읽는 반도체 투자 사이클</a><a href="equip-map.html">반도체 장비·부품 지도</a><a href="reading.html">AI 인프라 읽기 노트</a></div><div><span class="nav-h">방법·안내</span><a href="ai-workflow.html">AI 활용 사례: 만들고 검산하는 법</a><a href="stats-notes.html">통계 기법과 활용</a><a href="pro-methods.html">추정과 가치의 기법</a><a href="mgmt-methods.html">과학적 경영관리의 기법</a><a href="sources.html">정보 출처와 참고 자료</a><a href="ideas.html">아이디어 노트</a><a href="guide.html">쉬운 가이드</a></div><a class="nav-all" href="roles.html">직무별 역량 지도 →</a><a class="nav-all" href="index.html">전체 모음 →</a></div></details>
+      <a href="roles.html">직무<span class="wide-only"> 지도</span></a>
+      <a href="checks.html">검산</a>
+      <a href="../en.html" lang="en">EN</a>
+      <a class="nav-find" href="index.html" data-ui="find"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="w">찾기</span><span class="n">메뉴</span><kbd>/</kbd></a>
+    </nav>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">어둡게</button>
+  </div>
+</header>
+<!-- build:line --><nav class="rline r-strategy" aria-label="직무와 읽는 경로"><div class="wrap wide"><a class="ln-r" href="index.html#line-strategy"><i></i>전략</a><span class="ln-g">기업·산업 분석</span><div class="ln-p"><a class="ln-pn" href="index.html#path-read">공시로 기업 읽기 <b>5/14</b></a><ol><li class="done"><a href="fsa.html" title="재무제표 읽는 틀"><span class="sr">재무제표 읽는 틀</span></a></li><li class="done"><a href="samsung.html" title="삼성전자 재무"><span class="sr">삼성전자 재무</span></a></li><li class="done"><a href="cxmt.html" title="CXMT 공시"><span class="sr">CXMT 공시</span></a></li><li class="done"><a href="coway.html" title="코웨이 전략"><span class="sr">코웨이 전략</span></a></li><li class="cur"><a href="dsme.html" title="대우조선해양" aria-current="step"><span class="sr">대우조선해양</span></a></li><li class=""><a href="sectors.html" title="업종별 재무제표"><span class="sr">업종별 재무제표</span></a></li><li class=""><a href="profit-var.html" title="업종 대 실력"><span class="sr">업종 대 실력</span></a></li><li class=""><a href="semi-cycle.html" title="반도체 사이클"><span class="sr">반도체 사이클</span></a></li><li class=""><a href="semi-cos.html" title="반도체 기업 지도"><span class="sr">반도체 기업 지도</span></a></li><li class=""><a href="equip-map.html" title="장비·부품 지도"><span class="sr">장비·부품 지도</span></a></li><li class=""><a href="equip-cos.html" title="장비사 비교"><span class="sr">장비사 비교</span></a></li><li class=""><a href="naura-kematek.html" title="나우라·커마텍"><span class="sr">나우라·커마텍</span></a></li><li class=""><a href="trade-lead.html" title="장비 수출입"><span class="sr">장비 수출입</span></a></li><li class=""><a href="mem-scenario.html" title="메모리 시나리오"><span class="sr">메모리 시나리오</span></a></li></ol><a class="ln-n" href="sectors.html"><span>다음</span> 업종별 재무제표 →</a></div></div></nav><!-- /build:line -->
+
+<main>
+  <section class="rpt-hero" aria-label="표지">
+    <div class="wrap wide">
+      <div class="crumb"><a href="../index.html">홈</a> / 리포트 / 대우조선해양</div>
+      <div class="rpt-tag">기업 분석 · 조선, 회계 신호</div>
+      <h1>이익은 났는데<br>현금이<br>없었다</h1>
+      <p class="dek">대우조선해양은 2010년부터 2014년까지 해마다 영업이익을 냈다고 공시했습니다. 같은 다섯 해 동안 영업으로 들어온 현금은 마이너스였습니다. 2013·2014년 이익은 나중에 두 번 고쳐졌고, 법원은 전임 경영진의 책임을 인정했습니다. 당시에 공개된 숫자만으로 무엇을 알 수 있었는지, 그 신호를 다른 회사에도 쓸 수 있는지 확인했습니다.</p>
+      <div class="rpt-meta"><span>대상<b>대우조선해양(지금의 한화오션)</b></span><span>견준 회사<b>삼성중공업·현대중공업, 수주 기업 13곳</b></span><span>자료<b>DART 처음 공시와 정정 공시 원문</b></span><span>분석 기준일<b>2026.12.26</b></span><span>작성<b>이기표</b></span></div>
+    </div>
+  </section>
+
+  <div class="wrap wide">
+    <div class="takeaways">
+      <div><b>이익만 고쳐지고 현금은 그대로였습니다</b><p>2013~2014년 영업이익은 9,120억원 흑자에서 1조 5,751억원 적자로 바뀌었습니다. 같은 두 해의 영업현금흐름 −1조 7,581억원은 세 번의 공시에서 똑같습니다.</p></div>
+      <div><b>신호는 504일 먼저 있었습니다</b><p>흑자인데 영업현금이 두 해 연속 적자인 것은 2014년 3월 31일 사업보고서에서 보였습니다. 대규모 손실이 담긴 반기보고서는 2015년 8월 17일에 나왔습니다.</p></div>
+      <div><b>그래도 분식의 증거는 아닙니다</b><p>다른 수주 기업 13곳에 시험하니 적자로 돌아선 15번 가운데 7번은 현금 신호 없이 왔습니다. 이 신호는 공사별 원가를 열어 볼 이유이지 결론이 아닙니다.</p></div>
+    </div>
+
+    <div class="rpt-grid">
+      <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
+      <div class="rpt-body" data-long>
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Daewoo Shipbuilding: profits without cash.</b> From 2010 to 2014 the shipbuilder reported KRW 3.7tn of operating profit while operating cash flow was minus KRW 3.0tn. Its 2013–14 accounts were filed three times: operating profit went from +912bn to −1,511bn and then −1,575bn, yet operating cash flow of −1,758bn never changed. The popular red flag, unbilled receivables to sales, was silent in 2012 (24%) and looked much the same at Samsung Heavy. Operating profit with negative operating cash flow for two straight years flagged only Daewoo among the three yards, 504 days before the loss was reported. I then tested the idea on 13 other Korean contractors for 2013–2024. An operating loss followed within a year in 8 of 29 cases with negative cash flow and 7 of 73 without it, but over the two-year window I had fixed in advance the difference is not statistically significant. It is a reason to open the job-cost files, not proof of fraud. Statements about misstatement rely only on the company's corrections, the Supreme Court ruling, the Securities and Futures Commission and the Board of Audit and Inspection.</aside>
+
+        <section id="s-cash">
+          <h2>이익은 두 번 고쳐졌고 현금은 그대로였습니다</h2>
+          <p class="ans">2013·2014년 이익은 흑자에서 적자로 뒤집혔지만 <b>영업현금흐름은 한 번도 바뀌지 않았습니다.</b></p>
+          <p>이 회사는 같은 두 해의 재무제표를 세 번 공시했습니다. 2015년 3월까지 처음 낸 숫자, 2016년 4월의 정정, 2017년 10월의 정정입니다. 이익은 공사가 얼마나 진행됐는지를 추정해 계산하므로 추정을 고치면 바뀝니다. 통장을 드나든 돈은 추정하지 않으므로 그대로입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>2013년과 2014년을 더한 금액 (억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>영업이익</span><span><i class="key-bar" style="background: var(--accent)"></i>영업현금흐름</span></div></div>
+            <p class="how"><b>읽는 법</b>왼쪽부터 공시한 순서입니다. 회색은 그때 공시한 영업이익, 주황은 같은 공시에 적힌 영업현금흐름입니다. 0선 아래는 적자입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-ver"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>처음 공시에서도 현금은 이미 1조 7,581억원 적자였습니다. 나중에 고친 이익이 현금 쪽으로 다가갔습니다.</p>
+            <div class="fig-s">연결 기준. 출처: 2014년 사업보고서와 두 번의 정정 사업보고서(DART).</div>
+          </div>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-ver"></table></div>
+          <p class="src">미청구공사는 일한 만큼 매출로 적었지만 아직 청구하지 않은 돈입니다. 두 번째 정정의 2013·2014년 값은 2015년 정정 사업보고서에 실린 비교 숫자입니다.</p>
+        </section>
+
+        <section id="s-gap">
+          <h2>이익과 현금의 차이는 아직 못 받은 공사 대금에 쌓였습니다</h2>
+          <p class="ans">다섯 해 순이익은 1조 8,751억원인데 영업현금흐름은 −2조 9,617억원입니다. <b>둘의 차이는 4조 8,368억원</b>입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>대우조선해양 영업이익과 영업현금흐름 (억원, 처음 공시)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>영업이익</span><span><i class="key-bar" style="background: var(--accent)"></i>영업현금흐름</span></div></div>
+            <p class="how"><b>읽는 법</b>해마다 두 막대를 견줍니다. 회색은 위로, 주황은 아래로 벌어질수록 이익이 현금으로 바뀌지 않은 것입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-year"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>영업이익은 다섯 해 내내 흑자였지만 영업현금은 2011년에 23억원 들어온 것을 빼면 모두 적자였습니다.</p>
+            <div class="fig-s">2010~2012년은 2012년 사업보고서, 2013~2014년은 2014년 사업보고서 숫자입니다.</div>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>차이 4조 8,368억원은 어디에 있었나 (억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>2009년 말에서 2014년 말 사이에 늘어난 금액</span></div></div>
+            <p class="how"><b>읽는 법</b>이익으로 적었지만 현금이 되지 않은 돈이 어느 항목에 남았는지입니다. 네 막대를 더하면 4조 8,368억원입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-gap"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>대부분이 미청구공사에서 미리 받은 돈(초과청구공사)을 뺀 금액입니다. 2009년에는 받은 돈이 1조 2,682억원 더 많았는데 2014년에는 못 받은 돈이 3조 1,481억원 더 많아졌습니다.</p>
+            <div class="fig-s">재무상태표 잔액의 차이라 환율과 연결 범위 변화가 섞여 있습니다. '그 밖'에는 감가상각비처럼 현금이 나가지 않는 비용과 외상으로 산 돈이 들어갑니다.</div>
+          </div>
+          <p>그동안 회사는 모자란 돈을 빌렸습니다. 회사가 밝힌 차입금은 2012년 5조 4,348억원에서 2014년 7조 6,328억원으로 늘었습니다. 같은 다섯 해에 주주에게 지급한 배당은 3,931억원입니다.</p>
+        </section>
+
+        <section id="s-how">
+          <h2>예정원가를 조금만 낮게 적어도 적자 공사가 흑자가 됩니다</h2>
+          <p class="ans">손해 보는 공사도 <b>앞으로 들 원가를 낮게 적으면</b> 끝나기 직전까지 이익으로 보입니다.</p>
+          <div class="ledger">
+            <div><b>공사 진행률</b>지금까지 쓴 원가를 예정한 총원가로 나눈 값입니다. 총원가를 낮게 적으면 진행률이 높아집니다.</div>
+            <div><b>매출</b>계약금액에 진행률을 곱해 적습니다. 배를 넘기거나 돈을 받지 않아도 매출이 됩니다.</div>
+            <div><b>미청구공사</b>매출로 적은 돈에서 청구한 돈을 뺀 것입니다. 반대로 청구가 더 많으면 초과청구공사입니다.</div>
+          </div>
+          <p>계약금액이 1조원인데 실제로는 1조 1,000억원이 드는 4년짜리 공사를 가정했습니다. 원칙대로면 손실 1,000억원을 안 해에 모두 적어야 합니다. 예정원가를 낮게 적으면 어떻게 되는지 바꿔 보세요.</p>
+          <div class="pbr-ctl" data-keep>
+            <label><span>예정원가를 낮게 적은 비율 <b id="v-u"></b></span><input type="range" id="i-u" min="0" max="20" step="1" value="15" aria-label="예정원가를 낮게 적은 비율"></label>
+            <label><span>배를 넘길 때 받는 대금 <b id="v-h"></b></span><input type="range" id="i-h" min="20" max="80" step="5" value="60" aria-label="배를 넘길 때 받는 대금 비중"></label>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>공사 한 건의 누적 이익과 누적 현금 (억원)</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>장부 이익</span><span><i class="key-line" style="background: var(--ink-2)"></i>원칙대로 적은 이익</span><span><i class="key-line" style="background: var(--input)"></i>현금(둘 다 같음)</span></div></div>
+            <p class="how"><b>읽는 법</b>공사를 시작한 뒤 쌓인 금액입니다. 주황과 검정의 간격이 부풀린 이익이고, 파랑은 받은 돈에서 쓴 돈을 뺀 것입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-job"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>처음 조건에서는 3년째까지 612억원 이익으로 보이다가 마지막 해에 한꺼번에 1,612억원 손실이 납니다. 현금은 어떻게 적든 같습니다.</p>
+            <div class="fig-s" id="job-note"></div>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>같은 공사의 미청구공사 (억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>원칙대로 적어도 생기는 몫</span><span><i class="key-bar" style="background: var(--accent)"></i>예정원가를 낮게 적어 늘어난 몫</span></div></div>
+            <p class="how"><b>읽는 법</b>막대 전체가 재무상태표에 보이는 미청구공사입니다. 밖에서는 두 색을 구분할 수 없습니다.</p>
+            <div class="fig-b"><div class="chart" id="c-due"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>처음 조건에서는 3년째 미청구공사 6,412억원 가운데 부풀린 몫이 1,412억원(22%)뿐입니다. 나머지는 배를 넘길 때 대금을 몰아 받기로 한 계약 때문입니다.</p>
+            <div class="fig-s">가상의 공사입니다. 대금은 해마다 같은 금액을 받다가 넘길 때 나머지를 받는다고 봤습니다.</div>
+          </div>
+          <p>이 계산이 뒤에 나올 비교를 설명합니다. 미청구공사가 많다는 것만으로는 대금을 늦게 받는 계약인지, 원가를 낮게 적은 것인지 가릴 수 없습니다.</p>
+        </section>
+
+        <section id="s-signal">
+          <h2>미청구공사 비율만 봤다면 놓쳤습니다</h2>
+          <p class="ans">가장 많이 말하는 신호인 미청구공사 비율은 <b>2012년에 오히려 가장 낮았습니다.</b></p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>매출 대비 미청구공사 (%, 처음 공시)</h4><div class="legend"><span><i class="key-line" style="background: var(--accent)"></i>대우조선해양</span><span><i class="key-line" style="background: var(--input)"></i>삼성중공업</span><span><i class="key-line" style="background: var(--mark-muted)"></i>현대중공업</span></div></div>
+            <p class="how"><b>읽는 법</b>선이 높을수록 매출로 적고 아직 청구하지 않은 돈이 많습니다. 현대중공업은 정유 사업이 매출에 들어 있어 낮게 나옵니다.</p>
+            <div class="fig-b"><div class="chart" id="c-ratio"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>2012년 대우조선해양은 23.9%로 삼성중공업 30.5%보다 낮았습니다. 2014년에도 44.1%와 42.5%로 비슷해 이 비율로는 두 회사를 가르기 어렵습니다.</p>
+            <div class="fig-s">미청구공사 ÷ 연간 매출. 출처: 각 회사 2012년·2014년 사업보고서(연결).</div>
+          </div>
+          <p>세 회사를 가른 것은 이익과 현금의 방향이었습니다. 2012년에는 세 회사 모두 흑자인데 영업현금이 적자였습니다. 다음 해에도 그대로였던 곳은 대우조선해양뿐입니다.</p>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-sig"></table></div>
+          <p class="src">붉은 칸은 영업이익이 흑자인데 영업현금흐름이 적자인 해입니다. 장기 매출채권은 1년 넘게 걸려 받을 돈으로, 대우조선해양은 2009년 2,800억원에서 2012년 1조 8,206억원으로 늘었습니다. 삼성중공업은 2012년 1,421억원이었습니다.</p>
+          <p>그래서 "흑자인데 영업현금이 두 해 연속 적자"라는 규칙을 세울 수 있습니다. 2013년 사업보고서가 나온 2014년 3월 31일에 처음 울렸고, 큰 손실이 담긴 반기보고서보다 <b>504일 빠릅니다</b>. 다만 결과를 알고 세 회사에서 고른 규칙입니다. 다른 회사에서도 맞는지 봐야 합니다.</p>
+        </section>
+
+        <section id="s-test">
+          <h2>다른 수주 기업 13곳에서는 확실하지 않았습니다</h2>
+          <p class="ans">신호가 울린 뒤에 적자가 더 잦기는 했지만, <b>미리 정한 기준으로는 우연과 구분되지 않습니다.</b></p>
+          <p>규칙을 먼저 정하고, 대우조선해양을 뺀 조선·건설·플랜트·방산 회사 13곳의 2013~2024년 숫자에 적용했습니다. 맞혔다는 기준은 분식이 아니라 "다음에 영업적자가 났나"입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>회사마다 이익과 현금의 방향</h4><div class="legend"><span><i class="key-bar" style="background: var(--rule)"></i>흑자, 현금도 흑자</span><span><i class="key-bar" style="background: var(--input)"></i>흑자인데 현금 적자(신호)</span><span><i class="key-bar" style="background: var(--accent)"></i>영업적자</span></div></div>
+            <p class="how"><b>읽는 법</b>한 줄이 한 회사입니다. 파랑 바로 오른쪽에 주황이 있으면 신호가 맞은 것이고, 회색 다음에 주황이 오면 신호 없이 적자가 난 것입니다.</p>
+            <div class="fig-b"><div class="chart" id="c-grid"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>흑자에서 적자로 돌아선 15번 가운데 8번은 바로 앞 해에 현금 신호가 있었고 7번은 없었습니다.</p>
+            <div class="fig-s">영업적자는 분식을 뜻하지 않습니다. 건설사는 분양 사업에 땅값을 먼저 써서 현금 적자가 나기도 합니다. 2015·2018·2021·2024년 사업보고서의 3년 치 숫자라 나중에 고쳐 적은 값이 섞여 있습니다.</div>
+          </div>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-test"></table></div>
+          <p>제가 미리 정한 기준은 "2년 안에 영업적자"였습니다. 이 기준으로는 두 해 연속 신호가 3번뿐이고 그중 2번이 맞아, 우연이라고 해도 이상하지 않습니다. 기간을 1년으로 줄이면 차이가 또렷해지지만 이것은 나중에 본 기준입니다. <b>그래서 이 신호는 살펴볼 회사를 고르는 데까지만 쓰겠습니다.</b></p>
+        </section>
+
+        <section id="s-agent">
+          <h2>경보 장치는 있었는데 돌리지 않았습니다</h2>
+          <p class="ans">이익을 정하는 원가 추정은 경영진 손에 있었고, <b>대주주는 그것을 걸러 낼 장치를 돌리지 않았습니다.</b></p>
+          <p>경제학에서는 일을 맡긴 사람과 맡은 사람의 이해가 달라 생기는 문제를 대리인 문제라고 부릅니다. 맡은 쪽이 정보를 더 많이 쥐고 있고 맡긴 쪽이 확인하지 않으면 커집니다. 감사원과 법원이 밝힌 내용을 이 틀로 나누면 이렇습니다.</p>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-agent"></table></div>
+          <p class="src">감사원 발표는 보도자료 첨부가 열리지 않아 연합뉴스와 세계일보가 옮긴 내용으로 확인했습니다. 누가 왜 그렇게 했는지, 그 동기는 이 자료로 판단하지 않습니다.</p>
+        </section>
+
+        <section id="s-rule">
+          <h2>나라면 이렇게 관리합니다</h2>
+          <p class="ans">이익과 현금의 차이를 <b>공사별로 매 분기 설명하게</b> 하고, 설명이 안 되면 원가 추정을 다른 사람이 다시 하게 합니다.</p>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-rule"></table></div>
+          <p class="src">기준 숫자는 제가 정한 예입니다. 회사의 계약 조건과 공사 기간에 맞춰 바꿔야 합니다.</p>
+          <p><b>이 규칙이 틀리는 때도 있습니다.</b> 배를 넘길 때 대금을 몰아 받는 수주가 빠르게 늘면 장부가 정직해도 현금은 두 해쯤 적자일 수 있습니다. 반대로 미리 받은 돈이 많은 해에는 원가를 낮게 적어도 현금이 흑자라 신호가 울리지 않습니다. 그래서 현금 신호 하나로 끝내지 않고 예정원가가 바뀐 기록을 함께 봅니다.</p>
+        </section>
+
+        <section id="s-fact">
+          <h2>확인된 사실: 기관마다 금액이 다릅니다</h2>
+          <p class="ans">과대계상은 여러 기관이 확인했지만 <b>범위와 기준이 달라 금액을 섞어 쓰면 안 됩니다.</b></p>
+          <div class="scroll tscroll" data-keep><table class="fs" id="t-fact"></table></div>
+          <ul class="watch">
+            <li><span><b>증권선물위원회(2017년 2월).</b> 2008년부터 2016년 1분기까지 총공사예정원가를 줄여 진행률을 높게 잡고, 장기 매출채권의 손실을 적게 적었다고 봤습니다. 회사에 과징금 45억 4,500만원과 감사인 지정 3년을 조치했습니다.</span></li>
+            <li><span><b>대법원(2017년 12월).</b> 전임 대표이사와 재무 책임자의 유죄가 확정됐습니다. 판결은 2012~2014년 재무제표가 대상입니다.</span></li>
+            <li><span><b>회사의 정정.</b> 첫 정정은 2013·2014년, 두 번째 정정은 감독당국의 시정요구 뒤에 나왔고 2015년 이후까지 고쳤습니다.</span></li>
+          </ul>
+          <p class="src">증권선물위원회 숫자는 회사 하나만 본 별도 기준이고 회사 정정은 자회사를 합친 연결 기준입니다. 삼성중공업과 현대중공업은 비교하려고 넣었으며 회계 처리에 문제가 있었다는 뜻이 아닙니다.</p>
+        </section>
+
+        <section id="s-check">
+          <h2>출처와 검산</h2>
+          <p class="ans">숫자는 <b>DART의 처음 공시와 정정 공시 원문</b>에서 가져왔습니다. 감사원 발표만 보도로 확인했습니다.</p>
+          <ul class="checks-list" id="checks-list"></ul>
+          <h3>이 분석이 틀릴 수 있는 곳</h3>
+          <ul class="plain">
+            <li><b>결과를 알고 규칙을 골랐습니다.</b> 그래서 다른 13곳에 시험했지만 회사 수가 적고 같은 불황을 겪은 해가 겹칩니다. 삼성중공업과 HD한국조선해양의 2013·2014년은 규칙을 고를 때 이미 본 숫자입니다.</li>
+            <li><b>13곳의 숫자에는 나중에 고친 값이 섞여 있습니다.</b> 3년마다 한 번씩 사업보고서를 읽어 앞의 두 해는 비교 숫자를 썼습니다. 당시 투자자가 본 숫자와 다를 수 있습니다.</li>
+            <li><b>공사별 예정원가는 공개되지 않습니다.</b> 어느 공사에서 얼마를 낮게 적었는지는 알 수 없어 가상의 공사로 원리만 보였습니다.</li>
+            <li><b>같은 해 숫자도 보고서마다 조금 다릅니다.</b> 현대중공업의 2012년 영업이익은 2014년 보고서의 2조 55억원을 썼고, 2012년 보고서에는 1조 9,932억원으로 적혀 있습니다.</li>
+          </ul>
+          <p class="src" id="src-list"></p>
+        </section>
+
+        <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
+          <h2><span class="xbadge">Expert</span> 이 분석 뒤의 수학</h2>
+          <p>예정원가의 작은 오차가 왜 이익을 뒤집는지, 13곳 시험의 결과를 얼마나 믿을 수 있는지 적었습니다.</p>
+
+          <h3><span class="xn">E1</span>예정원가 오차가 이익으로 번지는 크기</h3>
+          <p class="xq">대우조선해양은 예정원가를 평균 몇 % 낮게 적은 셈일까?</p>
+          <div class="xeq">E′ = C(1 − u)                         적은 예정원가, C = 실제 총원가
+R(s) = P · sC ÷ E′ = Ps ÷ (1 − u)     누적 매출, s = 실제 진행 정도
+Π(s) = R(s) − sC    (E′ ≤ P)          Π(s) = P − E′    (E′ &gt; P, 손실을 바로 적음)
+부풀린 이익 = Π(s; u) − Π(s; 0)
+u가 모든 공사에서 같으면   u = 1 − R고친 ÷ R처음</div>
+          <div class="xstat" id="x-ds-e1-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>부풀린 누적 이익 (계약금액 대비 %, 실제로는 10% 손해인 공사)</h4></div><div class="fig-b"><div class="chart" id="x-ds-heat"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>5~7%면 충분했습니다.</b> 처음 매출과 고친 매출로 되풀면 2013년 4.7%, 2014년 7.3%입니다. 처음 공시한 영업이익률이 3% 안팎이었으니 이 정도 오차로 흑자와 적자가 바뀝니다.</li>
+            <li><b>부풀리기의 대부분은 손실을 미룬 것입니다.</b> 5%를 낮게 적으면 부풀린 이익이 진행 정도와 상관없이 5.5%로 같습니다. 예정원가가 아직 계약금액보다 커서 적는 손실만 줄어들기 때문입니다. 10% 이상이면 손실이 사라지고, 공사가 진행될수록 없는 이익까지 쌓입니다.</li>
+            <li><b>한계:</b> 되푼 비율은 모든 공사에서 같은 비율로 낮췄고 그해 끝난 공사가 없다고 본 어림입니다. 고친 매출에는 받지 못할 추가 공사비와 지연배상금도 들어 있어 예정원가만의 몫은 이보다 작을 수 있습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(numpy)</summary><pre>import numpy as np
+first, fixed = np.array([153053, 167863]), np.array([145848, 155616])   # 2013·2014 매출, 억원
+print("되푼 축소율", np.round((1 - fixed / first) * 100, 1), "%")
+P, C = 10000, 11000
+def profit(u, s):
+    E = C * (1 - u); p = np.minimum(1, s * C / E)
+    provision = max(0, E - P) * (1 - p)          # 남은 손실을 바로 적는 충당부채
+    return P * p - s * C - provision
+for s in (.2, .4, .6, .8):
+    print(f"진행 {s:.0%}", [round((profit(u, s) - profit(0, s)) / P * 100, 1) for u in (0, .05, .1, .15, .2)])
+# 참값을 정한 가상 회사에서 같은 식이 축소율을 되찾는지
+rng = np.random.default_rng(7)
+c = rng.uniform(500, 2000, 40); done = rng.uniform(.1, .4, 40); add = rng.uniform(.1, .4, 40); price = c * rng.uniform(.9, 1.1, 40)
+true = np.sum(price * add); booked = np.sum(price * ((done + add) / (1 - .06) - done / (1 - .06)))
+print("참값 6% →", round((1 - true / booked) * 100, 2), "%")</pre></details>
+
+          <h3><span class="xn">E2</span>신호 시험을 얼마나 믿을 수 있나</h3>
+          <p class="xq">현금 신호가 있는 해와 없는 해의 차이는 우연으로도 나올 만한 크기일까?</p>
+          <div class="xeq">P(X ≥ a) = Σₓ₌ₐ C(n₁, x) C(n₂, K − x) ÷ C(n₁ + n₂, K)     피셔 정확검정(한쪽)
+n₁ 신호가 있는 해, n₂ 없는 해, K 그 뒤 적자가 난 해의 합
+클로퍼-피어슨 95% 구간:  P(X ≥ k | p하한) = 2.5%,  P(X ≤ k | p상한) = 2.5%</div>
+          <div class="xstat" id="x-ds-e2-stat"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>다음 해에 영업적자가 난 비율과 95% 구간 (%)</h4></div><div class="fig-b"><div class="chart" id="x-ds-ci"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>미리 정한 기준으로는 확인되지 않았습니다.</b> 2년 안의 적자로 보면 두 해 연속 신호의 p값이 0.15, 한 해라도 신호가 있는 경우가 0.23입니다.</li>
+            <li><b>1년 기준의 0.026은 후보로만 봅니다.</b> 결과를 보고 고른 기준이고, 회사 하나를 빼면 0.011에서 0.067까지 움직입니다. 현대건설이나 금호건설을 빼면 5%를 넘습니다.</li>
+            <li><b>두 해 연속 신호의 구간은 12~88%입니다.</b> 6번뿐이라 "절반이 맞는다"고 말할 수도 없습니다. 값을 정하려면 회사와 기간을 더 늘려야 합니다.</li>
+            <li><b>한계:</b> 피셔 검정은 해마다 독립이라고 봅니다. 같은 회사의 여러 해와 같은 불황을 겪은 회사들이 묶여 있어 실제 불확실성은 더 큽니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(scipy)</summary><pre>from scipy.stats import fisher_exact, beta
+def ci(k, n):
+    return (beta.ppf(.025, k, n - k + 1) if k else 0, beta.ppf(.975, k + 1, n - k) if k &lt; n else 1)
+def p(a, b):                                  # a, b = (적자가 난 해, 전체)
+    return fisher_exact([[a[0], a[1] - a[0]], [b[0], b[1] - b[0]]], alternative="greater")[1]
+one = {"두 해 연속": (3, 6), "한 해": (5, 23), "없음": (7, 73)}     # 다음 해 영업적자
+two = {"두 해 연속": (2, 3), "한 해": (5, 18), "없음": (16, 71)}    # 2년 안 영업적자(미리 정한 기준)
+for name, T in (("1년", one), ("2년", two)):
+    a, b, c = T.values()
+    print(name, {k: [f"{x:.0%}" for x in ci(*v)] for k, v in T.items()},
+          "연속 신호 p", round(p(a, (b[0] + c[0], b[1] + c[1])), 3), "신호 전체 p", round(p((a[0] + b[0], a[1] + b[1]), c), 3))</pre></details>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+<!-- build:flow -->
+<section class="trail" aria-label="이어서 볼 것">
+  <div class="wrap wide">
+    <div class="trail-top">
+      <div class="trail-path">
+        <span class="fk">읽는 경로 · <a href="index.html#path-read">공시로 기업 읽기</a> <b>5</b> / 14</span>
+        <ol class="fsteps"><li><a href="fsa.html">읽는 틀</a></li><li><a href="samsung.html">한 회사 깊게</a></li><li><a href="cxmt.html">중국 경쟁사</a></li><li><a href="coway.html">다른 업종 깊게</a></li><li class="cur" aria-current="step"><span>숫자 의심하기</span></li><li><a href="sectors.html">업종 넓게</a></li><li><a href="profit-var.html">업종 대 실력</a></li><li><a href="semi-cycle.html">산업 사이클</a></li><li><a href="semi-cos.html">기업 지도</a></li><li><a href="equip-map.html">장비·부품 지도</a></li><li><a href="equip-cos.html">장비사 비교</a></li><li><a href="naura-kematek.html">중국 장비·부품</a></li><li><a href="trade-lead.html">산업 데이터</a></li><li><a href="mem-scenario.html">시나리오 가치</a></li></ol>
+        <div class="fnav"><a class="fprev" href="coway.html"><small>← 이전 단계</small>코웨이 기업분석과 전략</a><a class="fnext" href="sectors.html"><small>다음 단계 →</small>업종별 재무제표 읽기</a></div>
+      </div>
+      <div class="trail-side"><div><span class="fk">함께 보면 좋은 것</span><ul><li><a href="coway.html">코웨이 기업분석(이익이 늘어도 현금이 마르는 다른 까닭)</a></li><li><a href="cashflow.html">캐시플로우 분석</a></li><li><a href="fsa.html">재무제표 분석 프레임워크</a></li></ul></div></div>
+    </div>
+    <div class="trail-me"><span><b>이기표</b> 재무기획 · 전략기획 포트폴리오</span><span class="fl"><a href="../index.html#brief">3분 요약</a><a href="../assets/docs/lee-gipyo-profile.pdf" download="이기표_경력요약.pdf">경력 요약 PDF</a><a href="index.html#paths">읽는 경로</a><a href="../index.html#contact">연락</a></span></div>
+  </div>
+</section>
+<!-- /build:flow -->
+
+<footer class="site-foot">
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.26</span><span>계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+</footer>
+<script src="../assets/fin.js"></script>
+<script src="../assets/engines/dsme.js"></script>
+<script src="../assets/checks.js"></script>
+<script src="../assets/report.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/engines/expert.js"></script>
+<script src="../assets/expert.js"></script>
+<script src="../assets/dsme.js"></script>
+<script src="../assets/expert-dsme.js"></script>
+</body>
+</html>
