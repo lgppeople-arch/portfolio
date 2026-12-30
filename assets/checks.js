@@ -67,6 +67,7 @@
     CapexPost: require("./engines/capexpost.js"),
     Dsme: require("./engines/dsme.js"),
     Kiko: require("./engines/kiko.js"),
+    Ifrs18: require("./engines/ifrs18.js"),
     LgExit: require("./engines/lgexit.js"),
     MgmtLab: require("./engines/mgmtlab.js"),
     ProfitVar: require("./engines/profitvar.js"),
@@ -1588,6 +1589,29 @@
       const st = (S, v, n) => C.strip(S, v, E, n);
       add(G, "계약의 값: 921원에서 변동성 4.8%면 −9.7원(풋 2.5 − 콜 12.2), 29.1%면 −36.3원, 1,100원에서는 −340·−361원. 격자를 반으로 줄여도 같음", r1(st(D.deal.spot, 4.8).net) === -9.7 && r1(st(D.deal.spot, 29.1).net) === -36.3 && Math.round(st(1100, 4.8).net) === -340 && Math.round(st(1100, 29.1).net) === -361 && near(st(D.deal.spot, 29.1, 2000).net, st(D.deal.spot, 29.1).net, 0.02));
       add(G, "실제 손실 ÷ 수출대금: 의무가 두 배면 26%, 수출이 40% 줄면 61%, 의무가 줄어든 수출 안이면 0", Math.round(C.realShare(2, 1262, 930) * 100) === 26 && Math.round(C.realShare(2 / 0.6, 1262, 930) * 100) === 61 && [0, 0.2, 0.4, 0.6].every((d) => C.realShare((1 - d) / (1 - d), 1262, 930) === 0));
+    }
+
+    /* ---------- IFRS 18: 코웨이 영업이익 다시 나누기 ---------- */
+    if (env.Ifrs18) {
+      const C = env.Ifrs18, D = C.DATA, P = D.p, Q = C.quarters(), G = "IFRS 18", r0 = Math.round, r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100, col = (a, b, k) => C.sum(D.q.slice(a, b).map((r) => r[k]));
+      add(G, "분기를 더하면 연간·누계 공시와 같음(영업이익, 기타수익, 기타비용)", [["2024", 0, 4], ["2025", 4, 8], ["9M25", 4, 7], ["9M26", 8, 11]].every((x) => near(col(x[1], x[2], 1), P[x[0]].op, 0.01) && near(col(x[1], x[2], 2), P[x[0]].oi, 0.01) && near(col(x[1], x[2], 3), P[x[0]].oe, 0.01)));
+      add(G, "2026년 3분기 기타손익 항목의 합 = 기타수익 − 기타비용, 외환 네 항목의 합 = −922억원", near(C.sum(D.items.map((i) => i.v)), D.q[10][2] - D.q[10][3], 0.01) && near(C.sum(D.items.filter((i) => i.g === "fx").map((i) => i.v)), D.fx["3Q26"].con, 0.01));
+      add(G, "분기 추정: 3Q26 2,608 → 1,695억원(−35.0%), 3Q25 2,431 → 2,624억원, 1Q26 2,764억원, 전년 대비 +7.3% → −35.4%", [Q[10].old, Q[10].now, Q[6].old, Q[6].now, Q[8].now].map(r0).join() === "2608,1695,2431,2624,2764" && r1((Q[10].now / Q[10].old - 1) * 100) === -35 && r1((Q[10].old / Q[6].old - 1) * 100) === 7.3 && r1((Q[10].now / Q[6].now - 1) * 100) === -35.4);
+      add(G, "연간·누계 추정: 2024년 8,495, 2025년 9,157, 2025년 1~9월 7,078, 2026년 1~9월 7,043억원", ["2024", "2025", "9M25", "9M26"].map((k) => r0(C.newOp(P[k]))).join() === "8495,9157,7078,7043");
+      add(G, "이자까지 옮기면 1~9월 6,350억원(옮긴 이자 693억원), 비율 0이면 옮기지 않은 값과 같음", r0(C.withFinancing("9M26", 1)) === 6350 && r0(C.funding("9M26")) === 693 && near(C.withFinancing("9M26", 0), C.newOp(P["9M26"]), 1e-9));
+      const T = C.ltm();
+      add(G, "순차입금 ÷ 최근 1년 영업이익: 2.76 → 2.86배, 이자까지 옮기면 3.2배", r2(T.r[0]) === 2.76 && r2(T.r[1]) === 2.86 && r1(T.r[2]) === 3.2);
+      if (env.Coway) { const W = env.Coway.DATA; add(G, "코웨이 리포트의 숫자와 같음: 순차입금, 1~9월 이자비용과 리스 이자, 해외 법인에서 받을 돈", W.ltm.debt - W.ltm.cash === D.ltm.nd && near(W.fund.interest9, P["9M26"].int, 0.1) && near(W.fund.leaseInt9, P["9M26"].lease, 0.1) && near(C.sum(W.hq.map((h) => h[2])), D.hq.q3, 0.1) && near(C.sum(W.hq.map((h) => h[1])), D.hq.y25, 0.1)); }
+      /* 참값을 정한 자료에서 기울기를 되찾는지 */
+      const xs = C.moves().myr, tr = C.fit(xs, xs.map((v) => 60 * v - 20)), a = C.fxFit("myr"), b = C.fxFit("myr", true), u = C.fxFit("usd"), v = C.fxFit("usd", true);
+      add(G, "회귀가 기울기 60인 가상 자료의 참값을 되찾고, 실제 자료의 설명력은 링깃 0.94(3Q26 제외 0.91), 달러 0.35(제외 0.00)", near(tr.b, 60, 1e-9) && near(tr.a, -20, 1e-9) && near(tr.r2, 1, 1e-9) && [a, b, u, v].map((f) => f.r2.toFixed(2)).join() === "0.94,0.91,0.35,0.00" && r0(a.b) === 58);
+      add(G, "달러·링깃·원화 어느 통화로 청구해도 연결 외환손익은 받을 돈 × 원/링깃 변화율", [[-0.05, 0.01], [0.1, 0.04], [-0.125, -0.124]].every((m) => ["USD", "LOC", "KRW"].every((c) => near(C.intragroup(6452, m[0], m[1], c).group, 6452 * m[1], 1e-9))));
+      add(G, "헤지 금액 시험: 과거 회귀는 3분기 손실의 56%, 2025년 말 잔액은 73%를 막음", r0((1 - C.hedge3q(b.b * 100) / C.hedge3q(0)) * 100) === 56 && r0((1 - C.hedge3q(D.hq.y25) / C.hedge3q(0)) * 100) === 73);
+      const g = C.planGap({ plan: 100, core: 8, bal: 200, rate: -10, one: -6 });
+      add(G, "가상 회사: 본업 108억원(달성), 새 영업이익 82억원(미달), 세 차이의 합 = 새 영업이익 − 계획", g.core === 108 && g.now === 82 && near((g.core - g.plan) + g.fx + g.one, g.now - g.plan, 1e-9));
+      add(G, "예산의 환율 손익: 200억원 × (1,400 ÷ 1,450 − 1) = −6.9억원, 코웨이 링깃 5%는 323억원(3분기 종전 영업이익의 12%)", r1(C.budgetFx(200, 1450, 1400)) === -6.9 && C.budgetFx(200, 1400, 1400) === 0 && r0(D.hq.q3 * 0.05) === 323 && r0(D.hq.q3 * 5 / Q[10].old) === 12);
+      const E = D.peers, k = E.cuckoo, kp = k.prev[0] + k.prev[1] - k.prev[2];
+      add(G, "비교 회사: 에이피알 −9%(공시), 쿠쿠홈시스 −27%, 새 기준 전년 대비 −23%", r0((E.apr.now / E.apr.old - 1) * 100) === -9 && r0((C.peerNow(k) / k.old - 1) * 100) === -27 && r0((C.peerNow(k) / kp - 1) * 100) === -23 && r0(k.old / k.prev[0] * 100 - 100) === 12);
     }
 
     /* ---------- 접을 사업과 지킬 사업(LG 휴대폰, 양사 가전) ---------- */
