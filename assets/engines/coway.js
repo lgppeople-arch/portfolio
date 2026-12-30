@@ -341,7 +341,50 @@
   /* 남는 것이 0이 되는 조달금리. L = 한 해 손상(일회성을 뺀 값도 넣어 본다) */
   function breakEven(L) { return carry(0, L) / 80; }
 
+  /* ---------- 금리 인상기의 체력(2026-12-30) ----------
+     억원, 연결, 2026년 9월 말(청호나이스만 2025년 말·2025년, 일반기업회계기준). 접수번호는 화면 #s-src.
+     cash 현금 + 단기금융상품, debt 총차입금(리스부채 제외), due1 1년 안에 갚을 차입금, op 최근 12개월 영업이익,
+     intr 한 해 이자비용(코웨이·쿠쿠 1~9월 ÷ 0.75, SK 최근 12개월, LG는 최근 12개월 이자 지급액), ocf·capex 최근 12개월,
+     get1 1년 안에 고객에게 받을 렌탈료(할인 전), rec [기말, 기초] 금융리스채권(현재가치), fin·bad 고객에게 받은 이자와 못 받는 돈 비용, w 그 기간(해) */
+  const RIVALS = [
+    { id: "cw", n: "코웨이", cash: 2272.3, debt: 28267, due1: 11730, op: 9467, intr: 992.8, ocf: -1761, capex: 1893.0, get1: 18071 },
+    { id: "sk", n: "SK인텔릭스", cash: 170.5, debt: 8700.5, due1: 4014.7, op: 340.7, intr: 341.5, ocf: -121.3, capex: 498.2, get1: 3377.0, rec: [10314.2, 9683.6], fin: 322.6, bad: 97.8, w: 0.75, debt0: 8394.4, int9: 255.5 },
+    { id: "ck", n: "쿠쿠홈시스", cash: 742.5, debt: 280.4, due1: 280.4, op: 1808.8, intr: 30.1, ocf: 2.3, capex: 94.6, get1: 4649.9, rec: [13353.1, 12303.4], fin: 540.3, bad: 286.4, w: 0.75 },
+    { id: "ch", n: "청호나이스", cash: 490.7, debt: 0, due1: 0, op: 448.5, intr: 1.2, ocf: 183.0, capex: 27.4, get1: 1564.9, rec: [4206.9, 3707.2], fin: 216.5, bad: 28.9, w: 1 },
+    { id: "lg", n: "LG전자", cash: 82593, debt: 118255.7, due1: 31356.9, op: 39256.7, intr: 6072.8, ocf: 47835.2, capex: 27412.5, get1: null }
+  ];
+  /* past = [해, 연말 기준금리 %, 코웨이가 낸 이자], hike = 회사별 [2021, 2023] 매출·영업이익·낸 이자 */
+  const RATES = {
+    now: LAST3 / 100,
+    past: [[2021, 1.00, 160.2], [2022, 3.25, 206.1], [2023, 3.50, 485.3], [2024, 3.00, 617.5], [2025, 2.50, 732.6]],
+    hike: { cw: { rev: [36643, 39665], op: [6402, 7313], intr: [160.2, 485.3] }, sk: { rev: [8240.7, 8534.9], op: [786.8, 782.7], intr: [102.6, 322.7] }, ck: { rev: [8442.8, 9545.5], op: [1641.2, 1587.1], intr: [4.1, 23.6] } },
+    skBonds: [[1100, 3.26, "2027.2"], [1000, 4.21, "2027.3"], [550, 3.09, "2027.10"], [900, 3.36, "2028.2"], [800, 3.78, "2028.3"], [1450, 3.21, "2028.10"], [1000, 3.98, "2029.3"]],
+    skAcc: 234.4, chHolding: 7800, termYears: 6
+  };
+  const rival = (id) => RIVALS.find((r) => r.id === id);
+  /* 버틸 체력. dr = 모든 빚에 다 옮겨 붙었을 때의 금리 상승폭, need = 1년 동안 새로 빌리거나 다시 빌려야 하는 돈(배당 전) */
+  function stamina(dr) {
+    return RIVALS.map((r) => { const add = r.debt * dr, need = r.due1 + r.capex - r.ocf - r.cash; return { id: r.id, n: r.n, cashPer: r.due1 ? r.cash / r.due1 * 100 : null, getPer: r.due1 && r.get1 ? r.get1 / r.due1 : null, cover: r.op / r.intr, coverUp: r.op / (r.intr + add), add: add, bite: add / r.op * 100, need: need, needOp: need / r.op }; });
+  }
+  /* 회사별 본전 금리: 받는 이자율 y, 못 받는 비율 l, 본전 = (y − l) ÷ 0.8 */
+  function breakEvens() {
+    const f = DATA.fl[2], a = (f.a0 + f.a1) / 2, out = [{ id: "cw", n: "코웨이", y: f.I / a, l: f.L / a }];
+    RIVALS.filter((r) => r.rec).forEach((r) => { const b = (r.rec[0] + r.rec[1]) / 2 * r.w; out.push({ id: r.id, n: r.n, y: r.fin / b, l: r.bad / b }); });
+    return out.map((o) => Object.assign(o, { be: (o.y - o.l) / 0.8 }));
+  }
+  function skPaid() { const r = rival("sk"); return r.int9 / 0.75 / ((r.debt + r.debt0) / 2); }
+  /* t년 뒤 한 해 이자: 만기가 온 회사채와 회사채가 아닌 빚은 모두 새 금리 rn. rate = 지금 빚에 붙는 금리 몫, vol = 늘어난 빚의 몫 */
+  function interestPath(rn, from) {
+    const B = DATA.bonds, D0 = DATA.ltm.debt, now = paidRate() * D0;
+    return project(from).map((q) => { const old = B.filter((b) => b[2] > 2026 + q.t), v = sum(old.map((b) => b[0])), same = sum(old.map((b) => b[0] * b[1] / 100)) + (D0 - v) * rn, D = q.nd + BASE.cash, tot = same + (D - D0) * rn; return { t: q.t, debt: D, now: now, rate: same - now, vol: tot - same, tot: tot, op: q.op, cover: q.op / tot }; });
+  }
+  /* 조달금리가 dr 오를 때 새 계약 한 대의 요금(부가세 포함, 월)을 얼마 올리면 메워지나: 받을 돈의 80%를 빌려서 댄다고 본다 */
+  function feeFor(dr) { const u = unit(), T = u.rows.length - 1; return sum(u.rows.slice(0, T).map((r) => r.bal)) / 12 * 0.8 * dr / T * 1.1; }
+  /* 옮겨 오는 계정 k만 대의 값: 첫날 나가는 현금, 첫날 장부 이익(억원) */
+  function prize(k) { const u = unit(); return { cash: (u.cost + u.comm) * k / 1e4, op: u.day1 * k / 1e4 }; }
+
   return { local: local, twoFirms: twoFirms, SHOCKS: SHOCKS, PKG: PKG, stress: stress, together: together, headroom: headroom, nearest: nearest, screenLoss: screenLoss, carry: carry, breakEven: breakEven, fxHit: fxHit, lossHit: lossHit, shocked: shocked,
+    RIVALS: RIVALS, RATES: RATES, stamina: stamina, breakEvens: breakEvens, skPaid: skPaid, interestPath: interestPath, feeFor: feeFor, prize: prize,
     ladder: ladder, paidRate: paidRate, rollover: rollover, withStreet: withStreet, hqMonths: hqMonths,
     DATA: DATA, BASE: BASE, LEVERS: LEVERS, project: project, steady: steady, collection: collection, collectionTheory: collectionTheory, robust: robust, backtest: backtest, unit: unit, leverage: leverage,
     accountBridge: accountBridge, cohortMaturity: cohortMaturity, wave: wave, flExit: flExit, implicitRate: implicitRate, decay: decay, opmBridge: opmBridge, levers: levers, rerent: rerent };

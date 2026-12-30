@@ -398,8 +398,34 @@
     $("t-lev").innerHTML = "<thead><tr><th>선택지</th><th>빚 배율<br>1년 뒤</th><th>2년 뒤</th><th>3년 뒤</th><th>등급 배율<br>2년 뒤</th><th>3년 뒤</th><th>3년 뒤 이익</th><th>3년 동안<br>모이는 현금</th></tr></thead><tbody>" + C.levers().map((l) => '<tr class="' + l.id + '"><th scope="row">' + OPN[l.id][0] + (OPN[l.id][1] ? " <small>" + OPN[l.id][1] + "</small>" : "") + "</th>" + l.r.map((r, k) => "<td>" + (k === 2 ? "<b>" + r.ratio.toFixed(2) + "</b>" : r.ratio.toFixed(2)) + "</td>").join("") + "<td>" + de(l.r[1].debtEbitda) + "</td><td>" + de(l.r[2].debtEbitda) + "</td><td>" + n0(l.r[2].op) + "</td><td>" + minus(F.sum(l.r.map((r) => r.fcf))) + "</td></tr>").join("") + "</tbody>";
   }
 
-  function drawAll() { drawUnit(); drawFin(); drawTwo(); drawLev(); drawNd(); drawFund(); drawOpm(); drawAcc(); drawWave(); drawPeer(); drawLg(); drawMy(); drawMyco(); drawWays(); drawCalc(); drawOpt(); drawEnv(); drawHq(); drawStreet(); }
-  tables(); outsideTables(); ckCards(); streetTable(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
+  /* ---------- 금리 인상기: 이자의 양, 지난 인상기, 체력 비교 ---------- */
+  const SM = C.stamina(0.01);
+  function drawInt() {
+    const up = 0.01, r0 = C.RATES.now, a = C.interestPath(r0)[2], b = C.interestPath(r0 + up)[2], p = C.interestPath(r0 + up, C.PKG)[2], N = a.now;
+    const R = [["빚이 그대로, 지금 금리", N + a.rate, 0], ["빚이 그대로, 1%p 더", N + b.rate, 0], ["지금대로 판매, 지금 금리", a.tot, 1], ["지금대로 판매, 1%p 더", b.tot, 1], ["권고대로, 1%p 더", p.tot, 0]];
+    hbars("f-int", "3년 뒤 한 해 이자", R.map((r) => ({ n: r[0], v: r[1], b: N, bc: "var(--mark-muted)", c: "var(--accent)", t: n0(r[1]) + "억", t2: "+" + n0(r[1] - N), tc: r[2] ? "neg-ink" : "ink", tip: { title: r[0], rows: [["지금 내는 이자", n0(N) + "억"], ["3년 뒤", n0(r[1]) + "억"], ["늘어나는 이자", n0(r[1] - N) + "억"]] } })), { x0: 0, x1: 2700, l: 190, r: 130, rn: 100, rh: 44 });
+  }
+  function drawPast() {
+    hbars("f-past", "코웨이가 해마다 낸 이자", C.RATES.past.map((r) => ({ n: r[0] + "년", s: "기준금리 " + r[1].toFixed(2) + "%", v: r[2], c: r[0] > 2023 ? "var(--accent)" : "var(--mark-muted)", t: n0(r[2]) + "억", tip: { title: r[0] + "년", rows: [["낸 이자", n0(r[2]) + "억"], ["연말 기준금리", r[1].toFixed(2) + "%"]] } })), { x0: 0, x1: 760, l: 140, r: 70, rh: 44 });
+  }
+  function drawCash() {
+    hbars("f-cash", "1년 안에 갚을 빚 100원당 현금", ["ck", "lg", "cw", "sk", "ch"].map((id) => { const m = SM.find((x) => x.id === id), r = C.RIVALS.find((x) => x.id === id); return { n: r.n, s: "현금 " + (r.cash > 1e4 ? (r.cash / 1e4).toFixed(1) + "조" : n0(r.cash) + "억"), v: m.cashPer, c: id === "cw" ? "var(--accent)" : "var(--mark-muted)", t: m.cashPer == null ? "갚을 빚 없음" : m.cashPer.toFixed(0) + "원", tc: m.cashPer != null && m.cashPer < 100 ? "neg-ink" : "ink", tip: { title: r.n, rows: [["현금과 단기금융상품", n0(r.cash) + "억"], ["1년 안에 갚을 빚", n0(r.due1) + "억"]] } }; }), { x0: 0, x1: 290, line: 100, lineT: "100원", l: 150, r: 70, rh: 46 });
+  }
+  function rateTables() {
+    const tb = (id, head, rows) => { $(id).tHead.innerHTML = "<tr>" + head.map((h) => "<th>" + h + "</th>").join("") + "</tr>"; $(id).tBodies[0].innerHTML = rows.join(""); };
+    const tm = (v) => v >= 20 ? n0(v) + "배" : v.toFixed(1) + "배", R = C.RIVALS, big = (v) => v >= 1e4 ? jo(v) : n0(v), line = (n, f) => row([n].concat(SM.map((m, i) => f(m, R[i]))));
+    tb("t-stam", [""].concat(R.map((r) => r.n)), [
+      line("가진 현금", (m, r) => big(r.cash)), line("빌린 돈 전체", (m, r) => r.debt ? big(r.debt) : "없음"), line("1년 안에 갚을 빚", (m, r) => r.due1 ? big(r.due1) : "없음"),
+      line("영업이익(한 해)", (m, r) => big(r.op)), line("이익 ÷ 이자", (m, r) => !r.debt ? "이자 거의 없음" : m.cover < 1.5 ? '<b class="neg">' + tm(m.cover) + "</b>" : "<b>" + tm(m.cover) + "</b>"),
+      line("금리 1%p 오르면 줄어드는 이익", (m) => m.bite > 10 ? '<b class="neg">' + m.bite.toFixed(0) + "%</b>" : m.add ? m.bite.toFixed(1) + "%" : "0%"),
+      line("1년에 빌려야 할 돈", (m) => m.need > 0 ? big(m.need) + "<br><small>이익의 " + (m.needOp >= 10 ? n0(m.needOp) : m.needOp.toFixed(1)) + "배</small>" : "없음"),
+      line("고객에게 1년 안에 받을 돈", (m, r) => r.get1 ? big(r.get1) + (r.due1 ? "<br><small>갚을 빚의 " + m.getPer.toFixed(1) + "배</small>" : "") : "따로 공시 안 함")]);
+    const H = C.RATES.hike, ch = (a) => { const g = (a[1] / a[0] - 1) * 100; return n0(a[0]) + " → " + n0(a[1]) + "<br><small>" + (Math.abs(g) >= 100 ? (a[1] / a[0]).toFixed(1) + "배" : sg(g, 1) + "%") + "</small>"; };
+    tb("t-hike", ["2021년 → 2023년(억원)", "매출", "영업이익", "실제로 낸 이자", "2023년 이익 ÷ 이자"], [["코웨이", H.cw], ["SK인텔릭스", H.sk], ["쿠쿠홈시스", H.ck]].map((x) => row([x[0], ch(x[1].rev), ch(x[1].op), ch(x[1].intr), tm(x[1].op[1] / x[1].intr[1])])));
+  }
+
+  function drawAll() { drawUnit(); drawFin(); drawTwo(); drawLev(); drawNd(); drawFund(); drawOpm(); drawAcc(); drawWave(); drawPeer(); drawLg(); drawMy(); drawMyco(); drawWays(); drawCalc(); drawOpt(); drawEnv(); drawInt(); drawPast(); drawCash(); drawHq(); drawStreet(); }
+  tables(); rateTables(); outsideTables(); ckCards(); streetTable(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
 
   const R = window.Report;
   if (R) {

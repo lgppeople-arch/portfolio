@@ -1,4 +1,4 @@
-/* 코웨이 Expert 구역. E1: 채권 재고–유량식의 정상상태와 한계 배율, 만기 구조로 본 이론 회수율. E2: 리스 내재이자율과 금융업으로 본 마진. E3: 판매 코호트로 푼 만기(5년 규칙의 맞음과 어긋남). E5: 만기마다 새 금리로 바뀌는 평균 조달금리. E4: 등급선 3.0배까지 가장 짧은 충격 조합(1차 신뢰도법) */
+/* 코웨이 Expert 구역. E1: 채권 재고–유량식의 정상상태와 한계 배율, 만기 구조로 본 이론 회수율. E2: 리스 내재이자율과 금융업으로 본 마진. E3: 판매 코호트로 푼 만기(5년 규칙의 맞음과 어긋남). E5: 만기마다 새 금리로 바뀌는 평균 조달금리. E6: 회사별 본전 금리와 이자 증가의 두 몫. E4: 등급선 3.0배까지 가장 짧은 충격 조합(1차 신뢰도법) */
 (function () {
   "use strict";
   const F = window.Fin, C = window.CowayEngine, X = window.Expert;
@@ -51,5 +51,8 @@
   $("x-cw-s1").innerHTML = "<span>정상상태 채권 <b>" + n0(st.A) + "억</b>(지금 " + n0(B.A) + "억)</span><span>거리가 절반으로 주는 데 <b>" + st.half.toFixed(1) + "년</b></span><span>판매 1원 → 빚 <b>+" + dND.toFixed(2) + "원</b>, 이익 <b>+" + B.m.toFixed(2) + "원</b></span><span>한계 배율 <b>" + (dND / B.m).toFixed(2) + "배</b></span>";
   $("x-cw-s2").innerHTML = D.lease.map((l) => "<span>" + l.p + " <b>" + pc(C.implicitRate(l.g, l.pv), 2) + "</b></span>").join("") + "<span>1~5년 구간의 해마다 감소 비율 <b>" + C.decay(D.lease[3].g).toFixed(2) + "</b></span>";
   $("x-cw-s3").innerHTML = "<span>5년 규칙 오차 " + C.accountBridge().filter((r) => r.y >= 2022).map((r) => r.y + "년 <b>" + ((C.cohortMaturity(r.y, 5) / r.expiry - 1) * 100).toFixed(1).replace("-", "−") + "%</b>").join(" · ") + "</span><span>2026년 5년 규칙 <b>" + n0(C.cohortMaturity(2026, 5)) + "천</b> 대 실제 페이스 <b>" + n0(m26.year) + "천</b></span>";
-  draw(); F.onRedraw(draw);
+  /* E6 */
+  const be = C.breakEvens(), p3 = C.interestPath(0.04508)[2], drawBe = () => X.bars($("x-cw-be"), be.map((b) => [b.n, b.be * 100]), { label: "회사별 본전 금리", f: (v) => v.toFixed(2) + "%" });
+  $("x-cw-s6").innerHTML = be.map((b) => "<span>" + b.n + " 받는 이자 <b>" + pc(b.y) + "</b> − 못 받는 돈 <b>" + pc(b.l) + "</b></span>").join("") + "<span>SK인텔릭스가 실제로 내는 이자율 <b>" + pc(C.skPaid(), 2) + "</b></span><span>코웨이 3년 뒤 이자 증가: 금리 몫 <b>" + n0(p3.rate) + "억</b>, 빚의 몫 <b>" + n0(p3.vol) + "억</b></span>";
+  draw(); drawBe(); F.onRedraw(() => { draw(); drawBe(); });
 })();
