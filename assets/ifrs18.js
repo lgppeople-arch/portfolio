@@ -21,17 +21,29 @@
 
   function drawBridge() {
     const it = (k) => D.items.filter((x) => k(x)).reduce((a, x) => a + x.v, 0), steps = [["종전 영업이익", last.old, 1], ["외화환산 손익", it((x) => /환산/.test(x.n))], ["외환차손익", it((x) => /^외환/.test(x.n))], ["손상·처분·잡손익", it((x) => x.g === "etc")], ["새 영업이익", last.now, 1]];
-    const H = 300, fr = F.plotFrame($("c-br"), H, "종전 영업이익에서 새 영업이익까지"), svg = fr.svg, W = fr.W, tip = F.makeTip(fr.plot), narrow = W < 560, pad = { l: 8, r: 8, t: 26, b: 34 }, gw = (W - pad.l - pad.r) / 5, Y = (v) => pad.t + (2700 - v) / 2700 * (H - pad.t - pad.b);
+    bridge("c-br", "종전 영업이익에서 새 영업이익까지", steps, ["종전", "환산", "외환차", "그 밖", "새 기준"], 2700);
+  }
+  /* 계단 그림: steps = [이름, 금액, 합계 막대면 1] */
+  function bridge(id, label, steps, short, hi) {
+    const H = 300, fr = F.plotFrame($(id), H, label), svg = fr.svg, W = fr.W, tip = F.makeTip(fr.plot), narrow = W < 560, pad = { l: 8, r: 8, t: 26, b: 34 }, gw = (W - pad.l - pad.r) / steps.length, Y = (v) => pad.t + (hi - v) / hi * (H - pad.t - pad.b);
     F.svgEl("line", { class: "base", x1: pad.l, x2: W - pad.r, y1: Y(0), y2: Y(0) }, svg);
     let run = 0;
     steps.forEach((s, i) => {
       const a = s[2] ? 0 : run, b = s[2] ? s[1] : run + s[1], x = pad.l + gw * i + gw * 0.16, w = gw * 0.68, top = Math.min(Y(a), Y(b)); run = b;
       F.svgEl("rect", { class: "rv-bar", x: x, y: top, width: w, height: Math.max(2, Math.abs(Y(a) - Y(b))), rx: 2, fill: F.css(s[2] ? "--input" : s[1] < 0 ? "--neg" : "--pos") }, svg);
-      if (i < 4) F.svgEl("line", { class: "conn", x1: x + w, x2: x + gw, y1: Y(b), y2: Y(b) }, svg);
-      F.svgText(svg, x + w / 2, top - 7, s[2] ? n0(s[1]) : sg(s[1]), { "text-anchor": "middle", class: "val", "font-weight": 700, style: HALO });
-      F.svgText(svg, x + w / 2, H - 12, narrow ? ["종전", "환산", "외환차", "그 밖", "새 기준"][i] : s[0], { "text-anchor": "middle", class: "lab" });
+      if (i < steps.length - 1) F.svgEl("line", { class: "conn", x1: x + w, x2: x + gw, y1: Y(b), y2: Y(b) }, svg);
+      F.svgText(svg, x + w / 2, top - 7, s[2] ? n0(s[1]) : s[1] ? sg(s[1]) : "0", { "text-anchor": "middle", class: "val", "font-weight": 700, style: HALO });
+      F.svgText(svg, x + w / 2, H - 12, narrow ? short[i] : s[0], { "text-anchor": "middle", class: "lab" });
       const h = F.svgEl("rect", { class: "hit", x: pad.l + gw * i, y: 0, width: gw, height: H }, svg); F.wireHit(h, fr.plot, tip, () => ({ title: s[0], rows: [["금액", (s[2] ? n0(s[1]) : sg(s[1], 1)) + "억원"]] }));
     });
+  }
+  function drawPlan() {
+    const v = (k) => Number($("i-" + k).value), o = { plan: 100, core: v("core"), bal: v("bal"), rate: v("rate"), one: v("one") }, g = C.planGap(o), s0 = (x, u) => (x ? sg(x) : "0") + u, ok = (x, t) => ({ t: x >= t ? "달성" : "미달", c: x >= t ? "good" : "neg" });
+    $("v-core").textContent = s0(o.core, "억원"); $("v-bal").textContent = n0(o.bal) + "억원"; $("v-rate").textContent = s0(o.rate, "%"); $("v-one").textContent = s0(o.one, "억원");
+    bridge("c-plan", "계획에서 새 영업이익까지", [["계획", o.plan, 1], ["본업", o.core], ["환율 손익", g.fx], ["손상·처분", o.one], ["새 영업이익", g.now, 1]], ["계획", "본업", "환율", "손상", "새 기준"], Math.max(o.plan, g.core, g.core + g.fx, g.now) * 1.12);
+    const a = g.core >= o.plan, b = g.now >= o.plan;
+    $("plan-say").textContent = "본업 이익은 " + n0(g.core) + "억원으로 계획을 " + (a ? "채웠습니다" : "채우지 못했습니다") + (a === b ? ". 새 영업이익도 " : ". 그러나 새 영업이익은 ") + n0(g.now) + "억원으로 " + (b ? "계획 이상입니다." : "계획에 못 미칩니다.") + (a === b ? "" : " 어느 숫자로 평가하느냐에 따라 달성 여부가 갈립니다.");
+    table("t-own", ["책임자", "보는 숫자", "계획", "실적", "평가"], [["사업부", "본업 이익", "100억원", n0(g.core) + "억원", ok(g.core, 100)], ["재무팀(환율 관리)", "환율 손익", "0", s0(g.fx, "억원"), "정한 헤지 비율을 지켰는지로 봅니다"], ["투자를 승인한 임원", "손상·처분 손익", "0", s0(o.one, "억원"), "투자 사후관리에서 따로 봅니다"], ["회사 전체", "새 영업이익", "100억원", n0(g.now) + "억원", ok(g.now, 100)]], 1);
   }
 
   function drawFx() {
@@ -79,6 +91,22 @@
     const T = C.ltm(), x = (v) => F.num(v, 2) + "배", mg = (v) => F.pct(v / D.rev3q, 1), f9 = C.withFinancing("9M26", 1), g9 = C.withFinancing("9M25", 1), a9 = C.newOp(P["9M26"]), b9 = C.newOp(P["9M25"]);
     table("t-met", ["", "종전(공시)", "새 기준(추정)", "이자까지 옮기면(추정)"], [["3분기 영업이익 증가율", pc(last.old, py.old), { t: pc(last.now, py.now), c: "neg" }, "계산하지 않음"], ["3분기 영업이익률", mg(last.old), mg(last.now), "계산하지 않음"], ["1~9월 영업이익 증가율", pc(P["9M26"].op, P["9M25"].op), { t: sg((a9 / b9 - 1) * 100, 1) + "%", c: "neg" }, { t: sg((f9 / g9 - 1) * 100, 1) + "%", c: "neg" }], ["최근 1년 영업이익", eok(T.old), eok(T.now), eok(T.fin)], ["순차입금 ÷ 영업이익", x(T.r[0]), x(T.r[1]), "약 " + F.num(T.r[2], 1) + "배"], ["순이익, 현금, 빚", "그대로", "그대로", "그대로"]]);
     table("t-acct", ["계정", "영업", "투자", "재무"], [["외환손익", "매출채권, 매입채무", "외화 예금", "외화 차입금"], ["이자수익", "매출로 잡는 렌탈·할부 이자", "예금, 대여금", "해당 없음"], ["이자비용", "금융이 주된 사업일 때의 조달 이자", "해당 없음", "차입금, 사채, 리스부채"], ["손상과 대손", "매출채권, 공장, 특허권", "대여금, 관계기업 주식", "해당 없음"], ["처분손익", "기계, 건물, 소프트웨어", "투자부동산, 관계기업 주식", "차입금을 일찍 갚은 손익"], ["임대료수익", "본업에 쓰는 건물의 일부", "투자부동산", "해당 없음"], ["파생상품", "수출대금 환헤지", "투자자산 헤지", "차입금 금리·환율 헤지"], ["퇴직급여", "그해 일한 몫", "해당 없음", "순이자"]], 1);
+    table("t-work", ["업무", "달라지는 점", "담당자가 할 일"], [
+      ["사업계획·예산", "영업이익에 환율, 손상, 처분 손익이 들어옵니다[[std]]", "본업 이익과 환율 손익을 다른 줄로 세웁니다. 계획 환율과 1%당 민감도를 적습니다"],
+      ["월 손익 보고", "두 영업이익의 차이를 분기마다 주석에 적습니다[[fss]]", "차이표를 매달 만듭니다. 계획과의 차이는 본업, 환율, 일회성으로 나눠 설명합니다"],
+      ["제품 원가·배부", "퇴직급여의 이자 몫이 제조원가와 판관비에서 재무로 빠집니다[[pwc]]", "표준원가와 배부율에서 그 몫을 뺍니다. 새로 들어온 환율·손상 손익은 제품에 배부하지 않습니다"],
+      ["비용 집계", "감가상각비, 인건비 등 다섯 비용이 매출원가와 판관비에 얼마씩 있는지 적습니다[[std]]", "원가센터와 계정을 엮어 다섯 비용을 뽑는 표를 미리 만듭니다. 재고에 남은 몫도 확인합니다"],
+      ["KPI·성과급", "같은 성과라도 영업이익이 달라집니다[[dlt]]", "규정에 어느 영업이익인지 적습니다. 2026년 실적으로 두 기준의 지급액을 모두 계산해 봅니다"],
+      ["해외 법인 손익", "본사와 법인 사이 외상의 환율 손익도 연결 영업이익에 남습니다[[ifx]]", "법인별 외상 잔액과 통화를 매달 받습니다. 영업이익률로 정한 이전가격도 세무팀과 다시 봅니다[[pwc]]"],
+      ["차입 약정·투자 심의", "이자보상배율처럼 영업이익을 쓰는 비율이 바뀝니다[[dlt]]", "약정서와 심의 기준에서 '영업이익'을 찾아 기준을 정합니다. 은행과는 1분기 결산 전에 이야기합니다"],
+      ["현금흐름표", "간접법의 첫 줄이 순이익에서 영업손익으로 바뀝니다[[wik]]", "현금흐름 예측 양식의 출발점을 바꾸고 조정 항목을 다시 맞춥니다"]], 1);
+    table("t-cal", ["시기", "회사가 하는 것", "관리회계가 할 일"], [
+      ["2027년 1~2월", "2026년 결산", "2026년 네 분기를 새 기준으로 다시 나눕니다. 2027년 목표의 기준을 정합니다"],
+      ["2027년 3월", "2026년 사업보고서", "주석에 적는 예상 영향과 내부 추정이 같은지 맞춥니다"],
+      ["2027년 4월", "첫 분기 결산", "두 영업이익을 함께 뽑고 차이표를 확정합니다"],
+      ["2027년 5월", "1분기 보고서 공시", "새 기준의 2026년 1분기 숫자가 처음 나옵니다. 경영진 설명 자료를 같은 숫자로 만듭니다"],
+      ["2027년 하반기", "반기·3분기 보고서", "2028년 예산을 새 기준으로 짭니다. 본업 이익의 정의를 규정에 넣습니다"],
+      ["2029 회계연도", "종전 영업이익을 주석에 적는 마지막 해", "이 해가 끝나기 전에 내부 목표를 종전 영업이익에서 떼어 냅니다"]], 1);
     const q1 = Q[8];
     table("t-may", ["확인할 숫자", "이 글의 추정", "다르게 나오면"], [["2026년 1분기 새 영업이익", "약 " + eok(q1.now) + "(종전 " + eok(q1.old) + ")", "차이를 조정 주석의 항목과 하나씩 맞춥니다"], ["두 영업이익의 차이 가운데 외환손익", "대부분", "외환손익 일부가 재무로 갔다면 법인 사이에 빌려준 돈이 있을 수 있습니다"], ["차입금 이자의 위치", "재무", "영업에 있으면 렌탈을 고객 금융으로 판단한 것입니다. 배율을 3.2배 쪽으로 봅니다"], ["파생상품과 금융보증 손익", "정하지 않음", "영업이면 새 영업이익 추정을 고칩니다"], ["회사가 따로 알리는 이익 지표", "'환율 제외 이익'이 나올 수 있음", "계산 방법과 조정 내역이 주석에 있는지 봅니다"]], 1);
   }
@@ -86,9 +114,10 @@
     const ul = $("checks-list");
     window.Checks.run({ Fin: F, Ifrs18: C, Coway: window.CowayEngine }).filter((r) => r.group === "IFRS 18").forEach((r) => ul.appendChild(F.el("li", { class: r.ok ? "" : "bad", text: r.name + (r.detail ? " — " + r.detail : "") })));
   }
-  function render() { drawQ(); drawBridge(); drawFx(); drawFin(); drawPeer(); }
-  tables(); checkList(); R.cites("#src-tb"); render(); F.onRedraw(render);
+  function render() { drawPlan(); drawQ(); drawBridge(); drawFx(); drawFin(); drawPeer(); }
+  tables(); checkList(); render(); R.cites("#src-tb"); F.onRedraw(render);
   $("i-cur").addEventListener("change", drawFx); $("i-s").addEventListener("input", drawFin);
+  ["core", "bal", "rate", "one"].forEach((k) => $("i-" + k).addEventListener("input", drawPlan));
   R.heroFig(document.querySelector(".rpt-hero"), { type: "rows", title: "코웨이 3분기 영업이익", unit: "억원, 새 기준은 추정", data: [{ l: "2025년, 종전", v: py.old }, { l: "2026년, 종전", v: last.old }, { l: "2025년, 새 기준", v: py.now }, { l: "2026년, 새 기준", v: last.now, hi: 1 }] });
   R.toc("#toc", ".rpt-body > section");
   R.reveal("[data-rv]");

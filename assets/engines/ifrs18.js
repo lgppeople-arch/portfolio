@@ -3,6 +3,7 @@
    - quarters: 분기별 추정. 임대료를 모르는 분기는 0으로 두고, 확정급여 순이자는 분기 값이 없어 넣지 않는다(합쳐도 분기 3억원 안팎)
    - withFinancing: 렌탈을 '고객 금융제공이 주된 사업활동'으로 볼 때 조달 이자 가운데 share만큼을 영업비용으로 옮긴다(리스부채 이자는 재무 유지)
    - fxFit: 분기 기타손익을 분기 말 환율 변화율에 회귀
+   - planGap·budgetFx: 2부의 가상 회사(계획 100억원) 계산. 코웨이와 관계없는 예시 숫자다
    - intragroup: 본사가 해외 법인에서 받을 돈의 결제 통화별 외환손익(본사·법인·연결) */
 (function (root, factory) {
   const api = factory();
@@ -78,6 +79,10 @@
     const hq = cur === "USD" ? R * usd : cur === "LOC" ? R * loc : 0, sub = cur === "USD" ? -R * (usd - loc) : cur === "LOC" ? 0 : R * loc;
     return { hq: hq, sub: sub, group: hq + sub };
   }
+  /* 가상 회사의 계획 대비 실적: 본업 차이, 환율 손익(외화 순채권 × 변화율 %), 일회성 손익. 계획의 환율·일회성은 0 */
+  function planGap(o) { const core = o.plan + o.core, fx = o.bal * o.rate / 100; return { plan: o.plan, core: core, fx: fx, one: o.one, now: core + fx + o.one }; }
+  /* 계획 환율이 기초 환율과 다를 때 예산에 넣을 환율 손익 */
+  const budgetFx = (bal, open, bud) => bal * (bud / open - 1);
   const peerNow = (o) => (o.now !== undefined ? o.now : o.old + o.oi - o.oe);
-  return { DATA: DATA, newOp: newOp, quarters: quarters, funding: funding, withFinancing: withFinancing, ltm: ltm, moves: moves, fit: fit, fxFit: fxFit, sd: sd, hedge3q: hedge3q, intragroup: intragroup, peerNow: peerNow, sum: sum };
+  return { DATA: DATA, newOp: newOp, quarters: quarters, funding: funding, withFinancing: withFinancing, ltm: ltm, moves: moves, fit: fit, fxFit: fxFit, sd: sd, hedge3q: hedge3q, intragroup: intragroup, peerNow: peerNow, planGap: planGap, budgetFx: budgetFx, sum: sum };
 });
