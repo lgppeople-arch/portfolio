@@ -1605,7 +1605,7 @@
       /* 참값을 정한 자료에서 기울기를 되찾는지 */
       const xs = C.moves().myr, tr = C.fit(xs, xs.map((v) => 60 * v - 20)), a = C.fxFit("myr"), b = C.fxFit("myr", true), u = C.fxFit("usd"), v = C.fxFit("usd", true);
       add(G, "회귀가 기울기 60인 가상 자료의 참값을 되찾고, 실제 자료의 설명력은 링깃 0.94(3Q26 제외 0.91), 달러 0.35(제외 0.00)", near(tr.b, 60, 1e-9) && near(tr.a, -20, 1e-9) && near(tr.r2, 1, 1e-9) && [a, b, u, v].map((f) => f.r2.toFixed(2)).join() === "0.94,0.91,0.35,0.00" && r0(a.b) === 58);
-      add(G, "달러·링깃·원화 어느 통화로 청구해도 연결 외환손익은 받을 돈 × 원/링깃 변화율", [[-0.05, 0.01], [0.1, 0.04], [-0.125, -0.124]].every((m) => ["USD", "LOC", "KRW"].every((c) => near(C.intragroup(6452, m[0], m[1], c).group, 6452 * m[1], 1e-9))));
+      add(G, "달러·링깃·원화 어느 통화로 청구해도 연결 외환손익은 받을 돈 × 원/링깃 변화율. 1링깃은 2026년 6월 말 379원, 9월 말 333원", r0(C.moves().won[10]) === 379 && r0(C.moves().won[11]) === 333 && [[-0.05, 0.01], [0.1, 0.04], [-0.125, -0.124]].every((m) => ["USD", "LOC", "KRW"].every((c) => near(C.intragroup(6452, m[0], m[1], c).group, 6452 * m[1], 1e-9))));
       add(G, "헤지 금액 시험: 과거 회귀는 3분기 손실의 56%, 2025년 말 잔액은 73%를 막음", r0((1 - C.hedge3q(b.b * 100) / C.hedge3q(0)) * 100) === 56 && r0((1 - C.hedge3q(D.hq.y25) / C.hedge3q(0)) * 100) === 73);
       const g = C.planGap({ plan: 100, core: 8, bal: 200, rate: -10, one: -6 });
       add(G, "가상 회사: 본업 108억원(달성), 새 영업이익 82억원(미달), 세 차이의 합 = 새 영업이익 − 계획", g.core === 108 && g.now === 82 && near((g.core - g.plan) + g.fx + g.one, g.now - g.plan, 1e-9));
