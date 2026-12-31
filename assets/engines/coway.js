@@ -19,7 +19,7 @@
   const sum = (a) => a.reduce((s, x) => s + x, 0);
 
   const DATA = {
-    asof: "2026-12-24",
+    asof: "2026-12-31",
     /* 연결 요약(사업보고서). flr = 금융리스채권(순액, 유동 + 비유동) */
     years: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
     rev: [25168, 27073, 30189, 32374, 36643, 38561, 39665, 43101, 49636],
@@ -132,6 +132,56 @@
     myAcc: [["코웨이", 369.6, "2026년 9월 계정"], ["쿠쿠", 94, "2025년 말 활성 주문"], ["LG전자", 30, "2026년 6월 누적 판매"], ["SK인텔릭스", 23, "2024년 계정"]],
     /* 미국에서 만나는 상대(백만 달러, 1~9월 [2025, 2026]). SharkNinja 10-Q 2026.09: home = 뷰티·홈환경 부문. cowayUs는 억원 */
     us: { shark: { home: [500.117, 755.975], total: [4297.754, 5154.709] }, vesync2024: 650, cowayUs: { rev9: 2082, g: 0.186 } },
+    /* ---------- 2026-12-31 보강 ----------
+       현금흐름표(연결, 억원). 이자 지급은 재무활동, 이자 수취는 투자활동에 적혀 있어 발표되는 영업현금(ocf)은 이자를 내기 전 숫자다.
+       capex 유형 + 무형자산 취득, lease 리스부채 상환, div 배당, buy 자사주 취득, tax 법인세 납부 */
+    cf: {
+      "2023": { op: 7312.6, ocf: 4489.5, int: 485.3, capex: 2646.3, lease: 291.7, div: 943.3, buy: 0, tax: 1874.9 },
+      "2024": { op: 7953.7, ocf: 3303.4, int: 617.5, capex: 2493.4, lease: 372.2, div: 979.6, buy: 368.9, tax: 1751.5 },
+      "2025": { op: 8786.5, ocf: 355.4, int: 732.6, capex: 2372.2, lease: 511.5, div: 1891.2, buy: 1100.0, tax: 2637.3 },
+      "9M25": { op: 6970.2, ocf: -42.0, int: 536.9, capex: 1858.4, lease: 380.0, div: 1891.2, buy: 621.1, tax: 2412.1 },
+      "9M26": { op: 7649.8, ocf: -2157.7, int: 698.5, capex: 1546.0, lease: 416.4, div: 2354.3, buy: 500.0, tax: 2649.4 }
+    },
+    /* 해외 법인이 현지 은행에서 빌린 돈(차입금 주석, 억원) [2025년 말, 2026년 9월 말], spread = 기준금리에 더하는 금리(%) */
+    loans: [
+      { n: "말레이시아", cur: "링깃", v: [1772.8, 3957.3], usd0: 2519.8, at: "11억 9,055만 링깃", base: "KLIBOR·은행 조달원가", spread: "0.95~1.30", due: "2026년 12월~2027년 2월" },
+      { n: "태국", cur: "바트", v: [684.3, 1213.8], usd0: 0, at: "30억 바트", base: "BIBOR·THOR", spread: "1.28~1.30", due: "2026년 10~11월" },
+      { n: "미국", cur: "달러", v: [0, 543.4], usd0: 574.0, at: "4,000만 달러", base: "SOFR", spread: "1.25", due: "2027년 8월" }
+    ],
+    klibor3: 3.78, scSpread: 1.20,
+    /* 해외 법인의 살림(종속기업 요약 재무, 2026년 9월 말·1~9월, 억원): 자산, 자기 돈, 매출, 순손익, 1년 전 매출·순손익. sale0·sale1은 연결 지역별 매출 */
+    subs: [
+      { n: "말레이시아", a: 22388.3, eq: 12985.7, rev: 12686.5, ni: 1699.0, rev0: 10365.6, ni0: 1452.1 },
+      { n: "태국", a: 3361.3, eq: 27.6, rev: 1790.4, ni: -102.3, rev0: 1275.1, ni0: 66.4 },
+      { n: "미국", a: 2730.0, eq: 468.0, rev: 2082.5, ni: 246.5, rev0: 1755.9, ni0: 34.8 },
+      { n: "인도네시아", a: 969.7, eq: 175.4, rev: 419.9, ni: -60.2, rev0: 360.2, ni0: -21.5 }
+    ],
+    region: { "국내": [23025.1, 24852.3], "미국": [1761.9, 2125.6], "아시아": [12035.7, 14929.4], "유럽": [59.3, 73.2] },
+    /* 1~9월 연결 매출과 원가 [2025, 2026]. lease에는 이자(1,931·2,515)가 들어 있다 */
+    kind: [
+      { n: "렌탈(리스)", rev: [22267.7, 25946.7], cost: [7190.4, 8405.0] }, { n: "관리 서비스", rev: [11327.4, 12052.5], cost: [4222.7, 4635.0] },
+      { n: "일시불 판매", rev: [2406.8, 2603.2], cost: [1137.0, 1211.5] }, { n: "그 밖(수처리·부품 등)", rev: [880.1, 1378.1], cost: [565.7, 995.5] }
+    ],
+    segOp: { home: [7060.8, 7916.5], etc: [-90.6, -266.7], etcRev: [768.0, 1208.0] },
+    /* 생산(대): 2024년, 2025년, 2026년 1~9월, 가동률 %. 평균 일시불 단가(만원): 2024년, 2025년, 2026년 1~9월 */
+    prod: [
+      { n: "정수기", q: [1583837, 1616143, 1341737], use: 80.6, p: [122.9, 110.5, 120.9] }, { n: "공기청정기", q: [721150, 929817, 773576], use: 94.4, p: [23.1, 27.6, 28.7] },
+      { n: "비데", q: [382180, 413230, 315329], use: 77.3, p: [24.4, 21.0, 27.9] }, { n: "그 밖(연수기 등)", q: [65233, 77256, 40978], use: 55.9, p: null }
+    ],
+    berex: { rev: 7199, bed: 3654, bedG: 0.154 },
+    /* 본사의 국내 매출(분기, 억원. 한화투자증권 정리): 렌탈·금융리스, 멤버십, 일시불 [3Q25, 3Q26] */
+    ch: { rent: [7109, 7316], member: [198, 153], once: [46, 80], cody: 12000, shops: 45, income: [271, 321] },
+    /* 고객을 데려오는 비용(1~9월): 판매수수료, 광고, 판촉 */
+    get: { fee: [4665.8, 5898.7], ad: [1013.1, 982.8], promo: [551.8, 653.1] },
+    /* 국내 다섯 회사(2026년 1~9월, 연결, 억원): 매출, 매출원가, 판관비, 영업이익, 영업현금, 낸 이자. 코웨이만 이자 지급을 영업현금 밖(재무활동)에 적으므로 따로 뺀다(out) */
+    five: [
+      { n: "코웨이", s: "정수기·침대, 렌탈", rev: 41980.5, cogs: 15246.9, sga: 19083.8, op: 7649.8, ocf: -2157.7, int: 698.5, out: 1, rev0: 36881.9 },
+      { n: "쿠쿠홈시스", s: "정수기·주방가전, 렌탈", rev: 8810.7, cogs: 3188.5, sga: 4218.9, op: 1403.4, ocf: -219.8, int: 19.6, out: 0, rev0: 8567.9 },
+      { n: "SK인텔릭스", s: "정수기·공기질, 렌탈", rev: 6275.0, cogs: 3682.1, sga: 2266.3, op: 326.6, ocf: -164.8, int: 254.9, out: 0, rev0: 6437.7 },
+      { n: "바디프랜드", s: "안마의자, 렌탈과 판매", rev: 3294.7, cogs: 1616.0, sga: 1768.1, op: -89.4, ocf: -107.0, int: 86.1, out: 0, rev0: 3044.0 },
+      { n: "에이스침대", s: "침대, 대부분 일시불", rev: 2487.2, cogs: 959.7, sga: 1134.9, op: 392.5, ocf: 358.9, int: 0, out: 0, rev0: 2377.6 }
+    ],
+    beds: [["코웨이 침대 사업", 3654, "+15.4%, 렌탈·관리 포함"], ["시몬스", 3239, "영업이익 405억"], ["에이스침대", 3173, "영업이익 541억"]],
     ndBridge: { start: 12384, fcf: 6627, ret: 5845, other: 1246, end: 26102, n: 7 }
   };
 
@@ -145,17 +195,17 @@
     const o = Object.assign({}, BASE, opt || {}), out = [];
     let A = o.A, S = o.S, E = o.E, ND = o.ND, I = o.I, L = o.L, dp = 0;
     for (let t = 1; t <= o.n; t++) {
-      const S1 = S * (1 + o.g), A0 = A - o.sell, C = o.c * A0, k = o.i - o.l;
+      const rt = Array.isArray(o.r) ? o.r[t - 1] : o.r, S1 = S * (1 + o.g), A0 = A - o.sell, C = o.c * A0, k = o.i - o.l;
       const A1 = (A0 + S1 - C + k * A0 / 2) / (1 - k / 2), av = (A0 + A1) / 2, I1 = o.i * av, L1 = o.l * av;
       const E1 = E + o.m * (S1 - S) + (I1 - I) - (L1 - L) - o.d, F = S1 - C, dd = o.defer * o.comm * S1 - dp;
       dp = o.defer * o.comm * S1;
       let ND1 = ND, it = 0, ret = 0, fcf = 0, tax = 0;
       for (let j = 0; j < 80; j++) {
-        it = o.r * (ND + ND1) / 2; tax = o.tc * (E1 - it); ret = Math.max(0, o.pay * o.ni * (E1 - it));
+        it = rt * (ND + ND1) / 2; tax = o.tc * (E1 - it); ret = Math.max(0, o.pay * o.ni * (E1 - it));
         fcf = E1 - I1 + L1 - F + o.X - tax + dd + o.sell * (1 - o.sub);
         ND1 = ND - fcf + it + ret;
       }
-      out.push({ t: t, S: S1, C: C, A0: A, A: A1, I: I1, L: L1, op: E1, fcf: fcf, tax: tax, int: it, ret: ret, nd: ND1, ratio: ND1 / E1, ltv: ND1 / A1, debtEbitda: (ND1 + o.cash) / (E1 + o.dep), nd0: ND });
+      out.push({ t: t, S: S1, C: C, A0: A, A: A1, I: I1, L: L1, op: E1, fcf: fcf, tax: tax, int: it, ret: ret, nd: ND1, grow: A1 - A0, freed: dd, soldCash: o.sell * (1 - o.sub), other: o.X, ratio: ND1 / E1, ltv: ND1 / A1, debtEbitda: (ND1 + o.cash) / (E1 + o.dep), nd0: ND });
       A = A1; S = S1; E = E1; ND = ND1; I = I1; L = L1;
     }
     return out;
@@ -383,7 +433,54 @@
   /* 옮겨 오는 계정 k만 대의 값: 첫날 나가는 현금, 첫날 장부 이익(억원) */
   function prize(k) { const u = unit(); return { cash: (u.cost + u.comm) * k / 1e4, op: u.day1 * k / 1e4 }; }
 
-  return { local: local, twoFirms: twoFirms, SHOCKS: SHOCKS, PKG: PKG, stress: stress, together: together, headroom: headroom, nearest: nearest, screenLoss: screenLoss, carry: carry, breakEven: breakEven, fxHit: fxHit, lossHit: lossHit, shocked: shocked,
+  /* ---------- 이자까지 낸 뒤의 현금(2026-12-31) ---------- */
+  /* 최근 12개월 = 2025년 − 2025년 1~9월 + 2026년 1~9월. left = 이자·설비투자·리스·환원까지 내고 남은 돈(음수면 빌려서 메운 돈) */
+  function cashAfter() {
+    const C = DATA.cf, L = {}; Object.keys(C["2025"]).forEach((k) => { L[k] = C["2025"][k] - C["9M25"][k] + C["9M26"][k]; });
+    L.op = DATA.ltm.op; L.ocf = -1761;   /* 화면 전체에서 쓰는 반올림 값에 맞춘다(소수점까지 더하면 9,466.1과 −1,760.3) */
+    return [["2023년", C["2023"]], ["2024년", C["2024"]], ["2025년", C["2025"]], ["최근 12개월", L]].map((r) => { const c = r[1], own = c.ocf - c.int, inv = own - c.capex - c.lease; return Object.assign({ l: r[0] }, c, { own: own, inv: inv, ret: c.div + c.buy, left: inv - c.div - c.buy }); });
+  }
+  /* 이자를 만기마다 새 금리로 바꿔 넣은 3년 현금. 한 해 이자 = 연초와 연말의 이자율로 잰 이자의 평균. project()의 이자율을 그 값에 맞춰 되풀이한다 */
+  function cashPath(opt, rn) {
+    const o = Object.assign({}, BASE, opt || {}), B = DATA.bonds, D0 = DATA.ltm.debt, r0 = paidRate(), rate = rn == null ? LAST3 / 100 : rn;
+    const run = (D, t) => { const old = B.filter((b) => b[2] > 2026 + t), v = sum(old.map((b) => b[0])); return sum(old.map((b) => b[0] * b[1] / 100)) + (D - v) * rate; };
+    let r = [0.04, 0.04, 0.04], p;
+    for (let k = 0; k < 60; k++) {
+      p = project(Object.assign({}, o, { r: r }));
+      let was = r0 * D0; r = p.map((q) => { const now = run(q.nd + o.cash, q.t), it = (was + now) / 2; was = now; return it / ((q.nd0 + q.nd) / 2); });
+    }
+    return p.map((q) => ({ t: q.t, op: q.op, grow: q.grow, sold: q.soldCash, freed: q.freed, other: q.other, tax: q.tax, fcf: q.fcf, int: q.int, ret: q.ret, own: q.fcf - q.int, need: q.nd - q.nd0, nd: q.nd, ratio: q.ratio, debtEbitda: q.debtEbitda, r: r[q.t - 1] }));
+  }
+  /* 3년째에 key(own = 이자까지 낸 현금, need = 늘어나는 빚)가 0이 되는 판매 증가율. 없으면 null */
+  function selfGrowth(key, opt, rn) {
+    const f = (g) => { const v = cashPath(Object.assign({}, opt || {}, { g: g }), rn)[2][key]; return key === "need" ? -v : v; };
+    let lo = -0.4, hi = 0.4; if (f(lo) < 0 || f(hi) > 0) return null;
+    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2;
+  }
+  /* 해외 법인 자산 100원을 누가 댔나: 자기 돈, 현지 은행, 본사 외상, 나머지(미지급금·리스 등) */
+  function fundMix() {
+    return DATA.subs.map((s) => { const l = DATA.loans.find((x) => x.n === s.n), h = DATA.hq.find((x) => x[0] === s.n), b = l ? l.v[1] : 0; return { n: s.n, a: s.a, eq: s.eq, bank: b, hq: h[2], etc: s.a - s.eq - b - h[2] }; });
+  }
+  function loanSum() { const L = DATA.loans, z = sum(L.map((l) => l.v[0] + l.usd0)), n = sum(L.map((l) => l.v[1])); return { from: z, to: n, usd0: sum(L.map((l) => l.usd0)), usd1: L[2].v[1], hq0: sum(DATA.hq.map((h) => h[1])), hq1: sum(DATA.hq.map((h) => h[2])) }; }
+  /* 본사 외상 v를 링깃 대출로 바꿀 때: 한 해 더 내는 이자, 원/링깃이 m만큼 움직일 때 사라지는 손익의 흔들림 */
+  function swapHq(v, m) { const rl = (DATA.klibor3 + DATA.scSpread) / 100; return { rate: rl, cost: v * (rl - LAST3 / 100), swing: v * m }; }
+  /* 1~9월 늘어난 매출이 어디서 왔나: 말레이시아·태국은 현지 성장과 환율로 나눈다 */
+  function growthParts() {
+    const R = DATA.region, d = (k) => R[k][1] - R[k][0], my = local("my"), th = local("th"), S = DATA.subs, inc = (i) => S[i].rev - S[i].rev0, tot = sum(Object.keys(R).map(d));
+    const a = [["국내", d("국내"), "home"], ["말레이시아, 현지 성장", inc(0) - my.nine.fxWon, "loc"], ["말레이시아, 환율", my.nine.fxWon, "fx"], ["태국, 현지 성장", inc(1) - th.nine.fxWon, "loc"], ["태국, 환율", th.nine.fxWon, "fx"], ["미국", d("미국"), "loc"]];
+    return { total: tot, rows: a.concat([["그 밖의 나라", tot - sum(a.map((x) => x[1])), "loc"]]) };
+  }
+  /* 총이익률 변화를 구성(mix)과 각 줄의 이익률(rate)로 나눈다. 두 해 평균을 가중치로 써서 나머지가 없다 */
+  function gmSplit() {
+    const K = DATA.kind, T = [0, 1].map((i) => sum(K.map((k) => k.rev[i]))), g = (k, i) => 1 - k.cost[i] / k.rev[i], w = (k, i) => k.rev[i] / T[i], tot = [0, 1].map((i) => sum(K.map((k) => g(k, i) * w(k, i)))), av = (tot[0] + tot[1]) / 2;
+    const rows = K.map((k) => ({ n: k.n, g: [g(k, 0), g(k, 1)], w: [w(k, 0), w(k, 1)], mix: (w(k, 1) - w(k, 0)) * ((g(k, 0) + g(k, 1)) / 2 - av), rate: (g(k, 1) - g(k, 0)) * (w(k, 0) + w(k, 1)) / 2 }));
+    return { from: tot[0], to: tot[1], rows: rows, mix: sum(rows.map((r) => r.mix)), rate: sum(rows.map((r) => r.rate)) };
+  }
+  /* 국내 다섯 회사: 매출 100원당 영업이익과 이자까지 낸 현금 */
+  function fivePer() { return DATA.five.map((s) => ({ n: s.n, s: s.s, gm: 1 - s.cogs / s.rev, sga: s.sga / s.rev, op: s.op / s.rev, own: (s.ocf - (s.out ? s.int : 0)) / s.rev, g: s.rev / s.rev0 - 1 })); }
+
+  return { cashAfter: cashAfter, cashPath: cashPath, selfGrowth: selfGrowth, fundMix: fundMix, loanSum: loanSum, swapHq: swapHq, growthParts: growthParts, gmSplit: gmSplit, fivePer: fivePer,
+    local: local, twoFirms: twoFirms, SHOCKS: SHOCKS, PKG: PKG, stress: stress, together: together, headroom: headroom, nearest: nearest, screenLoss: screenLoss, carry: carry, breakEven: breakEven, fxHit: fxHit, lossHit: lossHit, shocked: shocked,
     RIVALS: RIVALS, RATES: RATES, stamina: stamina, breakEvens: breakEvens, skPaid: skPaid, interestPath: interestPath, feeFor: feeFor, prize: prize,
     ladder: ladder, paidRate: paidRate, rollover: rollover, withStreet: withStreet, hqMonths: hqMonths,
     DATA: DATA, BASE: BASE, LEVERS: LEVERS, project: project, steady: steady, collection: collection, collectionTheory: collectionTheory, robust: robust, backtest: backtest, unit: unit, leverage: leverage,

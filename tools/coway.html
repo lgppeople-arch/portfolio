@@ -74,6 +74,7 @@
   .takeaways { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 900px) { .takeaways { grid-template-columns: minmax(0, 1fr); } }
   #t-ck { min-width: 700px; } #t-ways { min-width: 860px; } #t-ways td:last-child, #t-ways th:last-child { text-align: left; min-width: 260px; } #t-arena { min-width: 860px; } #t-arena th:first-child { width: 104px; }
   #t-rival { min-width: 880px; } #t-rival th:first-child { white-space: nowrap; } #t-env { min-width: 900px; } #t-env th:first-child { width: 118px; } #t-trig { min-width: 760px; } #t-street { min-width: 760px; } #t-street th:first-child { white-space: nowrap; }
+  table.fsx { min-width: 900px; } table.fsx th, table.fsx td { padding-inline: 8px; } table.fsx th small { display: block; font-weight: 400; } table.fsx tbody th { min-width: 120px; } table.fsx td.l { min-width: 180px; } table.fsx td:not(.l) { white-space: nowrap; } #t-battle { min-width: 940px; } #t-battle th:first-child { width: 112px; } #t-cty, #t-prod { min-width: 860px; }
   .srcs { margin: 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); display: grid; gap: 2px; }
 </style>
 </head>
@@ -105,7 +106,7 @@
       <div class="rpt-tag">기업 분석 · 렌탈과 구독</div>
       <h1>코웨이: 이익은 늘고,<br>현금은 마른다</h1>
       <p class="dek">코웨이는 정수기를 빌려주고 매달 돈을 받는 회사입니다. 2025년에 이익(영업이익)을 8,787억원 냈는데, 장사로 들어온 현금은 355억원뿐이었습니다. 2026년에는 아홉 달 동안 오히려 2,158억원이 나갔습니다. 장사가 안 돼서가 아닙니다. 이익은 계약하는 날 먼저 적고, 돈은 몇 년에 걸쳐 받기 때문입니다. 왜 그런지, 무엇을 바꾸면 되는지를 공시 숫자로 풀었습니다.</p>
-      <div class="rpt-meta"><span>대상<b>코웨이(021240) 연결</b></span><span>자료<b>사업보고서 2019~2025 · 2026년 3분기 보고서 · IR 자료 · 증권사 리포트 · 경쟁사 공시(DART·SEC)</b></span><span>단위<b>억원 · 만 계정</b></span><span>기준일<b>2026.12.30</b></span><span>작성<b>이기표</b></span></div>
+      <div class="rpt-meta"><span>대상<b>코웨이(021240) 연결</b></span><span>자료<b>사업보고서 2019~2025 · 2026년 3분기 보고서 · IR 자료 · 증권사 리포트 · 경쟁사 공시(DART·SEC)</b></span><span>단위<b>억원 · 만 계정</b></span><span>기준일<b>2026.12.31</b></span><span>작성<b>이기표</b></span></div>
     </div>
   </section>
 
@@ -114,13 +115,15 @@
       <div><b>계약하는 날 이익은 +28만, 통장은 −54만원</b><p>긴 계약은 앞으로 받을 제품값을 첫날 한꺼번에 매출로 적습니다. 그런데 같은 날 제품값과 판매수수료가 나갑니다. 한 대의 본전은 22개월 뒤입니다. 빨리 팔수록 이익과 현금이 멀어집니다.</p></div>
       <div><b>판매를 늘리지 않아도 빚 부담은 안 줄어듭니다</b><p>빚은 한 해 이익의 2.76배로, 회사가 목표로 정한 2.5배를 이미 넘었습니다. 판매를 묶으면 빚과 함께 이익도 줄어서 배율은 제자리입니다.</p></div>
       <div><b>세 가지를 함께 바꿔야 합니다</b><p>돈을 더 빨리 받고, 수수료 일부를 나중에 주고, 받을 돈 일부를 투자자에게 넘깁니다. 셋을 함께 하면 3년 뒤 빚 배율이 5.0배가 아니라 3.7배에 그치고 신용등급의 선도 지킵니다(모형 계산).</p></div>
+      <div><b>이자까지 내면 8,596억원이 모자랐습니다</b><p>회사가 발표하는 영업현금에는 이자가 빠져 있습니다. 이자, 투자, 주주환원까지 모두 낸 최근 12개월의 실제 부족액입니다. 렌탈 네 회사를 같은 기준으로 맞추면 코웨이의 부족이 가장 큽니다.</p></div>
+      <div><b>해외 성장은 나라마다 돈줄이 다릅니다</b><p>말레이시아는 번 돈으로 크고, 태국은 자기 돈이 자산의 1%뿐입니다. 늘어난 해외 매출 가운데 1,393억원은 환율이 만든 것입니다.</p></div>
       <div><b>해외 회사는 돈을 다르게 받습니다</b><p>매출 100원을 올릴 때 남는 현금이 미국 프리모와 업바운드, 일본 프리미엄워터는 7~27원인데 코웨이는 1원이 안 됩니다. 이들은 받은 만큼만 매출로 적습니다.</p></div>
     </div>
 
     <div class="rpt-grid">
       <nav class="rpt-toc" id="toc" aria-label="목차"></nav>
       <div class="rpt-body" data-long>
-    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Coway: rising profit, shrinking cash.</b> Korea's largest home-appliance rental company earned KRW 879bn of operating profit in 2025 but only KRW 36bn of operating cash flow. The cause is a shift from operating to finance leases: most of a six-year contract's product revenue is booked on day one while cash arrives monthly, so receivables reached KRW 5.5tn. Net debt is 2.76x operating profit, already above the 2.5x ceiling the company set for 2027. A stock-and-flow model shows that slowing sales does not bring the ratio down, because each extra won of sales adds 0.87 of debt and 0.34 of profit. Borrowing has also become dearer: the coupon on its three-year bonds rose from 2.80% in September 2025 to 4.51% in September 2026, above the roughly 4.2% at which funding customer receivables with debt stops paying. Faster collection, deferred commissions and selling part of the receivables would cut the three-year ratio from 5.0x to 3.7x and keep the credit rating trigger out of reach. Peers show the same business can throw off cash: per 100 of revenue, operating cash flow was 0.7 at Coway against 6.5 at Upbound and 10.2 at Primo Brands (SEC filings, 2025) and 27 at Japan's Premium Water, because they recognise revenue as they bill. Malaysian sales rose 22% in won but only 10% in ringgit in the first nine months of 2026, so more than half of the growth was currency. Rival Cuckoo tightened credit there in mid-2025: cash flow turned positive at once, sales fell 17%, and impairment has not yet improved relative to sales. If policy rates keep rising, a further 1 percentage point on today's entire debt would cost only 3% of operating profit; the larger threat is volume, as growing debt would double annual interest to about KRW 216bn in three years even at current rates (model). Coway holds cash equal to just 19% of debt due within a year, against more than 260% at Cuckoo and LG and 4% at SK Intellix, whose operating profit now only just covers its interest (1.0x). That weakness is an opening for Coway only if growth is funded by customer prepayments and receivable sales rather than new borrowing. In stress tests the recommended package survives any single external shock (debt stays below 3.0x EBITDA) but not two large ones at once.</aside>
+    <aside class="en-sum" id="s-en" lang="en" aria-label="English summary"><b class="k">IN ENGLISH</b><b>Coway: rising profit, shrinking cash.</b> Korea's largest home-appliance rental company earned KRW 879bn of operating profit in 2025 but only KRW 36bn of operating cash flow. The cause is a shift from operating to finance leases: most of a six-year contract's product revenue is booked on day one while cash arrives monthly, so receivables reached KRW 5.5tn. Net debt is 2.76x operating profit, already above the 2.5x ceiling the company set for 2027. A stock-and-flow model shows that slowing sales does not bring the ratio down, because each extra won of sales adds 0.87 of debt and 0.34 of profit. Borrowing has also become dearer: the coupon on its three-year bonds rose from 2.80% in September 2025 to 4.51% in September 2026, above the roughly 4.2% at which funding customer receivables with debt stops paying. Faster collection, deferred commissions and selling part of the receivables would cut the three-year ratio from 5.0x to 3.7x and keep the credit rating trigger out of reach. Peers show the same business can throw off cash: per 100 of revenue, operating cash flow was 0.7 at Coway against 6.5 at Upbound and 10.2 at Primo Brands (SEC filings, 2025) and 27 at Japan's Premium Water, because they recognise revenue as they bill. Malaysian sales rose 22% in won but only 10% in ringgit in the first nine months of 2026, so more than half of the growth was currency. Rival Cuckoo tightened credit there in mid-2025: cash flow turned positive at once, sales fell 17%, and impairment has not yet improved relative to sales. If policy rates keep rising, a further 1 percentage point on today's entire debt would cost only 3% of operating profit; the larger threat is volume, as growing debt would double annual interest to about KRW 216bn in three years even at current rates (model). Coway holds cash equal to just 19% of debt due within a year, against more than 260% at Cuckoo and LG and 4% at SK Intellix, whose operating profit now only just covers its interest (1.0x). That weakness is an opening for Coway only if growth is funded by customer prepayments and receivable sales rather than new borrowing. Two points were added on 31 December 2026. First, Coway reports interest paid under financing, so its published operating cash flow flatters it: after interest, capital spending, lease payments and shareholder returns, the last twelve months left a gap of KRW 860bn, and on a like-for-like basis Coway has the weakest cash margin among four Korean rental companies (−6.8 per 100 of revenue) despite the highest profit margin (18.2). Carrying on as now would add about KRW 2.0tn of debt and cost KRW 491bn of interest over three years (model); the recommended package cuts the added debt to KRW 0.7tn. Second, 64% of nine-month revenue growth came from abroad, of which KRW 139bn was currency. Malaysia funds itself, Thailand has almost no equity left, and the United States grows with the least capital. In stress tests the recommended package survives any single external shock (debt stays below 3.0x EBITDA) but not two large ones at once.</aside>
     <div class="honest"><b>이 페이지의 성격.</b> 공시와 IR 자료, 증권사 리포트만으로 한 외부 분석입니다. 회사 내부 자료나 거래 관계는 없습니다. '회사 설명'으로 적은 것은 회사 말이고, 모형 결과와 해석은 제 계산입니다. 주가 전망이나 매매 의견을 담지 않으며, 증권사의 목표주가와 투자의견도 옮기지 않았습니다.</div>
 
         <section id="s-a" data-toc="한 장 요약" data-group="답부터">
@@ -136,6 +139,8 @@
           <dl class="qa">
             <div><dt>얼마나 급한가</dt><dd>빚은 한 해 영업이익의 2.76배입니다. 회사가 2027년 목표로 정한 2.5배를 이미 넘었습니다. 다만 고객에게 받을 돈이 빚의 두 배라 당장 위험하지는 않습니다. 문제는 늘어나는 <b>속도</b>와 <b>빌리는 값</b>입니다. 3년 회사채 금리가 1년 새 2.8%에서 4.5%로 올랐습니다.</dd></div>
             <div><dt>경쟁은 어떤가</dt><dd>국내에서는 자금력이 큰 LG와 삼성이 같은 계약으로 들어왔습니다. 말레이시아 매출은 22% 늘었는데, 그 절반 이상은 환율 덕분입니다. 미국과 일본의 비슷한 회사들은 받은 만큼만 매출로 적어 현금이 마르지 않습니다.</dd></div>
+            <div><dt>이자까지 내면</dt><dd>회사가 발표하는 현금에는 이자가 빠져 있습니다. 이자와 투자, 주주환원까지 내면 최근 12개월에 <a href="#s-cf">8,596억원</a>이 모자랐습니다. 지금대로면 앞으로 3년 동안 약 <a href="#s-fcf">2조원</a>을 더 빌려야 합니다(모형 계산).</dd></div>
+            <div><dt>어디서 버나</dt><dd>늘어난 매출의 64%가 해외이고, 그 일부는 환율이 만든 것입니다. 제품에서는 침대가 빨리 크지만 돈이 늦게 들어옵니다. 적은 돈으로 크는 곳은 <a href="#s-cty">미국</a>입니다.</dd></div>
             <div><dt>금리가 더 오르면</dt><dd>지금 빚만 보면 금리 1%p가 이익의 3%입니다. 무서운 것은 빚이 계속 늘어 3년 뒤 이자가 두 배가 되는 일입니다. 경쟁사 가운데 SK인텔릭스는 이익을 이자로 거의 다 내고 있어 코웨이에 <a href="#s-chance">기회</a>가 될 수 있지만, 빌린 돈으로 늘리면 남는 것이 없습니다.</dd></div>
             <div><dt>무엇을 바꾸나</dt><dd>돈을 더 빨리 받고, 판매수수료 일부를 나중에 주고, 받을 돈 일부를 금융회사에 넘깁니다. 셋을 함께 하면 3년 뒤 빚 부담이 5.0배에서 3.7배로 줄어듭니다(모형 계산).</dd></div>
           </dl>
@@ -263,6 +268,57 @@
           </ul>
         </section>
 
+        <section id="s-cf" data-toc="이자까지 내면">
+          <h2>이자까지 내고 나면 모자란 돈은 더 큽니다</h2>
+          <p class="ans">최근 12개월 동안 장사에서 1,761억원이 모자랐고, 이자 894억원까지 내면 <b>2,655억원</b>이 모자랍니다. 설비투자와 주주환원까지 더하면 <b>8,596억원</b>을 밖에서 메웠습니다.</p>
+          <p data-keep>앞에서 빌리는 값이 올랐다는 것을 봤습니다. 그런데 지금까지 쓴 '현금'에는 그 이자가 들어 있지 않습니다. 코웨이는 이자로 낸 돈을 장사(영업활동)가 아니라 돈을 빌리고 갚는 칸(재무활동)에 적습니다. 회계기준이 허용하는 방법이고 잘못이 아닙니다. 다만 이 회사가 스스로 얼마나 감당하는지 알려면 이자를 도로 빼야 합니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>최근 12개월, 이익 9,467억원은 어디로 갔나</h4><div class="legend"><span><i class="key-bar" style="background: var(--total)"></i>그 시점의 금액</span><span><i class="key-bar" style="background: var(--neg)"></i>나간 돈</span><span><i class="key-bar" style="background: var(--pos)"></i>더해진 돈</span></div></div>
+            <p class="how"><b>읽는 법</b>왼쪽에서 오른쪽으로 갑니다. 첫 막대는 장부의 이익이고, 가운데가 회사가 발표하는 영업현금, 맨 오른쪽이 밖에서 메운 돈입니다. 0 아래로 내려간 만큼 모자란 것입니다. 단위는 억원입니다.</p>
+            <div class="fig-b"><div class="chart" id="f-cash12"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>이익은 받을 돈이 늘어난 것만으로 다 사라졌고, 그 뒤에 나간 세금·이자·투자·환원은 모두 밖에서 구한 돈으로 냈습니다. 그 가운데 회사가 스스로 정할 수 있는 가장 큰 항목은 배당과 자사주 3,333억원입니다.</p>
+            <div class="fig-s">2025년 10월~2026년 9월. 받을 돈의 증가는 재무상태표의 차이라 환율과 손상으로 바뀐 몫이 섞여 있고, 그만큼은 넷째 막대에 들어갑니다. 같은 기간 순차입금은 7,792억원 늘었습니다. 8,596억원과의 차이는 받은 이자, 자산을 판 돈, 환율 등입니다. 출처: 사업보고서 2025, 분기보고서 2025.09·2026.09 현금흐름표.</div>
+          </div>
+          <p data-keep>2023년에는 이자와 투자, 환원까지 모두 스스로 내고도 123억원이 남았습니다. 3년도 안 돼 상황이 뒤집힌 것입니다.</p>
+          <div class="cwbox" role="region" aria-label="이자까지 낸 뒤의 현금" tabindex="0" data-keep><table class="cw" id="t-cash"></table></div>
+          <p class="hint">억원. 투자에는 공장과 렌탈 제품, 소프트웨어를 산 돈이 들어 있습니다. 이자는 현금으로 낸 금액이고 리스 이자가 포함됩니다.</p>
+          <ul class="plain">
+            <li><b>이자는 아직 이익을 위협하지 않습니다.</b> 이익 100원에서 9.4원입니다. 하지만 2023년에는 6.6원이었습니다.</li>
+            <li><b>설비투자는 원인이 아닙니다.</b> 설비와 렌탈 제품을 사는 돈은 2023년 2,646억원에서 2,060억원으로 줄었습니다.</li>
+            <li><b>환원은 현금이 마르는 동안 3.5배가 됐습니다.</b> 943억원에서 3,333억원입니다. 이익의 40%를 돌려준다는 약속은 지켰지만, 재원은 장사에서 나온 돈이 아니었습니다.</li>
+          </ul>
+        </section>
+
+        <section id="s-ovfund" data-toc="해외 사업의 돈줄">
+          <h2>해외 사업은 누구 돈으로 크고 있나</h2>
+          <p class="ans">말레이시아는 번 돈으로, 태국·미국·인도네시아는 <b>본사 외상과 현지 은행 빚</b>으로 큽니다. 현지에서 빌린 돈은 아홉 달 새 달러에서 현지 돈으로 바뀌었습니다.</p>
+          <p data-keep>모자란 돈의 일부는 해외에서 새 계약을 늘리는 데 들어갑니다. 그래서 해외 법인의 돈이 어디서 왔는지를 따로 봤습니다. 돈줄은 세 가지입니다. 그 나라에서 벌어 쌓은 자기 돈, 현지 은행에서 빌린 돈, 그리고 본사가 물건을 보내고 아직 받지 않은 외상입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>해외 법인 자산 100원은 누가 댔나</h4><div class="legend"><span><i class="key-bar" style="background: var(--pos)"></i>자기 돈</span><span><i class="key-bar" style="background: var(--input)"></i>현지 은행</span><span><i class="key-bar" style="background: var(--accent)"></i>본사 외상</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>그 밖의 갚을 돈</span></div></div>
+            <p class="how"><b>읽는 법</b>한 줄이 법인 하나이고, 전체 길이가 자산 100원입니다. 초록이 길수록 스스로 크는 곳이고, 주황이 길수록 본사가 대신 돈을 대는 곳입니다.</p>
+            <div class="fig-b"><div class="chart" id="f-who"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>말레이시아는 자산의 58%가 자기 돈입니다. 태국은 1%뿐이라 본사와 은행이 물러서면 바로 멈춥니다. 미국은 60%, 인도네시아는 76%가 본사 외상입니다. 두 곳은 은행 대신 본사가 돈을 빌려준 셈입니다.</p>
+            <div class="fig-s">2026년 9월 말. 본사 외상은 본사가 그 법인에서 받을 돈입니다. 현지 은행은 이자를 내는 빚이고 본사 보증이 붙어 있습니다. 그 밖의 갚을 돈은 자산에서 나머지를 뺀 값입니다. 출처: 분기보고서 2026.09 종속기업 요약 재무정보, 특수관계자 채권, 차입금 주석.</div>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>해외 법인이 현지 은행에서 빌린 돈의 통화(억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>달러</span><span><i class="key-bar" style="background: var(--input)"></i>링깃(말레이시아)</span><span><i class="key-bar" style="background: var(--pos)"></i>바트(태국)</span></div></div>
+            <p class="how"><b>읽는 법</b>두 줄의 길이는 거의 같습니다. 색이 어떻게 바뀌었는지를 보면 됩니다.</p>
+            <div class="fig-b"><div class="chart" id="f-cur"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>빌린 금액은 5,551억원에서 5,715억원으로 거의 그대로인데, 달러는 3,094억원에서 543억원으로 줄었습니다. 고객에게 링깃으로 받으면서 달러로 갚아야 하는 위험을 없앤 것입니다. 남은 달러 빚은 달러를 버는 미국 법인의 것입니다. 잘한 선택으로 보입니다(해석).</p>
+            <div class="fig-s">2025년 말 말레이시아 법인은 달러로 1억 7,500만 달러를 빌리고 있었습니다. 2026년 9월 말에는 없습니다. 원화로 바꾼 금액이라 환율 변화가 섞여 있습니다. 출처: 사업보고서 2025, 분기보고서 2026.09 차입금 주석.</div>
+          </div>
+          <p>남은 문제는 만기와 금리입니다. 현지 은행 빚은 모두 1년 안에 다시 빌려야 하고, 금리도 그때그때 시장을 따라 바뀝니다.</p>
+          <details class="more"><summary>법인별 대출 조건 <small>표 펼치기</small></summary><div class="cwbox" role="region" aria-label="해외 법인 대출 조건" tabindex="0"><table class="cw" id="t-loan"></table></div>
+          <p class="hint">잔액은 억원. KLIBOR(말레이시아), BIBOR·THOR(태국), SOFR(미국)는 그 나라 은행끼리 돈을 빌릴 때의 기준 금리입니다. 말레이시아 3개월 KLIBOR는 2026년 12월에 3.78%로 2016년 이후 가장 높습니다. 태국의 기준금리는 1.00%입니다.</p></details>
+          <ul class="plain">
+            <li><b>말레이시아 금리가 1%p 오르면</b> 한 해 이자가 약 40억원 늘어납니다. 말레이시아 법인의 1~9월 순이익 1,699억원에 견주면 작습니다.</li>
+            <li><b>보증이 커지고 있습니다.</b> 코웨이는 2026년 12월에 해외 법인의 은행 빚에 새 보증을 섰고, 보증 잔액은 1조 2,080억원이 됐습니다. 지금 빌린 5,715억원의 두 배라, 앞으로 더 빌릴 자리를 마련한 것으로 읽힙니다(해석).</li>
+          </ul>
+          <h3>본사 외상을 현지 대출로 바꾸면</h3>
+          <p>말레이시아 법인이 링깃으로 1,000억원을 더 빌려 본사 외상을 갚는다고 해 봅시다. 링깃 대출은 약 4.98%(KLIBOR 3.78% + 1.20%)로 본사가 회사채를 찍는 4.51%보다 비쌉니다. 그래서 이자는 <b>한 해 약 5억원</b> 더 듭니다. 대신 링깃이 5% 움직일 때마다 생기던 <b>50억원의 환율 손익</b>이 사라집니다. 2026년 3분기처럼 12% 떨어지는 분기라면 120억원입니다. 2027년부터는 이 손익이 영업이익에 들어가므로(<a href="#s-1118">새 영업이익</a>) 바꿀 이유가 더 커집니다. 자세한 외상 내역은 <a href="#s-over">해외 법인</a>에 있습니다.</p>
+          <p class="hint">계산값입니다. 전체 빚은 늘지 않는다고 봤습니다. 말레이시아가 본사에 배당할 때의 세금과 환전 비용은 넣지 않았습니다.</p>
+        </section>
+
         <section id="s-q" data-toc="이익률이 내려간 이유">
           <h2>이익률을 깎은 1위가 3분기에 바뀌었습니다</h2>
           <p class="ans">아홉 달을 합치면 판매수수료가, 3분기만 떼어 보면 <b>제품 만드는 값</b>(매출원가)이 이익률을 가장 많이 깎았습니다.</p>
@@ -287,9 +343,92 @@
 
         <section id="s-1118" data-toc="2027년 새 영업이익">
           <h2>2027년부터는 말레이시아 환율이 영업이익을 흔듭니다</h2>
-          <p class="ans">새 회계기준으로 다시 계산하면 2026년 3분기 영업이익은 2,608억원이 아니라 약 1,695억원입니다.</p>
+          <p class="ans">새 회계기준으로 다시 계산하면 2026년 3분기 영업이익은 2,608억원이 아니라 <b>약 1,695억원</b>입니다. 다시 검토한 결과 3분기 숫자는 그대로이고, <b>1~9월의 비교</b>는 조건을 붙여 읽어야 합니다.</p>
           <p data-keep>지금까지 본 이익은 모두 현재 기준으로 계산한 숫자입니다. 2027년 1분기부터는 새 기준인 IFRS 18이 적용되면서 환율 때문에 생긴 손익도 영업이익에 들어갑니다. 본사가 해외 법인에서 나중에 받을 물건값이 6,452억원이나 되는데, 2026년 3분기에 말레이시아 돈인 링깃의 가치가 12% 떨어지면서 큰 손실이 났습니다. 새 기준에서는 이 손실이 영업이익을 깎습니다.</p>
-          <p>영업이익이 줄면 빚이 그대로여도 빚 배율이 2.76배에서 약 2.86배로 올라갑니다. 회사 발표가 아니라 제가 공시 숫자로 추정한 값입니다. 계산 과정은 <a href="ifrs18.html">IFRS 18 대응: 예산·관리회계와 코웨이</a>에서 볼 수 있습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>2026년 3분기 영업이익이 새 기준에서 달라지는 과정(억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--total)"></i>영업이익</span><span><i class="key-bar" style="background: var(--neg)"></i>새로 들어오는 손실</span><span><i class="key-bar" style="background: var(--pos)"></i>새로 들어오는 이익</span></div></div>
+            <p class="how"><b>읽는 법</b>왼쪽이 회사가 발표한 이익, 오른쪽이 새 기준으로 추정한 이익입니다. 가운데가 새로 들어오는 항목입니다.</p>
+            <div class="fig-b"><div class="chart" id="f-1118"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>줄어드는 913억원은 거의 전부 환율 손실입니다. 고객이 줄거나 비용이 늘어서가 아니므로, 링깃이 다시 오르면 반대로 이익이 늘어납니다.</p>
+            <div class="fig-s">추정값입니다. 공시된 기타수익과 기타비용을 항목별로 다시 나눴습니다. 임대료는 투자로 봐서 뺐습니다. 계산 과정은 <a href="ifrs18.html">IFRS 18 대응과 코웨이</a>에 있습니다.</div>
+          </div>
+          <h3>다시 검토해서 달라진 것</h3>
+          <p data-keep>빚에 붙은 환율 손익은 물건값의 환율 손익과 다르게 다룹니다. 빌린 돈에서 난 환율 손익은 새 기준에서도 영업이익 밖(재무)에 남습니다. 앞서 본 대로 말레이시아 법인은 2025년 말까지 달러 빚 1억 7,500만 달러를 갖고 있었습니다. 처음 계산할 때는 외화로 빌린 돈이 없다고 봤는데, 그 부분이 틀렸습니다. 그래서 달러 빚의 환율 손익을 빼고 다시 계산했습니다.</p>
+          <ul class="plain" data-keep>
+            <li><b>3분기 추정 1,695억원은 그대로입니다.</b> 그때는 달러 빚의 영향이 3억원 안쪽입니다.</li>
+            <li><b>1~9월 증가율은 부호가 바뀔 수 있습니다.</b> 그대로 두면 −0.5%지만, 2025년에 달러 빚에서 난 이익 약 151억원을 빼면 +1.9%입니다. '새 기준으로는 이익이 줄었다'고 단정할 수 없습니다.</li>
+            <li><b>빚 배율은 2.76배에서 2.86~2.89배로 올라갑니다.</b> 빚이 늘어서가 아니라 나누는 이익이 줄어서입니다.</li>
+          </ul>
+          <div class="cwbox" role="region" aria-label="새 기준 영업이익과 현금" tabindex="0" data-keep><table class="cw" id="t-1118"></table></div>
+          <p class="hint">달러 빚은 2025년 1월부터 2025년 말의 잔액이 그대로였고 2026년 9월까지 남아 있었다고 가정했습니다. 언제 갚았는지는 공시에 없습니다. 맨 오른쪽은 렌탈을 '고객에게 돈을 빌려주는 사업'으로 볼 때입니다. 이 경우 고객용으로 빌린 돈의 이자가 영업비용이 되고, 낸 이자도 영업현금에서 빠집니다.</p>
+          <p>현금흐름표도 바뀝니다. 지금은 순이익에서 시작하지만 새 기준에서는 영업이익에서 시작합니다. 렌탈을 금융으로 보면 앞에서 제가 따로 뺀 이자가 공시에서도 영업현금에 들어갑니다. 그러면 1~9월 영업현금은 −2,158억원이 아니라 약 −2,805억원으로 보입니다. 회사가 어느 쪽으로 판단했는지는 2027년 5월 1분기 보고서에서 확인할 수 있습니다.</p>
+        </section>
+
+        <section id="s-kind" data-toc="무엇을 팔아 버나" data-group="어디서 버나">
+          <h2>이익의 뼈대는 렌탈과 관리이고, 새 성장은 침대에서 나옵니다</h2>
+          <p class="ans">제품값을 뺀 이익의 93%가 렌탈과 관리 서비스에서 나옵니다. 침대·안마의자 브랜드 <b>비렉스</b>도 매출의 14.5%까지 컸습니다. 다만 최근에는 이익이 적은 매출이 섞이고 있습니다.</p>
+          <p data-keep>돈이 왜 모자라는지는 봤습니다. 이제 그 돈을 들일 만한 곳이 어디인지 볼 차례입니다. 무엇을 파는지, 어느 나라에서 파는지, 누구를 통해 파는지를 차례로 나눠 보겠습니다. 먼저 코웨이가 돈을 받는 네 가지 방식입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>매출 100원에서 남는 이익이 왜 0.76원 줄었나</h4><div class="legend"><span><i class="key-bar" style="background: var(--neg)"></i>이익률을 깎음</span><span><i class="key-bar" style="background: var(--pos)"></i>이익률을 보탬</span></div></div>
+            <p class="how"><b>읽는 법</b>제품값만 뺀 이익(총이익)의 비율입니다. 1~9월 기준 64.4%에서 63.7%로 내려갔는데, 그 변화를 네 가지 매출이 얼마씩 만들었는지 나눴습니다.</p>
+            <div class="fig-b"><div class="chart" id="f-gm"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>가장 많이 깎은 것은 매출의 3%뿐인 수처리·부품입니다. 원래 적게 남는 매출이 57% 늘었고 남는 비율도 36%에서 28%로 내려갔습니다. 둘째는 관리 서비스로, 매출이 6% 느는 동안 비용이 10% 늘었습니다. 렌탈의 이익률은 거의 그대로입니다.</p>
+            <div class="fig-s">앞 절의 매출원가 이야기를 매출 종류로 나눈 것입니다. 각 몫 = 이익률이 바뀐 효과 + 비중이 바뀐 효과(중간값 방식, 계산). 3분기에 서비스 매출의 구분이 바뀐 것으로 보여 누적으로만 봤습니다. 출처: 분기보고서 2026.09 매출과 매출원가 주석.</div>
+          </div>
+          <details class="more"><summary>네 가지 매출의 크기와 이익률 <small>표 펼치기</small></summary><div class="cwbox" role="region" aria-label="수익 유형별 매출과 총이익률" tabindex="0"><table class="cw" id="t-kind"></table></div></details>
+          <h3>제품으로 나누면</h3>
+          <p>제품별 이익은 공시되지 않습니다. 대신 몇 대를 만들었고 공장이 얼마나 찼는지로 짐작할 수 있습니다.</p>
+          <div class="cwbox" role="region" aria-label="제품별 생산과 가동률" tabindex="0" data-keep><table class="cw" id="t-prod"></table></div>
+          <p class="hint">1년 속도 = 1~9월 생산 ÷ 0.75를 2025년과 견준 것(계산). 일시불 평균 단가는 공시된 제품 평균 판매가격이고 렌탈 요금이 아닙니다.</p>
+          <ul class="plain">
+            <li><b>공기청정기 공장은 거의 다 찼습니다.</b> 가동률이 94%입니다. 미국에서 공기청정기 판매가 늘고 있어, 더 팔려면 밖에서 만들어 오거나 라인을 늘려야 합니다.</li>
+            <li><b>정수기는 가격을 되찾는 중입니다.</b> 평균 단가가 2025년 110.5만원까지 내려갔다가 120.9만원으로 올랐습니다. 비싼 제품이 더 팔린 것인지 가격을 올린 것인지는 공시로 나눌 수 없습니다.</li>
+            <li><b>비렉스는 2025년에 7,199억원을 팔았습니다.</b> 그 가운데 침대가 3,654억원으로 15.4% 늘었습니다. 침대는 정수기보다 비싸서 한 대를 렌탈할 때 먼저 나가는 돈도 큽니다. 회수가 느린 채로 침대를 늘리면 현금은 더 마릅니다.</li>
+            <li><b>사 와서 파는 상품이 창고에 쌓였습니다.</b> 상품 재고가 아홉 달 새 1,663억원에서 2,189억원으로 32% 늘었습니다. 에어컨과 음식물처리기 같은 새 제품군을 시작한 때와 겹칩니다. 다음 분기에 줄어드는지 봐야 합니다.</li>
+          </ul>
+        </section>
+
+        <section id="s-cty" data-toc="어느 나라에서 버나">
+          <h2>늘어난 매출의 64%가 해외에서 나왔습니다</h2>
+          <p class="ans">1~9월에 늘어난 매출 5,099억원 가운데 국내는 1,827억원입니다. 해외 몫에서 <b>1,393억원은 환율</b>이 만든 것이라, 실제로 더 판 몫은 약 1,879억원입니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>1~9월에 늘어난 매출 5,099억원은 어디서 나왔나</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>더 팔아서 늘어난 몫</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>환율이 만든 몫</span></div></div>
+            <p class="how"><b>읽는 법</b>막대가 길수록 전체 증가에 많이 보탠 곳입니다. 옅은 막대는 같은 양을 팔아도 원화로 바꿀 때 커 보인 금액입니다.</p>
+            <div class="fig-b"><div class="chart" id="f-grow"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>국내가 여전히 가장 많이 보탰습니다. 말레이시아는 현지 돈 기준으로 1,020억원, 태국은 423억원, 미국은 364억원입니다. 현지 돈으로 가장 빨리 크는 곳은 태국(+33%)입니다.</p>
+            <div class="fig-s">현지 돈 기준 몫 = 원화 매출을 분기 평균 환율로 나눠 다시 계산(어림). 말레이시아와 태국만 환율을 나눴고, 미국은 나누지 않았습니다. 말레이시아와 태국은 회사 발표, 국내와 미국은 지역별 매출 주석입니다.</div>
+          </div>
+          <p data-keep>빨리 큰다고 좋은 나라는 아닙니다. 얼마를 넣어 얼마를 남기는지를 함께 봐야 합니다.</p>
+          <div class="cwbox" role="region" aria-label="나라별 수익성과 필요한 돈" tabindex="0" data-keep><table class="cw" id="t-cty"></table></div>
+          <p class="hint">순손익과 자산은 현지 법인 기준입니다. '자기 돈 100원당 순이익'은 자기 돈이 거의 없는 태국과 적자인 인도네시아에서는 뜻이 없어 비웠습니다. 태국의 적자에는 법인이 가진 외화 빚과 외상의 환율 손실이 섞여 있을 수 있습니다.</p>
+          <ul class="plain">
+            <li><b>말레이시아는 지키고 거두는 곳입니다.</b> 자기 돈으로 크고 순이익이 1,699억원입니다. 다만 3분기 매출 증가율은 현지 돈으로 보면 크게 낮아집니다(<a href="#s-my">말레이시아</a>).</li>
+            <li><b>미국은 달라졌습니다.</b> 순이익이 35억원에서 247억원이 됐습니다. 매출 100원에 필요한 자산이 98원으로 가장 적습니다. 렌탈보다 제품을 바로 파는 비중이 큰 덕분으로 보입니다(해석). 현금이 모자란 회사가 키우기에 알맞은 방식입니다. 2027년 1월에는 방문판매와 일반 유통을 두 회사로 나눕니다.</li>
+            <li><b>태국은 조건을 걸고 키울 곳입니다.</b> 매출은 40% 늘었는데 순손익이 66억원 흑자에서 102억원 적자로 바뀌었고 자기 돈도 거의 남지 않았습니다.</li>
+            <li><b>인도네시아는 아직 시험 단계입니다.</b> 매출 420억원에 60억원 적자이고, 매출 100원에 자산이 173원 필요합니다.</li>
+          </ul>
+        </section>
+
+        <section id="s-ch" data-toc="누구를 통해 파나">
+          <h2>사람이 파는 회사가 매장과 온라인으로 넓히고 있습니다</h2>
+          <p class="ans">방문판매 인력에게 주는 수수료가 매출의 14%입니다. 직접 파는 매출이 74% 늘었지만 아직 국내의 1%뿐입니다.</p>
+          <p data-keep>어느 나라에서든 코웨이의 힘은 사람에게서 나옵니다. 국내에서는 약 1만 2천 명의 '코디'가 집을 방문해 관리하고 새 제품을 권합니다. 채널별 매출은 공시되지 않아, 받는 방식별 매출과 고객을 데려오는 비용으로 살펴봤습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>국내 매출은 받는 방식별로 1년 새 얼마나 달라졌나(3분기)</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>늘어남</span><span><i class="key-bar" style="background: var(--neg)"></i>줄어듦</span></div></div>
+            <p class="how"><b>읽는 법</b>0에서 오른쪽이면 늘고 왼쪽이면 줄었습니다. 이름 아래의 숫자가 실제 크기이니 함께 봐야 합니다.</p>
+            <div class="fig-b"><div class="chart" id="f-ch"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>바로 파는 매출은 46억원에서 80억원으로 크게 늘었지만 렌탈의 100분의 1입니다. 관리만 받는 고객의 매출은 23% 줄었습니다. 이 고객은 받을 돈이 쌓이지 않아 현금에는 가장 좋은 고객인데, 만기 고객이 새 렌탈로 옮겨 가면서 줄어든 것으로 보입니다(해석).</p>
+            <div class="fig-s">출처: 코웨이 IR 2026년 3분기 자료.</div>
+          </div>
+          <h3>고객 한 명을 데려오는 값이 비싸졌습니다</h3>
+          <div class="cwbox" role="region" aria-label="고객을 데려오는 비용" tabindex="0" data-keep><table class="cw" id="t-get"></table></div>
+          <p class="hint">억원. 해외 법인까지 합친 연결 기준입니다. 긴 계약의 수수료를 첫날 비용으로 적는 효과가 들어 있습니다.</p>
+          <ul class="plain">
+            <li><b>광고보다 사람에게 더 씁니다.</b> 광고비는 3% 줄었고 수수료는 26% 늘었습니다. 아홉 달 치 광고비 983억원을 다 없애도 늘어난 수수료 1,233억원을 덮지 못합니다.</li>
+            <li><b>방문판매 인력의 소득이 올랐습니다.</b> 월평균 271만원에서 321만원이 됐습니다(보도). 좋은 인력을 지키는 데는 도움이 되지만, 수수료를 깎기는 더 어려워졌습니다.</li>
+            <li><b>직영 매장은 45곳입니다.</b> 침대와 안마의자는 누워 보고 사는 제품이라 매장이 필요합니다. 매장은 방문판매와 달리 고정비가 먼저 들어, 매장당 매출이 다음에 볼 숫자입니다.</li>
+            <li><b>관리만 받는 고객을 다시 키울 만합니다.</b> 만기를 채운 고객에게 1년치 관리비를 먼저 받으면 수수료도 적고 받을 돈도 쌓이지 않습니다(<a href="#s-rec">권고 4</a>).</li>
+          </ul>
         </section>
 
         <section id="s-acc" data-toc="고객 수와 만기">
@@ -313,6 +452,39 @@
           </div>
         </section>
 
+        <section id="s-fs" data-toc="재무제표 한 줄씩" data-group="재무제표 한 줄씩">
+          <h2>재무제표 한 줄씩: 숫자가 말하는 것과 다음에 볼 것</h2>
+          <p class="ans">세 가지 표를 한마디로 줄이면 이렇습니다. 자산은 <b>금융회사를 닮아 가고</b>, 이익은 <b>본업에서 늘고 환율과 이자에서 사라지며</b>, 현금은 <b>회사채가 메웁니다.</b></p>
+          <p data-keep>지금까지는 질문을 정해 놓고 필요한 숫자만 골라 봤습니다. 이번에는 거꾸로 재무제표의 주요 항목을 위에서부터 읽습니다. 앞에서 다룬 이야기가 어느 줄에 나타나는지 확인하고, 다음 분기에 어디를 먼저 볼지 정하기 위해서입니다. 여기서는 공시 이름을 작은 글씨로 함께 적습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>자산 100원은 무엇으로 되어 있나</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>고객에게 받을 돈</span><span><i class="key-bar" style="background: var(--input)"></i>공장·렌탈 제품·건물</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>현금·재고 등</span></div></div>
+            <p class="how"><b>읽는 법</b>위가 2023년 말, 아래가 2026년 9월 말입니다. 전체 길이는 100원으로 같고, 이름 아래가 실제 크기입니다.</p>
+            <div class="fig-b"><div class="chart" id="f-as"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>받을 돈이 55원에서 70원이 됐습니다. 공장과 렌탈 제품은 21원에서 12원으로 줄었습니다. 물건을 가진 회사에서 채권을 가진 회사로 바뀌는 중입니다.</p>
+            <div class="fig-s">연결 재무상태표. 받을 돈은 금융리스채권, 가운데는 유형자산입니다.</div>
+          </div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>그 자산을 산 돈 100원은 어디서 왔나</h4><div class="legend"><span><i class="key-bar" style="background: var(--neg)"></i>빌린 돈</span><span><i class="key-bar" style="background: var(--pos)"></i>자기 돈</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>그 밖의 갚을 돈</span></div></div>
+            <p class="how"><b>읽는 법</b>같은 두 시점입니다. 빨강이 길어질수록 빚에 더 기대는 것입니다.</p>
+            <div class="fig-b"><div class="chart" id="f-li"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>빌린 돈이 26원에서 36원으로 늘고 자기 돈은 54원에서 47원으로 줄었습니다. 자산이 3조원 넘게 늘어나는 동안 늘어난 돈의 절반을 빌렸습니다.</p>
+            <div class="fig-s">빌린 돈은 차입금과 사채이고 리스부채는 그 밖의 갚을 돈에 들어 있습니다.</div>
+          </div>
+          <h3>가진 것과 갚을 것(재무상태표)</h3>
+          <div class="cwbox" role="region" aria-label="재무상태표 항목별 해석" tabindex="0" data-keep><table class="cw fsx" id="t-bs"></table></div>
+          <p class="hint">억원. 변화는 2025년 말과 견준 것입니다. '–'는 이 글에서 값을 확인하지 않은 칸입니다. '공장과 금형'에서는 빌려 쓰는 건물(사용권자산)을 뺐습니다. 뜻과 다음에 볼 것은 제 해석입니다.</p>
+          <details class="more"><summary>벌고 쓴 것(손익계산서) 14줄 <small>표 펼치기</small></summary><div class="cwbox" role="region" aria-label="손익계산서 항목별 해석" tabindex="0"><table class="cw fsx" id="t-pl"></table></div>
+          <p class="hint">억원. 2026년 1~9월 누계를 1년 전과 견줬습니다. 일회성 114억은 증권사 집계입니다. 3분기만 본 비교는 <a href="#s-q">이익률이 내려간 이유</a>에 있습니다.</p></details>
+          <details class="more"><summary>들어오고 나간 것(현금흐름표) 8줄 <small>표 펼치기</small></summary><div class="cwbox" role="region" aria-label="현금흐름표 항목별 해석" tabindex="0"><table class="cw fsx" id="t-cf"></table></div>
+          <p class="hint">억원. 빼기는 나간 돈입니다. 변화는 금액의 크기가 얼마나 커졌는지입니다.</p></details>
+          <h3>항목을 이어 읽으면 보이는 것 세 가지</h3>
+          <div class="learn" data-keep>
+            <div><b>재고는 늘었는데 협력사 외상은 그대로입니다</b><p>재고가 746억원 늘어나는 동안 협력사에 줄 돈은 2억원 줄었습니다. 재고를 모두 회사 돈으로 샀다는 뜻입니다.</p><span>코웨이라면: 새 제품군의 상품은 팔린 뒤에 값을 치르는 조건으로 들여옵니다.</span></div>
+            <div><b>세금이 이익보다 빠릅니다</b><p>1~9월에 비용으로 적은 세금은 1,737억원인데 낸 세금은 2,649억원입니다. 아직 받지 못한 돈에도 세금을 먼저 낸 결과입니다.</p><span>코웨이라면: 현금 계획에서 세금을 이익이 아니라 납부 일정으로 따로 세웁니다.</span></div>
+            <div><b>순이익만 보면 자기 돈이 줄어든 분기를 놓칩니다</b><p>3분기 순이익은 1,115억원 흑자입니다. 그런데 해외 법인의 환율 손실까지 넣은 총포괄손익은 690억원 적자입니다.</p><span>코웨이라면: 링깃 민감도를 분기 보고에 함께 적습니다.</span></div>
+          </div>
+        </section>
+
         <section id="s-peer" data-toc="국내 렌탈 3사" data-group="경쟁사와 바깥 환경">
           <h2>국내 렌탈 3사가 모두 같은 문제를 겪습니다</h2>
           <p class="ans">코웨이만의 실수가 아닙니다. 긴 계약으로 경쟁하는 업계 전체에서 이익이 현금으로 바뀌지 않고 있습니다.</p>
@@ -321,10 +493,25 @@
             <p class="how"><b>읽는 법</b>100이면 이익만큼 현금이 들어온 것입니다. 0 아래면 이익은 났는데 현금은 나간 것입니다.</p>
             <div class="fig-b"><div class="chart" id="f-peer"><div class="plot-host"></div></div></div>
             <p class="say"><b>결론</b>세 회사 모두 2026년에는 0 아래입니다. 이제 경쟁은 제품과 방문 관리만이 아니라 <b>누가 더 싸게, 오래 돈을 댈 수 있느냐</b>로 번졌습니다.</p>
-            <div class="fig-s">영업현금흐름 ÷ 영업이익(계산), 연결. 출처: OpenDART 재무제표(사업보고서 2023~2025, 분기보고서 2026.09).</div>
+            <div class="fig-s">영업현금흐름 ÷ 영업이익(계산), 연결. 코웨이는 이자를 내기 전, 다른 두 회사는 낸 뒤의 현금입니다. 기준을 맞춘 비교는 <a href="#s-five">바로 다음</a>에 있습니다. 출처: OpenDART 재무제표(사업보고서 2023~2025, 분기보고서 2026.09).</div>
           </div>
           <details class="more"><summary>3사 매출·이익률·받을 돈 비교 <small>표 펼치기</small></summary><div class="cwbox" role="region" aria-label="경쟁사 비교" tabindex="0"><table class="cw" id="t-peer"></table></div>
           <p class="hint">억원. 쿠쿠홈시스와 SK인텔릭스는 금융리스채권을 따로 적지 않아 매출채권 및 기타채권(유동 + 장기)을 썼습니다.</p></details>
+        </section>
+
+        <section id="s-five" data-toc="같은 잣대로 본 다섯 회사">
+          <h2>코웨이는 가장 많이 벌지만, 이자까지 내면 가장 많이 모자랍니다</h2>
+          <p class="ans">매출 100원에서 이익은 코웨이가 18.2원으로 가장 많습니다. 그런데 이자까지 낸 현금은 <b>−6.8원</b>으로 가장 적습니다. 렌탈을 거의 하지 않는 에이스침대만 현금이 남습니다.</p>
+          <p data-keep>바로 앞의 그림에는 함정이 하나 있습니다. 코웨이의 영업현금은 이자를 내기 전이고, 쿠쿠홈시스와 SK인텔릭스는 이자를 낸 뒤의 숫자입니다. 그대로 견주면 코웨이가 실제보다 좋아 보입니다. 그래서 코웨이의 이자를 빼 기준을 맞추고, 침대와 안마의자에서 부딪치는 두 회사를 더했습니다.</p>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>매출 100원에서 남은 이익과 현금(2026년 1~9월)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>장부의 이익</span><span><i class="key-bar" style="background: var(--pos)"></i>이자까지 낸 현금이 남음</span><span><i class="key-bar" style="background: var(--neg)"></i>이자까지 낸 현금이 모자람</span></div></div>
+            <p class="how"><b>읽는 법</b>회사마다 막대가 둘입니다. 위는 영업이익, 아래는 이자까지 낸 뒤의 현금입니다. 둘의 거리가 멀수록 이익이 현금으로 바뀌지 않은 것입니다.</p>
+            <div class="fig-b"><div class="chart" id="f-five"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>렌탈을 하는 네 회사는 모두 현금이 모자라고, 가장 빨리 크는 코웨이의 폭이 가장 큽니다. 에이스침대는 이익률이 비슷한데 현금이 14.4원 남습니다. 제품이 달라서가 아니라 대부분 제값을 바로 받고 팔기 때문입니다.</p>
+            <div class="fig-s">영업현금흐름에서 이자 지급액을 뺐습니다(코웨이만 해당, 다른 회사는 이미 빠져 있음). 에이스침대는 빌린 돈이 없습니다. 바디프랜드는 1~9월 적자입니다. 출처: 각 회사 분기보고서 2026.09.</div>
+          </div>
+          <details class="more"><summary>다섯 회사가 매출 100원을 쓴 곳 <small>표 펼치기</small></summary><div class="cwbox" role="region" aria-label="다섯 회사 비용 구조" tabindex="0"><table class="cw" id="t-five"></table></div>
+          <p class="hint">코웨이와 쿠쿠는 제품을 싸게 만들고(제품값 36원) 팔고 관리하는 데 많이 씁니다. SK인텔릭스는 제품값이 59원이나 들어 요금을 깎을 여지가 작습니다.</p></details>
         </section>
 
         <section id="s-rival" data-toc="국내: LG와 삼성">
@@ -346,6 +533,28 @@
             <p class="say"><b>결론</b>두 회사가 한 해에 고객에게 새로 빌려준 돈은 약 1조원으로 비슷합니다. 하지만 LG는 다른 사업에서 버는 돈이 커서 티가 나지 않습니다. 계약을 더 길고 싸게 하는 경쟁으로 가면 <b>코웨이가 먼저 지칩니다.</b> 이길 수 있는 곳은 방문 관리, 만기 고객, 그리고 미리 내면 깎아 주는 선납입니다.</p>
             <div class="fig-s" id="lg-read"></div>
           </div>
+        </section>
+
+        <section id="s-prod" data-toc="제품마다 다른 상대">
+          <h2>제품을 바꾸면 상대도, 이기는 방법도 바뀝니다</h2>
+          <p class="ans">정수기에서는 지키는 1위이고, 침대에서는 어느새 매출이 가장 큰 회사가 됐습니다. 에어컨과 음식물처리기에서는 <b>도전자</b>입니다.</p>
+          <p data-keep>LG와 삼성이 무서운 것은 정수기 때문만이 아닙니다. 코웨이가 새로 들어가려는 제품마다 이미 자리를 잡은 회사가 있습니다. 제품별로 누구와 싸우는지, 무엇이 승부를 가르는지 나눠 봤습니다.</p>
+          <div class="cwbox" role="region" aria-label="제품별 경쟁 지도" tabindex="0" data-keep><table class="cw txt" id="t-battle"><thead><tr><th>제품</th><th>누구와 싸우나</th><th>확인한 숫자</th><th>무엇이 승부를 가르나</th><th>코웨이의 자리(해석)</th></tr></thead><tbody>
+            <tr><th scope="row">정수기</th><td>LG전자, SK인텔릭스, 쿠쿠, 청호나이스</td><td>렌탈 점유율 약 40%. LG와 SK 약 15%, 쿠쿠 약 13%, 청호 약 10%(보도)</td><td>방문 관리와 만기 고객</td><td><b>지키는 1위.</b> 가격으로 싸울 이유가 없습니다</td></tr>
+            <tr><th scope="row">공기청정기</th><td>LG·삼성, 해외는 샤크닌자·레보이트</td><td>공장 가동률 94%. 회사는 경쟁사가 바로 판매 쪽을 차지하고 있다고 설명</td><td>온라인 가격과 필터 정기배송</td><td><b>미국에서 크는 중.</b> 만드는 능력이 먼저 찹니다</td></tr>
+            <tr><th scope="row">비데</th><td>노비타, SK인텔릭스</td><td>회사는 방문 렌탈은 코웨이, 매장 판매는 두 회사가 나눠 갖는다고 설명</td><td>설치와 청소 관리</td><td><b>관리 묶음의 한 품목.</b> 따로 싸울 필요가 작습니다</td></tr>
+            <tr><th scope="row">침대</th><td>시몬스, 에이스침대</td><td>2025년 침대 매출 3,654억원. 시몬스 3,239억, 에이스 3,173억</td><td>직접 누워 보는 매장, 브랜드</td><td><b>매출은 앞섰지만 돈이 늦게 들어옵니다</b></td></tr>
+            <tr><th scope="row">안마의자</th><td>바디프랜드, 세라젬(척추 의료기기)</td><td>바디프랜드 1~9월 매출 3,295억원, 89억원 적자. 세라젬 2025년 매출 5,498억원, 영업이익 258억원</td><td>신제품과 광고비</td><td><b>서두르지 않아도 되는 곳.</b> 1위가 적자를 내고 있습니다</td></tr>
+            <tr><th scope="row">에어컨·음식물처리기</th><td>LG·삼성, 중소 브랜드</td><td>말레이시아 벽걸이 에어컨 판매가 1분기 2만 대에서 2분기 3만 5천 대(증권사 집계)</td><td>설치 인력과 사후 관리</td><td><b>해외에서 먼저, 국내는 나중에</b></td></tr>
+          </tbody></table></div>
+          <div class="fig" data-rv>
+            <div class="fig-h"><h4>2025년 침대 매출(억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--accent)"></i>코웨이</span><span><i class="key-bar" style="background: var(--mark-muted)"></i>침대 전문 회사</span></div></div>
+            <p class="how"><b>읽는 법</b>막대가 길수록 매출이 큽니다. 코웨이는 렌탈 매출을 포함합니다.</p>
+            <div class="fig-b"><div class="chart" id="f-bed"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>크기만 보면 코웨이가 앞섭니다. 하지만 긴 렌탈은 앞으로 받을 돈까지 첫날 매출로 적으므로, 바로 받고 파는 두 회사의 매출과 같은 뜻이 아닙니다. <b>침대 1위라는 말은 현금 1위라는 뜻이 아닙니다.</b></p>
+            <div class="fig-s">출처: EBN(2026.09.04) 보도가 정리한 각 사 2025년 실적. 에이스와 시몬스는 회사 전체 매출입니다.</div>
+          </div>
+          <p>그래서 새 제품을 고를 때는 시장이 큰지보다 <b>돈을 언제 받는지</b>를 먼저 물어야 합니다. 침대처럼 비싼 제품은 먼저 내는 금액을 높이고, 싼 제품은 관리 묶음에 넣는 편이 지금 코웨이의 사정에 맞습니다.</p>
         </section>
 
         <section id="s-over" data-toc="해외 법인 성적">
@@ -411,6 +620,13 @@
             <tr><th scope="row">중국</th><td>현지 브랜드, A. O. 스미스(뉴욕 상장)</td><td>A. O. 스미스의 중국 매출은 2026년 3분기 17% 감소(현지 통화). 10월에 중국 사업 지분 81%를 넘기기로 계약(사업 가치 약 4억 달러)</td><td>제품만 팔던 미국 대형 회사도 물러납니다. 코웨이가 중국을 크게 늘릴 이유가 약합니다(해석)</td></tr>
           </tbody></table></div>
           <p class="hint">출처: 각 회사의 SEC 공시(10-Q, 10-K, 8-K)와 보도. 샤크닌자의 부문 이름은 '뷰티·홈환경'이며 피부 관리 기기와 선풍기도 들어 있어 공기청정기만의 매출은 아닙니다.</p>
+          <h3>말레이시아와 태국: 한국 회사끼리의 싸움이 넓어졌습니다</h3>
+          <ul class="plain" data-keep>
+            <li><b>LG는 묶음으로 들어옵니다.</b> 말레이시아 구독이 누적 30만 대를 넘었고 한 달에 1만 대씩 늘고 있습니다. 태국에서는 가입자 3만 명을 모았습니다. 다만 LG의 전체 구독 매출 증가율은 2026년 1분기 15%에서 3분기 8.6%로 느려졌습니다. 무한정 밀고 들어오는 상대는 아닙니다.</li>
+            <li><b>쿠쿠는 매출을 버리고 이익을 골랐습니다.</b> 쿠쿠 말레이시아의 3분기 매출은 8.4% 줄었는데 순이익은 2,660만 링깃으로 97% 늘었습니다. 심사를 조여 나쁜 고객을 받지 않은 결과로 보입니다.</li>
+            <li><b>코웨이는 제품을 넓혀 맞섭니다.</b> 매트리스가 분기에 3만 5천 대, 벽걸이 에어컨도 그만큼 팔렸습니다(2분기, 증권사 집계). LG가 가장 잘하는 에어컨에서 부딪치기 시작한 것입니다.</li>
+          </ul>
+          <p>셋을 합치면 이렇습니다. 쿠쿠가 놓아준 고객을 코웨이가 받았다면 매출은 늘어도 못 받는 돈이 뒤따라올 수 있습니다. 말레이시아의 성장률보다 <b>2025년 7월 뒤에 들어온 고객의 연체율</b>이 더 중요한 숫자인 이유입니다.</p>
           <h3>해외 경쟁사에서 배울 것 세 가지</h3>
           <div class="learn">
             <div><b>서비스가 흔들리면 고객은 바로 떠납니다</b><p>프리모 브랜즈는 합병 뒤 배송망을 합치다가 배달에 차질이 생겼습니다. 집과 사무실에 물을 배달하는 매출이 2025년 3.2% 줄었습니다.</p><span>코웨이라면: 수수료를 나눠 주는 개편은 방문 조직이 흔들리지 않게 새 조직부터 시작합니다.</span></div>
@@ -483,6 +699,32 @@
           <p class="hint">억원. 1~3년 뒤 숫자는 빚 배율입니다. 빨간 숫자는 등급 배율이 3배를 넘은 경우입니다.</p></details>
         </section>
 
+        <section id="s-fcf" data-toc="이자 뒤의 3년 현금">
+          <h2>이자까지 넣으면 3년 동안 2조원을 더 빌려야 합니다</h2>
+          <p class="ans">지금대로 가면 3년 동안 이자로만 <b>4,909억원</b>을 내고 빚은 2조 311억원 늘어납니다. 권고대로 하면 이자는 3,819억원, 늘어나는 빚은 7,074억원입니다(모형 계산).</p>
+          <p data-keep>배율은 빚과 이익을 나눈 값이라, 실제로 해마다 얼마를 구해 와야 하는지는 보여 주지 않습니다. 그래서 같은 모형을 자금 계획의 눈으로 다시 봤습니다. 해마다 밖에서 메워야 할 돈을 <b>장사와 투자에서 모자란 돈, 이자, 주주환원</b> 셋으로 나눕니다.</p>
+          <div class="fig" data-rv data-keep>
+            <div class="fig-h"><h4>해마다 밖에서 메워야 할 돈(억원)</h4><div class="legend"><span><i class="key-bar" style="background: var(--mark-muted)"></i>장사와 투자에서 모자란 돈</span><span><i class="key-bar" style="background: var(--neg)"></i>이자</span><span><i class="key-bar" style="background: var(--input)"></i>배당과 자사주</span><span><i class="key-bar" style="background: var(--pos)"></i>장사와 투자에서 남은 돈</span></div></div>
+            <p class="how"><b>읽는 법</b>위로 쌓인 막대가 그해에 필요한 돈입니다. 초록이 0 아래에 있으면 장사에서 남은 돈이 있어 그만큼 덜 빌립니다. 막대 위 숫자가 실제로 늘어나는 빚입니다. 금리와 판매를 움직여 보십시오.</p>
+            <div class="pre" id="fcf-pre" role="group" aria-label="운영 방식"><button type="button" data-p="base">지금대로</button><button type="button" data-p="pkg">세 가지 함께(권고)</button></div>
+            <div class="ctl3">
+              <label><span>새로 빌리는 금리 <b id="v-fr"></b></span><input type="range" id="s-fr" min="3" max="7" step="0.5" value="4.5" aria-label="새로 빌리는 금리"></label>
+              <label><span>긴 계약 판매 증가율(해마다) <b id="v-fg"></b></span><input type="range" id="s-fg" min="-10" max="25" step="1" value="10" aria-label="긴 계약 판매 증가율"></label>
+            </div>
+            <div class="numband" id="fcf-read"></div>
+            <div class="fig-b"><div class="chart" id="f-fcf"><div class="plot-host"></div></div></div>
+            <p class="say"><b>결론</b>처음 조건에서는 장사에서 모자란 돈은 해마다 줄지만, 이자가 늘어 그 효과를 지웁니다. 그래서 한 해에 늘어나는 빚이 6천억원대에서 내려오지 않습니다. 권고를 누르면 첫해에 빚이 거의 늘지 않습니다.</p>
+            <div class="fig-s">모형 계산이며 회사 전망이 아닙니다. 금리는 지금 있는 빚과 새 빚에 모두 적용하되, 회사채는 만기가 올 때 바뀝니다. 이자는 그해 평균 빚에 매긴 값이라 3년 뒤 시점의 한 해 이자 2,155억과 다릅니다. 권고 = 회수율 +3%p, 수수료 30% 나중에, 해마다 5,000억 넘기기.</div>
+          </div>
+          <ul class="plain">
+            <li><b>금리보다 받는 방식이 훨씬 큽니다.</b> 금리가 1%p 더 오르면 3년 이자가 745억원 늘어납니다. 받는 방식을 바꾸면 늘어나는 빚이 1조 3천억원 줄어듭니다.</li>
+            <li><b>지금 방식으로는 판매가 제자리여야 이자를 스스로 냅니다.</b> 3년째에 이자까지 낸 현금이 0이 되는 판매 증가율은 −0.7%입니다. 권고대로 하면 5.6%로 올라갑니다. 회사가 감당할 수 있는 성장의 속도가 그만큼 빨라진다는 뜻입니다.</li>
+            <li><b>권고대로 해도 환원까지 스스로 내기는 어렵습니다.</b> 배당과 자사주까지 번 돈으로 내려면 판매 증가율이 1.4%여야 합니다. 그래서 환원에 멈춤 조건을 달자고 제안합니다.</li>
+          </ul>
+          <details class="more"><summary>다섯 가지 조건의 3년 현금 <small>표 펼치기</small></summary><div class="cwbox" role="region" aria-label="조건별 3년 현금" tabindex="0"><table class="cw" id="t-fcf"></table></div>
+          <p class="hint">억원. 2026년 1~9월을 되돌려 봤을 때 이 모형은 실제보다 1,300억원쯤 좋게 나왔습니다. 실제로 필요한 돈은 이보다 클 수 있습니다. 2032년에 낼 과천 건물 잔금 2,921억원은 3년 밖이라 넣지 않았습니다.</p></details>
+        </section>
+
         <section id="s-env" data-toc="바깥 충격 시험">
           <h2>바깥 충격 하나까지는 버팁니다</h2>
           <p class="ans">권고대로 하면 충격 하나가 와도 3.0배 아래입니다. 둘이 겹치면 넘는 경우가 나옵니다. 가장 아픈 충격은 환율이나 금리가 아니라 <b>국내 판매 경쟁</b>입니다.</p>
@@ -553,7 +795,7 @@
           </div>
           <p data-keep>현금만 보면 코웨이와 SK인텔릭스는 비슷해 보입니다. 하지만 돈을 빌려주는 쪽은 이익으로 이자를 얼마나 넉넉히 내는지를 봅니다. 여기서 두 회사가 갈립니다.</p>
           <div class="cwbox" role="region" aria-label="금리 인상을 버틸 체력 비교" tabindex="0" data-keep><table class="cw" id="t-stam"><thead></thead><tbody></tbody></table></div>
-          <p class="hint">억원. '이익 ÷ 이자'는 한 해 영업이익으로 이자를 몇 번 낼 수 있는지입니다. '1%p 오르면'은 지금 있는 빚 전부가 새 금리로 바뀐 경우의 계산입니다. '1년에 빌려야 할 돈'은 1년 안에 갚을 빚과 설비투자에서 현금과 최근 12개월 영업현금흐름을 뺀 것이고 배당은 넣지 않았습니다. '고객에게 받을 돈'은 새로 파는 데 드는 돈을 빼기 전 금액이라 전부를 빚 갚는 데 쓸 수는 없습니다.</p>
+          <p class="hint">억원. '이익 ÷ 이자'는 한 해 영업이익으로 이자를 몇 번 낼 수 있는지입니다. '1%p 오르면'은 지금 있는 빚 전부가 새 금리로 바뀐 경우의 계산입니다. '1년에 빌려야 할 돈'은 1년 안에 갚을 빚과 설비투자에서 현금과 최근 12개월 영업현금흐름을 뺀 것이고 배당은 넣지 않았습니다. 코웨이의 영업현금흐름은 이자를 내기 전 숫자라, 다른 회사와 같은 기준으로 맞추면 빌려야 할 돈이 이자만큼(최근 12개월 894억) 더 늘어납니다. '고객에게 받을 돈'은 새로 파는 데 드는 돈을 빼기 전 금액이라 전부를 빚 갚는 데 쓸 수는 없습니다.</p>
           <ul class="plain">
             <li><b>SK인텔릭스는 여유가 거의 없습니다.</b> 최근 12개월 이익 341억원이 이자 342억원과 같습니다. 3분기만 보면 이익 44억원이 이자 88억원의 절반입니다. 2027년 2~3월에는 회사채 2,100억원의 만기가 돌아옵니다. 다만 신용등급이 A+이고 SK네트웍스가 지분을 100% 가진 자회사여서, 당장 돈을 못 구한다고 볼 근거는 없습니다.</li>
             <li><b>쿠쿠는 빚이 없지만 약점이 있습니다.</b> 현금이 아홉 달 새 1,626억원에서 732억원으로 줄었습니다. 고객에게 받을 돈 가운데 180일 넘게 밀린 것이 24.4%인데, 못 받을 것으로 미리 잡아 둔 돈은 9.1%입니다. 금리가 아니라 고객의 연체가 쿠쿠의 위험입니다.</li>
@@ -620,7 +862,7 @@
             <div><span class="n">2</span><div><h3>돈이 빨리 들어오는 계약에 할인을 줍니다</h3><p><b>무엇을.</b> 미리 내는 고객과 짧은 계약에 할인을 줍니다. 판매수수료는 70%를 계약 때, 30%를 고객이 12개월을 유지한 뒤에 줍니다.</p><p><b>왜.</b> 지금은 반대입니다. 아이콘2 정수기는 7년 계약이 5년보다 한 달에 4,000원 쌉니다. 돈이 늦게 들어오는 계약을 더 권하는 셈입니다. 고객에게 받는 이자(6.4%)는 못 받는 돈(3.2%)과 빌린 돈의 이자(지금 평균 3.8%, 새로 빌리면 4.5%)를 내고 나면 거의 남지 않으므로, <b>미리 내는 고객에게 이자를 깎아 줘도 손해가 아닙니다.</b></p><div class="eff"><span>회수율 +3%p면 3년 뒤 빚 배율 <b>−0.42배</b></span><span>필요한 크기 <b>새 계약 매출의 7%를 먼저 받기</b></span><span>수수료 나눠 주기는 1년 뒤 <b>−0.27배</b>, 한 번뿐인 효과</span></div></div></div>
             <div><span class="n">3</span><div><h3>국내 우량 고객의 받을 돈을 해마다 5,000억원 넘깁니다</h3><p><b>무엇을.</b> 연체가 없는 국내 계약을 묶어 투자자에게 팔고, 위험이 큰 10%만 회사가 갖습니다. 나중에 되사 주는 조건을 붙이면 다시 빚으로 보므로 진짜로 넘겨야 합니다. 코웨이도 수출 대금 18억원을 은행에 넘겼지만 위험이 회사에 남아 빚으로 적은 예가 있습니다(분기보고서).</p><p><b>왜.</b> 바디프렌드가 2021년에 렌탈 받을 돈으로 최고 등급(AAA) 증권 394억원을 낸 선례가 있습니다. 회사 등급(AA−)보다 싸게 돈을 구할 수 있다는 뜻입니다. 회사채로 빌리면 4.5%라, 받을 돈을 들고 있을 이유도 줄었습니다.</p><div class="eff"><span>3년 뒤 빚 배율 <b>−0.53배</b></span></div></div></div>
             <div><span class="n">4</span><div><h3>2028년에 만기가 되는 100만 계정을 지금부터 준비합니다</h3><p><b>무엇을.</b> 만기 1년 전에 고객마다 다음 제안을 정합니다. 새 제품으로 바꾸기, 관리 서비스만 1년치 선불로 이어 가기, 할인받고 연장하기입니다.</p><p><b>왜.</b> 만기까지 온 고객은 돈을 잘 낸 것이 확인된 고객입니다. 관리 서비스만 이어 가면 받을 돈이 새로 쌓이지 않습니다. 다만 새 제품으로 바꾸면 첫해 현금은 나가므로 권고 2·3이 먼저입니다.</p><div class="eff"><span>다시 빌리는 비율 +10%p면 <b>영업이익 약 +380억</b></span><span>지금 <b>48.7%</b>(2023년)</span></div></div></div>
-            <div><span class="n">5</span><div><h3>해외는 시험을 통과한 만큼 키우고, 환원에는 멈춤 조건을 답니다</h3><p><b>무엇을.</b> 태국·인도네시아는 못 받는 비율, 이익률 5%, 자기 돈 확충 계획을 통과해야 다음 보증을 섭니다. 말레이시아는 링깃 기준 성장률을 공개하고, 쿠쿠가 심사를 조인 뒤에 받은 고객의 연체율을 따로 봅니다. 주주환원 40%는 지키되, 등급 배율이 2.75배를 넘으면 자사주 몫(15%p)만 멈춘다고 미리 알립니다.</p><p><b>왜.</b> 태국은 자기 돈이 거의 없는 채로 크고 있고, 환원은 빌린 돈으로 하고 있습니다.</p><div class="eff"><span>자사주를 멈추면 3년 뒤 등급 배율 <b>2.52배</b></span></div></div></div>
+            <div><span class="n">5</span><div><h3>해외는 시험을 통과한 만큼 키우고, 환원에는 멈춤 조건을 답니다</h3><p><b>무엇을.</b> 태국·인도네시아는 못 받는 비율, 이익률 5%, 자기 돈 확충 계획을 통과해야 다음 보증을 섭니다. 말레이시아는 링깃 기준 성장률을 공개하고, 쿠쿠가 심사를 조인 뒤에 받은 고객의 연체율을 따로 봅니다. 말레이시아 본사 외상은 현지 대출로 조금씩 바꿔 환율에 흔들리는 금액을 줄입니다. 주주환원 40%는 지키되, 등급 배율이 2.75배를 넘으면 자사주 몫(15%p)만 멈춘다고 미리 알립니다.</p><p><b>왜.</b> 태국은 자기 돈이 거의 없는 채로 크고 있고, 환원은 빌린 돈으로 하고 있습니다. 외상 1,000억원을 링깃 대출로 바꾸면 이자가 한 해 5억원쯤 늘지만, 링깃이 5% 움직일 때 영업이익에 생길 50억원의 흔들림이 사라집니다.</p><div class="eff"><span>자사주를 멈추면 3년 뒤 등급 배율 <b>2.52배</b></span></div></div></div>
           </div>
           <h3>언제 무엇을 하고, 무엇으로 확인하나</h3>
           <div class="cwbox" role="region" aria-label="실행 순서" tabindex="0"><table class="cw txt"><thead><tr><th>시기</th><th>할 일</th><th>맡을 곳</th><th>확인할 숫자</th></tr></thead><tbody>
@@ -645,6 +887,9 @@
             <li><span><b>금리 인상기 비교는 한 시점의 숫자입니다.</b> 은행이 약속한 한도와 모회사의 도움은 다 드러나지 않아 버티는 힘을 정확히 재지 못합니다. 청호나이스는 회계기준이 다르고 2025년 말 숫자입니다. SK인텔릭스 고객이 떠나더라도 코웨이가 아니라 LG로 갈 수 있습니다.</span></li>
             <li><span><b>해외 회사 비교는 방향만 봐야 합니다.</b> 나라마다 회계기준과 사업 구성이 다릅니다. 컬리건과 비싱크는 상장사가 아니어서 회사 자료와 보도에만 기댔습니다.</span></li>
             <li><span><b>일회성 비용을 그대로 두었습니다.</b> 최근 12개월의 못 받는 돈 1,600억에는 포천맑은물 관련 114억이 들어 있습니다. 증권사 집계라 공시로 확인되지 않아 빼지 않았습니다. 빼면 3년 뒤 빚 배율은 5.0배에서 4.9배로 조금 낮아집니다.</span></li>
+            <li><span><b>3년 현금은 자금 계획이 아니라 방향을 보는 계산입니다.</b> 분기별 만기, 은행 한도, 배당을 주는 달은 넣지 않았습니다. 세금과 재고도 2025년의 모습이 이어진다고 봤습니다.</span></li>
+            <li><span><b>제품과 채널의 이익은 공시되지 않습니다.</b> 생산 대수, 가동률, 매출 종류로 짐작했을 뿐이라, 어느 제품이 가장 많이 남는지는 말할 수 없습니다.</span></li>
+            <li><span><b>새 영업이익의 달러 빚은 잔액이 일정했다고 가정했습니다.</b> 2025년 중에 늘었거나 2026년에 일찍 갚았다면 1~9월 증가율 +1.9%가 달라집니다.</span></li>
             <li><span><b>증권사 자료는 한 곳만 봤습니다.</b> 다른 증권사의 전망은 다를 수 있습니다.</span></li>
             <li><span><b>계약 기간별 비중은 공시되지 않습니다.</b> 만기 예상을 범위로만 적은 이유입니다.</span></li>
           </ul>
@@ -669,9 +914,13 @@
             <li>그 밖의 해외 경쟁사: 비싱크(레보이트) <a href="https://kr-asia.com/vesync-goes-private-to-play-the-long-game-in-smart-home-tech">KrASIA</a>, 컬리건 <a href="https://culligancorporate.com/grounding">회사 자료</a>, LG전자 말레이시아 구독 헤럴드경제(2026.06.25) <a href="https://www.heraldk.com/article/2026062516151380463">heraldk</a>, LG전자 태국 구독 머니투데이(2026.03.08) <a href="https://www.mt.co.kr/industry/2026/03/08/2026030711364594202">mt</a>, SK인텔릭스 말레이시아 계정 파이낸셜뉴스(2025.08.17) <a href="https://www.fnnews.com/news/202508171802090373">fnnews</a>, 코웨이 미국 법인 시대(2026.12.03) <a href="https://www.sidae.com/article/2026120311215488425">sidae</a></li>
             <li>대외환경: 기준금리와 위원 전망 <a href="https://www.ket.kr/news/article.html?no=42370">ket.kr</a>, 회사채 금리(2026.12.21) <a href="https://currentq.kr/rates">currentq</a>, 총비용 표시 권고 이투데이 <a href="https://www.etoday.co.kr/news/view/2663288">etoday</a>, 말레이시아 소비자신용법 <a href="https://nzchambers.com/legal-alert-licensing-and-conduct-standards-under-the-consumer-credit-act-2025/">nzchambers</a>, 태국 가계부채 <a href="https://thainewsroom.com/2026/10/12/thai-household-debt-my-ease-to-84-of-gdp-by-yearend/">thainewsroom</a>, 가구는 국가데이터처 인구총조사, 말레이시아 가구 수와 렌탈 시장은 쿠쿠 투자설명서의 시장조사(Frost &amp; Sullivan) <a href="https://www.sc.com.my/api/documentms/download.ashx?id=05e9020b-0f1e-4e66-9f08-a86e3f5d35e0">SC</a>, 교섭 타결 헤럴드경제 <a href="https://biz.heraldcorp.com/article/10970691">heraldcorp</a></li>
             <li>금리 인상기 비교: SK인텔릭스 사업보고서 2023(정정, 2021~2023년 숫자) <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250401004291">DART</a>, 청호나이스 연결감사보고서 2025 <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260409000694">DART</a>. 코웨이·쿠쿠홈시스·SK인텔릭스 2026년 3분기 보고서의 차입금·금융리스·유동성위험 주석과 대손충당금 현황(위에 적은 링크), LG전자는 2026년 3분기 보고서의 연결 재무제표(OpenDART). 기준금리 추이 한국은행 <a href="https://www.bok.or.kr/portal/singl/baseRate/list.do?menuNo=200765">bok.or.kr</a>, 11월 금통위 위원 전망 뉴스웨이(2026.11.26) <a href="https://www.newsway.co.kr/news/view?ud=2026112611020966763">newsway</a>, 칼라일의 인수금융 약 7,800억 서울경제 <a href="https://m.sedaily.com/article/20098101">sedaily</a></li>
+            <li>다섯 회사 비교(2026년 1~9월): 바디프랜드 분기보고서 <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002157">DART</a>, 에이스침대 분기보고서 <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000954">DART</a>. 세라젬 2025년 실적 딜사이트 보도 <a href="https://dealsite.co.kr/articles/160112">dealsite</a></li>
+            <li>제품과 채널: 비렉스와 침대 3사 매출 EBN(2026.09.04) <a href="https://www.ebn.co.kr/news/articleView.html?idxno=1723026">ebn</a>, 말레이시아 침대·에어컨 이투데이 <a href="https://www.etoday.co.kr/news/view/2607303">etoday</a>, 코디 인원·소득과 직영 매장 데이터뉴스 <a href="https://www.datanews.co.kr/news/article.html?no=146832">datanews</a>, 미국 법인 분리 전자신문(2026.12.30) <a href="https://www.etnews.com/20261230000226">etnews</a></li>
+            <li>해외 경쟁 보강: LG전자 말레이시아·태국 헤럴드경제(2026.06.26) <a href="https://biz.heraldcorp.com/article/10788925">heraldcorp</a>, LG전자 구독 3분기 디일렉 <a href="https://www.thelec.kr/news/articleView.html?idxno=64461">thelec</a>, 쿠쿠 말레이시아 3분기 Business Today(2026.11.16) <a href="https://www.businesstoday.com.my/2026/11/16/cuckoo-malaysias-3q26-pat-surges-97-1-to-rm26-6-million-despite-softer-revenue/">businesstoday</a></li>
+            <li>해외 금리: 말레이시아 KLIBOR The Star(2026.12.14) <a href="https://www.thestar.com.my/business/business-news/2026/12/14/malaysia-interbank-rate-hits-decade-high-as-liquidity-tightens">thestar</a>, 태국 기준금리 태국은행(2026.12.23) <a href="https://www.bot.or.th/en/news-and-media/news/mpc/news-20261223-cFdhSu6i.html">bot.or.th</a>. 새 회계기준의 현금흐름표 변화 KPMG(2026) <a href="https://kpmg.com/us/en/articles/2026/ifrs-18-changes-statement-cash-flows.html">kpmg</a></li>
             <li>바디프렌드 유동화: 이데일리(2021.11) 보도. "기계적 목표가 아니다": 글로벌이코노믹(2026.02.06) 보도</li>
           </ul>
-          <p class="rpt-end">공시와 보도로 확인한 숫자는 그대로 옮겼고, 비율·분해·예상은 계산값입니다. 분기 숫자 중 팩트시트에서 온 것은 십억 원 단위라 끝자리가 공시와 다를 수 있습니다. 금융리스 판매 대수는 원문 표의 단위 표기가 분명하지 않아 국내 판매량과 맞춰 천 대로 읽었습니다. 투자 권유가 아닙니다. 기준일 2026.12.30.</p>
+          <p class="rpt-end">공시와 보도로 확인한 숫자는 그대로 옮겼고, 비율·분해·예상은 계산값입니다. 분기 숫자 중 팩트시트에서 온 것은 십억 원 단위라 끝자리가 공시와 다를 수 있습니다. 금융리스 판매 대수는 원문 표의 단위 표기가 분명하지 않아 국내 판매량과 맞춰 천 대로 읽었습니다. 투자 권유가 아닙니다. 기준일 2026.12.31.</p>
         </section>
 
         <section id="s-expert" class="expert" data-toc="Expert: 뒤의 수학" data-group="Expert">
@@ -884,6 +1133,29 @@ for r in (.04508, .05508):
 # 정수기 한 대: 제품 몫의 잔액으로 금리 1%p의 요금 환산
 ex = 33900 / 1.1; m = ex * .435; rm = .059 / 12; bal = sum(m * (1 - (1 + rm) ** -(72 - k)) / rm for k in range(72))
 print("금리 1%p의 월 요금", round(bal / 12 * .8 * .01 / 72 * 1.1))</pre></details>
+
+          <h3><span class="xn">E7</span>스스로 감당할 수 있는 성장은 몇 %인가</h3>
+          <p class="xq">이자와 환원까지 번 돈으로 내려면 판매를 해마다 얼마나 늘릴 수 있나? 본사 외상을 현지 대출로 바꾸는 값은 얼마인가?</p>
+          <div class="xeq">need(t; g, r) = −FCF(t; g) + r̄(t)·D̄(t) + 환원(t)
+g*_own:  FCF(3; g) − r̄·D̄ = 0,   g*_need:  need(3; g, r) = 0   (이분법)
+현지 조달로 V를 옮길 때  비용 = V · (r_MYR − r_KRW),   없어지는 손익 = V · |ΔFX|
+손익분기 변동폭 |ΔFX|* : λ · V · |ΔFX| = V · (r_MYR − r_KRW),  λ = 흔들림 1원을 없애려고 낼 뜻이 있는 값</div>
+          <div class="xstat" id="x-cw-s7"></div>
+          <div class="fig" data-rv><div class="fig-h"><h4>판매 증가율에 따른 3년째 '이자까지 낸 현금'(천억원)</h4><span class="muted" style="font-size: 12px">0을 지나는 곳이 스스로 이자를 내는 한계 증가율</span></div><div class="fig-b"><div class="chart" id="x-cw-self"><div class="plot-host"></div></div></div></div>
+          <ul class="xread">
+            <li><b>두 선은 기울기가 비슷하고 높이가 다릅니다.</b> 판매 증가율이 1%p 오를 때마다 3년째 현금이 지금대로면 약 430억원, 권고대로면 약 380억원 줄어듭니다. 권고의 효과는 성장에 드는 돈을 줄이는 것보다 해마다 들어오는 돈 자체를 늘리는 데서 더 크게 나옵니다.</li>
+            <li><b>금리의 힘은 작습니다.</b> 금리가 1%p 오르면 지금대로의 한계 증가율이 −0.7%에서 −1.2%로 0.5%p 내려갈 뿐입니다. 받는 방식을 바꾸면 6.3%p 올라갑니다.</li>
+            <li><b>현지 조달은 보험료가 싼 보험입니다.</b> 1,000억원을 옮기는 비용은 한 해 4.7억원이고, 링깃이 5% 움직이면 사라지는 손익은 50억원입니다. 흔들림 1원을 없애는 데 10전만 낼 뜻이 있어도 본전입니다.</li>
+            <li><b>한계:</b> 3년째 값이라 그 앞의 두 해에 쌓인 빚의 이자가 들어 있습니다. 링깃 금리는 KLIBOR 3.78%에 지금 대출의 가산금리 1.20%를 더한 것으로, 더 많이 빌리면 가산금리가 오를 수 있습니다. 말레이시아 법인의 이자는 현지 세율로 줄어드는데 그 차이도 넣지 않았습니다.</li>
+          </ul>
+          <details class="xcode"><summary>Python으로 같은 계산(숫자만)</summary><pre># 표의 3년 현금(억원): 잉여현금, 이자, 환원. 화면의 모형 결과를 옮겨 합계가 맞는지 본다
+P = {"지금대로": [(-3283, 1265, 2432), (-2700, 1646, 2300), (-2487, 1998, 2200)], "권고": [(3577, 1107, 2432), (470, 1250, 2328), (-303, 1462, 2239)]}
+for n, rows in P.items():
+    print(n, "이자까지 낸 현금", [f - i for f, i, r in rows], "늘어나는 빚", [-f + i + r for f, i, r in rows], "3년 합", sum(-f + i + r for f, i, r in rows))
+V, klibor, spread, bond = 1000, 3.78, 1.20, 4.508
+cost = V * (klibor + spread - bond) / 100
+for m in (.05, .12):
+    print(f"링깃 {m:.0%} 움직임: 없어지는 손익 {V * m:.0f}억, 비용 {cost:.1f}억, 본전 λ {cost / (V * m):.2f}")</pre></details>
         </section>
 
       </div>
@@ -907,16 +1179,19 @@ print("금리 1%p의 월 요금", round(bal / 12 * .8 * .01 / 72 * 1.1))</pre></
 </section>
 <!-- /build:flow -->
 <footer class="site-foot">
-  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.30</span><span>공시와 IR 자료로 한 외부 분석입니다. 내부 자료를 담지 않으며 투자 권유가 아닙니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
+  <div class="wrap wide"><span class="upd">페이지 수정 2026.12.31</span><span>공시와 IR 자료로 한 외부 분석입니다. 내부 자료를 담지 않으며 투자 권유가 아닙니다. 계산이 맞는지는 <a href="checks.html">검산 페이지</a>에서 확인할 수 있습니다.</span><a href="../index.html">← 홈으로</a></div>
 </footer>
 
 <script src="../assets/fin.js"></script>
 <script src="../assets/engines/coway.js"></script>
+<script src="../assets/engines/ifrs18.js"></script>
+<script src="../assets/data/coway-fs.js"></script>
 <script src="../assets/report.js"></script>
 <script src="../assets/stats.js"></script>
 <script src="../assets/engines/expert.js"></script>
 <script src="../assets/expert.js"></script>
 <script src="../assets/coway.js"></script>
+<script src="../assets/coway-more.js"></script>
 <script src="../assets/expert-coway.js"></script>
 </body>
 </html>

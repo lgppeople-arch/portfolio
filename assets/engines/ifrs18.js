@@ -40,6 +40,9 @@
     sens: { sep: 305.53, con: 176.76, usdRec: 5790.7 },             /* 2025년 말: 환율 5%의 세전이익 영향(별도·연결), 별도 달러 매출채권 */
     hq: { y25: 5361.1, q3: 6452.4 },                                /* 본사가 해외 법인 네 곳에서 받을 물건값: 2025년 말, 2026년 9월 말 */
     ltm: { nd: 26102, goal: 2.5 },
+    /* 말레이시아 법인의 달러 단기차입금(억 달러, 2025년 말). 2026년 9월 말에는 모두 링깃 차입으로 바뀜. 빌린 돈의 환율 손익은 재무 범주다 */
+    myLoan: 1.75,
+    fxSide: { "9M25": [-103.3, 276.9], "9M26": [-696.4, -165.7] },   /* 외화환산손익(순액): [금융자산, 금융부채], 금융상품 범주별 손익 주석 */
     /* 분기 말 환율(FRED, 뉴욕 정오). 2023년 4분기부터: 원/달러, 링깃/달러, 바트/달러 */
     usd: [1290.97, 1347.08, 1376.55, 1314.94, 1477.86, 1474.44, 1353.50, 1404.63, 1444.55, 1523.50, 1548.78, 1355.91],
     myr: [4.5903, 4.7225, 4.7157, 4.1210, 4.4695, 4.4365, 4.2084, 4.2060, 4.0560, 4.0472, 4.0820, 4.0775],
@@ -59,6 +62,13 @@
     const P = DATA.p, f = (g) => g(P["2025"]) - g(P["9M25"]) + g(P["9M26"]), old = f((o) => o.op), now = f(newOp);
     const lease = P["9M25"].lease * 4 / 3, fund = P["2025"].int - lease - funding("9M25") + funding("9M26");      /* 2025년 4분기 리스 이자는 앞 아홉 달의 평균으로 가정 */
     return { old: old, now: now, fin: now - fund, r: [old, now, now - fund].map((v) => DATA.ltm.nd / v) };
+  }
+  /* 달러 차입금을 a분기 말부터 b분기 말까지 그대로 들고 있었다면 생겼을 환율 손익(억원, +는 이익). usd·myr 배열의 자리. 잔액이 유지됐다는 가정 */
+  function loanFx(a, b) { let v = 0; for (let i = a + 1; i <= b; i++) { const w = (DATA.usd[i] / DATA.myr[i] + DATA.usd[i - 1] / DATA.myr[i - 1]) / 2; v -= DATA.myLoan * (DATA.myr[i] - DATA.myr[i - 1]) * w; } return v; }
+  /* 달러 차입금의 환율 손익을 재무로 보냈을 때의 새 영업이익(1~9월 둘과 최근 1년의 배율) */
+  function recheck() {
+    const g25 = loanFx(4, 7), g4 = loanFx(7, 8), g26 = loanFx(8, 11), q3 = loanFx(10, 11), P = DATA.p, a = newOp(P["9M25"]), b = newOp(P["9M26"]), L = ltm();
+    return { g25: g25, g4: g4, g26: g26, q3: q3, m25: [a, a - g25], m26: [b, b - g26], growth: [b / a - 1, (b - g26) / (a - g25) - 1], ratio: DATA.ltm.nd / (L.now - g4 - g26) };
   }
   /* 분기 말 환율의 변화율(%). myr는 1링깃의 원화 값 */
   function moves() {
@@ -84,5 +94,5 @@
   /* 계획 환율이 기초 환율과 다를 때 예산에 넣을 환율 손익 */
   const budgetFx = (bal, open, bud) => bal * (bud / open - 1);
   const peerNow = (o) => (o.now !== undefined ? o.now : o.old + o.oi - o.oe);
-  return { DATA: DATA, newOp: newOp, quarters: quarters, funding: funding, withFinancing: withFinancing, ltm: ltm, moves: moves, fit: fit, fxFit: fxFit, sd: sd, hedge3q: hedge3q, intragroup: intragroup, peerNow: peerNow, planGap: planGap, budgetFx: budgetFx, sum: sum };
+  return { loanFx: loanFx, recheck: recheck, DATA: DATA, newOp: newOp, quarters: quarters, funding: funding, withFinancing: withFinancing, ltm: ltm, moves: moves, fit: fit, fxFit: fxFit, sd: sd, hedge3q: hedge3q, intragroup: intragroup, peerNow: peerNow, planGap: planGap, budgetFx: budgetFx, sum: sum };
 });

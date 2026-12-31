@@ -427,6 +427,9 @@
   function drawAll() { drawUnit(); drawFin(); drawTwo(); drawLev(); drawNd(); drawFund(); drawOpm(); drawAcc(); drawWave(); drawPeer(); drawLg(); drawMy(); drawMyco(); drawWays(); drawCalc(); drawOpt(); drawEnv(); drawInt(); drawPast(); drawCash(); drawHq(); drawStreet(); }
   tables(); rateTables(); outsideTables(); ckCards(); streetTable(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
 
+  /* 2026-12-31에 더한 그림(coway-more.js)이 같은 틀을 쓴다 */
+  window.CowayViz = { frame: frame, hbars: hbars, waterfall: waterfall, line: line, hit: hit, jo: jo, soft: soft, HALO: HALO, row: row, sg: sg, minus: minus, n0: n0, pc: pc, x2: x2, col: col };
+
   const R = window.Report;
   if (R) {
     const h0 = D.years.indexOf(2019), cut = (k) => D[k].slice(h0);
