@@ -61,6 +61,7 @@
     Cxmt: require("./engines/cxmt.js"),
     CxmtData: require("./data/cxmt.js"),
     Coway: require("./engines/coway.js"),
+    CowayFs: require("./data/coway-fs.js"),
     Ledger: require("./engines/ledger.js"),
     CnEquip: require("./engines/cnequip.js"),
     CnEquipData: require("./data/cnequip.js"),
@@ -1401,6 +1402,25 @@
     /* ---------- 코웨이 기업분석 ---------- */
     if (Coway) {
       const W = Coway, D = W.DATA, G = "코웨이", B = W.BASE, r2 = (x) => Math.round(x * 100) / 100, sm = (a) => a.reduce((s, x) => s + x, 0);
+      /* 2026-12-31: 이자 뒤의 현금, 해외 자금, 3년 현금, 어디서 버나, 재무제표 한 줄씩 */
+      {
+        const R0 = Math.round, L4 = W.cashAfter(), T = L4[3], J = (a) => a.map(R0).join();
+        add(G, "이자까지 낸 현금: 최근 12개월 −1,761 − 894 = −2,655, 투자·리스·환원 뒤 −8,596억원, 2023년은 +123억원", J([T.ocf, T.int, T.own, T.left, L4[0].left]) === "-1761,894,-2655,-8596,123" && L4.every((c) => near(c.ocf - c.int - c.capex - c.lease - c.div - c.buy, c.left, 1e-6)));
+        const cp = W.cashPath({}), cq = W.cashPath({}, 0.05508), ck = W.cashPath(W.PKG), S3 = (P, k) => sm(P.map((q) => q[k]));
+        add(G, "3년 현금: 이자 4,909억·빚 +20,311억, 권고 3,819억·+7,074억, 금리 1%p면 이자 +745억. 해마다 필요한 돈 = 모자란 돈 + 이자 + 환원", J([S3(cp, "int"), S3(cp, "need"), S3(ck, "int"), S3(ck, "need")]) === "4909,20311,3819,7074" && Math.abs(S3(cq, "int") - S3(cp, "int") - 745) < 1 && cp.concat(ck).every((q) => near(-q.fcf + q.int + q.ret, q.need, 1e-6)));
+        const gs = [W.selfGrowth("own", {}, 0.04508), W.selfGrowth("own", W.PKG, 0.04508), W.selfGrowth("need", W.PKG, 0.04508)];
+        add(G, "스스로 감당되는 판매 증가율: 지금대로 −0.7%, 권고 5.6%, 환원까지 1.4%. 그 증가율을 다시 넣으면 3년째 현금이 0", gs.map((g) => Math.round(g * 1000) / 10).join() === "-0.7,5.6,1.4" && Math.abs(W.cashPath({ g: gs[0] }, 0.04508)[2].own) < 1 && Math.abs(W.cashPath(Object.assign({}, W.PKG, { g: gs[2] }), 0.04508)[2].need) < 1);
+        const fm3 = W.fundMix(), ls = W.loanSum(), sw = W.swapHq(1000, 0.05);
+        add(G, "해외 법인 자금: 자기 돈 말레이시아 58%·태국 1%, 본사 외상 미국 60%·인도네시아 76%, 네 몫의 합 = 자산. 달러 빚 3,094 → 543억원. 외상 1,000억 전환 비용 4.7억", J([fm3[0].eq / fm3[0].a * 100, fm3[1].eq / fm3[1].a * 100, fm3[2].hq / fm3[2].a * 100, fm3[3].hq / fm3[3].a * 100]) === "58,1,60,76" && fm3.every((m) => near(m.eq + m.bank + m.hq + m.etc, m.a, 1e-6)) && R0(ls.usd0) === 3094 && R0(D.loans[2].v[1]) === 543 && Math.abs(sw.cost - 4.72) < 0.01);
+        const gp = W.growthParts(), gq = W.gmSplit(), fxs = sm(gp.rows.filter((r) => r[2] === "fx").map((r) => r[1]));
+        add(G, "늘어난 매출 5,099억의 합이 맞고 국내 1,827·환율 1,393억. 총이익률 64.4 → 63.7%의 분해 합 = 전체 변화", near(sm(gp.rows.map((r) => r[1])), gp.total, 0.5) && R0(gp.rows[0][1]) === 1827 && R0(fxs) === 1393 && near(sm(gq.rows.map((r) => r.mix + r.rate)), gq.to - gq.from, 1e-9) && Math.round(gq.to * 1000) === 637);
+        const fv = W.fivePer();
+        add(G, "다섯 회사: 매출 100원당 이익 18.2원, 이자까지 낸 현금 −6.8·−2.5·−2.6·−3.2·+14.4원, 매출 − 원가 − 판관비 = 영업이익", Math.round(fv[0].op * 1000) === 182 && fv.map((r) => Math.round(r.own * 1000) / 10).join() === "-6.8,-2.5,-2.6,-3.2,14.4" && D.five.every((c) => Math.abs(c.rev - c.cogs - c.sga - c.op) < 1));
+        if (env.CowayFs) {
+          const FS = env.CowayFs, B9 = (i) => FS.bs[i], g = (n) => FS.pl.find((r) => r[0] === n), c9 = D.cf["9M26"], fl = (n) => FS.cf.find((r) => r[0] === n);
+          add(G, "재무제표 한 줄씩: 받을 돈·현금·빚·영업이익·영업현금·이자가 이 페이지의 다른 숫자와 같고, 자기 돈의 증감(순이익 − 환원 + 환산손익)이 893억원", R0(B9(0)[4]) === D.m9.cur.flr && near(B9(7)[4] + B9(8)[4], FS.mix.debt[1], 0.5) && near(FS.mix.debt[1] - B9(1)[4], D.ltm.debt - D.ltm.cash, 1) && near(g("영업이익")[3], c9.op, 0.1) && near(fl("장사로 들어온 현금")[3], c9.ocf, 0.1) && near(-fl("낸 이자")[3], c9.int, 0.1) && Math.abs(B9(12)[4] - B9(12)[3] - (g("순이익")[3] + g("장부 밖에서 줄어든 자기 돈")[3] + fl("배당과 자사주")[3])) < 5);
+        }
+      }
       const L = W.leverage(), at = (q) => L.find((r) => r.q === q).ratio;
       add(G, "순차입금 ÷ 최근 네 분기 영업이익이 회사 발표(2024년 1.6배, 2025년 2.1배)와 같고 2026년 9월 말은 2.76배", at("4Q24").toFixed(1) === "1.6" && at("4Q25").toFixed(1) === "2.1" && r2(at("3Q26")) === 2.76, L.map((r) => r.ratio.toFixed(2)).join(" "));
       const n = D.ndBridge, Q9 = D.op[8] - D.m9.prev.op + D.m9.cur.op;
@@ -1614,6 +1634,8 @@
       add(G, "회귀가 기울기 60인 가상 자료의 참값을 되찾고, 실제 자료의 설명력은 링깃 0.94(3Q26 제외 0.91), 달러 0.35(제외 0.00)", near(tr.b, 60, 1e-9) && near(tr.a, -20, 1e-9) && near(tr.r2, 1, 1e-9) && [a, b, u, v].map((f) => f.r2.toFixed(2)).join() === "0.94,0.91,0.35,0.00" && r0(a.b) === 58);
       add(G, "달러·링깃·원화 어느 통화로 청구해도 연결 외환손익은 받을 돈 × 원/링깃 변화율. 1링깃은 2026년 6월 말 379원, 9월 말 333원", r0(C.moves().won[10]) === 379 && r0(C.moves().won[11]) === 333 && [[-0.05, 0.01], [0.1, 0.04], [-0.125, -0.124]].every((m) => ["USD", "LOC", "KRW"].every((c) => near(C.intragroup(6452, m[0], m[1], c).group, 6452 * m[1], 1e-9))));
       add(G, "헤지 금액 시험: 과거 회귀는 3분기 손실의 56%, 2025년 말 잔액은 73%를 막음", r0((1 - C.hedge3q(b.b * 100) / C.hedge3q(0)) * 100) === 56 && r0((1 - C.hedge3q(D.hq.y25) / C.hedge3q(0)) * 100) === 73);
+      const rc = C.recheck();
+      add(G, "달러 빚의 환율 손익을 재무에 남기면: 3분기 영향 3억원 이내, 1~9월 증가율 −0.5 → +1.9%, 배율 2.89배", Math.abs(rc.q3) < 3 && r0(rc.g25) === 151 && r1(rc.growth[0] * 100) === -0.5 && r1(rc.growth[1] * 100) === 1.9 && r2(rc.ratio) === 2.89);
       const g = C.planGap({ plan: 100, core: 8, bal: 200, rate: -10, one: -6 });
       add(G, "가상 회사: 본업 108억원(달성), 새 영업이익 82억원(미달), 세 차이의 합 = 새 영업이익 − 계획", g.core === 108 && g.now === 82 && near((g.core - g.plan) + g.fx + g.one, g.now - g.plan, 1e-9));
       add(G, "예산의 환율 손익: 200억원 × (1,400 ÷ 1,450 − 1) = −6.9억원, 코웨이 링깃 5%는 323억원(3분기 종전 영업이익의 12%)", r1(C.budgetFx(200, 1450, 1400)) === -6.9 && C.budgetFx(200, 1400, 1400) === 0 && r0(D.hq.q3 * 0.05) === 323 && r0(D.hq.q3 * 5 / Q[10].old) === 12);
