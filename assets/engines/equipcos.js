@@ -57,6 +57,12 @@
       return Object.assign({}, r, { growth: (r.rev / r.revPy - 1) * 100, opm, opmPy, dOpm: opm - opmPy, incr: pct(r.op - r.opPy, r.rev - r.revPy) });
     });
   }
+  /* 중국 매출의 cut(0~1)만큼이 사라질 때: 잃는 매출 × 매출총이익률이 그대로 영업이익에서 빠진다(판매관리비·연구개발비는 줄이지 않음).
+     a는 analyze의 한 회사, china를 주면 그 비중(%)을 대신 쓴다. 돌려주는 값은 % */
+  function chinaLoss(a, cut, china) {
+    const l = (china === undefined ? a.china : china) / 100 * cut, g = a.last.gpm / 100, o = a.last.opm / 100;
+    return { rev: -l * 100, op: -l * g / o * 100, opm: (o - l * g) / (1 - l) * 100 };
+  }
   function median(a) { const s = a.filter((v) => v !== null && isFinite(v)).sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; }
-  return { ratios, cagr, usdRate, share, analyze, krAnalyze, recent, median };
+  return { ratios, cagr, usdRate, share, analyze, krAnalyze, recent, chinaLoss, median };
 });

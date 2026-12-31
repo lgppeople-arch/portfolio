@@ -114,6 +114,19 @@
     $("geo-note").textContent = "막대 안 숫자는 비중(%)입니다. 최근 3개 회계연도 중국 비중 변화: " + lines.join(", ") + ". 한국·대만 비중이 함께 움직이는 것은 메모리와 파운드리 선단 투자의 크기를 반영합니다. 지역은 장비를 설치한 곳(출하지) 기준이며 회사마다 지역 구분이 조금씩 다릅니다(KLA는 유럽에 이스라엘 포함, ASML의 기타 아시아는 싱가포르 등).";
   }
 
+  /* ---------- 새 수출통제: 중국 매출이 줄 때 ---------- */
+  (function () {
+    const tb = $("rule-tb"); if (!tb) return;
+    const L = E.chinaLoss, cuts = [0.25, 0.5, 1];
+    tb.appendChild(el("thead", null, [el("tr", null, ["회사", "중국 매출 비중", "지금 영업이익률", "4분의 1을 잃으면: 영업이익", "절반을 잃으면: 영업이익", "전부 잃으면: 영업이익", "절반을 잃은 뒤 영업이익률"].map((h) => el("th", { text: h, scope: "col" })))]));
+    const body = el("tbody");
+    A.slice().sort((p, q) => L(p, 0.5).op - L(q, 0.5).op).forEach((a) => { const tr = el("tr"); tr.appendChild(el("th", { text: a.name, scope: "row" }));
+      [pc(a.china), pc(a.last.opm)].concat(cuts.map((x) => sg(L(a, x).op)), [pc(L(a, 0.5).opm)]).forEach((v) => tr.appendChild(el("td", { text: v }))); body.appendChild(tr); });
+    tb.appendChild(body);
+    $("rule-note").textContent = "계산: 잃는 매출 × 매출총이익률만큼 영업이익이 줄고, 연구개발비와 판매관리비는 줄이지 않는다고 봤습니다. 최근 회계연도 숫자이며 회사가 비용을 줄이면 감소 폭은 작아집니다.";
+    $("rule-asml").textContent = pc(-L(A.find((a) => a.id === "ASML"), 0.5, 19).op);
+  })();
+
   /* ---------- 서비스 ---------- */
   (function () {
     const tb = $("svc-tb"); tb.appendChild(el("thead", null, [el("tr", null, ["회사", "서비스 매출의 이름(공시)", "최근 3개 회계연도 비중", "최근 금액"].map((h) => el("th", { text: h, scope: "col" })))]));
