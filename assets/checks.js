@@ -1539,7 +1539,7 @@
       const w = D.wpmNext / D.wafer.CXMT.wpm - 1, f = C.bitGrowth(w, 0.3);
       add(G, "비트 공급: 계획 51%, 웨이퍼 동결 15%, 로그 몫의 합 = 전체", Math.round(f * 100) === 51 && Math.round(C.bitGrowth(0, 0.3) * 100) === 15 && near(Math.log(1 + w) + Math.log(1.15), Math.log(1 + f), 1e-12));
       const day = (n) => new Date(Date.UTC(2027, 0, 1) + n * 864e5).toISOString().slice(0, 10);
-      add(G, "수출통제법 기한: 2027-01-01부터 90일 = 4월 1일, 150일 = 5월 31일, 90일 더 미루면 8월 29일. 가동률 13% 하락이면 공정 전환 15%가 사라짐", day(90) === "2027-04-01" && day(150) === "2027-05-31" && day(240) === "2027-08-29" && Math.round((1 - 1 / 1.15) * 100) === 13);
+      add(G, "수출통제법 기한: 2027-01-01부터 60일 = 3월 2일, 90일 = 4월 1일, 150일 = 5월 31일(90일 더 미루면 8월 29일), 270일 = 9월 28일, 1년 = 2028년 1월 1일. 가동률 13% 하락이면 공정 전환 15%가 사라짐", day(60) === "2027-03-02" && day(270) === "2027-09-28" && day(365) === "2028-01-01" && day(90) === "2027-04-01" && day(150) === "2027-05-31" && day(240) === "2027-08-29" && Math.round((1 - 1 / 1.15) * 100) === 13);
       if (env.MemScen) {
         const M = env.MemScen, ix = M.IDX.cxmt, up = (co) => { const l = M.CENTRAL.slice(); l[ix] = 0; return ((M.evaluate(co, l).value / M.evaluate(co, M.CENTRAL).value - 1) * 100).toFixed(1); };
         add(G, "'제재·지연' 단계의 적정주가 변화가 본문과 같음(하이닉스 +1.8%, 삼성전자 +1.6%)", up("skh") === "1.8" && up("sec") === "1.6", up("skh") + "% · " + up("sec") + "%");
