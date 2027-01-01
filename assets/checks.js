@@ -61,7 +61,11 @@
     Cxmt: require("./engines/cxmt.js"),
     CxmtData: require("./data/cxmt.js"),
     Coway: require("./engines/coway.js"),
+    CowayFx: require("./engines/cowayfx.js"),
+    CowayItem: require("./engines/cowayitem.js"),
     CowayFs: require("./data/coway-fs.js"),
+    CowayShop: require("./engines/cowayshop.js"),
+    CowayTariff: require("./engines/cowaytariff.js"),
     Ledger: require("./engines/ledger.js"),
     CnEquip: require("./engines/cnequip.js"),
     CnEquipData: require("./data/cnequip.js"),
@@ -1404,6 +1408,30 @@
     /* ---------- 코웨이 기업분석 ---------- */
     if (Coway) {
       const W = Coway, D = W.DATA, G = "코웨이", B = W.BASE, r2 = (x) => Math.round(x * 100) / 100, sm = (a) => a.reduce((s, x) => s + x, 0);
+      /* 2027-01-01: 렌탈기간과 회수기간 */
+      {
+        const TP = W.termPath(), f2 = (v) => v.toFixed(2), GP = W.groupPayback(), P = D.term.plans.map((p) => W.plan(p.fee, p.c)), H12 = W.plan(33900, 6, 12), LG = W.longer(5.8, 6.8), DV = W.dueVsPaid(5.8), w = D.term.plans.filter((p) => p.y > 3), ch = sm(w.map((p) => p.w * p.y)) / sm(w.map((p) => p.w));
+        add(G, "평균 계약 기간: 2023년 말 5.35~5.53년 → 2026년 9월 말 5.60~5.95년(추정), 약정별 선택 비율로는 5.80년, 받을 돈의 남은 기간 2.3년", Math.abs(TP[0].lo - 5.35) < 0.006 && Math.abs(TP[0].hi - 5.525) < 0.006 && Math.abs(TP[3].lo - 5.60) < 0.006 && Math.abs(TP[3].hi - 5.95) < 0.006 && f2(ch) === "5.80" && TP[3].rem.avg.toFixed(1) === "2.3" && TP[0].hi < TP[3].lo, TP.map((t) => f2(t.lo) + "~" + f2(t.hi)).join(" · "));
+        const mix = [0.5, 0.2, 0.2, 0.1], known = [0, 1, 2].map((j) => sm([5, 6, 7, 9].map((T, i) => mix[i] * W.bookOf(T, [2026, 9])[j]))), back = W.termFit(known, [2026, 9]);
+        add(G, "참값을 아는 가상 만기표(5·6·7·9년 = 50:20:20:10, 평균 6.0년)에서 평균 계약 기간을 되찾음", back.lo <= 6.0 && back.hi >= 6.0 && back.hi - back.lo < 0.5 && Math.abs(back.best.e) < 1e-9, f2(back.lo) + "~" + f2(back.hi) + "년");
+        add(G, "회사 전체의 본전: 먼저 쓴 돈 57.3만원 ÷ 달마다 2만 582원 = 28개월, 제품값만으로 41개월", (GP.out / 1e4).toFixed(1) === "57.3" && Math.round(GP.prod + GP.svc) === 20582 && Math.round(GP.months) === 28 && Math.round(GP.prodOnly) === 41, GP.months.toFixed(1) + "개월");
+        add(G, "약정별 본전 19·21·22·24개월, 12개월 반값이면 30개월. 6년 요금의 본전은 한 대 모형의 22개월과 같음", P.map((p) => p.pay).join() === "19,21,22,24" && H12.pay === 30 && P[2].pay === W.unit().payback && Math.round(P[1].total / 1e4) === 104 && Math.round(P[3].total / 1e4) === 136 && near(P[2].total, W.unit().total, 1));
+        add(G, "새 계약이 5.8 → 6.8년이면 3년 현금 −3,171억·배율 5.0 → 5.3배, 만기표 대비 들어온 돈 78·83·81%, 계정이 머무는 기간 5.5년", Math.round(LG.cash) === 3171 && LG.ratio.toFixed(1) === "5.3" && Math.round((1 - LG.pay1 / LG.pay0) * 100) === 12 && DV.map((d) => Math.round(d.r * 100)).join() === "78,83,81" && W.stay()[6].v.toFixed(1) === "5.5");
+      }
+      /* 2027-01-01: 중국 */
+      {
+        const H = D.china, c = W.china(0.01, 0.5), y = (k) => H.y.find((r) => r[0] === k)[1], R0 = Math.round;
+        add(G, "중국 법인: 2017년 −55%·2015년 −25%, 2015년부터 순손실 169억, 수수료를 뺀 매출 2025년 0.8억·2026년 1~9월 1.6억(수수료 93%), 자기 돈 변화 = 출자 + 손익 + 환율", R0((y("2017") / y("2016") - 1) * 100) === -55 && R0((y("2015") / y("2014") - 1) * 100) === -25 && R0(c.lost) === 169 && near(c.rest[3][1], 0.8, 0.05) && near(c.rest[4][1], 1.56, 0.02) && R0(c.rest[4][2] * 100) === 93 && near(H.eq[1] - H.eq[0], H.put - 10.1, 0.4) && H.hqDue < H.liab);
+        add(G, "중국 점유율 1%: 606억원(정수기 361·공기청정기 153·안마의자 92), 최근 12개월 매출 5조 4,735억의 1.1%, 렌탈 절반이면 200억 먼저 나감, 최고 매출은 0.3%", c.rows.map((r) => R0(r.v)).join() === "361,153,92" && R0(c.tot) === 606 && c.ltm === 54735 && (c.part * 100).toFixed(1) === "1.1" && R0(c.out) === 200 && (c.peakPart * 100).toFixed(1) === "0.3" && near(W.china(0.02, 1).out, c.out * 4, 1e-6));
+      }
+      /* 2027-01-01: 제품 하나씩, 로봇렌탈. 본문 #s-item·#s-robocn·#s-robot의 숫자를 잠근다 */
+      if (env.CowayItem) {
+        const X = env.CowayItem, R0 = Math.round, m = X.months(), p = X.pace(), u = X.one(150), i = 0.059 / 12, c = X.cases(), v = X.versus(), h = X.china(2000);
+        add(G, "제품값은 요금 몇 달 치: 정수기 41·공기청정기 35·비데 36·침대 65·안마의자 48·에어컨 38·음식물처리기 34, 로봇 48. 생산 +11·+11·+2%, 단가 +9·+4·+33·−19%, 공기청정기 여유 4만 6천 대", m.map((r) => R0(r.mid)).join() === "41,35,36,65,48,38,34" && R0(2790000 / 57900) === 48 && p.slice(0, 3).map((r) => R0(r.q * 100)).join() === "11,11,2" && p.map((r) => R0(r.p * 100)).join() === "9,4,33,-19" && R0(p[1].room / 1000) === 46);
+        let pv = 0; for (let k = 1; k <= 60; k++) pv += u.m * Math.pow(1 + i, -k);
+        add(G, "로봇 한 대: 첫날 매출 273만원(달마다 할인한 합과 같음), 150만원이면 본전 45개월·36개월에 끝나면 −45만원, 100만원이면 36개월. 이자율 0이고 수수료 없으면 본전 = 값 ÷ 월 요금", near(pv, u.pv, 1e-9) && R0(u.pv) === 273 && u.back === 45 && R0(u.at36) === -45 && X.one(100).back === 36 && X.one(u.m * 20 - 1e-9, 0).back === 20);
+        add(G, "로봇의 크기: 3천 대 82억(0.15%), 1만 9천 대 519억(0.9%), 5%는 10만 대(계정의 1.3%, 중국의 5.3배). 60개월 347만원은 279만원의 1.25배. 중국: 공연·홍보 52%, 배달 54%, 본전 88일, 110일", c.map((r) => R0(r.rev)).join() === "82,519,2737" && (c[0].part * 100).toFixed(2) === "0.15" && (c[1].part * 100).toFixed(1) === "0.9" && R0(c[2].n) === 100 && (c[2].acc * 100).toFixed(1) === "1.3" && (c[2].n / 19).toFixed(1) === "5.3" && R0(v.tot) === 347 && v.ratio.toFixed(2) === "1.25" && sm(X.DATA.cn.mix.map((r) => r[1])) === 100 && h.show === 52 && R0(h.deliv * 100) === 54 && Math.ceil(h.exoDays) === 88 && R0(h.days) === 110);
+      }
       /* 2026-12-31: 이자 뒤의 현금, 해외 자금, 3년 현금, 어디서 버나, 재무제표 한 줄씩 */
       {
         const R0 = Math.round, L4 = W.cashAfter(), T = L4[3], J = (a) => a.map(R0).join();
@@ -1413,15 +1441,47 @@
         const gs = [W.selfGrowth("own", {}, 0.04508), W.selfGrowth("own", W.PKG, 0.04508), W.selfGrowth("need", W.PKG, 0.04508)];
         add(G, "스스로 감당되는 판매 증가율: 지금대로 −0.7%, 권고 5.6%, 환원까지 1.4%. 그 증가율을 다시 넣으면 3년째 현금이 0", gs.map((g) => Math.round(g * 1000) / 10).join() === "-0.7,5.6,1.4" && Math.abs(W.cashPath({ g: gs[0] }, 0.04508)[2].own) < 1 && Math.abs(W.cashPath(Object.assign({}, W.PKG, { g: gs[2] }), 0.04508)[2].need) < 1);
         const fm3 = W.fundMix(), ls = W.loanSum(), sw = W.swapHq(1000, 0.05);
-        add(G, "해외 법인 자금: 자기 돈 말레이시아 58%·태국 1%, 본사 외상 미국 60%·인도네시아 76%, 네 몫의 합 = 자산. 달러 빚 3,094 → 543억원. 외상 1,000억 전환 비용 4.7억", J([fm3[0].eq / fm3[0].a * 100, fm3[1].eq / fm3[1].a * 100, fm3[2].hq / fm3[2].a * 100, fm3[3].hq / fm3[3].a * 100]) === "58,1,60,76" && fm3.every((m) => near(m.eq + m.bank + m.hq + m.etc, m.a, 1e-6)) && R0(ls.usd0) === 3094 && R0(D.loans[2].v[1]) === 543 && Math.abs(sw.cost - 4.72) < 0.01);
+        add(G, "해외 법인 자금: 자기 돈 말레이시아 58%·태국 1%, 본사 외상 태국 48%·미국 45%·인도네시아 76%, 네 몫의 합 = 자산. 달러 빚 3,094 → 543억원. 외상 1,000억 전환 비용 4.7억", J([fm3[0].eq / fm3[0].a * 100, fm3[1].eq / fm3[1].a * 100, fm3[1].hq / fm3[1].a * 100, fm3[2].hq / fm3[2].a * 100, fm3[3].hq / fm3[3].a * 100]) === "58,1,48,45,76" && fm3.every((m) => near(m.eq + m.bank + m.hq + m.etc, m.a, 1e-6)) && R0(ls.usd0) === 3094 && R0(D.loans[2].v[1]) === 543 && Math.abs(sw.cost - 4.72) < 0.01);
         const gp = W.growthParts(), gq = W.gmSplit(), fxs = sm(gp.rows.filter((r) => r[2] === "fx").map((r) => r[1]));
         add(G, "늘어난 매출 5,099억의 합이 맞고 국내 1,827·환율 1,393억. 총이익률 64.4 → 63.7%의 분해 합 = 전체 변화", near(sm(gp.rows.map((r) => r[1])), gp.total, 0.5) && R0(gp.rows[0][1]) === 1827 && R0(fxs) === 1393 && near(sm(gq.rows.map((r) => r.mix + r.rate)), gq.to - gq.from, 1e-9) && Math.round(gq.to * 1000) === 637);
         const fv = W.fivePer();
         add(G, "다섯 회사: 매출 100원당 이익 18.2원, 이자까지 낸 현금 −6.8·−2.5·−2.6·−3.2·+14.4원, 매출 − 원가 − 판관비 = 영업이익", Math.round(fv[0].op * 1000) === 182 && fv.map((r) => Math.round(r.own * 1000) / 10).join() === "-6.8,-2.5,-2.6,-3.2,14.4" && D.five.every((c) => Math.abs(c.rev - c.cogs - c.sga - c.op) < 1));
+        /* 2027-01-01: 체험 매장과 호텔. 본문 #s-shop·#s-hotel의 숫자를 잠근다 */
+        if (env.CowayShop) {
+          const X = env.CowayShop, q = X.quarters(), g = (l) => q.find((z) => z.l === l), R = Math.round, r1 = (z) => Math.round(z * 10) / 10, a = g("2026.3분기"), b = g("2025.3분기"), sp = X.spend(), nine = (y) => q.filter((z) => z.y === y && z.q < 4).reduce((t, z) => t + z.fee, 0);
+          add(G, "체험 매장: 분기 합 = 공시 누계 106.7억(1년 전보다 +55%), 한 곳당 분기 수수료 9,300만 → 7,600만원(−18%), 매장 29·43곳", near(nine(2026), 106.74445, 1e-9) && R((nine(2026) / nine(2025) - 1) * 100) === 55 && R(b.per * 100) === 93 && R(a.per * 100) === 76 && R((a.per / b.per - 1) * 100) === -18 && R(b.n) === 29 && R(a.n) === 43);
+          /* 참값을 아는 경우: 확인된 날짜에는 보도된 매장 수가 그대로 나오고, 두 날짜의 가운데는 평균이다 */
+          add(G, "매장 수 잇기: 확인된 다섯 날짜에서 보도와 같고 가운데 날은 두 값의 평균", X.DATA.stores.every((p) => near(X.storesOn(X.day(p[0])), p[1], 1e-9)) && near(X.storesOn((X.day("2025-12-31") + X.day("2026-06-30")) / 2), 38, 1e-9));
+          add(G, "매장 본전: 자회사 운영비 2,770만 + 임차료 780만, 계약 한 건 217만, 한 달 18.4건, 원래 살 30%를 빼면 26.3건", R(sp.month / 10) === 277 && R(sp.rent / 10) === 78 && R(X.worth(5)) === 217 && r1(X.need(4000, 5, 0)) === 18.4 && r1(X.need(4000, 5, 0.3)) === 26.3 && near(X.need(4000, 5, 0.3) * 0.7 * X.worth(5), 4000, 1e-9));
+          add(G, "호텔: 객실 10% 공급 124억(0.2%), 20실 2,376팀, 1%면 24건, 본전 0.66%(월 20만이면 1.33%), 본전에서 남는 돈 0", R(X.hotel(1, 0, 0.1, 5).rev) === 124 && r1(X.hotel(1, 0, 0.1, 5).part * 100) === 0.2 && R(X.hotel(20, 0.01, 0, 0).teams) === 2376 && R(X.hotel(20, 0.01, 0, 0).deals) === 24 && R(X.roomNeed(10, 5, 0.3) * 1e4) === 66 && R(X.roomNeed(20, 5, 0.3) * 1e4) === 133 && near(X.roomLeft(20, X.roomNeed(10, 5, 0.3), 10, 5, 0.3), 0, 1e-9));
+          const nk = (y) => { const z = X.DATA.nike.find((t) => t[0] === y); return R(X.directShare(z[1], z[2]) * 100); }, up = X.nikeMove(2019, 2024), dn = X.nikeMove(2024, 2026), hf = X.DATA.nikeHalf, sl = D.acc.sales;
+          add(G, "나이키: 직접 판매 비중 32 → 44 → 39%, 2024년까지 직접 판매 +98억·도매 +23억 달러, 그 뒤 −38억·−3억 달러(줄어든 매출의 94%), 최근 반년 도매 −7%·직접 −8%, 비중 38%", nk(2019) === 32 && nk(2023) === 44 && nk(2024) === 44 && nk(2026) === 39 && R(up.direct) === 98 && R(up.whole) === 23 && R(dn.direct) === -38 && R(dn.whole) === -3 && R(dn.part * 100) === 94 && near(dn.whole + dn.direct, dn.all, 1e-9) && R((hf.cur[0] / hf.prev[0] - 1) * 100) === -7 && R((hf.cur[1] / hf.prev[1] - 1) * 100) === -8 && R(X.directShare(hf.cur[0], hf.cur[1]) * 100) === 38);
+          add(G, "코디 수는 1만 2,714명에서 약 1만 2천 명으로 6% 줄고 국내 판매는 2014년 133만 → 2025년 185만(+39%)", R((X.DATA.cody.now / X.DATA.cody.then - 1) * 100) === -6 && R(sl[2014] / 10) === 133 && R(sl[2025] / 10) === 185 && R((sl[2025] / sl[2014] - 1) * 100) === 39);
+          const vi = X.DATA.visit, s5 = X.spread(5);
+          add(G, "방문객: 네 나라 12%, 제주의 중국인 71%. 푸아송 범위는 기대 5건이면 1~10건(누적확률표와 같음), 11.9건이면 6~19건", R(vi.rows.slice(1).reduce((t, z) => t + z[1], 0) / vi.all * 100) === 12 && R(X.DATA.jeju.cn / X.DATA.jeju.all * 100) === 71 && s5.join() === "1,10" && X.spread(X.hotel(20, 0.01, 0, 0).deals / 2).join() === "6,19" && vi.rows.slice(1).every((z) => D.subs.some((w) => w.n === z[0] && w.rev === z[2])));
+        }
+        /* 2027-01-01: 미국 관세. 본문 #s-tariff·#s-origin·#s-tship의 숫자를 잠근다 */
+        if (env.CowayTariff) {
+          const X = env.CowayTariff, q = X.quarters(), v = (l) => q.find((z) => z.l === l).v, O = X.DATA.origin, r0 = Math.round, r1 = (z) => Math.round(z * 10) / 10, us = X.us(), y = (r, u) => X.year(r, u);
+          add(G, "미국으로 보낸 물건값: 분기의 합 = 공시 누계, 최근 12개월 934억. 2025년 상반기 573억(2.3배), 3분기 59억(−69%)", near(q.filter((z) => z.y === 2025).reduce((t, z) => t + z.v, 0), 836.44592, 1e-6) && r0(X.base()) === 934 && r0(v("2025.1분기") + v("2025.2분기")) === 573 && r1((v("2025.1분기") + v("2025.2분기")) / (v("2024.1분기") + v("2024.2분기"))) === 2.3 && r0(v("2025.3분기")) === 59 && r0((v("2025.3분기") / v("2024.3분기") - 1) * 100) === -69);
+          add(G, "한 해 관세: 12.5%면 117억(전체 이익의 1.2%, 미국 이익의 45%), 15%면 +23억, 25%면 +117억. 미국 이익 258 → 141억, 메울 가격 4.3%", r0(y(0.125).duty) === 117 && r1(y(0.125).duty / 9467 * 100) === 1.2 && r0(y(0.125).duty / us.core * 100) === 45 && r0(y(0.15).vs) === 23 && r0(y(0.25).vs) === 117 && r0(y(0.125).op) === 258 && r0(y(0.25).op) === 141 && r1(X.needUp(0.25) * 100) === 4.3 && near(y(0.25, X.needUp(0.25)).op, y(0.125).op, 1e-9));
+          /* 날마다 더하는 식을 답을 아는 경우로 시험: 세율이 내내 15%인 2025년 4분기는 물건값 × 15% */
+          add(G, "낸 관세: 세율이 일정한 분기는 물건값 × 세율과 같음. 최근 12개월 115억, 상호관세 81억(한 달 늦게 통관하면 82억), 환급 35억은 43%, 남은 46억", near(X.duty(X.day("2025-10-01"), X.day("2026-01-01"), 0), v("2025.4분기") * 0.15, 1e-6) && r0(X.ltmPaid()) === 115 && r0(X.ieepaPaid(0)) === 81 && r0(X.ieepaPaid(30)) === 82 && r0(35 / X.ieepaPaid(0) * 100) === 43 && r0(X.ieepaPaid(0) - 35) === 46);
+          add(G, "만드는 나라: 지금은 말레이시아가 2.5%p 낮고 제안대로면 한국이 3%p 낮음. 중국은 예외가 끝나면 18%(제안 21%) 싸야 같아지고, 예외가 이어져도 제안 세율은 한국보다 높음", near(O[0][1] - O[1][1], 0.025, 1e-12) && near(O[1][2] - O[0][2], 0.03, 1e-12) && O.every((z) => z[2] >= O[0][2]) && O[4][1] === O[0][1] && X.DATA.cnKeep > O[0][2] && r0((1 - X.parity([0, X.DATA.cnEnd], O[0], 1)) * 100) === 18 && r0((1 - X.parity(O[4], O[0], 2)) * 100) === 21);
+          add(G, "미리 보내기 본전 6.7개월·33개월(한 분기 물량을 석 달 앞당기면 3억·27억), 환급 뺀 3분기 이익률 13.7%, 25%일 때 3년 뒤 빚 배율 5.00 → 5.08배, 20%가 중국산이고 예외가 끝나면 164억", r1(X.aheadMonths(0.025)) === 6.7 && r0(X.aheadMonths(0.125)) === 33 && r0(X.aheadGain(0.025, 3)) === 3 && r0(X.aheadGain(0.125, 3)) === 27 && r1((150 - 35) / 839 * 100) === 13.7 && W.project()[2].ratio.toFixed(2) === "5.00" && W.project(W.shocked({}, [{ E: -y(0.25).vs }]))[2].ratio.toFixed(2) === "5.08" && r0(X.base() * (0.8 * 0.125 + 0.2 * X.DATA.cnEnd)) === 164);
+        }
         if (env.CowayFs) {
           const FS = env.CowayFs, B9 = (i) => FS.bs[i], g = (n) => FS.pl.find((r) => r[0] === n), c9 = D.cf["9M26"], fl = (n) => FS.cf.find((r) => r[0] === n);
           add(G, "재무제표 한 줄씩: 받을 돈·현금·빚·영업이익·영업현금·이자가 이 페이지의 다른 숫자와 같고, 자기 돈의 증감(순이익 − 환원 + 환산손익)이 893억원", R0(B9(0)[4]) === D.m9.cur.flr && near(B9(7)[4] + B9(8)[4], FS.mix.debt[1], 0.5) && near(FS.mix.debt[1] - B9(1)[4], D.ltm.debt - D.ltm.cash, 1) && near(g("영업이익")[3], c9.op, 0.1) && near(fl("장사로 들어온 현금")[3], c9.ocf, 0.1) && near(-fl("낸 이자")[3], c9.int, 0.1) && Math.abs(B9(12)[4] - B9(12)[3] - (g("순이익")[3] + g("장부 밖에서 줄어든 자기 돈")[3] + fl("배당과 자사주")[3])) < 5);
         }
+      }
+      if (env.CowayFx) {
+        const X = env.CowayFx, R0 = Math.round, r1 = (x) => Math.round(x * 10) / 10, E4 = (id) => X.path(id)[3], mx = X.mix(), P = (id, g) => X.growth(W, id, g).map((v) => r1(v * 100)), ho = (id) => X.hqFx(W, id), cs = (c, h, i) => r1(X.cost(c, h, i).all), ld = (i, k) => X.DATA.debt[i][k];
+        add(G, "기관 전망의 1링깃: MUFG·UOB 모두 4분기 324원, 섞은 극단 299·354원. 2027년 4분기 달러는 12월 말보다 −3.8~+4.1%, 링깃은 둘 다 +1.7%", ["mufg", "uob", "low", "high"].map((i) => R0(E4(i).myr)).join() === "324,324,299,354" && ["ing", "uob"].map((i) => r1((X.by(i).krw[3] / X.DATA.spot.krw - 1) * 100)).join() === "-3.8,4.1" && ["mufg", "uob"].every((i) => r1((E4(i).myr / X.DATA.spot.wonMyr - 1) * 100) === 1.7));
+        add(G, "링깃 10% 성장의 원화 발표: MUFG 2027년 −3.4·−4.5·+2.8·+9.7%. 환율이 2026년 분기 평균 그대로면 10%가 되돌아온다. 영업이익 영향 −242·−255억원", P("mufg", 0.1).join() === "-3.4,-4.5,2.8,9.7" && X.q26(W, "myr").every((b, i) => near((1 + P("mufg", 0)[i] / 100) * b, X.path("mufg")[i].myr, 0.5)) && R0(X.profit(W, "mufg").op) === -242 && R0(X.profit(W, "uob").op) === -255);
+        add(G, "받을 돈의 환율 손익: 2026년 4분기 −209억원(말레이시아 −125), 2027년 MUFG −28·UOB +98·환율 그대로 0", R0(ho("mufg").q4) === -209 && R0(ho("mufg").rows[0].q4) === -125 && R0(ho("mufg").y27) === -28 && R0(ho("uob").y27) === 98 && near(ho("flat").y27, 0, 1e-9));
+        add(G, "통화별 1년 비용: 말레이시아 달러 0.1~7.9%·링깃 5.0%·원화 2.7~2.8%, 태국은 바트 2.3%가 가장 쌈. 환율이 그대로면 비용 = 금리", [cs("usd", "myr", "mufg"), cs("usd", "myr", "uob"), cs("myr", "myr", "uob"), cs("krw", "myr", "mufg"), cs("krw", "myr", "uob")].join() === "0.1,7.9,5,2.7,2.8" && ["mufg", "uob"].every((i) => ["usd", "krw"].every((c) => X.cost(c, "thb", i).all > X.cost("thb", "thb", i).all)) && near(X.cost("usd", "myr", "flat").all, 5.45, 1e-9));
+        add(G, "빚의 구성: 전체 = 회사채 + 본사 은행·기업어음 + 해외, 회사채 50 → 68%, 1년 안 56 → 41%, 해외 몫 27 → 20%, 해외 빚의 달러 67 → 10%. 해외 잔액이 다른 표와 같다", mx.every((m) => near(m.bond + m.home + m.over, m.total, 1e-6) && m.home > 0) && [mx[2].bondP, mx[3].bondP, mx[2].dueP, mx[3].dueP, mx[2].over / mx[2].total, mx[3].over / mx[3].total, mx[0].usdP, mx[3].usdP].map((v) => R0(v * 100)).join() === "50,68,56,41,27,20,67,10" && near(mx[3].over, sm(D.loans.map((l) => l.v[1])), 0.1) && near(mx[2].over, sm(D.loans.map((l) => l.v[0] + l.usd0)), 0.1) && R0(ld(3, "total")) === 28267 && R0(ld(3, "due1")) === D.fund.due1);
       }
       const L = W.leverage(), at = (q) => L.find((r) => r.q === q).ratio;
       add(G, "순차입금 ÷ 최근 네 분기 영업이익이 회사 발표(2024년 1.6배, 2025년 2.1배)와 같고 2026년 9월 말은 2.76배", at("4Q24").toFixed(1) === "1.6" && at("4Q25").toFixed(1) === "2.1" && r2(at("3Q26")) === 2.76, L.map((r) => r.ratio.toFixed(2)).join(" "));
@@ -1482,7 +1542,7 @@
       const sB = W.withStreet().r, sP = W.withStreet(W.PKG).r, K5 = D.street, ch = (a) => Math.round((a[2] / a[0] - 1) * 100), b1 = W.project()[0];
       add(G, "증권사(한화) 전망: 2027년 이익 −10%·빚 +44%(석 달), 그 이익을 넣으면 지금대로 3.05 → 3.19배(등급 2.36 → 2.58배), 권고대로 2.43 → 2.27배", ch(K5.op27) === -10 && ch(K5.nd27) === 44 && p1(K5.op27[2] / K5.op26[2] - 1) === "9.7" && p1(b1.op / D.ltm.op - 1) === "-2.1" && Math.round(b1.fcf) === -3308 && near(sB[0].op, W.withStreet().want, 1e-6) && [sB[0].ratio, sB[2].ratio, sB[0].debtEbitda, sB[2].debtEbitda, sP[0].ratio, sP[2].ratio].map((x) => x.toFixed(2)).join() === "3.05,3.19,2.36,2.58,2.43,2.27", sB.map((r) => r.ratio.toFixed(2)).join(" "));
       const hq = W.hqMonths(), h1 = sm(hq.map((h) => h.v)), h0 = sm(hq.map((h) => h.v0)), cr = D.credit, up5 = D.raw.map((r) => Math.round((r[2] / r[1] - 1) * 100));
-      add(G, "본사가 못 받은 물건값: 말레이시아 9·태국 15·미국 23·인도네시아 34개월 치, 합 6,452억(+20%). 충당금 ÷ 리스총투자 6.5%, 3분기 손상 +41%, 제어 기판 +15%·와이어콘덴서 +11%", hq.map((h) => Math.round(h.m)).join() === "9,15,23,34" && Math.round(h1) === 6452 && Math.round((h1 / h0 - 1) * 100) === 20 && p1(cr.allow / cr.gross) === "6.5" && Math.round((D.cost3.cur[2] / D.cost3.prev[2] - 1) * 100) === 41 && up5[0] === 15 && up5[1] === 11 && W.project({ l: 0.032 - cr.oneoff / ((B.A + D.fl[2].a0) / 2), E: B.E + cr.oneoff, L: ex })[2].ratio.toFixed(1) === "4.9", Math.round(h1) + "억");
+      add(G, "본사가 못 받은 물건값: 말레이시아 9·미국 15·태국 23·인도네시아 34개월 치, 합 6,452억(+20%). 충당금 ÷ 리스총투자 6.5%, 3분기 손상 +41%, 제어 기판 +15%·와이어콘덴서 +11%", hq.map((h) => Math.round(h.m)).join() === "9,15,23,34" && Math.round(h1) === 6452 && Math.round((h1 / h0 - 1) * 100) === 20 && p1(cr.allow / cr.gross) === "6.5" && Math.round((D.cost3.cur[2] / D.cost3.prev[2] - 1) * 100) === 41 && up5[0] === 15 && up5[1] === 11 && W.project({ l: 0.032 - cr.oneoff / ((B.A + D.fl[2].a0) / 2), E: B.E + cr.oneoff, L: ex })[2].ratio.toFixed(1) === "4.9", Math.round(h1) + "억");
     }
 
     /* ---------- 제도 노트: 통합투자세액공제 ---------- */
@@ -1643,7 +1703,7 @@
       add(G, "달러·링깃·원화 어느 통화로 청구해도 연결 외환손익은 받을 돈 × 원/링깃 변화율. 1링깃은 2026년 6월 말 379원, 9월 말 333원", r0(C.moves().won[10]) === 379 && r0(C.moves().won[11]) === 333 && [[-0.05, 0.01], [0.1, 0.04], [-0.125, -0.124]].every((m) => ["USD", "LOC", "KRW"].every((c) => near(C.intragroup(6452, m[0], m[1], c).group, 6452 * m[1], 1e-9))));
       add(G, "헤지 금액 시험: 과거 회귀는 3분기 손실의 56%, 2025년 말 잔액은 73%를 막음", r0((1 - C.hedge3q(b.b * 100) / C.hedge3q(0)) * 100) === 56 && r0((1 - C.hedge3q(D.hq.y25) / C.hedge3q(0)) * 100) === 73);
       const rc = C.recheck();
-      add(G, "달러 빚의 환율 손익을 재무에 남기면: 3분기 영향 3억원 이내, 1~9월 증가율 −0.5 → +1.9%, 배율 2.89배", Math.abs(rc.q3) < 3 && r0(rc.g25) === 151 && r1(rc.growth[0] * 100) === -0.5 && r1(rc.growth[1] * 100) === 1.9 && r2(rc.ratio) === 2.89);
+      add(G, "달러 빚의 환율 손익을 재무에 남기면(2026년 2월 말 링깃으로 전환): 3분기 영향 없음, 1~9월 증가율 −0.5 → +0.7%(만기일 시장 환율이면 +0.2%), 배율 2.91배", rc.q3 === 0 && r0(rc.g25) === 151 && r0(rc.g26) === 71 && r1(rc.growth[0] * 100) === -0.5 && r1(rc.growth[1] * 100) === 0.7 && r1(C.recheck(C.SWAP_MKT).growth[1] * 100) === 0.2 && r2(rc.ratio) === 2.91);
       const g = C.planGap({ plan: 100, core: 8, bal: 200, rate: -10, one: -6 });
       add(G, "가상 회사: 본업 108억원(달성), 새 영업이익 82억원(미달), 세 차이의 합 = 새 영업이익 − 계획", g.core === 108 && g.now === 82 && near((g.core - g.plan) + g.fx + g.one, g.now - g.plan, 1e-9));
       add(G, "예산의 환율 손익: 200억원 × (1,400 ÷ 1,450 − 1) = −6.9억원, 코웨이 링깃 5%는 323억원(3분기 종전 영업이익의 12%)", r1(C.budgetFx(200, 1450, 1400)) === -6.9 && C.budgetFx(200, 1400, 1400) === 0 && r0(D.hq.q3 * 0.05) === 323 && r0(D.hq.q3 * 5 / Q[10].old) === 12);

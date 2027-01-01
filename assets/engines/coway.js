@@ -69,7 +69,7 @@
     /* due1 = 단기차입금 + 유동성장기차입금 + 유동성사채, 이자는 1~9월, issue = [회사채로 조달한 돈, 그중 운영자금] */
     fund: { due1: 11730, interest9: 744.6, leaseInt9: 51.5, debt0: 20605, issue: { 2025: [5300, 1600], 2026: [10500, 5001] }, covenant: { limit: 400, now: 112.2 }, gwacheon: { total: 3651, last: 2921, year: 2032 } },
     /* 본사가 해외 법인에서 받을 물건값(별도 주석 특수관계자 매출채권, 억원): [2025년 말, 2026.9 말], 1~9월 본사 매출 */
-    hq: [["말레이시아", 1923.0, 2847.5, 2875.0], ["태국", 1102.8, 1237.4, 729.8], ["미국", 1746.5, 1627.2, 638.9], ["인도네시아", 588.8, 740.3, 197.9]],
+    hq: [["말레이시아", 1923.0, 2847.5, 2875.0], ["미국", 1102.8, 1237.4, 729.8], ["태국", 1746.5, 1627.2, 638.9], ["인도네시아", 588.8, 740.3, 197.9]],
     /* 한화투자증권 전망(연결, 억원). nd는 한화 정의의 순차입금 */
     street: { d: ["8월 10일", "10월 15일", "11월 6일"], op26: [10295, 10128, 9942], op27: [12115, 11586, 10906], nd26: [7420, 9590, 10590], nd27: [9420, 11860, 13580], nd25: 5560 },
     comm: [{ p: "2023", c: 3930, S: 11712 }, { p: "2024", c: 4880, S: 15076 }, { p: "2025", c: 6340, S: 20302 }, { p: "9M25", c: 4666, S: 15095 }, { p: "9M26", c: 5899, S: 18914 }],
@@ -102,8 +102,8 @@
     ],
     /* 밖에서 본 코웨이(2026.12.23 추가). 환율은 월평균(원), 말레이시아·태국 분기 매출은 억원, 쿠쿠 말레이시아(Bursa 5336)는 백만 링깃 */
     fx: {
-      myr: { 2025: [325.47, 325.29, 328.68, 326.24, 325.95, 321.75, 325.35, 328.64, 330.74, 337.54, 351.37, 358.16], 2026: [361.11, 369.93, 376.89, 373.30, 376.89, 376.27, 364.28, 345.15, 334.12, 327.41, 327.83, 318.83] },
-      thb: { 2025: [42.441, 42.780, 43.157, 42.643, 42.201, 41.882, 42.476, 42.866, 43.541, 43.724, 45.099, 46.434], 2026: [46.464, 46.314, 46.203, 45.940, 45.812, 46.471, 44.385, 42.507, 40.891, 39.741, 39.678, 39.080] },
+      myr: { 2025: [325.47, 325.29, 328.68, 326.24, 325.95, 321.75, 325.35, 328.64, 330.74, 337.54, 351.37, 358.16], 2026: [361.11, 369.93, 376.89, 373.30, 376.89, 376.27, 364.28, 345.15, 334.12, 327.41, 327.83, 319.32] },
+      thb: { 2025: [42.441, 42.780, 43.157, 42.643, 42.201, 41.882, 42.476, 42.866, 43.541, 43.724, 45.099, 46.434], 2026: [46.464, 46.314, 46.203, 45.940, 45.812, 46.471, 44.385, 42.507, 40.891, 39.741, 39.678, 39.141] },
       spot: { day: "2026-12-22", myr: 320 }
     },
     /* 분기 매출: 2026년 값과 전년 대비 증가율(회사 발표). 2025년 1분기는 증가율로 역산 */
@@ -156,6 +156,12 @@
       { n: "미국", a: 2730.0, eq: 468.0, rev: 2082.5, ni: 246.5, rev0: 1755.9, ni0: 34.8 },
       { n: "인도네시아", a: 969.7, eq: 175.4, rev: 419.9, ni: -60.2, rev0: 360.2, ni0: -21.5 }
     ],
+    /* 중국 법인(Coway China). 해마다 [연도, 매출, 순손익, 본사가 낸 수수료(2022년부터 확인)], 억원. 마지막 줄은 2026년 1~9월. 시장은 현지 소매액(억위안), k는 한 해로 늘리는 배수, 환율은 2026년 4분기 평균 */
+    china: {
+      y: [["2014", 165.9, 14.4], ["2015", 125.0, -29.5], ["2016", 140.5, -13.1], ["2017", 63.7, -24.1], ["2018", 43.2, -22.8], ["2019", 36.5, -21.8], ["2020", 20.2, -1.4], ["2021", 26.5, -10.4], ["2022", 39.0, -20.4, 12.5], ["2023", 49.2, -12.6, 16.9], ["2024", 27.7, -6.3, 20.6], ["2025", 30.59, 1.17, 29.76], ["2026.9", 20.81, -8.26, 19.25]],
+      eq: [-139.2, -91.4], liab: 149.2, hqDue: 144.2, put: 57.6, won: 200,
+      mkt: [{ n: "정수기", v: 135.4, k: 4 / 3, s: "1~9월을 한 해로" }, { n: "공기청정기", v: 76.4, k: 1, s: "한 해 전망" }, { n: "안마의자(온라인)", v: 11.5, k: 4, s: "1분기를 한 해로" }]
+    },
     region: { "국내": [23025.1, 24852.3], "미국": [1761.9, 2125.6], "아시아": [12035.7, 14929.4], "유럽": [59.3, 73.2] },
     /* 1~9월 연결 매출과 원가 [2025, 2026]. lease에는 이자(1,931·2,515)가 들어 있다 */
     kind: [
@@ -182,6 +188,14 @@
       { n: "에이스침대", s: "침대, 대부분 일시불", rev: 2487.2, cogs: 959.7, sga: 1134.9, op: 392.5, ocf: 358.9, int: 0, out: 0, rev0: 2377.6 }
     ],
     beds: [["코웨이 침대 사업", 3654, "+15.4%, 렌탈·관리 포함"], ["시몬스", 3239, "영업이익 405억"], ["에이스침대", 3173, "영업이익 541억"]],
+    /* ---------- 2027-01-01 보강: 렌탈기간과 회수기간 ----------
+       parent 본사(별도) 금융리스 만기표, op 운용리스로 앞으로 받을 돈 [1년 이내, 1~3년](연결), line9 1~9월 현금흐름표의 금융리스채권 증가, rate9 1~9월 서비스 매출·원가,
+       plans 아이콘3 냉온정 방문관리의 약정별 월 요금(부가세 포함, 렌트리 2026.12.31)과 선택 비율(8,347건), acc3 전체 계정(렌탈 + 멤버십, 천) [3Q25, 3Q26] */
+    term: {
+      parent: [{ p: "2025말", g: [8934, 20991, 1701] }, { p: "2026.9말", g: [10526, 24544, 2813] }],
+      op: [9542, 12630], line9: 7823.4, S9: 18914.1, comm9: 5898.7, svc9: [12052.5, 4635.0], acc3: [7517 + 4131, 8237 + 4655],
+      plans: [{ y: 3, c: 5, fee: 38900, w: 0.262 }, { y: 5, c: 5, fee: 35900, w: 0.363 }, { y: 6, c: 6, fee: 33900, w: 0.161 }, { y: 7, c: 7, fee: 31900, w: 0.214 }]
+    },
     ndBridge: { start: 12384, fcf: 6627, ret: 5845, other: 1246, end: 26102, n: 7 }
   };
 
@@ -477,9 +491,78 @@
     return { from: tot[0], to: tot[1], rows: rows, mix: sum(rows.map((r) => r.mix)), rate: sum(rows.map((r) => r.rate)) };
   }
   /* 국내 다섯 회사: 매출 100원당 영업이익과 이자까지 낸 현금 */
+  /* ---------- 렌탈기간과 회수기간 ----------
+     세 가지를 나눈다: 계약 기간(약정), 본전까지 걸리는 기간(회수기간), 지금 받을 돈이 들어오기까지 남은 기간 */
+  /* 받을 돈의 평균 남은 기간(년, 금액 가중). 1년 이내는 0.5년, 1~5년은 해마다 ρ로 줄어든다고 보고, 5년 초과는 5.5년. lo·hi = 구간 안의 모양을 몰라도 성립하는 범위(해마다 받을 돈이 늘지 않는다고 볼 때의 위쪽, 모두 구간 앞쪽에 몰릴 때의 아래쪽) */
+  function remain(g) {
+    const rho = decay(g), G = sum(g); let mid = 0, y = g[0]; for (let t = 1; t <= 4; t++) { y *= rho; mid += y * (t + 0.5); }
+    return { avg: (g[0] * 0.5 + mid + g[2] * 5.5) / G, lo: (g[0] * 0.5 + g[1] * 1 + g[2] * 5) / G, hi: (g[0] * 0.5 + g[1] * 3 + g[2] * 7) / G, one: g[0] / G, five: g[2] / G };
+  }
+  /* T년 계약만 팔았다면 기준 시점의 만기표 [1년 이내, 1~5년, 5년 초과]. 달마다 그해 금융리스 매출의 1/12씩 계약하고 정액으로 받으며 해마다 s만큼 떠난다.
+     매출: 2023년부터 공시, 2020~2022년은 판매 대수 × 2023년 한 대당 매출, 2019년 이전은 어림(2018년 300, 2019년 400, 2017년 150천 대) */
+  function vintageS() {
+    const V = Object.assign({ 2017: 150, 2018: 300, 2019: 400 }, DATA.flUnits), per = 11712 / DATA.flUnits[2023], o = {};
+    for (let y = 2017; y <= 2022; y++) o[y] = V[y] * per;
+    o[2023] = 11712; o[2024] = 15076; o[2025] = 20302; o[2026] = DATA.term.S9 / 0.75; return o;
+  }
+  const TERMS = [5, 6, 7, 9];
+  function bookOf(T, at, s, r) {
+    const Sv = vintageS(), N = T * 12, rm = (r == null ? 0.059 : r) / 12, p = rm / (1 - Math.pow(1 + rm, -N)), b = [0, 0, 0], q = s == null ? 0.04 : s;
+    for (let a = 0; a < N; a++) {
+      const v = (Sv[Math.floor((at[0] * 12 + at[1] - 1 - a) / 12)] || 0) / 12 * p * Math.pow(1 - q, a / 12), m = N - a;
+      b[0] += v * Math.min(m, 12); b[1] += v * Math.max(0, Math.min(m, 60) - 12); b[2] += v * Math.max(0, m - 60);
+    }
+    return b;
+  }
+  /* 5·6·7·9년 계약을 어떤 비율(첫날 매출 기준)로 섞어야 공시된 만기표의 비율이 나오나. 1년 이내와 5년 초과의 비중이 모두 tol 안에 드는 조합의 평균 계약 기간 범위 */
+  function termFit(g, at, o) {
+    const k = Object.assign({ tol: 0.01, s: 0.04, r: 0.059, st: 40 }, o || {}), G = sum(g), h = [g[0] / G, g[2] / G], M = TERMS.map((T) => bookOf(T, at, k.s, k.r));
+    let lo = Infinity, hi = -Infinity, best = null, n = 0;
+    for (let a = 0; a <= k.st; a++) for (let b = 0; b <= k.st - a; b++) for (let c = 0; c <= k.st - a - b; c++) {
+      const w = [a, b, c, k.st - a - b - c].map((x) => x / k.st), z = [0, 1, 2].map((j) => w[0] * M[0][j] + w[1] * M[1][j] + w[2] * M[2][j] + w[3] * M[3][j]), Z = z[0] + z[1] + z[2];
+      const e = Math.max(Math.abs(z[0] / Z - h[0]), Math.abs(z[2] / Z - h[1])), m = 5 * w[0] + 6 * w[1] + 7 * w[2] + 9 * w[3];
+      if (!best || e < best.e) best = { e: e, m: m, w: w, size: G / Z };
+      if (e <= k.tol) { n++; if (m < lo) lo = m; if (m > hi) hi = m; }
+    }
+    return { lo: lo, hi: hi, mid: (lo + hi) / 2, best: best, n: n };
+  }
+  const ATS = [[2023, 12], [2024, 12], [2025, 12], [2026, 9]];
+  let termMemo = null;
+  function termPath() { return termMemo || (termMemo = DATA.lease.map((l, i) => Object.assign({ p: l.p, rem: remain(l.g) }, termFit(l.g, ATS[i])))); }
+  /* 회사 전체의 본전: 한 대에 먼저 쓴 돈 ÷ 한 계정이 달마다 남기는 현금 */
+  function groupPayback() {
+    const t = DATA.term, per = DATA.fl[1].S / DATA.flUnits[2025] * 1e5, cr = t.comm9 / t.S9, out = per * (DATA.unitEx.cost + cr);
+    const prod = (t.S9 - t.line9) / 9 / ((DATA.flAcc[2025] + DATA.group.fl) / 2) * 1e5, sv = t.svc9[0] / 9 / ((t.acc3[0] + t.acc3[1]) / 2) * 1e5, svc = sv * (1 - t.svc9[1] / t.svc9[0]);
+    return { per: per, comm: cr, out: out, prod: prod, svcRev: sv, svc: svc, months: out / (prod + svc), prodOnly: out / prod };
+  }
+  /* 같은 제품을 약정만 바꿔 팔 때. 먼저 쓰는 돈과 달마다 드는 관리비는 6년 계약 한 대와 같다고 본다. half = 처음 몇 달을 반값으로 */
+  function plan(fee, years, half) {
+    const u = unit(), out = u.cost + u.comm, care = u.svc * DATA.unitEx.svcCost, N = years * 12, cf = []; for (let k = 1; k <= N; k++) cf.push(fee / 1.1 * (k <= (half || 0) ? 0.5 : 1) - care);
+    let c = -out, pay = null; cf.forEach((v, k) => { c += v; if (pay == null && c >= 0) pay = k + 1; });
+    let lo = 0, hi = 0.2; for (let j = 0; j < 80; j++) { const m = (lo + hi) / 2; let v = -out; cf.forEach((x, k) => { v += x / Math.pow(1 + m, k + 1); }); if (v > 0) lo = m; else hi = m; }
+    return { fee: fee, years: years, pay: pay, total: c, irr: Math.pow(1 + lo, 12) - 1, left: 1 - Math.pow(1 - DATA.acc.churn[2025] / 100, pay) };
+  }
+  /* 계정이 머무는 기간(년) = 평균 계정 ÷ 한 해에 떠난 계정 */
+  function stay() { return accountBridge().map((r, i) => ({ y: r.y, v: (DATA.acc.end[i] + DATA.acc.end[i + 1]) / 2 / r.out })); }
+  /* 새 계약의 평균 기간이 T0에서 T1년으로 길어질 때 3년 동안 덜 들어오는 현금(첫날 매출은 그대로). 해마다 판매 +g */
+  function longer(T0, T1, r) {
+    const rm = (r == null ? 0.059 : r) / 12, p = (T) => rm / (1 - Math.pow(1 + rm, -T * 12)), d = p(T0) - p(T1); let v = 0, Sx = BASE.S;
+    for (let y = 1; y <= 3; y++) { Sx *= 1 + BASE.g; for (let m = 1; m <= 12; m++) v += Sx / 12 * d * ((3 - y) * 12 + 12 - m + 0.5); } const q = project()[2];
+    return { cash: v, ratio: (q.nd + v) / q.op, from: q.ratio, pay0: p(T0), pay1: p(T1) };
+  }
+  /* 만기표대로면 1년 안에 들어올 돈(기초 계약분 + 그해 새 계약분)과 실제로 들어온 돈 */
+  function dueVsPaid(T) {
+    const rm = 0.059 / 12, p = rm / (1 - Math.pow(1 + rm, -T * 12)); return DATA.fl.map((f) => { const fresh = f.S / 12 * p * 66, got = f.S - f.line; return { p: f.p, due: f.due1, fresh: fresh, got: got, r: got / (f.due1 + fresh) }; });
+  }
   function fivePer() { return DATA.five.map((s) => ({ n: s.n, s: s.s, gm: 1 - s.cogs / s.rev, sga: s.sga / s.rev, op: s.op / s.rev, own: (s.ocf - (s.out ? s.int : 0)) / s.rev, g: s.rev / s.rev0 - 1 })); }
 
-  return { cashAfter: cashAfter, cashPath: cashPath, selfGrowth: selfGrowth, fundMix: fundMix, loanSum: loanSum, swapHq: swapHq, growthParts: growthParts, gmSplit: gmSplit, fivePer: fivePer,
+  /* 중국: 점유율 sh와 렌탈 비중 rent를 넣으면 한 해 매출, 회사 전체와의 비교, 렌탈로 먼저 나가는 돈. 먼저 나가는 비율은 렌탈 한 대 모형과 같다(원가 + 수수료) */
+  function china(sh, rent) {
+    const H = DATA.china, n = DATA.rev.length, ltm = DATA.rev[n - 1] - DATA.m9.prev.rev + DATA.m9.cur.rev, peak = Math.max.apply(null, H.y.map((r) => r[1])), rows = H.mkt.map((m) => ({ n: m.n, s: m.s, all: m.v * m.k * H.won, v: m.v * m.k * H.won * sh })), tot = sum(rows.map((r) => r.v)), u = unit({}), first = (u.cost + u.comm) / u.pv;
+    return { rows: rows, tot: tot, ltm: ltm, part: tot / ltm, peak: peak, peakPart: peak / ltm, first: first, out: tot * rent * first, lost: -sum(H.y.slice(1).map((r) => r[2])), rest: H.y.filter((r) => r[3] != null).map((r) => [r[0], r[1] - r[3], r[3] / r[1]]) };
+  }
+
+  return { remain: remain, bookOf: bookOf, termFit: termFit, termPath: termPath, groupPayback: groupPayback, plan: plan, stay: stay, longer: longer, dueVsPaid: dueVsPaid, china: china, cashAfter: cashAfter, cashPath: cashPath, selfGrowth: selfGrowth, fundMix: fundMix, loanSum: loanSum, swapHq: swapHq, growthParts: growthParts, gmSplit: gmSplit, fivePer: fivePer,
     local: local, twoFirms: twoFirms, SHOCKS: SHOCKS, PKG: PKG, stress: stress, together: together, headroom: headroom, nearest: nearest, screenLoss: screenLoss, carry: carry, breakEven: breakEven, fxHit: fxHit, lossHit: lossHit, shocked: shocked,
     RIVALS: RIVALS, RATES: RATES, stamina: stamina, breakEvens: breakEvens, skPaid: skPaid, interestPath: interestPath, feeFor: feeFor, prize: prize,
     ladder: ladder, paidRate: paidRate, rollover: rollover, withStreet: withStreet, hqMonths: hqMonths,

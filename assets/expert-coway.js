@@ -58,7 +58,11 @@
   const SG = [-0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2], rn7 = 0.04508, g7 = [C.selfGrowth("own", {}, rn7), C.selfGrowth("own", {}, rn7 + 0.01), C.selfGrowth("own", C.PKG, rn7), C.selfGrowth("need", {}, rn7), C.selfGrowth("need", C.PKG, rn7)], sw = C.swapHq(1000, 0.05), pg = (v) => pc(v).replace("-", "−");
   $("x-cw-s7").innerHTML = "<span>이자까지 내는 한계 증가율: 지금대로 <b>" + pg(g7[0]) + "</b>, 금리 +1%p <b>" + pg(g7[1]) + "</b>, 권고 <b>" + pg(g7[2]) + "</b></span><span>환원까지 내려면: 지금대로 <b>" + pg(g7[3]) + "</b>, 권고 <b>" + pg(g7[4]) + "</b></span><span>외상 1,000억을 링깃 대출로: 비용 <b>" + sw.cost.toFixed(1) + "억</b>, 링깃 5%에 사라지는 손익 <b>" + n0(sw.swing) + "억</b></span>";
   const draw7 = () => { const own = (o) => SG.map((g) => [g, C.cashPath(Object.assign({}, o, { g: g }), rn7)[2].own]), q = lines("x-cw-self", 300, "판매 증가율과 이자까지 낸 현금", [{ n: "지금대로", c: col("accent"), pts: own({}) }, { n: "권고대로", c: col("pos"), pts: own(C.PKG) }], { x0: -0.1, x1: 0.2, y0: -10000, y1: 8000, xt: [-0.1, 0, 0.1, 0.2], fx: (v) => pg(v), fy: (v, d) => (v / 1000).toFixed(d || 0).replace("-", "−"), xName: "판매 증가율(해마다)", r: 84 }), y = q.Y(0); S("line", { x1: q.X(-0.1), x2: q.X(0.2), y1: y, y2: y, stroke: col("ink"), "stroke-width": 1.4 }, q.svg); };
-  draw(); drawBe(); draw7(); F.onRedraw(() => { draw(); drawBe(); draw7(); });
+  /* E8 */
+  const TM = C.termPath(), yy = (v) => v.toFixed(2) + "년";
+  $("x-cw-s8").innerHTML = TM.map((r) => "<span>" + r.p + " <b>" + r.lo.toFixed(2) + "~" + yy(r.hi) + "</b>(5년 초과 " + pc(r.rem.five) + ")</span>").join("") + "<span>지금 받을 돈의 평균 남은 기간 <b>" + yy(TM[3].rem.avg) + "</b></span>";
+  const AT = [2023, 2024, 2025, 2025.75], draw8 = () => lines("x-cw-term", 270, "평균 계약 기간의 범위", [{ n: "가장 긴 값", c: col("accent"), pts: TM.map((r, k) => [AT[k], r.hi]) }, { n: "가장 짧은 값", c: col("input"), pts: TM.map((r, k) => [AT[k], r.lo]) }], { x0: 2023, x1: 2025.75, y0: 5, y1: 6.2, r: 84, xt: AT, fx: (v) => (v === 2025.75 ? "26.9말" : String(v).slice(2) + "말"), fy: (v, d) => v.toFixed(d ? 2 : 1) });
+  draw(); drawBe(); draw7(); draw8(); F.onRedraw(() => { draw(); drawBe(); draw7(); draw8(); });
   /* 마지막에 실리는 스크립트라 여기서 번호를 매긴다: 표의 [[출처]]·{{근거}} → 번호, 근거표, 출처표 순서 */
   if (window.Report) { window.Report.mark(".rpt-body"); window.Report.basis("#basis-tb"); window.Report.cites("#src-tb"); }
 })();
