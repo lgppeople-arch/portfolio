@@ -14,6 +14,10 @@
     visit: { all: 2115, rows: [["중국", 656.7, 20.8], ["미국", 155.1, 2082.5], ["인도네시아", 42.2, 419.9], ["태국", 34.1, 1790.4], ["말레이시아", 31.3, 12686.5]] },
     jeju: { all: 2242187, cn: 1588107, us: 55449, th: 10532 },
     rooms: { all: 226840, hotel: 142075, demo: 20, occ: 0.651, stay: 2 },
+    /* 나이키: 결산 연도(5월 말), 도매 매출, 직접 판매 매출. 백만 달러. 2026년은 발표문의 반올림 값. half는 2027 회계연도 상반기(2026.6~11)와 1년 전 */
+    nike: [[2019, 25423, 11753], [2020, 23156, 12382], [2021, 25898, 16370], [2022, 25608, 18726], [2023, 27397, 21308], [2024, 27758, 21519], [2025, 25883, 18783], [2026, 27500, 17700]],
+    nikeHalf: { cur: [13396, 8363], prev: [14338, 9130] },
+    cody: { then: 12714, now: 12000 }, /* 2013년 말(홈케어닥터 561명 포함) 공시, 2026년 보도의 어림수 */
     rev: 54735,                        /* 코웨이 최근 12개월 매출, 억원 */
     b2b: [["농협 영업점", 9200, 2025], ["CJ그룹 계열사", 5700, 2025], ["메가스터디", 2200, 2026]]
   };
@@ -38,5 +42,8 @@
   const roomLeft = (rooms, conv, room, fee, own) => (hotel(rooms, conv, 0, 0).deals * worth(fee) * (1 - own) - rooms * room * 12) / 1e4;
   /* 기대 건수 m일 때 우연으로 나오는 범위(푸아송, 양쪽 2.5%씩 뺀 구간) */
   function spread(m) { let p = Math.exp(-m), c = p, k = 0, lo = null; while (c < 0.975) { if (lo == null && c > 0.025) lo = k; k++; p *= m / k; c += p; } return [lo == null ? k : lo, k]; }
-  return { DATA: DATA, storesOn: storesOn, day: day, quarters: () => Q, spend: spend, worth: worth, need: need, hotel: hotel, roomNeed: roomNeed, roomLeft: roomLeft, spread: spread };
+  /* 나이키의 직접 판매 비중(나이키 브랜드의 도매 + 직접 판매 가운데)과, 두 해 사이 늘고 준 매출을 창구별로 나눈 것(억 달러) */
+  const directShare = (w, d) => d / (w + d);
+  function nikeMove(y0, y1) { const g = (y) => DATA.nike.find((r) => r[0] === y), a = g(y0), b = g(y1), w = (b[1] - a[1]) / 100, d = (b[2] - a[2]) / 100; return { whole: w, direct: d, all: w + d, part: d / (w + d) }; }
+  return { DATA: DATA, directShare: directShare, nikeMove: nikeMove, storesOn: storesOn, day: day, quarters: () => Q, spend: spend, worth: worth, need: need, hotel: hotel, roomNeed: roomNeed, roomLeft: roomLeft, spread: spread };
 });
