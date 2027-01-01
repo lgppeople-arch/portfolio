@@ -77,6 +77,24 @@
   }
   [["term", 12], ["comm", 1]].forEach((k) => { const e = $("i-" + k[0]); e.addEventListener("input", () => { st[k[0]] = +e.value * k[1]; drawUnit(); }); });
 
+  /* ---------- 1-1. 렌탈기간과 회수기간 ---------- */
+  const GP = C.groupPayback(), TP = C.termPath()[3], ST5 = C.stay()[6], U0 = C.unit();
+  function drawTerm() {
+    const yr = (m) => m / 12, mk = (v) => v.toFixed(1) + "년";
+    hbars("f-term", "렌탈기간과 회수기간", [
+      { n: "정수기 한 대의 본전", s: "6년 계약 예시", v: yr(U0.payback), c: "var(--ink-2)", t: U0.payback + "개월" },
+      { n: "회사 전체의 본전", s: "제품값 + 서비스", v: yr(GP.months), c: "var(--ink-2)", t: "약 " + n0(GP.months) + "개월" },
+      { n: "제품값만으로 본전", s: "서비스에서 남는 돈 제외", v: yr(GP.prodOnly), c: "var(--ink-2)", t: "약 " + n0(GP.prodOnly) + "개월" },
+      { n: "받을 돈의 남은 기간", s: "2026년 9월 말 평균", v: TP.rem.avg, c: "var(--accent)", t: mk(TP.rem.avg) },
+      { n: "계정이 머무는 기간", s: "국내, 2025년", v: ST5.v, c: "var(--input)", t: mk(ST5.v) },
+      { n: "긴 계약의 평균 약정", s: "추정 범위", b: TP.lo, bc: soft("input", 45), v: TP.hi, c: "var(--input)", t: mk(TP.lo) + "~" + mk(TP.hi) }
+    ], { x0: 0, x1: 7, l: 190, r: 84, rn: 84, ticks: [0, 1, 2, 3, 4, 5, 6, 7], fx: (v) => v + "년" });
+  }
+  function planTable() {
+    const P = D.term.plans, man = (v) => n0(v / 1e4) + "만원", R0 = P.map((p) => [p.y + "년" + (p.c > p.y ? "(계약은 " + p.c + "년)" : ""), C.plan(p.fee, p.c)]).concat([["6년, 처음 12개월 반값", C.plan(33900, 6, 12)], ["6년, 처음 15개월 반값", C.plan(33900, 6, 15)]]);
+    $("t-plan").innerHTML = "<thead><tr>" + ["의무사용기간", "월 요금", "본전", "본전 전에 떠나는 고객", "끝까지 쓸 때 남는 돈"].map((h) => "<th>" + h + "</th>").join("") + "</tr></thead><tbody>" + R0.map((r) => row([r[0], n0(r[1].fee) + "원", "<b>" + r[1].pay + "개월</b>", pc(r[1].left), man(r[1].total)])).join("") + "</tbody>";
+  }
+
   /* ---------- 2. 9년 재무 ---------- */
   const LT = { op: D.ltm.op, ocf: D.ocf[8] - D.m9.prev.ocf + D.m9.cur.ocf, flr: D.m9.cur.flr, rev: D.rev[8] - D.m9.prev.rev + D.m9.cur.rev };
   function drawFin() {
@@ -424,8 +442,8 @@
     tb("t-hike", ["2021년 → 2023년(억원)", "매출", "영업이익", "실제로 낸 이자", "2023년 이익 ÷ 이자"], [["코웨이[[y22]][[y25]]", H.cw], ["SK인텔릭스[[sk23]]", H.sk], ["쿠쿠홈시스[[ck25]]", H.ck]].map((x) => row([x[0], ch(x[1].rev), ch(x[1].op), ch(x[1].intr), tm(x[1].op[1] / x[1].intr[1])])));
   }
 
-  function drawAll() { drawUnit(); drawFin(); drawTwo(); drawLev(); drawNd(); drawFund(); drawOpm(); drawAcc(); drawWave(); drawPeer(); drawLg(); drawMy(); drawMyco(); drawWays(); drawCalc(); drawOpt(); drawEnv(); drawInt(); drawPast(); drawCash(); drawHq(); drawStreet(); }
-  tables(); rateTables(); outsideTables(); ckCards(); streetTable(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
+  function drawAll() { drawUnit(); drawTerm(); drawFin(); drawTwo(); drawLev(); drawNd(); drawFund(); drawOpm(); drawAcc(); drawWave(); drawPeer(); drawLg(); drawMy(); drawMyco(); drawWays(); drawCalc(); drawOpt(); drawEnv(); drawInt(); drawPast(); drawCash(); drawHq(); drawStreet(); }
+  planTable(); tables(); rateTables(); outsideTables(); ckCards(); streetTable(); mapTable(); leverTable(); drawAll(); F.onRedraw(drawAll);
 
   /* 2026-12-31에 더한 그림(coway-more.js)이 같은 틀을 쓴다 */
   window.CowayViz = { frame: frame, hbars: hbars, waterfall: waterfall, line: line, hit: hit, jo: jo, soft: soft, HALO: HALO, row: row, sg: sg, minus: minus, n0: n0, pc: pc, x2: x2, col: col };
