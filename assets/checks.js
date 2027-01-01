@@ -62,6 +62,7 @@
     CxmtData: require("./data/cxmt.js"),
     Coway: require("./engines/coway.js"),
     CowayFs: require("./data/coway-fs.js"),
+    CowayTariff: require("./engines/cowaytariff.js"),
     Ledger: require("./engines/ledger.js"),
     CnEquip: require("./engines/cnequip.js"),
     CnEquipData: require("./data/cnequip.js"),
@@ -1418,6 +1419,16 @@
         add(G, "늘어난 매출 5,099억의 합이 맞고 국내 1,827·환율 1,393억. 총이익률 64.4 → 63.7%의 분해 합 = 전체 변화", near(sm(gp.rows.map((r) => r[1])), gp.total, 0.5) && R0(gp.rows[0][1]) === 1827 && R0(fxs) === 1393 && near(sm(gq.rows.map((r) => r.mix + r.rate)), gq.to - gq.from, 1e-9) && Math.round(gq.to * 1000) === 637);
         const fv = W.fivePer();
         add(G, "다섯 회사: 매출 100원당 이익 18.2원, 이자까지 낸 현금 −6.8·−2.5·−2.6·−3.2·+14.4원, 매출 − 원가 − 판관비 = 영업이익", Math.round(fv[0].op * 1000) === 182 && fv.map((r) => Math.round(r.own * 1000) / 10).join() === "-6.8,-2.5,-2.6,-3.2,14.4" && D.five.every((c) => Math.abs(c.rev - c.cogs - c.sga - c.op) < 1));
+        /* 2027-01-01: 미국 관세. 본문 #s-tariff·#s-origin·#s-tship의 숫자를 잠근다 */
+        if (env.CowayTariff) {
+          const X = env.CowayTariff, q = X.quarters(), v = (l) => q.find((z) => z.l === l).v, O = X.DATA.origin, r0 = Math.round, r1 = (z) => Math.round(z * 10) / 10, us = X.us(), y = (r, u) => X.year(r, u);
+          add(G, "미국으로 보낸 물건값: 분기의 합 = 공시 누계, 최근 12개월 934억. 2025년 상반기 573억(2.3배), 3분기 59억(−69%)", near(q.filter((z) => z.y === 2025).reduce((t, z) => t + z.v, 0), 836.44592, 1e-6) && r0(X.base()) === 934 && r0(v("2025.1분기") + v("2025.2분기")) === 573 && r1((v("2025.1분기") + v("2025.2분기")) / (v("2024.1분기") + v("2024.2분기"))) === 2.3 && r0(v("2025.3분기")) === 59 && r0((v("2025.3분기") / v("2024.3분기") - 1) * 100) === -69);
+          add(G, "한 해 관세: 12.5%면 117억(전체 이익의 1.2%, 미국 이익의 45%), 15%면 +23억, 25%면 +117억. 미국 이익 258 → 141억, 메울 가격 4.3%", r0(y(0.125).duty) === 117 && r1(y(0.125).duty / 9467 * 100) === 1.2 && r0(y(0.125).duty / us.core * 100) === 45 && r0(y(0.15).vs) === 23 && r0(y(0.25).vs) === 117 && r0(y(0.125).op) === 258 && r0(y(0.25).op) === 141 && r1(X.needUp(0.25) * 100) === 4.3 && near(y(0.25, X.needUp(0.25)).op, y(0.125).op, 1e-9));
+          /* 날마다 더하는 식을 답을 아는 경우로 시험: 세율이 내내 15%인 2025년 4분기는 물건값 × 15% */
+          add(G, "낸 관세: 세율이 일정한 분기는 물건값 × 세율과 같음. 최근 12개월 115억, 상호관세 81억(한 달 늦게 통관하면 82억), 환급 35억은 43%, 남은 46억", near(X.duty(X.day("2025-10-01"), X.day("2026-01-01"), 0), v("2025.4분기") * 0.15, 1e-6) && r0(X.ltmPaid()) === 115 && r0(X.ieepaPaid(0)) === 81 && r0(X.ieepaPaid(30)) === 82 && r0(35 / X.ieepaPaid(0) * 100) === 43 && r0(X.ieepaPaid(0) - 35) === 46);
+          add(G, "만드는 나라: 지금은 말레이시아가 2.5%p 낮고 제안대로면 한국이 3%p 낮음. 중국 공장은 18%(제안 21%) 싸야 같아짐", near(O[0][1] - O[1][1], 0.025, 1e-12) && near(O[1][2] - O[0][2], 0.03, 1e-12) && O.every((z) => z[2] >= O[0][2]) && r0((1 - X.parity(O[4], O[0], 1)) * 100) === 18 && r0((1 - X.parity(O[4], O[0], 2)) * 100) === 21);
+          add(G, "미리 보내기 본전 6.7개월·33개월(한 분기 물량을 석 달 앞당기면 3억·27억), 환급 뺀 3분기 이익률 13.7%, 25%일 때 3년 뒤 빚 배율 5.00 → 5.08배, 20%가 중국산이면 164억", r1(X.aheadMonths(0.025)) === 6.7 && r0(X.aheadMonths(0.125)) === 33 && r0(X.aheadGain(0.025, 3)) === 3 && r0(X.aheadGain(0.125, 3)) === 27 && r1((150 - 35) / 839 * 100) === 13.7 && W.project()[2].ratio.toFixed(2) === "5.00" && W.project(W.shocked({}, [{ E: -y(0.25).vs }]))[2].ratio.toFixed(2) === "5.08" && r0(X.base() * (0.8 * 0.125 + 0.2 * 0.375)) === 164);
+        }
         if (env.CowayFs) {
           const FS = env.CowayFs, B9 = (i) => FS.bs[i], g = (n) => FS.pl.find((r) => r[0] === n), c9 = D.cf["9M26"], fl = (n) => FS.cf.find((r) => r[0] === n);
           add(G, "재무제표 한 줄씩: 받을 돈·현금·빚·영업이익·영업현금·이자가 이 페이지의 다른 숫자와 같고, 자기 돈의 증감(순이익 − 환원 + 환산손익)이 893억원", R0(B9(0)[4]) === D.m9.cur.flr && near(B9(7)[4] + B9(8)[4], FS.mix.debt[1], 0.5) && near(FS.mix.debt[1] - B9(1)[4], D.ltm.debt - D.ltm.cash, 1) && near(g("영업이익")[3], c9.op, 0.1) && near(fl("장사로 들어온 현금")[3], c9.ocf, 0.1) && near(-fl("낸 이자")[3], c9.int, 0.1) && Math.abs(B9(12)[4] - B9(12)[3] - (g("순이익")[3] + g("장부 밖에서 줄어든 자기 돈")[3] + fl("배당과 자사주")[3])) < 5);
