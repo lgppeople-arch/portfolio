@@ -64,6 +64,7 @@
     CowayFx: require("./engines/cowayfx.js"),
     CowayItem: require("./engines/cowayitem.js"),
     CowayFs: require("./data/coway-fs.js"),
+    CowayShop: require("./engines/cowayshop.js"),
     Ledger: require("./engines/ledger.js"),
     CnEquip: require("./engines/cnequip.js"),
     CnEquipData: require("./data/cnequip.js"),
@@ -1444,6 +1445,20 @@
         add(G, "늘어난 매출 5,099억의 합이 맞고 국내 1,827·환율 1,393억. 총이익률 64.4 → 63.7%의 분해 합 = 전체 변화", near(sm(gp.rows.map((r) => r[1])), gp.total, 0.5) && R0(gp.rows[0][1]) === 1827 && R0(fxs) === 1393 && near(sm(gq.rows.map((r) => r.mix + r.rate)), gq.to - gq.from, 1e-9) && Math.round(gq.to * 1000) === 637);
         const fv = W.fivePer();
         add(G, "다섯 회사: 매출 100원당 이익 18.2원, 이자까지 낸 현금 −6.8·−2.5·−2.6·−3.2·+14.4원, 매출 − 원가 − 판관비 = 영업이익", Math.round(fv[0].op * 1000) === 182 && fv.map((r) => Math.round(r.own * 1000) / 10).join() === "-6.8,-2.5,-2.6,-3.2,14.4" && D.five.every((c) => Math.abs(c.rev - c.cogs - c.sga - c.op) < 1));
+        /* 2027-01-01: 체험 매장과 호텔. 본문 #s-shop·#s-hotel의 숫자를 잠근다 */
+        if (env.CowayShop) {
+          const X = env.CowayShop, q = X.quarters(), g = (l) => q.find((z) => z.l === l), R = Math.round, r1 = (z) => Math.round(z * 10) / 10, a = g("2026.3분기"), b = g("2025.3분기"), sp = X.spend(), nine = (y) => q.filter((z) => z.y === y && z.q < 4).reduce((t, z) => t + z.fee, 0);
+          add(G, "체험 매장: 분기 합 = 공시 누계 106.7억(1년 전보다 +55%), 한 곳당 분기 수수료 9,300만 → 7,600만원(−18%), 매장 29·43곳", near(nine(2026), 106.74445, 1e-9) && R((nine(2026) / nine(2025) - 1) * 100) === 55 && R(b.per * 100) === 93 && R(a.per * 100) === 76 && R((a.per / b.per - 1) * 100) === -18 && R(b.n) === 29 && R(a.n) === 43);
+          /* 참값을 아는 경우: 확인된 날짜에는 보도된 매장 수가 그대로 나오고, 두 날짜의 가운데는 평균이다 */
+          add(G, "매장 수 잇기: 확인된 다섯 날짜에서 보도와 같고 가운데 날은 두 값의 평균", X.DATA.stores.every((p) => near(X.storesOn(X.day(p[0])), p[1], 1e-9)) && near(X.storesOn((X.day("2025-12-31") + X.day("2026-06-30")) / 2), 38, 1e-9));
+          add(G, "매장 본전: 자회사 운영비 2,770만 + 임차료 780만, 계약 한 건 217만, 한 달 18.4건, 원래 살 30%를 빼면 26.3건", R(sp.month / 10) === 277 && R(sp.rent / 10) === 78 && R(X.worth(5)) === 217 && r1(X.need(4000, 5, 0)) === 18.4 && r1(X.need(4000, 5, 0.3)) === 26.3 && near(X.need(4000, 5, 0.3) * 0.7 * X.worth(5), 4000, 1e-9));
+          add(G, "호텔: 객실 10% 공급 124억(0.2%), 20실 2,376팀, 1%면 24건, 본전 0.66%(월 20만이면 1.33%), 본전에서 남는 돈 0", R(X.hotel(1, 0, 0.1, 5).rev) === 124 && r1(X.hotel(1, 0, 0.1, 5).part * 100) === 0.2 && R(X.hotel(20, 0.01, 0, 0).teams) === 2376 && R(X.hotel(20, 0.01, 0, 0).deals) === 24 && R(X.roomNeed(10, 5, 0.3) * 1e4) === 66 && R(X.roomNeed(20, 5, 0.3) * 1e4) === 133 && near(X.roomLeft(20, X.roomNeed(10, 5, 0.3), 10, 5, 0.3), 0, 1e-9));
+          const nk = (y) => { const z = X.DATA.nike.find((t) => t[0] === y); return R(X.directShare(z[1], z[2]) * 100); }, up = X.nikeMove(2019, 2024), dn = X.nikeMove(2024, 2026), hf = X.DATA.nikeHalf, sl = D.acc.sales;
+          add(G, "나이키: 직접 판매 비중 32 → 44 → 39%, 2024년까지 직접 판매 +98억·도매 +23억 달러, 그 뒤 −38억·−3억 달러(줄어든 매출의 94%), 최근 반년 도매 −7%·직접 −8%, 비중 38%", nk(2019) === 32 && nk(2023) === 44 && nk(2024) === 44 && nk(2026) === 39 && R(up.direct) === 98 && R(up.whole) === 23 && R(dn.direct) === -38 && R(dn.whole) === -3 && R(dn.part * 100) === 94 && near(dn.whole + dn.direct, dn.all, 1e-9) && R((hf.cur[0] / hf.prev[0] - 1) * 100) === -7 && R((hf.cur[1] / hf.prev[1] - 1) * 100) === -8 && R(X.directShare(hf.cur[0], hf.cur[1]) * 100) === 38);
+          add(G, "코디 수는 1만 2,714명에서 약 1만 2천 명으로 6% 줄고 국내 판매는 2014년 133만 → 2025년 185만(+39%)", R((X.DATA.cody.now / X.DATA.cody.then - 1) * 100) === -6 && R(sl[2014] / 10) === 133 && R(sl[2025] / 10) === 185 && R((sl[2025] / sl[2014] - 1) * 100) === 39);
+          const vi = X.DATA.visit, s5 = X.spread(5);
+          add(G, "방문객: 네 나라 12%, 제주의 중국인 71%. 푸아송 범위는 기대 5건이면 1~10건(누적확률표와 같음), 11.9건이면 6~19건", R(vi.rows.slice(1).reduce((t, z) => t + z[1], 0) / vi.all * 100) === 12 && R(X.DATA.jeju.cn / X.DATA.jeju.all * 100) === 71 && s5.join() === "1,10" && X.spread(X.hotel(20, 0.01, 0, 0).deals / 2).join() === "6,19" && vi.rows.slice(1).every((z) => D.subs.some((w) => w.n === z[0] && w.rev === z[2])));
+        }
         if (env.CowayFs) {
           const FS = env.CowayFs, B9 = (i) => FS.bs[i], g = (n) => FS.pl.find((r) => r[0] === n), c9 = D.cf["9M26"], fl = (n) => FS.cf.find((r) => r[0] === n);
           add(G, "재무제표 한 줄씩: 받을 돈·현금·빚·영업이익·영업현금·이자가 이 페이지의 다른 숫자와 같고, 자기 돈의 증감(순이익 − 환원 + 환산손익)이 893억원", R0(B9(0)[4]) === D.m9.cur.flr && near(B9(7)[4] + B9(8)[4], FS.mix.debt[1], 0.5) && near(FS.mix.debt[1] - B9(1)[4], D.ltm.debt - D.ltm.cash, 1) && near(g("영업이익")[3], c9.op, 0.1) && near(fl("장사로 들어온 현금")[3], c9.ocf, 0.1) && near(-fl("낸 이자")[3], c9.int, 0.1) && Math.abs(B9(12)[4] - B9(12)[3] - (g("순이익")[3] + g("장부 밖에서 줄어든 자기 돈")[3] + fl("배당과 자사주")[3])) < 5);
