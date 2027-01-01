@@ -156,6 +156,12 @@
       { n: "미국", a: 2730.0, eq: 468.0, rev: 2082.5, ni: 246.5, rev0: 1755.9, ni0: 34.8 },
       { n: "인도네시아", a: 969.7, eq: 175.4, rev: 419.9, ni: -60.2, rev0: 360.2, ni0: -21.5 }
     ],
+    /* 중국 법인(Coway China). 해마다 [연도, 매출, 순손익, 본사가 낸 수수료(2022년부터 확인)], 억원. 마지막 줄은 2026년 1~9월. 시장은 현지 소매액(억위안), k는 한 해로 늘리는 배수, 환율은 2026년 4분기 평균 */
+    china: {
+      y: [["2014", 165.9, 14.4], ["2015", 125.0, -29.5], ["2016", 140.5, -13.1], ["2017", 63.7, -24.1], ["2018", 43.2, -22.8], ["2019", 36.5, -21.8], ["2020", 20.2, -1.4], ["2021", 26.5, -10.4], ["2022", 39.0, -20.4, 12.5], ["2023", 49.2, -12.6, 16.9], ["2024", 27.7, -6.3, 20.6], ["2025", 30.59, 1.17, 29.76], ["2026.9", 20.81, -8.26, 19.25]],
+      eq: [-139.2, -91.4], liab: 149.2, hqDue: 144.2, put: 57.6, won: 200,
+      mkt: [{ n: "정수기", v: 135.4, k: 4 / 3, s: "1~9월을 한 해로" }, { n: "공기청정기", v: 76.4, k: 1, s: "한 해 전망" }, { n: "안마의자(온라인)", v: 11.5, k: 4, s: "1분기를 한 해로" }]
+    },
     region: { "국내": [23025.1, 24852.3], "미국": [1761.9, 2125.6], "아시아": [12035.7, 14929.4], "유럽": [59.3, 73.2] },
     /* 1~9월 연결 매출과 원가 [2025, 2026]. lease에는 이자(1,931·2,515)가 들어 있다 */
     kind: [
@@ -550,7 +556,13 @@
   }
   function fivePer() { return DATA.five.map((s) => ({ n: s.n, s: s.s, gm: 1 - s.cogs / s.rev, sga: s.sga / s.rev, op: s.op / s.rev, own: (s.ocf - (s.out ? s.int : 0)) / s.rev, g: s.rev / s.rev0 - 1 })); }
 
-  return { remain: remain, bookOf: bookOf, termFit: termFit, termPath: termPath, groupPayback: groupPayback, plan: plan, stay: stay, longer: longer, dueVsPaid: dueVsPaid, cashAfter: cashAfter, cashPath: cashPath, selfGrowth: selfGrowth, fundMix: fundMix, loanSum: loanSum, swapHq: swapHq, growthParts: growthParts, gmSplit: gmSplit, fivePer: fivePer,
+  /* 중국: 점유율 sh와 렌탈 비중 rent를 넣으면 한 해 매출, 회사 전체와의 비교, 렌탈로 먼저 나가는 돈. 먼저 나가는 비율은 렌탈 한 대 모형과 같다(원가 + 수수료) */
+  function china(sh, rent) {
+    const H = DATA.china, n = DATA.rev.length, ltm = DATA.rev[n - 1] - DATA.m9.prev.rev + DATA.m9.cur.rev, peak = Math.max.apply(null, H.y.map((r) => r[1])), rows = H.mkt.map((m) => ({ n: m.n, s: m.s, all: m.v * m.k * H.won, v: m.v * m.k * H.won * sh })), tot = sum(rows.map((r) => r.v)), u = unit({}), first = (u.cost + u.comm) / u.pv;
+    return { rows: rows, tot: tot, ltm: ltm, part: tot / ltm, peak: peak, peakPart: peak / ltm, first: first, out: tot * rent * first, lost: -sum(H.y.slice(1).map((r) => r[2])), rest: H.y.filter((r) => r[3] != null).map((r) => [r[0], r[1] - r[3], r[3] / r[1]]) };
+  }
+
+  return { remain: remain, bookOf: bookOf, termFit: termFit, termPath: termPath, groupPayback: groupPayback, plan: plan, stay: stay, longer: longer, dueVsPaid: dueVsPaid, china: china, cashAfter: cashAfter, cashPath: cashPath, selfGrowth: selfGrowth, fundMix: fundMix, loanSum: loanSum, swapHq: swapHq, growthParts: growthParts, gmSplit: gmSplit, fivePer: fivePer,
     local: local, twoFirms: twoFirms, SHOCKS: SHOCKS, PKG: PKG, stress: stress, together: together, headroom: headroom, nearest: nearest, screenLoss: screenLoss, carry: carry, breakEven: breakEven, fxHit: fxHit, lossHit: lossHit, shocked: shocked,
     RIVALS: RIVALS, RATES: RATES, stamina: stamina, breakEvens: breakEvens, skPaid: skPaid, interestPath: interestPath, feeFor: feeFor, prize: prize,
     ladder: ladder, paidRate: paidRate, rollover: rollover, withStreet: withStreet, hqMonths: hqMonths,
