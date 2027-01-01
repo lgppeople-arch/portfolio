@@ -1404,6 +1404,16 @@
     /* ---------- 코웨이 기업분석 ---------- */
     if (Coway) {
       const W = Coway, D = W.DATA, G = "코웨이", B = W.BASE, r2 = (x) => Math.round(x * 100) / 100, sm = (a) => a.reduce((s, x) => s + x, 0);
+      /* 2027-01-01: 렌탈기간과 회수기간 */
+      {
+        const TP = W.termPath(), f2 = (v) => v.toFixed(2), GP = W.groupPayback(), P = D.term.plans.map((p) => W.plan(p.fee, p.c)), H12 = W.plan(33900, 6, 12), LG = W.longer(5.8, 6.8), DV = W.dueVsPaid(5.8), w = D.term.plans.filter((p) => p.y > 3), ch = sm(w.map((p) => p.w * p.y)) / sm(w.map((p) => p.w));
+        add(G, "평균 계약 기간: 2023년 말 5.35~5.53년 → 2026년 9월 말 5.60~5.95년(추정), 약정별 선택 비율로는 5.80년, 받을 돈의 남은 기간 2.3년", Math.abs(TP[0].lo - 5.35) < 0.006 && Math.abs(TP[0].hi - 5.525) < 0.006 && Math.abs(TP[3].lo - 5.60) < 0.006 && Math.abs(TP[3].hi - 5.95) < 0.006 && f2(ch) === "5.80" && TP[3].rem.avg.toFixed(1) === "2.3" && TP[0].hi < TP[3].lo, TP.map((t) => f2(t.lo) + "~" + f2(t.hi)).join(" · "));
+        const mix = [0.5, 0.2, 0.2, 0.1], known = [0, 1, 2].map((j) => sm([5, 6, 7, 9].map((T, i) => mix[i] * W.bookOf(T, [2026, 9])[j]))), back = W.termFit(known, [2026, 9]);
+        add(G, "참값을 아는 가상 만기표(5·6·7·9년 = 50:20:20:10, 평균 6.0년)에서 평균 계약 기간을 되찾음", back.lo <= 6.0 && back.hi >= 6.0 && back.hi - back.lo < 0.5 && Math.abs(back.best.e) < 1e-9, f2(back.lo) + "~" + f2(back.hi) + "년");
+        add(G, "회사 전체의 본전: 먼저 쓴 돈 57.3만원 ÷ 달마다 2만 582원 = 28개월, 제품값만으로 41개월", (GP.out / 1e4).toFixed(1) === "57.3" && Math.round(GP.prod + GP.svc) === 20582 && Math.round(GP.months) === 28 && Math.round(GP.prodOnly) === 41, GP.months.toFixed(1) + "개월");
+        add(G, "약정별 본전 19·21·22·24개월, 12개월 반값이면 30개월. 6년 요금의 본전은 한 대 모형의 22개월과 같음", P.map((p) => p.pay).join() === "19,21,22,24" && H12.pay === 30 && P[2].pay === W.unit().payback && Math.round(P[1].total / 1e4) === 104 && Math.round(P[3].total / 1e4) === 136 && near(P[2].total, W.unit().total, 1));
+        add(G, "새 계약이 5.8 → 6.8년이면 3년 현금 −3,171억·배율 5.0 → 5.3배, 만기표 대비 들어온 돈 78·83·81%, 계정이 머무는 기간 5.5년", Math.round(LG.cash) === 3171 && LG.ratio.toFixed(1) === "5.3" && Math.round((1 - LG.pay1 / LG.pay0) * 100) === 12 && DV.map((d) => Math.round(d.r * 100)).join() === "78,83,81" && W.stay()[6].v.toFixed(1) === "5.5");
+      }
       /* 2026-12-31: 이자 뒤의 현금, 해외 자금, 3년 현금, 어디서 버나, 재무제표 한 줄씩 */
       {
         const R0 = Math.round, L4 = W.cashAfter(), T = L4[3], J = (a) => a.map(R0).join();
