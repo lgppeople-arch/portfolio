@@ -61,6 +61,7 @@
     Cxmt: require("./engines/cxmt.js"),
     CxmtData: require("./data/cxmt.js"),
     Coway: require("./engines/coway.js"),
+    CowayFx: require("./engines/cowayfx.js"),
     CowayFs: require("./data/coway-fs.js"),
     Ledger: require("./engines/ledger.js"),
     CnEquip: require("./engines/cnequip.js"),
@@ -1423,6 +1424,14 @@
           add(G, "재무제표 한 줄씩: 받을 돈·현금·빚·영업이익·영업현금·이자가 이 페이지의 다른 숫자와 같고, 자기 돈의 증감(순이익 − 환원 + 환산손익)이 893억원", R0(B9(0)[4]) === D.m9.cur.flr && near(B9(7)[4] + B9(8)[4], FS.mix.debt[1], 0.5) && near(FS.mix.debt[1] - B9(1)[4], D.ltm.debt - D.ltm.cash, 1) && near(g("영업이익")[3], c9.op, 0.1) && near(fl("장사로 들어온 현금")[3], c9.ocf, 0.1) && near(-fl("낸 이자")[3], c9.int, 0.1) && Math.abs(B9(12)[4] - B9(12)[3] - (g("순이익")[3] + g("장부 밖에서 줄어든 자기 돈")[3] + fl("배당과 자사주")[3])) < 5);
         }
       }
+      if (env.CowayFx) {
+        const X = env.CowayFx, R0 = Math.round, r1 = (x) => Math.round(x * 10) / 10, E4 = (id) => X.path(id)[3], mx = X.mix(), P = (id, g) => X.growth(W, id, g).map((v) => r1(v * 100)), ho = (id) => X.hqFx(W, id), cs = (c, h, i) => r1(X.cost(c, h, i).all), ld = (i, k) => X.DATA.debt[i][k];
+        add(G, "기관 전망의 1링깃: MUFG·UOB 모두 4분기 324원, 섞은 극단 299·354원. 2027년 4분기 달러는 12월 말보다 −3.8~+4.1%, 링깃은 둘 다 +1.7%", ["mufg", "uob", "low", "high"].map((i) => R0(E4(i).myr)).join() === "324,324,299,354" && ["ing", "uob"].map((i) => r1((X.by(i).krw[3] / X.DATA.spot.krw - 1) * 100)).join() === "-3.8,4.1" && ["mufg", "uob"].every((i) => r1((E4(i).myr / X.DATA.spot.wonMyr - 1) * 100) === 1.7));
+        add(G, "링깃 10% 성장의 원화 발표: MUFG 2027년 −3.4·−4.5·+2.8·+9.7%. 환율이 2026년 분기 평균 그대로면 10%가 되돌아온다. 영업이익 영향 −242·−255억원", P("mufg", 0.1).join() === "-3.4,-4.5,2.8,9.7" && X.q26(W, "myr").every((b, i) => near((1 + P("mufg", 0)[i] / 100) * b, X.path("mufg")[i].myr, 0.5)) && R0(X.profit(W, "mufg").op) === -242 && R0(X.profit(W, "uob").op) === -255);
+        add(G, "받을 돈의 환율 손익: 2026년 4분기 −209억원(말레이시아 −125), 2027년 MUFG −28·UOB +98·환율 그대로 0", R0(ho("mufg").q4) === -209 && R0(ho("mufg").rows[0].q4) === -125 && R0(ho("mufg").y27) === -28 && R0(ho("uob").y27) === 98 && near(ho("flat").y27, 0, 1e-9));
+        add(G, "통화별 1년 비용: 말레이시아 달러 0.1~7.9%·링깃 5.0%·원화 2.7~2.8%, 태국은 바트 2.3%가 가장 쌈. 환율이 그대로면 비용 = 금리", [cs("usd", "myr", "mufg"), cs("usd", "myr", "uob"), cs("myr", "myr", "uob"), cs("krw", "myr", "mufg"), cs("krw", "myr", "uob")].join() === "0.1,7.9,5,2.7,2.8" && ["mufg", "uob"].every((i) => ["usd", "krw"].every((c) => X.cost(c, "thb", i).all > X.cost("thb", "thb", i).all)) && near(X.cost("usd", "myr", "flat").all, 5.45, 1e-9));
+        add(G, "빚의 구성: 전체 = 회사채 + 본사 은행·기업어음 + 해외, 회사채 50 → 68%, 1년 안 56 → 41%, 해외 몫 27 → 20%, 해외 빚의 달러 67 → 10%. 해외 잔액이 다른 표와 같다", mx.every((m) => near(m.bond + m.home + m.over, m.total, 1e-6) && m.home > 0) && [mx[2].bondP, mx[3].bondP, mx[2].dueP, mx[3].dueP, mx[2].over / mx[2].total, mx[3].over / mx[3].total, mx[0].usdP, mx[3].usdP].map((v) => R0(v * 100)).join() === "50,68,56,41,27,20,67,10" && near(mx[3].over, sm(D.loans.map((l) => l.v[1])), 0.1) && near(mx[2].over, sm(D.loans.map((l) => l.v[0] + l.usd0)), 0.1) && R0(ld(3, "total")) === 28267 && R0(ld(3, "due1")) === D.fund.due1);
+      }
       const L = W.leverage(), at = (q) => L.find((r) => r.q === q).ratio;
       add(G, "순차입금 ÷ 최근 네 분기 영업이익이 회사 발표(2024년 1.6배, 2025년 2.1배)와 같고 2026년 9월 말은 2.76배", at("4Q24").toFixed(1) === "1.6" && at("4Q25").toFixed(1) === "2.1" && r2(at("3Q26")) === 2.76, L.map((r) => r.ratio.toFixed(2)).join(" "));
       const n = D.ndBridge, Q9 = D.op[8] - D.m9.prev.op + D.m9.cur.op;
@@ -1643,7 +1652,7 @@
       add(G, "달러·링깃·원화 어느 통화로 청구해도 연결 외환손익은 받을 돈 × 원/링깃 변화율. 1링깃은 2026년 6월 말 379원, 9월 말 333원", r0(C.moves().won[10]) === 379 && r0(C.moves().won[11]) === 333 && [[-0.05, 0.01], [0.1, 0.04], [-0.125, -0.124]].every((m) => ["USD", "LOC", "KRW"].every((c) => near(C.intragroup(6452, m[0], m[1], c).group, 6452 * m[1], 1e-9))));
       add(G, "헤지 금액 시험: 과거 회귀는 3분기 손실의 56%, 2025년 말 잔액은 73%를 막음", r0((1 - C.hedge3q(b.b * 100) / C.hedge3q(0)) * 100) === 56 && r0((1 - C.hedge3q(D.hq.y25) / C.hedge3q(0)) * 100) === 73);
       const rc = C.recheck();
-      add(G, "달러 빚의 환율 손익을 재무에 남기면: 3분기 영향 3억원 이내, 1~9월 증가율 −0.5 → +1.9%, 배율 2.89배", Math.abs(rc.q3) < 3 && r0(rc.g25) === 151 && r1(rc.growth[0] * 100) === -0.5 && r1(rc.growth[1] * 100) === 1.9 && r2(rc.ratio) === 2.89);
+      add(G, "달러 빚의 환율 손익을 재무에 남기면(2026년 2월 말 링깃으로 전환): 3분기 영향 없음, 1~9월 증가율 −0.5 → +0.7%(만기일 시장 환율이면 +0.2%), 배율 2.91배", rc.q3 === 0 && r0(rc.g25) === 151 && r0(rc.g26) === 71 && r1(rc.growth[0] * 100) === -0.5 && r1(rc.growth[1] * 100) === 0.7 && r1(C.recheck(C.SWAP_MKT).growth[1] * 100) === 0.2 && r2(rc.ratio) === 2.91);
       const g = C.planGap({ plan: 100, core: 8, bal: 200, rate: -10, one: -6 });
       add(G, "가상 회사: 본업 108억원(달성), 새 영업이익 82억원(미달), 세 차이의 합 = 새 영업이익 − 계획", g.core === 108 && g.now === 82 && near((g.core - g.plan) + g.fx + g.one, g.now - g.plan, 1e-9));
       add(G, "예산의 환율 손익: 200억원 × (1,400 ÷ 1,450 − 1) = −6.9억원, 코웨이 링깃 5%는 323억원(3분기 종전 영업이익의 12%)", r1(C.budgetFx(200, 1450, 1400)) === -6.9 && C.budgetFx(200, 1400, 1400) === 0 && r0(D.hq.q3 * 0.05) === 323 && r0(D.hq.q3 * 5 / Q[10].old) === 12);

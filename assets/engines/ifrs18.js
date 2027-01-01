@@ -63,11 +63,15 @@
     const lease = P["9M25"].lease * 4 / 3, fund = P["2025"].int - lease - funding("9M25") + funding("9M26");      /* 2025년 4분기 리스 이자는 앞 아홉 달의 평균으로 가정 */
     return { old: old, now: now, fin: now - fund, r: [old, now, now - fund].map((v) => DATA.ltm.nd / v) };
   }
+  /* 2026년 3월 말 보고서부터 이 대출의 금리 기준이 KLIBOR이고 원화 금액이 링깃 6억 9,055만과 맞는다. 그래서 2월 27일 만기 무렵 링깃으로 바꿨다고 본다.
+     rate는 바꿀 때의 링깃/달러: 기본은 690.55 ÷ 175 = 3.946, 만기일 시장 환율은 3.8913 */
+  const SWAP = 690.55 / 175, SWAP_MKT = 3.8913;
+  function swapGain(rate) { const w = (DATA.usd[8] / DATA.myr[8] + DATA.usd[9] / DATA.myr[9]) / 2; return DATA.myLoan * (DATA.myr[8] - rate) * w; }
   /* 달러 차입금을 a분기 말부터 b분기 말까지 그대로 들고 있었다면 생겼을 환율 손익(억원, +는 이익). usd·myr 배열의 자리. 잔액이 유지됐다는 가정 */
   function loanFx(a, b) { let v = 0; for (let i = a + 1; i <= b; i++) { const w = (DATA.usd[i] / DATA.myr[i] + DATA.usd[i - 1] / DATA.myr[i - 1]) / 2; v -= DATA.myLoan * (DATA.myr[i] - DATA.myr[i - 1]) * w; } return v; }
   /* 달러 차입금의 환율 손익을 재무로 보냈을 때의 새 영업이익(1~9월 둘과 최근 1년의 배율) */
-  function recheck() {
-    const g25 = loanFx(4, 7), g4 = loanFx(7, 8), g26 = loanFx(8, 11), q3 = loanFx(10, 11), P = DATA.p, a = newOp(P["9M25"]), b = newOp(P["9M26"]), L = ltm();
+  function recheck(rate) {
+    const g25 = loanFx(4, 7), g4 = loanFx(7, 8), g26 = swapGain(rate || SWAP), q3 = 0, P = DATA.p, a = newOp(P["9M25"]), b = newOp(P["9M26"]), L = ltm();
     return { g25: g25, g4: g4, g26: g26, q3: q3, m25: [a, a - g25], m26: [b, b - g26], growth: [b / a - 1, (b - g26) / (a - g25) - 1], ratio: DATA.ltm.nd / (L.now - g4 - g26) };
   }
   /* 분기 말 환율의 변화율(%). myr는 1링깃의 원화 값 */
@@ -94,5 +98,5 @@
   /* 계획 환율이 기초 환율과 다를 때 예산에 넣을 환율 손익 */
   const budgetFx = (bal, open, bud) => bal * (bud / open - 1);
   const peerNow = (o) => (o.now !== undefined ? o.now : o.old + o.oi - o.oe);
-  return { loanFx: loanFx, recheck: recheck, DATA: DATA, newOp: newOp, quarters: quarters, funding: funding, withFinancing: withFinancing, ltm: ltm, moves: moves, fit: fit, fxFit: fxFit, sd: sd, hedge3q: hedge3q, intragroup: intragroup, peerNow: peerNow, planGap: planGap, budgetFx: budgetFx, sum: sum };
+  return { swapGain: swapGain, SWAP_MKT: SWAP_MKT, loanFx: loanFx, recheck: recheck, DATA: DATA, newOp: newOp, quarters: quarters, funding: funding, withFinancing: withFinancing, ltm: ltm, moves: moves, fit: fit, fxFit: fxFit, sd: sd, hedge3q: hedge3q, intragroup: intragroup, peerNow: peerNow, planGap: planGap, budgetFx: budgetFx, sum: sum };
 });

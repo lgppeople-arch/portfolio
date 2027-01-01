@@ -26,6 +26,8 @@
     });
   }
 
+  V.stack = stack; V.table = table;   /* coway-fx.js가 함께 쓴다 */
+
   /* ---------- 이자까지 낸 뒤의 현금 ---------- */
   const CA = C.cashAfter(), LT = CA[3];
   function drawCash12() {
@@ -43,10 +45,9 @@
   }
 
   /* ---------- 해외 자금 ---------- */
-  const MIX = C.fundMix(), LS = C.loanSum(), CUR = [["달러", "mark-muted", "ink"], ["링깃", "input"], ["바트", "pos"]], WHO = [["자기 돈", "pos"], ["현지 은행", "input"], ["본사 외상", "accent"], ["그 밖(미지급금·리스 등)", "mark-muted", "ink"]];
+  const MIX = C.fundMix(), WHO = [["자기 돈", "pos"], ["현지 은행", "input"], ["본사 외상", "accent"], ["그 밖(미지급금·리스 등)", "mark-muted", "ink"]];
   function drawFunds() {
     stack("f-who", "해외 법인 자산 100원을 댄 곳", MIX.map((m) => ({ n: m.n, s: "자산 " + n0(m.a) + "억", v: [m.eq, m.bank, m.hq, m.etc] })), WHO, { pct: 1, l: 130 });
-    const L = D.loans; stack("f-cur", "해외 법인이 현지 은행에서 빌린 돈의 통화", [{ n: "2025년 말", v: [LS.usd0, L[0].v[0], L[1].v[0]] }, { n: "2026년 9월 말", v: [L[2].v[1], L[0].v[1], L[1].v[1]] }], CUR, { l: 120 });
   }
   function fundTable() {
     table("t-loan", ["법인[[qLoan]][[y25]]", { t: "빌린 돈", l: 0 }, "2025년 말", "2026년 9월 말", { t: "금리를 정하는 법", l: 1 }, { t: "만기", l: 1 }], D.loans.map((l) => "<tr><th scope=\"row\">" + l.n + "</th><td>" + l.at + "</td><td>" + n0(l.v[0] + l.usd0) + "</td><td><b>" + n0(l.v[1]) + "</b></td><td class=\"l\">" + l.base + " + " + l.spread + "%p</td><td class=\"l\">" + l.due + "</td></tr>"));
