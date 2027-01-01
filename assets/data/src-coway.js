@@ -150,5 +150,5 @@
   nkC: { k: "보도, 2024", n: "CNBC, 나이키 대표 인터뷰", w: "2024년 4월 12일", u: "https://www.cnbc.com/2024/04/12/nike-ceo-acknowledges-it-went-too-far-in-direct-push.html", f: "온라인으로 가면서 도매에서 생각보다 멀어졌다는 대표의 말, 메이시스·DSW와 다시 거래", h: "기사 원문, 2027.1.1 확인" },
   nkM: { k: "보도, 2023", n: "모던리테일, 나이키 직접 판매 전략", w: "2023년 12월 22일", u: "https://modernretail.co/operations/why-nikes-dtc-pivot-didnt-pan-out", f: "2017년부터 거래를 끊은 소매점 이름, 여러 브랜드를 비교하려는 소비자라는 분석가의 말", h: "기사 원문, 2027.1.1 확인" },
   nkA: { k: "보도, 2025", n: "모던리테일, 나이키의 도매 회복", w: "2025년 6월 26일", u: "https://www.modernretail.co/operations/nike-says-its-making-progress-with-its-wholesale-turnaround-as-it-readies-for-its-return-to-amazon/", f: "아마존에서 다시 팔기로 한 것", h: "기사 원문, 2027.1.1 확인" },
-  ma40: { k: "보도, 2025", n: "FETV, 코웨이 코디 매칭 서비스", w: "2025년 7월 1일", u: "http://www.fetv.co.kr/news/articleView.html?idxno=195545", f: "매칭 서비스를 쓴 고객의 약 40%가 구매(2024년)", h: "기사 원문, 2027.1.1 확인" }
+  ma40: { k: "보도, 2025", n: "FETV, 코웨이 코디 매칭 서비스", w: "2025년 7월 1일", u: "http://www.fetv.co.kr/news/articleView.html?idxno=195545", f: "2022년에 시작한 코디 매칭 서비스, 이용 고객의 약 40%가 구매(2024년)", h: "기사 원문, 2027.1.1 확인" }
 });
