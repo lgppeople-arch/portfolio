@@ -96,6 +96,7 @@ node scripts/check-site.js      # 사이트 구성 검사 (현재 31개, 화면 
 - 엔진 `inventory(d, R, basis, extra)`: basis normal(정상 조업도, 재무회계)·actual·var. 원재료 실제단가 × 출고량이 `product.material`과 같아야 하므로 `raw_material`을 바꾸면 검산이 잡는다. 재고 자료를 바꾸면 영어 요약(605.9·79.4·113.0·157.2)과 Expert E3 문장·Python 값도 고친다.
 - 매뉴얼 `tools/sap-co-manual.html`(노트, 2026-12-23): 시스템에서 돌리는 절차 10단계. 공장 숫자는 손으로 적지 않고 `<b data-v="이름">`에 두면 `assets/sap-co-manual.js`가 엔진 값으로 채운다(HTML 안의 숫자는 스크립트가 없을 때의 값이라 엔진을 바꾸면 함께 고친다). 계산은 `assets/engines/sapmanual.js`(stages·split·late).
 - 매뉴얼에 T-Code나 Fiori 앱을 더할 때는 SAP 공개 문서로 확인하고 `#s-src`에 출처를 적는다. 확인하지 못한 것은 못 했다고 쓴다. 특정 회사의 화면 이름과 면접용 문구는 쓰지 않는다.
+- 배부 용어(2027-01-01): KSU5 = Assessment(평가·배부, 2차 원가요소 42로 묶음), KSV5 = Distribution(배분·분배, 1차 원가요소 그대로). 한국어 이름이 자료마다 달라 영어 이름을 꼭 함께 적고, 배부만 쓸 때는 두 방식을 함께 부르는 말로만 쓴다. KSV5를 배부라고 적지 않는다.
 
 ## 사업부 손익배부 (2026-12-23)
 

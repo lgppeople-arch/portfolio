@@ -1007,7 +1007,7 @@
         ]
       ],
       "short": "SAP CO 매뉴얼",
-      "find": "T-Code 티코드 트랜잭션 KSU5 KSV5 KSII KKAO CO88 CKMLCP CKM3N KEU5 OKP1 COGI S/4HANA ACDOCA 월마감 절차 결산 체크리스트"
+      "find": "T-Code 티코드 트랜잭션 배부 배분 분배 평가 Assessment Distribution KSU5 KSV5 KSII KKAO CO88 CKMLCP CKM3N KEU5 OKP1 COGI S/4HANA ACDOCA 월마감 절차 결산 체크리스트"
     },
     {
       "file": "forecast.html",
