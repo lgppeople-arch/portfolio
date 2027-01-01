@@ -264,7 +264,8 @@
   /* ---------- 출처: 본문의 번호와 출처 표 ----------
      자료는 assets/data/src-<페이지>.js의 window.SRC = { id: { k 종류, n 자료 이름, w 위치, u 주소, h 확인 방법, f 이 글에서 쓴 곳 } }.
      본문에는 <a class="ct" data-s="id"></a>만 둔다. 처음 나온 순서로 번호를 매기고 원문으로 바로 잇는다.
-     class에 full을 더하면 번호 대신 자료 이름을 적는다(그림 아래 출처 줄). 표는 host에 그린다. */
+     class에 full을 더하면 번호 대신 자료 이름을 적는다(그림 아래 출처 줄). 표는 host에 그린다.
+     공개된 주소가 없는 자료는 u를 빈칸으로 두고 h에 까닭을 적는다. 그때 번호는 출처 표의 그 줄로 간다. */
   function cites(host) {
     const S = root.SRC, box = document.querySelector(host);
     if (!S || !box) return;
@@ -275,15 +276,16 @@
       if (!no[id]) { list.push(id); no[id] = list.length; }
       const full = a.classList.contains("full"), label = "출처 " + no[id] + ": " + s.n + (s.w ? ", " + s.w : "");
       a.textContent = full ? s.n + (s.w ? " " + s.w : "") : String(no[id]);
-      a.href = s.u; a.target = "_blank"; a.rel = "noopener"; a.title = label;
-      if (!full) a.setAttribute("aria-label", label + " (새 창)");
+      if (s.u) { a.href = s.u; a.target = "_blank"; a.rel = "noopener"; } else a.href = "#src-" + id;
+      a.title = label;
+      if (!full) a.setAttribute("aria-label", label + (s.u ? " (새 창)" : ""));
     });
     const t = mk("table", "fs src-t"), h = mk("thead"), hr = mk("tr"), b = mk("tbody");
     ["번호", "종류", "자료와 위치", "이 글에서 쓴 곳", "확인"].forEach((x) => { const c = mk("th", "txt", x); c.scope = "col"; hr.append(c); });
     h.append(hr);
     list.forEach((id) => {
-      const s = S[id], r = mk("tr"), n = mk("th", "", String(no[id])), a = mk("a", "", s.n), c = mk("td", "txt");
-      n.scope = "row"; n.id = "src-" + id; a.href = s.u; a.target = "_blank"; a.rel = "noopener"; c.append(a);
+      const s = S[id], r = mk("tr"), n = mk("th", "", String(no[id])), a = mk(s.u ? "a" : "span", "", s.n), c = mk("td", "txt");
+      n.scope = "row"; n.id = "src-" + id; if (s.u) { a.href = s.u; a.target = "_blank"; a.rel = "noopener"; } c.append(a);
       if (s.w) c.append(mk("small", "", s.w));
       r.append(n, mk("td", "txt", s.k), c, mk("td", "txt", s.f), mk("td", "txt", s.h)); b.append(r);
     });
@@ -298,5 +300,46 @@
     return node;
   }
 
-  root.Report = { heroFig: heroFig, cites: cites, rich: rich, flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
+  /* ---------- 근거: 이 글이 계산하고 해석한 것 ----------
+     자료는 assets/data/basis-<페이지>.js의 window.BASIS = { id: { t 종류(계산·추정·모형·가정·해석·제안), n 무엇, e 식이나 판단한 방법, i 쓴 자료("[[출처 id]]"), a 가정과 한계 } }.
+     본문에는 <a class="bk" data-b="id"></a>만 둔다. 출처와 따로 번호를 매기고 근거 표의 그 줄로 잇는다. 표 안에 출처 번호가 있으므로 cites()보다 먼저 부른다 */
+  function basis(host) {
+    const B = root.BASIS, box = document.querySelector(host);
+    if (!B || !box) return;
+    const no = {}, list = [];
+    document.querySelectorAll("a.bk[data-b]").forEach((a) => {
+      const id = a.dataset.b, s = B[id];
+      if (!s) return;
+      if (!no[id]) { list.push(id); no[id] = list.length; }
+      a.textContent = s.t + " " + no[id]; a.href = "#bs-" + id; a.title = s.n + "\n" + s.e; a.setAttribute("aria-label", "근거 " + no[id] + "(" + s.t + "): " + s.n);
+    });
+    const t = mk("table", "fs src-t bs-t"), h = mk("thead"), hr = mk("tr"), b = mk("tbody");
+    ["번호", "무엇을", "어떻게 계산하고 판단했나", "쓴 자료", "가정과 한계"].forEach((x) => { const c = mk("th", "txt", x); c.scope = "col"; hr.append(c); });
+    h.append(hr);
+    list.forEach((id) => {
+      const s = B[id], r = mk("tr"), n = mk("th", "", s.t + " " + no[id]), a = mk("td", "txt");
+      n.scope = "row"; n.id = "bs-" + id; a.innerHTML = s.a;
+      r.append(n, mk("td", "txt", s.n), mk("td", "txt", s.e), rich(mk("td", "txt"), s.i), a); b.append(r);
+    });
+    t.append(h, b); box.textContent = ""; box.append(t);
+  }
+
+  /* 스크립트로 만든 표의 글에 적은 [[출처 id]]와 {{근거 id}}를 번호 자리로 바꾼다. 표를 모두 그린 뒤 basis()·cites()보다 먼저 부른다 */
+  function mark(host) {
+    const w = document.createTreeWalker(document.querySelector(host), NodeFilter.SHOW_TEXT), hits = [], re = /\[\[(\w+)\]\]|\{\{(\w+)\}\}/;
+    while (w.nextNode()) if (re.test(w.currentNode.data) && !w.currentNode.parentElement.closest("pre, script")) hits.push(w.currentNode);
+    hits.forEach((x) => {
+      const f = document.createDocumentFragment();
+      x.data.split(/(\[\[\w+\]\]|\{\{\w+\}\})/).forEach((t) => {
+        const m = re.exec(t);
+        if (!m) { if (t) f.append(t); return; }
+        const a = mk("a", m[1] ? "ct" : "bk");
+        if (m[1]) a.dataset.s = m[1]; else a.dataset.b = m[2];
+        f.append(a);
+      });
+      x.replaceWith(f);
+    });
+  }
+
+  root.Report = { heroFig: heroFig, cites: cites, rich: rich, basis: basis, mark: mark, flows: flows, wafer: wafer, toc: toc, reveal: reveal, play: play };
 })(typeof self !== "undefined" ? self : this);

@@ -177,8 +177,8 @@
       });
       F.wireHit(S("rect", { class: "hit", x: 0, y: rh * i, width: W, height: rh }, fr.svg), fr.plot, tip, () => ({ title: r.n, rows: [["1~9월, 매출 100원당", sg(r.m, 2) + "원", col("mark-muted")], ["3분기, 매출 100원당", sg(r.q, 2) + "원", col("accent")]] }));
     });
-    $("t-raw").innerHTML = "<thead><tr><th>부품</th><th>2025년</th><th>2026년 3분기</th><th>변화</th></tr></thead><tbody>" + D.raw.map((r) => row([r[0], n0(r[1]), n0(r[2]), "<b" + (r[2] / r[1] > 1.05 ? ' class="neg"' : "") + ">" + sg((r[2] / r[1] - 1) * 100, 1) + "%</b>"])).join("") + "</tbody>";
-    $("t-comm").innerHTML = "<thead><tr><th>기간</th><th>판매수수료</th><th>긴 계약 매출</th><th>수수료 ÷ 긴 계약 매출</th><th>수수료 ÷ 전체 매출</th></tr></thead><tbody>" + D.comm.map((r) => {
+    $("t-raw").innerHTML = "<thead><tr><th>부품[[qRaw]]</th><th>2025년</th><th>2026년 3분기</th><th>변화</th></tr></thead><tbody>" + D.raw.map((r) => row([r[0], n0(r[1]), n0(r[2]), "<b" + (r[2] / r[1] > 1.05 ? ' class="neg"' : "") + ">" + sg((r[2] / r[1] - 1) * 100, 1) + "%</b>"])).join("") + "</tbody>";
+    $("t-comm").innerHTML = "<thead><tr><th>기간{{comm}}</th><th>판매수수료[[qSga]][[y25]]</th><th>긴 계약 매출</th><th>수수료 ÷ 긴 계약 매출</th><th>수수료 ÷ 전체 매출</th></tr></thead><tbody>" + D.comm.map((r) => {
       const rev = { "2023": D.rev[6], "2024": D.rev[7], "2025": D.rev[8], "9M25": D.m9.prev.rev, "9M26": D.m9.cur.rev }[r.p];
       return row([r.p.replace("9M25", "2025년 1~9월").replace("9M26", "2026년 1~9월"), n0(r.c), n0(r.S), "<b>" + pc(r.c / r.S) + "</b>", pc(r.c / rev)]);
     }).join("") + "</tbody>";
@@ -216,23 +216,23 @@
   /* ---------- 6. 해외와 경쟁사 ---------- */
   function tables() {
     const mg = (a) => (a ? n0(a[0]) + " <small>(" + pc(a[1] / a[0]).replace("-", "−") + ")</small>" : "–");
-    $("t-over").innerHTML = "<thead><tr><th>법인</th><th>2023 매출 (이익률)</th><th>2024</th><th>2025</th><th>2026년 3분기</th><th>1~9월 순손익</th><th>한 줄 요약</th></tr></thead><tbody>" + D.over.map((r) => row([r.n, mg(r.y23), mg(r.y24), mg(r.y25), mg(r.q), minus(r.ni9), r.role])).join("") + "</tbody>";
+    $("t-over").innerHTML = "<thead><tr><th>법인[[ir3]][[y25]][[qSub]]</th><th>2023 매출 (이익률)</th><th>2024</th><th>2025</th><th>2026년 3분기</th><th>1~9월 순손익</th><th>한 줄 요약</th></tr></thead><tbody>" + D.over.map((r) => row([r.n, mg(r.y23), mg(r.y24), mg(r.y25), mg(r.q), minus(r.ni9), r.role])).join("") + "</tbody>";
     const P = ["2023", "2024", "2025", "2026년 1~9월"];
-    $("t-peer").innerHTML = "<thead><tr><th>회사</th><th class=\"l\">항목</th>" + P.map((p) => "<th>" + p + "</th>").join("") + "</tr></thead><tbody>" + D.peers.map((r) => {
+    $("t-peer").innerHTML = "<thead><tr><th>회사{{peer}}</th><th class=\"l\">항목</th>" + P.map((p) => "<th>" + p + "</th>").join("") + "</tr></thead><tbody>" + D.peers.map((r) => {
       const line2 = [["매출", r.rev.map(n0)], ["영업이익률", r.op.map((v, i) => pc(v / r.rev[i]))], ["현금 ÷ 이익", r.ocf.map((v, i) => "<b" + (v < 0 ? ' class="neg"' : "") + ">" + pc(v / r.op[i], 0).replace("-", "−") + "</b>")], [r.recName + " ÷ 연 매출", r.rec.map((v, i) => (v == null || i === 3 ? "–" : pc(v / r.rev[i], 0)))]];
-      return line2.map((l, k) => "<tr>" + (k === 0 ? '<th scope="rowgroup" rowspan="4">' + r.n + "</th>" : "") + '<td class="l">' + l[0] + "</td>" + l[1].map((c) => "<td>" + c + "</td>").join("") + "</tr>").join("");
+      return line2.map((l, k) => "<tr>" + (k === 0 ? '<th scope="rowgroup" rowspan="4">' + r.n + ({ "코웨이": "[[qPl]][[y25]]", "쿠쿠홈시스": "[[ck]][[ck25]]", "SK인텔릭스": "[[sk]][[sk25]]" }[r.n] || "") + "</th>" : "") + '<td class="l">' + l[0] + "</td>" + l[1].map((c) => "<td>" + c + "</td>").join("") + "</tr>").join("");
     }).join("") + "</tbody>";
     const c = C.collection(), R = D.lease.map((l) => C.implicitRate(l.g, l.pv));
     $("t-par").innerHTML = "<thead><tr><th>넣은 숫자</th><th>값</th><th>어디서 왔나</th></tr></thead><tbody>" + [
-      ["회수율 (1년에 들어온 돈 ÷ 연초 받을 돈)", "32%", "긴 계약 매출에서 받을 돈이 늘어난 만큼을 뺀 값. 2024년 " + pc(c[0].c) + ", 2025년 " + pc(c[1].c) + ", 최근 12개월 " + pc(c[2].c)],
-      ["고객에게 받는 이자율, 못 받는 비율", "6.4%, 3.2%", "이자수익과 손상차손을 평균 받을 돈으로 나눔. 이자율은 " + c.map((r) => pc(r.i)).join(", ") + ", 못 받는 비율은 " + c.map((r) => pc(r.l)).join(", ")],
-      ["새 계약 매출 가운데 첫날 이익", "34%", "100%에서 제품 원가 35%(33~37%로 추정한 값의 가운데)와 판매수수료 31%를 뺌"],
-      ["해마다 저절로 줄어드는 이익", "1,300억", "위 항목으로 설명되지 않는 영업이익 감소. 2024→2025년 1,366억, 2026년 1~9월을 1년으로 늘려 1,216억. 짧은 계약 매출이 해마다 약 1,000억씩 주는 것과 인건비·지급수수료 증가가 담깁니다"],
-      ["그 밖의 현금", "800억", "감가상각비 + 기타 운전자본 − 설비투자. 2025년 1,079억, 최근 12개월 815억"],
-      ["빌리는 금리 · 세금 · 주주환원", "4.0% · 30% · 40%", "2026년 1~9월에 실제로 낸 평균 이자는 " + pc(C.paidRate()) + "(리스 이자 제외, 계산), 9월에 새로 찍은 회사채는 4.34~4.71%라 그 사이로 둠. 최근 법인세 납부 실적, 회사가 약속한 환원율(순이익은 세전이익의 76%로 봄)"]
+      ["회수율 (1년에 들어온 돈 ÷ 연초 받을 돈)", "32%", "긴 계약 매출에서 받을 돈이 늘어난 만큼을 뺀 값. 2024년 " + pc(c[0].c) + ", 2025년 " + pc(c[1].c) + ", 최근 12개월 " + pc(c[2].c) + "{{coll}}"],
+      ["고객에게 받는 이자율, 못 받는 비율", "6.4%, 3.2%", "이자수익과 손상차손을 평균 받을 돈으로 나눔. 이자율은 " + c.map((r) => pc(r.i)).join(", ") + ", 못 받는 비율은 " + c.map((r) => pc(r.l)).join(", ") + "[[qRev]][[qSga]][[y25]]{{be}}"],
+      ["새 계약 매출 가운데 첫날 이익", "34%", "100%에서 제품 원가 35%(33~37%로 추정한 값의 가운데)와 판매수수료 31%를 뺌[[qRev]][[qSga]]{{unit}}{{comm}}"],
+      ["해마다 저절로 줄어드는 이익", "1,300억", "위 항목으로 설명되지 않는 영업이익 감소. 2024→2025년 1,366억, 2026년 1~9월을 1년으로 늘려 1,216억. 짧은 계약 매출이 해마다 약 1,000억씩 주는 것과 인건비·지급수수료 증가가 담깁니다[[y24]][[y25]][[qPl]]{{model}}"],
+      ["그 밖의 현금", "800억", "감가상각비 + 기타 운전자본 − 설비투자. 2025년 1,079억, 최근 12개월 815억[[y25]][[qCf]]{{ltm}}"],
+      ["빌리는 금리 · 세금 · 주주환원", "4.0% · 30% · 40%", "2026년 1~9월에 실제로 낸 평균 이자는 " + pc(C.paidRate()) + "(리스 이자 제외, 계산), 9월에 새로 찍은 회사채는 4.34~4.71%라 그 사이로 둠. 최근 법인세 납부 실적, 회사가 약속한 환원율(순이익은 세전이익의 76%로 봄)[[qFin]][[qDebt]][[qCf]][[goal]]{{xavg}}"]
     ].map((r) => row(r)).join("") + "</tbody>";
     const b = C.backtest(), er = (m, a) => sg(m - a);
-    $("t-back").innerHTML = "<thead><tr><th>되돌려 보기</th><th class=\"l\">항목</th><th>모형</th><th>실제</th><th>차이</th></tr></thead><tbody>" + [["2024년 말 → 2025년 말<br><small>2025년에 맞춘 숫자로 그 해를 다시 계산</small>", b.a], ["2025년 말 → 2026년 9월 말<br><small>2025년 숫자 그대로 다음 해를 계산</small>", b.b]].map((g) => [["받을 돈", "A"], ["이익", "op"], ["잉여현금", "fcf"]].map((k, i) => "<tr>" + (i === 0 ? '<th scope="rowgroup" rowspan="3">' + g[0] + "</th>" : "") + '<td class="l">' + k[0] + "</td><td>" + minus(g[1].model[k[1]]) + "</td><td>" + minus(g[1].actual[k[1]]) + "</td><td>" + er(g[1].model[k[1]], g[1].actual[k[1]]) + "</td></tr>").join("")).join("") + "</tbody>";
+    $("t-back").innerHTML = "<thead><tr><th>되돌려 보기{{back}}</th><th class=\"l\">항목</th><th>모형</th><th>실제</th><th>차이</th></tr></thead><tbody>" + [["2024년 말 → 2025년 말<br><small>2025년에 맞춘 숫자로 그 해를 다시 계산</small>", b.a], ["2025년 말 → 2026년 9월 말<br><small>2025년 숫자 그대로 다음 해를 계산</small>", b.b]].map((g) => [["받을 돈", "A"], ["이익", "op"], ["잉여현금", "fcf"]].map((k, i) => "<tr>" + (i === 0 ? '<th scope="rowgroup" rowspan="3">' + g[0] + "</th>" : "") + '<td class="l">' + k[0] + "</td><td>" + minus(g[1].model[k[1]]) + "</td><td>" + minus(g[1].actual[k[1]]) + "</td><td>" + er(g[1].model[k[1]], g[1].actual[k[1]]) + "</td></tr>").join("")).join("") + "</tbody>";
   }
 
   /* ---------- 6-1. 밖에서 본 코웨이 ---------- */
@@ -260,7 +260,7 @@
 
   function outsideTables() {
     const K = D.cuckooMy, y4 = K.years.indexOf(2024), n1 = (v) => minus(v, 1), dash = "–", m0 = K.m9.prev, m1 = K.m9.cur;
-    $("t-ck").innerHTML = "<thead><tr><th>쿠쿠 말레이시아</th><th>2024년</th><th>2025년</th><th>2025년 1~9월</th><th>2026년 1~9월</th><th>변화</th></tr></thead><tbody>" + [
+    $("t-ck").innerHTML = "<thead><tr><th>쿠쿠 말레이시아[[cka]][[ckq]]</th><th>2024년</th><th>2025년</th><th>2025년 1~9월</th><th>2026년 1~9월</th><th>변화</th></tr></thead><tbody>" + [
       ["매출", n1(K.rev[y4]), n1(K.rev[y4 + 1]), n1(m0.rev), n1(m1.rev), "<b class=\"neg\">" + sg((m1.rev / m0.rev - 1) * 100, 1) + "%</b>"],
       ["순이익", n1(K.pat[y4]), n1(K.pat[y4 + 1]), n1(m0.pat), n1(m1.pat), "<b>" + sg((m1.pat / m0.pat - 1) * 100, 1) + "%</b>"],
       ["영업현금흐름", dash, "19.3", n1(m0.ocf), n1(m1.ocf), "<b>흑자 전환</b>"],
@@ -270,7 +270,7 @@
       ["활성 주문(만 건)", n0(K.orders[2024] * 100), n0(K.orders[2025] * 100), dash, dash, "2025년 " + sg((K.orders[2025] / K.orders[2024] - 1) * 100) + "%"]
     ].map((r) => row(r)).join("") + "</tbody>";
     const how = { "코웨이": "제품값을 첫날 매출로 적고 5~7년에 나눠 받음", "쿠쿠 말레이시아": "코웨이와 같음(3~7년)", "업바운드": "빌려준 물건은 회사 것. 고객이 언제든 돌려줄 수 있어 매달 받은 돈만 매출로 적음", "프리모 브랜즈": "물 기계는 회사 것. 배달한 물값과 기계 대여료를 그때그때 받음", "프리미엄워터": "물 기계를 놓아 주고 마신 만큼 매달 받음. 가입시키는 비용은 나눠서 비용으로 적음", "유레카 포브스": "정수기는 팔고, 관리 계약은 1년치를 먼저 받음" };
-    $("t-ways").innerHTML = "<thead><tr><th>회사</th><th>기준</th><th>매출 100원당<br>남은 현금</th><th>매출 100원당<br>못 받은 돈</th><th>순이익 100원당<br>남은 현금</th><th>돈 받는 방식</th></tr></thead><tbody>" + D.models.map((m) => row([m.n + " <small>" + m.at + "</small>", m.y, "<b" + (m.ocf / m.rev < 0.03 ? ' class="neg"' : "") + ">" + (m.ocf / m.rev * 100).toFixed(1) + "원</b>", m.rec == null ? "–" : (m.rec / m.rev * 100).toFixed(1) + "원", n0(m.ocf / m.ni * 100) + "원", how[m.n]])).join("") + "</tbody>";
+    $("t-ways").innerHTML = "<thead><tr><th>회사</th><th>기준</th><th>매출 100원당<br>남은 현금</th><th>매출 100원당<br>못 받은 돈</th><th>순이익 100원당<br>남은 현금</th><th>돈 받는 방식</th></tr></thead><tbody>" + D.models.map((m) => row([m.n + " <small>" + m.at + "</small>" + ({ "코웨이": "[[y25]]", "쿠쿠 말레이시아": "[[cka]]", "업바운드": "[[upE]][[upQ]]", "프리모 브랜즈": "[[prm]]", "프리미엄워터": "[[jpx]][[fis]]", "유레카 포브스": "[[eur]][[scr]]" }[m.n] || ""), m.y, "<b" + (m.ocf / m.rev < 0.03 ? ' class="neg"' : "") + ">" + (m.ocf / m.rev * 100).toFixed(1) + "원</b>", m.rec == null ? "–" : (m.rec / m.rev * 100).toFixed(1) + "원", n0(m.ocf / m.ni * 100) + "원", how[m.n]])).join("") + "</tbody>";
   }
 
   /* 렌탈 3사: 이익 100원당 현금 */
@@ -342,7 +342,7 @@
   }
   function streetTable() {
     const A = C.project(), P = C.project(C.PKG), B = C.withStreet().r, Q = C.withStreet(C.PKG).r, c = (r, k, lim) => [0, 2].map((i) => (r[i][k] > lim ? '<b class="neg">' : "<b>") + r[i][k].toFixed(2) + "배</b>");
-    $("t-withst").innerHTML = "<thead><tr><th>이익을 어떻게 보나</th><th>빚 배율 1년 뒤</th><th>3년 뒤</th><th>등급 배율 1년 뒤</th><th>3년 뒤</th></tr></thead><tbody>" + [["이 페이지의 가정, 지금대로", A], ["한화투자증권의 이익, 지금대로", B], ["이 페이지의 가정, 권고 세 가지", P], ["한화투자증권의 이익, 권고 세 가지", Q]].map((r) => row([r[0]].concat(c(r[1], "ratio", 2.5), c(r[1], "debtEbitda", 3)))).join("") + "</tbody>";
+    $("t-withst").innerHTML = "<thead><tr><th>이익을 어떻게 보나{{str}}</th><th>빚 배율 1년 뒤</th><th>3년 뒤</th><th>등급 배율 1년 뒤</th><th>3년 뒤</th></tr></thead><tbody>" + [["이 페이지의 가정, 지금대로", A], ["한화투자증권의 이익, 지금대로", B], ["이 페이지의 가정, 권고 세 가지", P], ["한화투자증권의 이익, 권고 세 가지", Q]].map((r) => row([r[0]].concat(c(r[1], "ratio", 2.5), c(r[1], "debtEbitda", 3)))).join("") + "</tbody>";
   }
 
   /* 선택지: 3년 뒤 등급 배율 */
@@ -389,13 +389,13 @@
   const MC = [0.40, 0.37, 0.35, 0.32, 0.30], MG = [0, 0.05, 0.10, 0.15, 0.20, 0.25];
   function mapTable() {
     const cell = (v) => { const a = Math.max(0, Math.min(1, (v - 2.5) / 2.7)); return '<td style="background: color-mix(in srgb, var(--neg) ' + Math.round(a * 62) + '%, var(--surface))">' + v.toFixed(2) + "</td>"; };
-    $("t-map").innerHTML = '<thead><tr><th>회수율(세로), 판매 증가율(가로)</th>' + MG.map((g) => "<th>" + pc(g, 0) + "</th>").join("") + "</tr></thead><tbody>" + MC.map((c) => '<tr><th scope="row">' + pc(c, 0) + (c === 0.32 ? " <small>지금</small>" : "") + "</th>" + MG.map((g) => cell(C.project({ g: g, c: c })[1].ratio)).join("") + "</tr>").join("") + "</tbody>";
+    $("t-map").innerHTML = '<thead><tr><th>회수율(세로), 판매 증가율(가로){{model}}</th>' + MG.map((g) => "<th>" + pc(g, 0) + "</th>").join("") + "</tr></thead><tbody>" + MC.map((c) => '<tr><th scope="row">' + pc(c, 0) + (c === 0.32 ? " <small>지금</small>" : "") + "</th>" + MG.map((g) => cell(C.project({ g: g, c: c })[1].ratio)).join("") + "</tr>").join("") + "</tbody>";
   }
 
   /* ---------- 8. 선택지 비교 ---------- */
   function leverTable() {
     const de = (v) => (v > 3 ? '<b class="neg">' + v.toFixed(2) + "</b>" : v.toFixed(2));
-    $("t-lev").innerHTML = "<thead><tr><th>선택지</th><th>빚 배율<br>1년 뒤</th><th>2년 뒤</th><th>3년 뒤</th><th>등급 배율<br>2년 뒤</th><th>3년 뒤</th><th>3년 뒤 이익</th><th>3년 동안<br>모이는 현금</th></tr></thead><tbody>" + C.levers().map((l) => '<tr class="' + l.id + '"><th scope="row">' + OPN[l.id][0] + (OPN[l.id][1] ? " <small>" + OPN[l.id][1] + "</small>" : "") + "</th>" + l.r.map((r, k) => "<td>" + (k === 2 ? "<b>" + r.ratio.toFixed(2) + "</b>" : r.ratio.toFixed(2)) + "</td>").join("") + "<td>" + de(l.r[1].debtEbitda) + "</td><td>" + de(l.r[2].debtEbitda) + "</td><td>" + n0(l.r[2].op) + "</td><td>" + minus(F.sum(l.r.map((r) => r.fcf))) + "</td></tr>").join("") + "</tbody>";
+    $("t-lev").innerHTML = "<thead><tr><th>선택지{{opt}}</th><th>빚 배율<br>1년 뒤</th><th>2년 뒤</th><th>3년 뒤</th><th>등급 배율<br>2년 뒤</th><th>3년 뒤</th><th>3년 뒤 이익</th><th>3년 동안<br>모이는 현금</th></tr></thead><tbody>" + C.levers().map((l) => '<tr class="' + l.id + '"><th scope="row">' + OPN[l.id][0] + (OPN[l.id][1] ? " <small>" + OPN[l.id][1] + "</small>" : "") + "</th>" + l.r.map((r, k) => "<td>" + (k === 2 ? "<b>" + r.ratio.toFixed(2) + "</b>" : r.ratio.toFixed(2)) + "</td>").join("") + "<td>" + de(l.r[1].debtEbitda) + "</td><td>" + de(l.r[2].debtEbitda) + "</td><td>" + n0(l.r[2].op) + "</td><td>" + minus(F.sum(l.r.map((r) => r.fcf))) + "</td></tr>").join("") + "</tbody>";
   }
 
   /* ---------- 금리 인상기: 이자의 양, 지난 인상기, 체력 비교 ---------- */
@@ -414,14 +414,14 @@
   function rateTables() {
     const tb = (id, head, rows) => { $(id).tHead.innerHTML = "<tr>" + head.map((h) => "<th>" + h + "</th>").join("") + "</tr>"; $(id).tBodies[0].innerHTML = rows.join(""); };
     const tm = (v) => v >= 20 ? n0(v) + "배" : v.toFixed(1) + "배", R = C.RIVALS, big = (v) => v >= 1e4 ? jo(v) : n0(v), line = (n, f) => row([n].concat(SM.map((m, i) => f(m, R[i]))));
-    tb("t-stam", [""].concat(R.map((r) => r.n)), [
+    tb("t-stam", ["2026년 9월 말{{stam}}"].concat(R.map((r) => r.n + { cw: "[[qBs]][[qRisk]]", ck: "[[ck]]", sk: "[[sk]]", ch: "[[ch]]", lg: "[[lgq]]" }[r.id])), [
       line("가진 현금", (m, r) => big(r.cash)), line("빌린 돈 전체", (m, r) => r.debt ? big(r.debt) : "없음"), line("1년 안에 갚을 빚", (m, r) => r.due1 ? big(r.due1) : "없음"),
       line("영업이익(한 해)", (m, r) => big(r.op)), line("이익 ÷ 이자", (m, r) => !r.debt ? "이자 거의 없음" : m.cover < 1.5 ? '<b class="neg">' + tm(m.cover) + "</b>" : "<b>" + tm(m.cover) + "</b>"),
       line("금리 1%p 오르면 줄어드는 이익", (m) => m.bite > 10 ? '<b class="neg">' + m.bite.toFixed(0) + "%</b>" : m.add ? m.bite.toFixed(1) + "%" : "0%"),
       line("1년에 빌려야 할 돈", (m) => m.need > 0 ? big(m.need) + "<br><small>이익의 " + (m.needOp >= 10 ? n0(m.needOp) : m.needOp.toFixed(1)) + "배</small>" : "없음"),
       line("고객에게 1년 안에 받을 돈", (m, r) => r.get1 ? big(r.get1) + (r.due1 ? "<br><small>갚을 빚의 " + m.getPer.toFixed(1) + "배</small>" : "") : "따로 공시 안 함")]);
     const H = C.RATES.hike, ch = (a) => { const g = (a[1] / a[0] - 1) * 100; return n0(a[0]) + " → " + n0(a[1]) + "<br><small>" + (Math.abs(g) >= 100 ? (a[1] / a[0]).toFixed(1) + "배" : sg(g, 1) + "%") + "</small>"; };
-    tb("t-hike", ["2021년 → 2023년(억원)", "매출", "영업이익", "실제로 낸 이자", "2023년 이익 ÷ 이자"], [["코웨이", H.cw], ["SK인텔릭스", H.sk], ["쿠쿠홈시스", H.ck]].map((x) => row([x[0], ch(x[1].rev), ch(x[1].op), ch(x[1].intr), tm(x[1].op[1] / x[1].intr[1])])));
+    tb("t-hike", ["2021년 → 2023년(억원)", "매출", "영업이익", "실제로 낸 이자", "2023년 이익 ÷ 이자"], [["코웨이[[y22]][[y25]]", H.cw], ["SK인텔릭스[[sk23]]", H.sk], ["쿠쿠홈시스[[ck25]]", H.ck]].map((x) => row([x[0], ch(x[1].rev), ch(x[1].op), ch(x[1].intr), tm(x[1].op[1] / x[1].intr[1])])));
   }
 
   function drawAll() { drawUnit(); drawFin(); drawTwo(); drawLev(); drawNd(); drawFund(); drawOpm(); drawAcc(); drawWave(); drawPeer(); drawLg(); drawMy(); drawMyco(); drawWays(); drawCalc(); drawOpt(); drawEnv(); drawInt(); drawPast(); drawCash(); drawHq(); drawStreet(); }
