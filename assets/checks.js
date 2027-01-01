@@ -62,6 +62,7 @@
     CxmtData: require("./data/cxmt.js"),
     Coway: require("./engines/coway.js"),
     CowayFx: require("./engines/cowayfx.js"),
+    CowayItem: require("./engines/cowayitem.js"),
     CowayFs: require("./data/coway-fs.js"),
     Ledger: require("./engines/ledger.js"),
     CnEquip: require("./engines/cnequip.js"),
@@ -1420,6 +1421,14 @@
         const H = D.china, c = W.china(0.01, 0.5), y = (k) => H.y.find((r) => r[0] === k)[1], R0 = Math.round;
         add(G, "중국 법인: 2017년 −55%·2015년 −25%, 2015년부터 순손실 169억, 수수료를 뺀 매출 2025년 0.8억·2026년 1~9월 1.6억(수수료 93%), 자기 돈 변화 = 출자 + 손익 + 환율", R0((y("2017") / y("2016") - 1) * 100) === -55 && R0((y("2015") / y("2014") - 1) * 100) === -25 && R0(c.lost) === 169 && near(c.rest[3][1], 0.8, 0.05) && near(c.rest[4][1], 1.56, 0.02) && R0(c.rest[4][2] * 100) === 93 && near(H.eq[1] - H.eq[0], H.put - 10.1, 0.4) && H.hqDue < H.liab);
         add(G, "중국 점유율 1%: 606억원(정수기 361·공기청정기 153·안마의자 92), 최근 12개월 매출 5조 4,735억의 1.1%, 렌탈 절반이면 200억 먼저 나감, 최고 매출은 0.3%", c.rows.map((r) => R0(r.v)).join() === "361,153,92" && R0(c.tot) === 606 && c.ltm === 54735 && (c.part * 100).toFixed(1) === "1.1" && R0(c.out) === 200 && (c.peakPart * 100).toFixed(1) === "0.3" && near(W.china(0.02, 1).out, c.out * 4, 1e-6));
+      }
+      /* 2027-01-01: 제품 하나씩, 로봇렌탈. 본문 #s-item·#s-robocn·#s-robot의 숫자를 잠근다 */
+      if (env.CowayItem) {
+        const X = env.CowayItem, R0 = Math.round, m = X.months(), p = X.pace(), u = X.one(150), i = 0.059 / 12, c = X.cases(), v = X.versus(), h = X.china(2000);
+        add(G, "제품값은 요금 몇 달 치: 정수기 41·공기청정기 35·비데 36·침대 65·안마의자 48·에어컨 38·음식물처리기 34, 로봇 48. 생산 +11·+11·+2%, 단가 +9·+4·+33·−19%, 공기청정기 여유 4만 6천 대", m.map((r) => R0(r.mid)).join() === "41,35,36,65,48,38,34" && R0(2790000 / 57900) === 48 && p.slice(0, 3).map((r) => R0(r.q * 100)).join() === "11,11,2" && p.map((r) => R0(r.p * 100)).join() === "9,4,33,-19" && R0(p[1].room / 1000) === 46);
+        let pv = 0; for (let k = 1; k <= 60; k++) pv += u.m * Math.pow(1 + i, -k);
+        add(G, "로봇 한 대: 첫날 매출 273만원(달마다 할인한 합과 같음), 150만원이면 본전 45개월·36개월에 끝나면 −45만원, 100만원이면 36개월. 이자율 0이고 수수료 없으면 본전 = 값 ÷ 월 요금", near(pv, u.pv, 1e-9) && R0(u.pv) === 273 && u.back === 45 && R0(u.at36) === -45 && X.one(100).back === 36 && X.one(u.m * 20 - 1e-9, 0).back === 20);
+        add(G, "로봇의 크기: 3천 대 82억(0.15%), 1만 9천 대 519억(0.9%), 5%는 10만 대(계정의 1.3%, 중국의 5.3배). 60개월 347만원은 279만원의 1.25배. 중국: 공연·홍보 52%, 배달 54%, 본전 88일, 110일", c.map((r) => R0(r.rev)).join() === "82,519,2737" && (c[0].part * 100).toFixed(2) === "0.15" && (c[1].part * 100).toFixed(1) === "0.9" && R0(c[2].n) === 100 && (c[2].acc * 100).toFixed(1) === "1.3" && (c[2].n / 19).toFixed(1) === "5.3" && R0(v.tot) === 347 && v.ratio.toFixed(2) === "1.25" && sm(X.DATA.cn.mix.map((r) => r[1])) === 100 && h.show === 52 && R0(h.deliv * 100) === 54 && Math.ceil(h.exoDays) === 88 && R0(h.days) === 110);
       }
       /* 2026-12-31: 이자 뒤의 현금, 해외 자금, 3년 현금, 어디서 버나, 재무제표 한 줄씩 */
       {
