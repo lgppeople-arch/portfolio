@@ -151,18 +151,26 @@ const pct = (v) => Math.round(v * 100);
   add("홈 숫자", "경력 요약 PDF 파일이 있다", has("assets/docs/lee-gipyo-profile.pdf"), "");
 })();
 
-/* ---------- 6. 출처: 본문의 번호가 출처 자료에 있고, 모든 출처에 열 수 있는 주소와 쓴 곳이 있다(assets/data/src-<이름>.js) ---------- */
+/* ---------- 6. 출처: 본문의 번호가 출처 자료에 있고, 모든 출처에 열 수 있는 주소와 쓴 곳이 있다(assets/data/src-<이름>.js).
+   주소가 없는 자료(u 빈칸)는 h에 "주소가 없어"로 까닭을 적어야 한다. basis-<이름>.js가 있으면 계산·해석의 근거 번호(data-b, {{id}})도 같은 식으로 본다 ---------- */
 (function () {
   const bad = [], files = fs.readdirSync(path.join(root, "assets/data")).filter((f) => /^src-.+\.js$/.test(f));
   files.forEach((f) => {
     const name = f.slice(4, -3), page = "tools/" + name + ".html", S = require(path.join(root, "assets/data", f));
     if (!src[page] || src[page].indexOf("data/" + f) < 0) { bad.push(f + ": 페이지에 싣지 않음"); return; }
-    const js = [name, "expert-" + name].map((n) => "assets/" + n + ".js").filter(has).map(read).join("\n");
+    const B = has("assets/data/basis-" + name + ".js") ? require(path.join(root, "assets/data/basis-" + name + ".js")) : null;
+    /* 페이지가 싣는 스크립트 가운데 이름에 페이지 이름이 든 것(표의 글에 번호를 적은 곳). 출처 자료 자신은 뺀다 */
+    const js = (src[page].match(/<script src="\.\.\/assets\/[^"]+"/g) || []).map((m) => m.slice(16, -1)).filter((p) => p.indexOf(name) >= 0 && p.indexOf("/engines/") < 0 && p.indexOf("data/src-") < 0 && has(p)).map(read).join("\n");
     const used = new Set((src[page].match(/data-s="[^"]+"/g) || []).map((m) => m.slice(8, -1)).concat((js.match(/\[\[\w+\]\]/g) || []).map((m) => m.slice(2, -2))));
+    if (B) {
+      const ub = new Set((src[page].match(/data-b="[^"]+"/g) || []).map((m) => m.slice(8, -1)).concat((js.match(/\{\{\w+\}\}/g) || []).map((m) => m.slice(2, -2))));
+      ub.forEach((id) => { if (!B[id]) bad.push(name + ": 없는 근거 " + id); });
+      Object.keys(B).forEach((id) => { if (!ub.has(id)) bad.push(name + ": 쓰지 않은 근거 " + id); if (!["t", "n", "e", "i", "a"].every((q) => B[id][q])) bad.push(name + ": 설명이 빠진 근거 " + id); });
+    }
     used.forEach((id) => { if (!S[id]) bad.push(name + ": 없는 출처 " + id); });
     Object.keys(S).forEach((id) => {
       if (!used.has(id)) bad.push(name + ": 쓰지 않은 출처 " + id);
-      if (!/^https?:\/\//.test(S[id].u || "") || !["k", "n", "f", "h"].every((q) => S[id][q])) bad.push(name + ": 주소나 설명이 빠진 출처 " + id);
+      if (!(S[id].u ? /^https?:\/\//.test(S[id].u) : /주소가 없어/.test(S[id].h || "")) || !["k", "n", "f", "h"].every((q) => S[id][q])) bad.push(name + ": 주소나 설명이 빠진 출처 " + id);
     });
   });
   add("출처", "출처표가 있는 페이지(" + files.length + "개)의 본문 번호 = 출처 자료, 모든 출처에 주소·쓴 곳·확인 방법", bad.length === 0, bad.join(", "));

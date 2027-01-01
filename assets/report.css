@@ -212,3 +212,8 @@ table.fs.src-t { width: 100%; border-collapse: collapse; font-size: var(--s-1); 
   .m-toc .sk-btn[aria-pressed="true"] { background: var(--ink); }
 }
 #src-tb { overflow-x: auto; max-width: 100%; }
+/* 이 글이 만든 숫자와 판단의 근거 번호(a.bk)와 근거 표. 밖에서 온 자료(a.ct)와 달리 점선으로 그린다 */
+a.bk { display: inline-block; padding: 0 6px; margin: 0 1px 0 3px; border: 1px dashed var(--muted); border-radius: 4px; background: none; color: var(--ink-2); font-size: 11.5px; font-weight: 600; line-height: 16px; white-space: nowrap; text-decoration: none; vertical-align: 2px; font-variant-numeric: tabular-nums; } a.bk:hover, a.bk:focus-visible { border-color: var(--accent); color: var(--accent); }
+.bs-t td:nth-child(2) { min-width: 9em; font-weight: 600; color: var(--ink); } .bs-t td:nth-child(3), .bs-t td:nth-child(5) { min-width: 17em; } .bs-t td:nth-child(4) { min-width: 6.5em; line-height: 1.9; }
+.src-box { max-height: 78vh; overflow: auto; border-block: 1px solid var(--rule); } .src-box thead th { position: sticky; top: 0; z-index: 1; background: var(--paper); } .src-box tr:has(th:target) { background: var(--rule-soft); } .src-box tbody th { scroll-margin-top: 44px; }
+@media print { .src-box { max-height: none; overflow: visible; } }
